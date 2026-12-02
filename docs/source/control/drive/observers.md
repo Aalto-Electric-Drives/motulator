@@ -71,7 +71,7 @@ label: im_obs
     \frac{\D \hatpsir}{\D t} = \mathbf{v}_\mathrm{v} + \koa\eo + \kob\eo^*
 ```
 
-where $\mathbf{v}_\mathrm{v}$ is the rate of change of the rotor flux linkage according to the voltage model, i.e., the rate at which the stator flux linkage of the hybrid map at the measured stator current changes according to the stator voltage equation. The realized voltage estimate $\us$ is obtained from the PWM algorithm, $\koa$ and $\kob$ are complex gains, the estimates are marked with the hat, and $^*$ marks the complex conjugate. The stator flux estimate $\hatpsis$ and the rotor current estimate are given by the hybrid map. The estimation error is
+where $\mathbf{v}_\mathrm{v}$ is the rate of change of the rotor flux linkage according to the voltage model, i.e., the rate at which the rotor flux linkage changes when the stator flux linkage, given by the hybrid map at the measured stator current, follows the stator voltage equation. The realized voltage estimate $\us$ is obtained from the PWM algorithm, $\koa$ and $\kob$ are complex gains, the estimates are marked with the hat, and $^*$ marks the complex conjugate. The stator flux estimate $\hatpsis$ and the rotor current estimate are given by the hybrid map. The estimation error is
 
 ```{math}
 ---
@@ -104,7 +104,7 @@ where $\hatRsgm = \hatRs + \hatRR$. Note that the derivative of the stator curre
 The magnetic saturation and the deep-bar effect are taken into account as modeled in the machine parameters, e.g., by the {class}`motulator.drive.model.InductionMachinePars` and {class}`motulator.drive.model.SaturatedInductionMachinePars` classes. The observer is implemented in discrete time. Its estimation error is the difference between the rotor flux linkages predicted by the current model and the voltage model over the sampling period, and the branches of the Foster form {eq}`im_cage_foster` of the cage impedance are predicted exactly.
 
 ```{note}
-The angular speed $\omegac$ of the controller coordinate system can be arbitrarily selected. In the {class}`motulator.drive.control.im.FluxObserver` class, it is set to $\omegac = \hatomegam + \hatomegar$, where the slip angular frequency is defined by {eq}`im_slip`. This choice allows simple discretization since the DC quantities are estimated in the steady state. Estimated rotor coordinates $\omegac = \hatomegam$ could also be used, but using $\omegac = 0$ would require a more complex discretization.
+The angular speed $\omegac$ of the controller coordinate system can be arbitrarily selected. In the {class}`motulator.drive.control.im.FluxObserver` class, it is set to $\omegac = \hatomegam + \hatomegar$, where the slip angular frequency is defined in {ref}`im_flux_torque_dynamics`. This choice allows simple discretization since the DC quantities are estimated in the steady state. Estimated rotor coordinates $\omegac = \hatomegam$ could also be used, but using $\omegac = 0$ would require a more complex discretization.
 ```
 
 ```{note}

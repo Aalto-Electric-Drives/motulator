@@ -223,7 +223,7 @@ label: im_hybrid_gamma
 
 i.e., it is parallel to $\psir + L_\ell\is$, and its magnitude $\abspsis$ is solved from the magnitudes of both sides. For a general current map, the hybrid map is solved iteratively. The hybrid map and its partial derivatives are provided by the parameter classes, see {class}`motulator.drive.control.im.BaseInductionMachineControlPars`.
 
-If the field energy $W$ depends only on the magnitudes of the flux linkages and on the cosine of the angle between them, i.e., the model has neither spatial harmonics nor a preferred direction of rotation, the hybrid map can be written as
+If the model is lossless and has neither spatial harmonics nor a preferred direction of rotation, the hybrid map can be written as
 
 ```{math}
 ---
@@ -233,7 +233,7 @@ label: im_hybrid_chord
     \ir &= \frac{\psir}{L_\mathrm{r}} - k\is
 ```
 
-where the real coefficients $\Lsgm$, $k$, and $L_\mathrm{r}$ depend on the operating point. At each operating point, the quantities are thus related as in the inverse-Γ model with the rotor flux linkage $\psiR = k\psir$ and the magnetizing inductance $\LM = k^2 L_\mathrm{r}$. The reference generation and the default observer gains use these inverse-Γ parameters, approximated by the partial derivatives of the hybrid map in the direction perpendicular to the rotor flux linkage. They are equal if the stator current is parallel to the rotor flux linkage, e.g., at no load.
+where the real coefficients $\Lsgm$, $k$, and $L_\mathrm{r}$ depend on the operating point. At each operating point, the quantities are thus related as in the inverse-Γ model with the rotor flux linkage $\psiR = k\psir$ and the magnetizing inductance $\LM = k^2 L_\mathrm{r}$. The reference generation and the default observer gains use these inverse-Γ parameters. The control methods obtain them from the partial derivatives of the hybrid map, which give them exactly at no load and approximately under load.
 
 (im_cage_impedance)=
 
@@ -322,6 +322,8 @@ where $\us - \Rs\is$ is the voltage across the core-loss conductance. The corres
 For notational simplicity, $\Gc = 0$ is assumed elsewhere in this documentation, i.e., $\is = \isp$. Otherwise, the magnetic model and the expressions derived from it hold as such, if the current $\isp$ is used in place of $\is$.
 ```
 
+(im_flux_torque_dynamics)=
+
 ## Flux and Torque Dynamics
 
 Without spatial harmonics, the flux and torque dynamics can be written in the same form as for synchronous machines, compare {eq}`sm_flux_torque` in {ref}`synchronous_machine`,
@@ -343,16 +345,7 @@ label: im_omegas
     \omegas = \omegam + \omegar
 ```
 
-is referred to as the stator angular frequency, where the slip angular frequency is
-
-```{math}
----
-label: im_slip
----
-    \omegar = \frac{\IM\{(\partial_{-\mathbf{u}_\mathrm{c}}\is)\psis^*\}}{\IM\{(\partial_{\jj\psir}\is)\psis^*\}}
-```
-
-Here, $\mathbf{u}_\mathrm{c}$ is the voltage across the cage impedance ($\mathbf{u}_\mathrm{c} = \Rr\ir$ without the deep-bar effect), and $\partial_{\mathbf{v}}\is$ is the derivative of the stator current in the direction $\mathbf{v}$ of the rotor flux linkage at a constant stator flux linkage, i.e., the limit of $[\is(\psis, \psir + \epsilon\mathbf{v}) - \is(\psis, \psir)]/\epsilon$ as $\epsilon \to 0$. Hence, the rotation of the rotor flux linkage at $\omegar$ relative to the rotor changes the torque as the cage voltage does. In the steady state, $\omegar$ is the angular frequency of the rotor currents. These definitions do not depend on the coordinate system, and they also hold in transient states.
+is referred to as the stator angular frequency, where $\omegar$ is the slip angular frequency. In rotor coordinates, the rotor flux linkage changes at the rate $-\mathbf{u}_\mathrm{c}$, where $\mathbf{u}_\mathrm{c}$ is the voltage across the cage impedance ($\mathbf{u}_\mathrm{c} = \Rr\ir$ without the deep-bar effect). The slip angular frequency is defined as the angular speed at which a rotation of the rotor flux linkage relative to the rotor would change the torque at the same rate as the cage voltage does, both at a constant stator flux linkage. With this definition, the torque dynamics take the form {eq}`im_flux_torque`, and in the steady state, $\omegar$ is the angular frequency of the rotor currents. The control methods compute $\omegar$ from the partial derivatives of the hybrid map. These definitions do not depend on the coordinate system, and they also hold in transient states.
 
 For the Γ model, the torque is $\tauM = (3\np/2)\IM\{\psis\psir^*\}/L_\ell$, which does not depend on the stator inductance. The auxiliary current is $\iaux = \psir/L_\ell$, and the slip angular frequency becomes {cite}`Tii2025b`
 

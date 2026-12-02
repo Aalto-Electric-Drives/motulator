@@ -39,7 +39,7 @@ label: im_flux_torque_fvc
     \frac{\D\tauM}{\D t} &= \frac{3 \np}{2} \IM \{\left[\us - \Rs \is - \jj\omegas\psis\right] \iaux^*\}
 ```
 
-where $\abspsis = |\psis|$ is the flux magnitude, $\iaux$ is the auxiliary current, and $\omegas = \omegam + \omegar$ is the stator angular frequency with the slip angular frequency $\omegar$ in {eq}`im_slip`. For the inverse-Γ model, the auxiliary current is $\iaux = \psiR/\Lsgm$, and the slip angular frequency is
+where $\abspsis = |\psis|$ is the flux magnitude, $\iaux$ is the auxiliary current, and $\omegas = \omegam + \omegar$ is the stator angular frequency with the slip angular frequency $\omegar$ defined in {ref}`im_flux_torque_dynamics`. For the inverse-Γ model, the auxiliary current is $\iaux = \psiR/\Lsgm$, and the slip angular frequency is
 
 ```{math}
 ---

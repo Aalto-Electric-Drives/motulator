@@ -50,7 +50,8 @@ def mat_vec(M: np.ndarray, x: complex) -> complex:
 
 
 def perpendicular(M: np.ndarray, x: complex) -> float:
-    """Component of a real 2x2 matrix in the direction perpendicular to `x`."""
+    """Component of ``M @ u`` along `u`, where `u` is the unit vector perpendicular to
+    `x` and `M` is a real 2x2 matrix."""
     (a, b), (c, d) = M.tolist()
     if x == 0:
         return d
@@ -932,13 +933,14 @@ class SaturatedInductionMachinePars(
 
     Notes
     -----
-    The magnetic model is lossless if the stator and rotor currents are the gradients of
-    `W` with respect to the real and imaginary parts of the stator and rotor flux
-    linkages, respectively, where `W` is the field energy multiplied by 2/3.
-    Furthermore, `W` should depend only on the magnitudes of the flux linkages and on
-    the angle between them, so that the map is the same in any coordinates. These
-    conditions are not checked. As an example, the Γ model with constant inductances
-    corresponds to::
+    The magnetic model is lossless if the currents are the gradients of `W`, i.e., the
+    stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is
+    ``dW/dpsi_rd + 1j*dW/dpsi_rq``, where `W` is the field energy multiplied by 2/3 and
+    the flux linkages are ``psi_s = psi_sd + 1j*psi_sq`` and ``psi_r = psi_rd +
+    1j*psi_rq``. Furthermore, `W` should depend only on the magnitudes of the flux
+    linkages and on the angle between them, so that the map is the same in any
+    coordinates. These conditions are not checked. As an example, the Γ model with
+    constant inductances corresponds to::
 
         W = abs(psi_s)**2/(2*L_s) + abs(psi_r - psi_s)**2/(2*L_ell)
 
@@ -1086,9 +1088,9 @@ class SpatialSaturatedInductionMachinePars(BaseInductionMachinePars):
 
     Notes
     -----
-    The magnetic model is lossless if the stator and rotor currents are the gradients of
-    `W` with respect to the real and imaginary parts of the stator and rotor flux
-    linkages, respectively, and the torque per pole pair is::
+    The magnetic model is lossless if the currents are the gradients of `W`, i.e., the
+    stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is
+    ``dW/dpsi_rd + 1j*dW/dpsi_rq``, and the torque per pole pair is::
 
         tau_m = 3/2*(imag(i_s*conj(psi_s)) - dW/dtheta_m)
 
@@ -1138,13 +1140,13 @@ def inv_gamma_pars(
         i_r = psi_r/L_r - k*i_s
 
     where `L_sgm`, `k`, and `L_r` are real coefficients that depend on the operating
-    point. They are approximated by the partial derivatives of the hybrid map `lin`,
-    linearized at the operating point, in the direction perpendicular to the rotor flux
-    linkage `psi_r`. They are equal if the stator current is parallel to the rotor flux
-    linkage, e.g., at no load. The cage `cage` of the machine is approximated by its
-    low-frequency equivalent, i.e., the DC resistance in series with the DC inductance,
-    which is added to the rotor side. The model is then transformed to the inverse-Γ
-    form. The core losses are omitted, as in the control systems.
+    point. They are approximated by the partial derivatives of the hybrid map `lin` for
+    changes perpendicular to the rotor flux linkage `psi_r`, which give them exactly if
+    the stator current is parallel to the rotor flux linkage, e.g., at no load. The cage
+    `cage` of the machine is approximated by its low-frequency equivalent, i.e., the DC
+    resistance in series with the DC inductance, which is added to the rotor side. The
+    model is then transformed to the inverse-Γ form. The core losses are omitted, as in
+    the control systems.
 
     """
     L_sgm, k, G = (perpendicular(M, psi_r) for M in (lin.L_t, lin.S, lin.G_r))
