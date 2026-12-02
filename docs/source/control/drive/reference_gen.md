@@ -14,7 +14,7 @@ label: im_cl
     \tau_\mathrm{M}^\mathrm{cl} &= \frac{3\np}{2} \frac{\hatabspsiR}{\hatLsgm} \sqrt{(\abspsisref)^2 - (\psi_\mathrm{sd}^\mathrm{cl})^2}
 ```
 
-where $\hatabspsiR$ is the rotor flux magnitude estimate and $\ismax$ is the maximum current. The torque limit is the torque at which the current magnitude reaches $\ismax$ for the stator flux reference $\abspsisref$, whose d-component in rotor flux coordinates is then
+where $\hatabspsiR = |\hatpsis - \hatLsgm\is|$ is the rotor flux magnitude estimate of the inverse-Γ model and $\ismax$ is the maximum current. The inverse-Γ parameters are evaluated at the operating point, see {ref}`im_hybrid_map`. The torque limit is the torque at which the current magnitude reaches $\ismax$ for the stator flux reference $\abspsisref$, whose d-component in rotor flux coordinates is then
 
 ```{math}
 ---
@@ -22,6 +22,8 @@ label: im_cl_d
 ---
     \psi_\mathrm{sd}^\mathrm{cl} = \frac{(\abspsisref)^2 + \hatabspsiR^2 - (\hatLsgm \ismax)^2}{2\hatabspsiR}
 ```
+
+Since $\hatabspsiR$ is computed with the same $\hatLsgm$, the torque limit equals the magnitude of the torque estimate at the operating points where the current magnitude is $\ismax$ and the stator flux magnitude is $\abspsisref$, if the angle between the stator and rotor flux estimates is at most 90°. This holds also with magnetic saturation.
 
 The breakdown torque limit is
 

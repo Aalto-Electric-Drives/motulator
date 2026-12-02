@@ -4,6 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from math import inf, pi, sqrt
 
+import numpy as np
+
 from motulator.common.control._base import TimeSeries
 from motulator.common.utils._utils import sign
 from motulator.drive.control._common import FluxTorqueControllerBase, References
@@ -18,6 +20,8 @@ from motulator.drive.control._im_observers import (
 from motulator.drive.utils._parameters import (
     BaseInductionMachineControlPars,
     InductionMachineInvGammaPars,
+    aux_current,
+    inv_gamma_pars,
 )
 
 
@@ -25,6 +29,9 @@ from motulator.drive.utils._parameters import (
 class FluxTorqueController(FluxTorqueControllerBase):
     """
     Flux and torque controller for induction machines.
+
+    The control directions are given by the auxiliary current, which is computed from
+    the incremental transient inductance matrix at the operating point.
 
     Parameters
     ----------
@@ -39,12 +46,18 @@ class FluxTorqueController(FluxTorqueControllerBase):
 
     """
 
-    def compute_output(
+    def __init__(
         self,
-        psi_s_ref: float,
-        tau_M_ref: float,
-        fbk: ObserverOutputs,
-        op_par: InductionMachineInvGammaPars,
+        par: BaseInductionMachineControlPars,
+        alpha_psi: float,
+        alpha_tau: float,
+        alpha_i: float = 0.0,
+    ) -> None:
+        super().__init__(par, alpha_psi, alpha_tau, alpha_i)
+        self.par = par
+
+    def compute_output(
+        self, psi_s_ref: float, tau_M_ref: float, fbk: ObserverOutputs, L_t: np.ndarray
     ) -> complex:
         """
         Calculate the voltage reference.
@@ -57,8 +70,9 @@ class FluxTorqueController(FluxTorqueControllerBase):
             Torque reference (Nm).
         fbk : ObserverOutputs
             Feedback signals.
-        op_par : InductionMachineInvGammaPars
-            Inverse-Γ model parameters at the operating point.
+        L_t : ndarray, shape (2, 2)
+            Incremental transient inductance matrix (H) at the operating point, see
+            `HybridMapLinearization`.
 
         Returns
         -------
@@ -66,7 +80,7 @@ class FluxTorqueController(FluxTorqueControllerBase):
             Voltage reference (V).
 
         """
-        i_a = fbk.psi_R / op_par.L_sgm
+        i_a = aux_current(fbk.psi_s, fbk.i_s, L_t)
         return self._compute_voltage_ref(psi_s_ref, tau_M_ref, fbk, i_a, fbk.w_s)
 
 
@@ -74,6 +88,12 @@ class FluxTorqueController(FluxTorqueControllerBase):
 class ReferenceGenerator:
     """
     Reference generator for flux-vector control and observer-based V/Hz control.
+
+    The current and breakdown torque limits are computed with the inverse-Γ model
+    parameters at the operating point. The rotor flux magnitude ``psi_R = abs(psi_s -
+    L_sgm*i_s)`` is computed from the estimates with the same leakage inductance, which
+    makes the current limit exact at the operating points on the limit, also with
+    magnetic saturation.
 
     Parameters
     ----------
@@ -102,9 +122,7 @@ class ReferenceGenerator:
     def compute_output(
         self,
         tau_M_ref: float,
-        w_s: float,
-        psi_R: float,
-        u_dc: float,
+        fbk: ObserverOutputs,
         op_par: InductionMachineInvGammaPars,
     ) -> tuple[float, float]:
         """
@@ -114,12 +132,8 @@ class ReferenceGenerator:
         ----------
         tau_M_ref : float
             Torque reference (Nm).
-        w_s : float
-            Stator angular frequency estimate (rad/s).
-        psi_R : float
-            Rotor flux magnitude estimate (Vs).
-        u_dc : float
-            DC-bus voltage (V).
+        fbk : ObserverOutputs
+            Feedback signals.
         op_par : InductionMachineInvGammaPars
             Inverse-Γ model parameters at the operating point.
 
@@ -129,9 +143,11 @@ class ReferenceGenerator:
             Stator flux magnitude reference (Vs) and limited torque reference (Nm).
 
         """
+        # Rotor flux magnitude of the inverse-Γ model
+        psi_R = abs(fbk.psi_s - op_par.L_sgm * fbk.i_s)
         # Field-weakening
-        u_s_max = self.k_u * u_dc / sqrt(3)
-        psi_s_max = u_s_max / abs(w_s) if w_s != 0 else inf
+        u_s_max = self.k_u * fbk.u_dc / sqrt(3)
+        psi_s_max = u_s_max / abs(fbk.w_s) if fbk.w_s != 0 else inf
         # Current limit
         psi_s_cl = op_par.L_sgm * self.i_s_max + psi_R
         # Stator flux reference
@@ -180,12 +196,12 @@ class FluxVectorControllerCfg:
         Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
         otherwise 2*pi*400. If `J` is given, the default is halved, which keeps the
         speed estimation gain approximately the same.
-    k_o : Callable[[float, InductionMachineInvGammaPars], complex] | None, optional
+    k_o : Callable[[float, float], complex] | None, optional
         Observer gain as a function of the electrical rotor angular speed and the
-        inverse-Γ model parameters at the operating point. If None, defaults to
-        ``lambda w_m, par: (0.5*par.alpha + 0.2*abs(w_m))/(par.alpha - 1j*w_m)`` if
-        `sensorless` is True, otherwise ``lambda w_m, par: 1 + 0.2*abs(w_m)/(par.alpha
-        - 1j*w_m)``.
+        inverse rotor time constant at the operating point. If None, defaults to
+        ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
+        `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
+        1j*w_m)``.
     tau_M_max : float, optional
         Maximum torque reference (Nm), defaults to `inf`.
     k_u : float, optional
@@ -208,7 +224,7 @@ class FluxVectorControllerCfg:
     alpha_psi: float | None = None
     alpha_i: float | None = None
     alpha_o: float | None = None
-    k_o: Callable[[float, InductionMachineInvGammaPars], complex] | None = None
+    k_o: Callable[[float, float], complex] | None = None
     tau_M_max: float = inf
     k_u: float = 0.9
     k_b: float = 0.9
@@ -247,6 +263,7 @@ class FluxVectorController:
     ) -> None:
         self.par = par
         self.cfg = cfg
+        self._cage = par.cage  # Read once, since the property builds the impedance
         self.reference_gen = ReferenceGenerator(
             cfg.psi_s_nom, cfg.i_s_max, cfg.tau_M_max, cfg.k_u, cfg.k_b
         )
@@ -275,13 +292,13 @@ class FluxVectorController:
 
     def compute_output(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
         """Compute references."""
-        op_par = self.observer.op_par
         ref = References(T_s=self.T_s, tau_M=tau_M_ref)
-        ref.psi_s, ref.tau_M = self.reference_gen.compute_output(
-            ref.tau_M, fbk.w_s, abs(fbk.psi_R), fbk.u_dc, op_par
-        )
+        # Machine model at the operating point of the estimates
+        lin = self.par.linearize_hybrid_map(fbk.i_s, fbk.psi_r)
+        op_par = inv_gamma_pars(self.par, self._cage, fbk.psi_r, lin)
+        ref.psi_s, ref.tau_M = self.reference_gen.compute_output(ref.tau_M, fbk, op_par)
         ref.u_s = self.flux_torque_ctrl.compute_output(
-            ref.psi_s, ref.tau_M, fbk, op_par
+            ref.psi_s, ref.tau_M, fbk, lin.L_t
         )
         return ref
 
@@ -314,10 +331,10 @@ class ObserverBasedVHzControllerCfg:
     alpha_f : float, optional
         Bandwidth of the low-pass filter of the torque estimate (rad/s), defaults to
         2*pi*1.
-    k_o : Callable[[float, InductionMachineInvGammaPars], complex] | None, optional
+    k_o : Callable[[float, float], complex] | None, optional
         Observer gain as a function of the electrical rotor angular speed and the
-        inverse-Γ model parameters at the operating point. If None, defaults to
-        ``lambda w_m, par: (0.5*par.alpha + 0.2*abs(w_m))/(par.alpha - 1j*w_m)``.
+        inverse rotor time constant at the operating point. If None, defaults to
+        ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)``.
     k_u : float, optional
         Voltage utilization factor, defaults to 0.9.
     k_b : float, optional
@@ -332,7 +349,7 @@ class ObserverBasedVHzControllerCfg:
     alpha_psi: float = 2 * pi * 100
     alpha_tau: float = 2 * pi * 20
     alpha_f: float = 2 * pi * 1
-    k_o: Callable[[float, InductionMachineInvGammaPars], complex] | None = None
+    k_o: Callable[[float, float], complex] | None = None
     k_u: float = 0.9
     k_b: float = 0.9
     T_s: float = 250e-6
@@ -361,6 +378,7 @@ class ObserverBasedVHzController:
     ) -> None:
         self.par = par
         self.cfg = cfg
+        self._cage = par.cage  # Read once, since the property builds the impedance
         self.reference_gen = ReferenceGenerator(
             cfg.psi_s_nom, cfg.i_s_max, inf, cfg.k_u, cfg.k_b
         )
@@ -378,13 +396,15 @@ class ObserverBasedVHzController:
 
     def compute_output(self, fbk: ObserverOutputs) -> References:
         """Compute references."""
-        op_par = self.observer.op_par
         ref = References(T_s=self.T_s)
+        # Machine model at the operating point of the estimates
+        lin = self.par.linearize_hybrid_map(fbk.i_s, fbk.psi_r)
+        op_par = inv_gamma_pars(self.par, self._cage, fbk.psi_r, lin)
         ref.psi_s, ref.tau_M = self.reference_gen.compute_output(
-            self.tau_M_lpf, fbk.w_s, abs(fbk.psi_R), fbk.u_dc, op_par
+            self.tau_M_lpf, fbk, op_par
         )
         ref.u_s = self.flux_torque_ctrl.compute_output(
-            ref.psi_s, ref.tau_M, fbk, op_par
+            ref.psi_s, ref.tau_M, fbk, lin.L_t
         )
         return ref
 
@@ -392,9 +412,8 @@ class ObserverBasedVHzController:
         """Compute references while the gates are blocked."""
         # The flux and torque controller tracks the estimated flux and torque
         ref = References(T_s=self.T_s, tau_M=fbk.tau_M, psi_s=abs(fbk.psi_s))
-        ref.u_s = self.flux_torque_ctrl.compute_output(
-            ref.psi_s, ref.tau_M, fbk, self.observer.op_par
-        )
+        L_t = self.par.linearize_hybrid_map(fbk.i_s, fbk.psi_r).L_t
+        ref.u_s = self.flux_torque_ctrl.compute_output(ref.psi_s, ref.tau_M, fbk, L_t)
         return ref
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:

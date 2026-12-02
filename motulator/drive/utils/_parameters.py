@@ -49,6 +49,22 @@ def mat_vec(M: np.ndarray, x: complex) -> complex:
     return complex(a * x.real + b * x.imag, c * x.real + d * x.imag)
 
 
+def perpendicular(M: np.ndarray, x: complex) -> float:
+    """Component of a real 2x2 matrix in the direction perpendicular to `x`."""
+    (a, b), (c, d) = M.tolist()
+    if x == 0:
+        return d
+    # Quadratic form of M with the unit vector (-x.imag, x.real)/abs(x)
+    return (a * x.imag**2 - (b + c) * x.real * x.imag + d * x.real**2) / abs(x) ** 2
+
+
+def mat_solve(M: np.ndarray, x: complex) -> complex:
+    """Solution ``y`` of ``M @ y = x`` for a real 2x2 matrix and a complex number."""
+    (a, b), (c, d) = M.tolist()
+    det = a * d - b * c
+    return complex(d * x.real - b * x.imag, a * x.imag - c * x.real) / det
+
+
 def aux_flux(i_s: complex, psi_s: complex, L_s: np.ndarray) -> complex:
     """Auxiliary flux linkage of a synchronous machine in rotor coordinates."""
     return (
@@ -60,9 +76,11 @@ def aux_flux(i_s: complex, psi_s: complex, L_s: np.ndarray) -> complex:
 
 
 def aux_current(psi_s: complex, i_s: complex, L_s: np.ndarray) -> complex:
-    """Auxiliary current of a synchronous machine in rotor coordinates."""
-    det_L = L_s[0, 0] * L_s[1, 1] - L_s[0, 1] ** 2
-    return mat_vec(L_s, psi_s) / det_L - i_s
+    """Auxiliary current in the coordinates of the arguments, with the incremental
+    inductance matrix `L_s` of a synchronous machine or the incremental transient
+    inductance matrix of an induction machine."""
+    (a, b), (_, d) = L_s.tolist()
+    return mat_vec(L_s, psi_s) / (a * d - b**2) - i_s
 
 
 # %%
@@ -597,16 +615,6 @@ def _cage_impedance(R_r: float | CageImpedance) -> CageImpedance:
     return R_r if isinstance(R_r, CageImpedance) else CageImpedance([R_r])
 
 
-def _dc_resistance(R_r: float | CageImpedance) -> float:
-    """DC resistance of the cage given as a resistance or as an impedance."""
-    return float(R_r.R[0]) if isinstance(R_r, CageImpedance) else R_r
-
-
-def _dc_inductance(R_r: float | CageImpedance) -> float:
-    """DC inductance of the cage given as a resistance or as an impedance."""
-    return float(R_r.L[0]) if isinstance(R_r, CageImpedance) and R_r.L.size else 0.0
-
-
 # %%
 class HybridMapLinearization(NamedTuple):
     """
@@ -645,27 +653,60 @@ class BaseInductionMachineControlPars(Protocol):
     """
     Base class for induction machine parameters, as used by the control systems.
 
-    The control systems use the inverse-Γ model, whose parameters may depend on the
-    operating point, e.g., due to the magnetic saturation.
+    The control systems use the stator resistance, the rotor cage, and the hybrid map of
+    the magnetic model, which gives the stator flux linkage and the rotor current as
+    functions of the stator current and the rotor flux linkage. The hybrid map plays the
+    role of the flux map of a synchronous machine: it is evaluated at the measured
+    stator current and at the rotor flux linkage, which changes slowly. The rotor
+    quantities can be scaled freely, as in `BaseInductionMachinePars`.
 
     """
 
     n_p: int
     R_s: float
 
-    def inv_gamma_pars(self, psi_s: float) -> "InductionMachineInvGammaPars":
+    @property
+    def cage(self) -> CageImpedance:
+        """Impedance of the rotor cage."""
+        ...
+
+    def hybrid_map(self, i_s: complex, psi_r: complex) -> tuple[complex, complex]:
         """
-        Inverse-Γ model parameters at the operating point.
+        Hybrid map as a function of the stator current and the rotor flux linkage.
 
         Parameters
         ----------
-        psi_s : float
-            Stator flux linkage magnitude (Vs).
+        i_s : complex
+            Stator current (A).
+        psi_r : complex
+            Rotor flux linkage (Vs).
 
         Returns
         -------
-        InductionMachineInvGammaPars
-            Inverse-Γ model parameters.
+        tuple[complex, complex]
+            Stator flux linkage (Vs) and rotor current (A), in the coordinates of the
+            arguments.
+
+        """
+        ...
+
+    def linearize_hybrid_map(
+        self, i_s: complex, psi_r: complex
+    ) -> HybridMapLinearization:
+        """
+        Hybrid map and its partial derivatives.
+
+        Parameters
+        ----------
+        i_s : complex
+            Stator current (A).
+        psi_r : complex
+            Rotor flux linkage (Vs).
+
+        Returns
+        -------
+        HybridMapLinearization
+            Hybrid map and its partial derivatives, in the coordinates of the arguments.
 
         """
         ...
@@ -708,8 +749,6 @@ class InductionMachineInvGammaPars(
     ----------
     alpha : float
         Inverse rotor time constant (rad/s).
-    w_rb : float
-        Breakdown slip angular frequency (rad/s).
 
     """
 
@@ -720,17 +759,9 @@ class InductionMachineInvGammaPars(
     L_M: float
     G_c: float = 0.0
 
-    def inv_gamma_pars(self, psi_s: float) -> "InductionMachineInvGammaPars":
-        """Inverse-Γ model parameters, independent of the operating point."""
-        return self
-
     @property
     def alpha(self) -> float:
         return self.R_R / self.L_M
-
-    @property
-    def w_rb(self) -> float:
-        return self.R_R * (1 / self.L_sgm + 1 / self.L_M)
 
     @property
     def cage(self) -> CageImpedance:
@@ -775,11 +806,7 @@ class InductionMachinePars(BaseInductionMachinePars, BaseInductionMachineControl
         psi_r = psi_s + L_ell*i_r
 
     The main-flux saturation is modeled by providing a callable `L_s` and the deep-bar
-    effect by providing the cage impedance as `R_r`. For control systems, the class
-    provides the corresponding inverse-Γ model parameters at a given stator flux linkage
-    magnitude, see `inv_gamma_pars`. With the cage impedance, they are those of its
-    low-frequency equivalent, i.e., the DC resistance of the cage in series with its DC
-    inductance, which adds to the leakage inductance.
+    effect by providing the cage impedance as `R_r`.
 
     Parameters
     ----------
@@ -812,34 +839,6 @@ class InductionMachinePars(BaseInductionMachinePars, BaseInductionMachineControl
     L_ell: float
     L_s: float | Callable[[float], float]
     G_c: float = 0.0
-
-    def inv_gamma_pars(self, psi_s: float) -> InductionMachineInvGammaPars:
-        """
-        Inverse-Γ model parameters at the operating point.
-
-        Parameters
-        ----------
-        psi_s : float
-            Stator flux linkage magnitude (Vs), at which the stator inductance `L_s` is
-            evaluated.
-
-        Returns
-        -------
-        InductionMachineInvGammaPars
-            Inverse-Γ model parameters.
-
-        """
-        L_s = get_value(self.L_s, psi_s)
-        L_ell = self.L_ell + _dc_inductance(self.R_r)
-        gamma = L_s / (L_s + L_ell)  # Magnetic coupling factor
-        return InductionMachineInvGammaPars(
-            n_p=self.n_p,
-            R_s=self.R_s,
-            R_R=gamma**2 * _dc_resistance(self.R_r),
-            L_sgm=gamma * L_ell,
-            L_M=gamma * L_s,
-            G_c=self.G_c,
-        )
 
     @property
     def cage(self) -> CageImpedance:
@@ -900,17 +899,19 @@ class InductionMachinePars(BaseInductionMachinePars, BaseInductionMachineControl
 
 # %%
 @dataclass
-class SaturatedInductionMachinePars(BaseInductionMachinePars):
+class SaturatedInductionMachinePars(
+    BaseInductionMachinePars, BaseInductionMachineControlPars
+):
     """
     Parameters of an induction machine with a general magnetic model.
 
     The magnetic model is specified as a current map (stator and rotor currents as
     functions of the stator and rotor flux linkages), which can include the saturation
     of the main flux and of the leakage flux as well as their mutual effects. The
-    machine model uses the current map. The class also provides the hybrid map (the
-    stator flux linkage and the rotor current as functions of the stator current and the
-    rotor flux linkage), which it solves from the current map iteratively at each
-    evaluation.
+    machine model uses the current map. The control systems use the hybrid map (see
+    `BaseInductionMachineControlPars`), which the class solves from the current map
+    iteratively at each evaluation. A class of its own that implements the hybrid map
+    directly is faster.
 
     Parameters
     ----------
@@ -1118,3 +1119,42 @@ class SpatialSaturatedInductionMachinePars(BaseInductionMachinePars):
     ) -> tuple[complex | np.ndarray, complex | np.ndarray, float | np.ndarray]:
         """Magnetic map."""
         return self.magnetic_map_fcn(psi_s_dq, psi_r_dq, exp_j_theta_m)
+
+
+# %%
+def inv_gamma_pars(
+    par: BaseInductionMachineControlPars,
+    cage: CageImpedance,
+    psi_r: complex,
+    lin: HybridMapLinearization,
+) -> InductionMachineInvGammaPars:
+    """
+    Inverse-Γ model parameters at an operating point, as used by the control systems.
+
+    A lossless magnetic model without spatial harmonics and without a preferred
+    direction of rotation can be written in the form::
+
+        psi_s = L_sgm*i_s + k*psi_r
+        i_r = psi_r/L_r - k*i_s
+
+    where `L_sgm`, `k`, and `L_r` are real coefficients that depend on the operating
+    point. They are approximated by the partial derivatives of the hybrid map `lin`,
+    linearized at the operating point, in the direction perpendicular to the rotor flux
+    linkage `psi_r`. They are equal if the stator current is parallel to the rotor flux
+    linkage, e.g., at no load. The cage `cage` of the machine is approximated by its
+    low-frequency equivalent, i.e., the DC resistance in series with the DC inductance,
+    which is added to the rotor side. The model is then transformed to the inverse-Γ
+    form. The core losses are omitted, as in the control systems.
+
+    """
+    L_sgm, k, G = (perpendicular(M, psi_r) for M in (lin.L_t, lin.S, lin.G_r))
+    # DC inductance of the cage on the rotor side, which reduces the coupling by c
+    L_0 = float(cage.L[0]) if cage.L.size else 0.0
+    c = 1 / (1 + L_0 * G)
+    return InductionMachineInvGammaPars(
+        n_p=par.n_p,
+        R_s=par.R_s,
+        R_R=(c * k) ** 2 * float(cage.R[0]),
+        L_sgm=L_sgm + c * L_0 * k**2,
+        L_M=c * k**2 / G,
+    )

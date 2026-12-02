@@ -13,7 +13,9 @@ import numpy as np
 from scipy.integrate import trapezoid
 
 from motulator.drive import model
+from motulator.drive.control import im as im_control
 from motulator.drive.utils import BaseValues, NominalValues
+from motulator.drive.utils._parameters import inv_gamma_pars
 
 
 def ipmsm_par(G_c: float = 0.0) -> model.SynchronousMachinePars:
@@ -66,6 +68,13 @@ def im_mutual_par() -> model.SaturatedInductionMachinePars:
         R_r=0.0433 * BASE.Z,
         current_map_fcn=mutual_saturation_map,
     )
+
+
+def op_par(
+    par: im_control.BaseInductionMachineControlPars, i_s: complex, psi_r: complex
+) -> im_control.InductionMachineInvGammaPars:
+    """Inverse-Γ parameters of the control systems at an operating point."""
+    return inv_gamma_pars(par, par.cage, psi_r, par.linearize_hybrid_map(i_s, psi_r))
 
 
 def time_average(x: np.ndarray, t: np.ndarray, t_start: float) -> float:

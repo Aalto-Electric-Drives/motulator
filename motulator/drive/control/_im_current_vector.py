@@ -1,9 +1,10 @@
 """Current-vector control methods for induction machine drives."""
 
-from cmath import exp, phase
 from collections.abc import Callable
 from dataclasses import dataclass
 from math import pi, sqrt
+
+from scipy.optimize import root
 
 from motulator.common.control import ComplexPIController, DiscreteComplexController
 from motulator.common.control._base import TimeSeries
@@ -18,7 +19,27 @@ from motulator.drive.control._im_observers import (
 from motulator.drive.utils._parameters import (
     BaseInductionMachineControlPars,
     InductionMachineInvGammaPars,
+    inv_gamma_pars,
 )
+
+
+# %%
+def _no_load_current(par: BaseInductionMachineControlPars, psi_s: float) -> float:
+    """Stator current (A) at no load at the stator flux magnitude `psi_s` (Vs)."""
+
+    # At no load, the rotor current is zero, and the stator current, the stator flux,
+    # and the rotor flux are parallel
+    def error(x: list[float]) -> list[float]:
+        psi_s_x, i_r = par.hybrid_map(complex(x[0]), complex(x[1]))
+        return [psi_s_x.real - psi_s, i_r.real]
+
+    # Initial values from the hybrid map linearized at zero flux
+    _, _, L_t, S, G_r = par.linearize_hybrid_map(0j, 0j)
+    i_s = psi_s / (L_t[0, 0] + S[0, 0] ** 2 / G_r[0, 0])
+    sol = root(error, [i_s, S[0, 0] * i_s / G_r[0, 0]], options={"xtol": 1e-12})
+    if not (abs(sol.fun[0]) <= 1e-6 * psi_s and abs(sol.fun[1]) <= 1e-6 * sol.x[0]):
+        raise ValueError(f"No-load current not solved at {psi_s} Vs: {sol.message}")
+    return float(sol.x[0])
 
 
 # %%
@@ -26,17 +47,17 @@ class CurrentReferenceGenerator:
     """
     Current reference generator.
 
-    In the base-speed region, the current reference in rotor-flux coordinates is::
+    The current reference is formed in the coordinates of the rotor flux linkage
+    ``psi_R = psi_s - L_sgm*i_s`` of the inverse-Γ model at the operating point and
+    returned in the coordinates of the feedback signals. In these rotor flux
+    coordinates, the torque is ``1.5*n_p*abs(psi_R)*i_s.imag``, also with magnetic
+    saturation. In the base-speed region, the current reference in them is::
 
         i_s_ref = i_sd_nom + 1j*tau_M_ref/(1.5*n_p*abs(psi_R))
 
-    where `psi_R` is the estimated rotor flux. The nominal flux-producing current
-    component is computed from the nominal stator flux in the no-load condition::
-
-        i_sd_nom = psi_s_nom/(L_M + L_sgm)
-
-    If the saturation is modeled, the inductances are evaluated at `psi_s_nom`. In the
-    field-weakening operation, the flux-producing current component is::
+    where the nominal flux-producing current component `i_sd_nom` is the stator current
+    at no load at the nominal stator flux, solved from the hybrid map of the machine. In
+    the field-weakening operation, the flux-producing current component is::
 
         i_s_ref.real = (k_fw/s)*(u_s_max - abs(u_s_ref))
 
@@ -61,7 +82,7 @@ class CurrentReferenceGenerator:
         Voltage utilization factor.
     k_fw : float | None
         Field-weakening gain (1/H). If None, ``2*R_R/(w_s_nom*L_sgm**2)`` is used, with
-        the parameters at the operating point.
+        the inverse-Γ model parameters at the operating point.
 
     References
     ----------
@@ -84,17 +105,19 @@ class CurrentReferenceGenerator:
         self.w_s_nom = w_s_nom
         self.k_u = k_u
         self.k_fw = k_fw
-        # Magnetizing current at the nominal flux, taking the saturation into account
-        par_nom = par.inv_gamma_pars(psi_s_nom)
-        self.i_sd_nom = psi_s_nom / (par_nom.L_M + par_nom.L_sgm)
+        self.i_sd_nom = _no_load_current(par, psi_s_nom)
         if i_s_max < self.i_sd_nom:
             raise ValueError(
                 "i_s_max is less than the magnetizing current at psi_s_nom"
             )
         self.i_sd_ref = self.i_sd_nom  # Integral state
+        self._k_fw = 0.0  # Field-weakening gain at the operating point
 
     def compute_output(
-        self, tau_M_ref: float, psi_R: float, op_par: InductionMachineInvGammaPars
+        self,
+        tau_M_ref: float,
+        fbk: ObserverOutputs,
+        op_par: InductionMachineInvGammaPars,
     ) -> tuple[complex, float]:
         """
         Compute the stator current reference.
@@ -103,17 +126,25 @@ class CurrentReferenceGenerator:
         ----------
         tau_M_ref : float
             Torque reference (Nm).
-        psi_R : float
-            Estimated rotor flux magnitude (Vs).
+        fbk : ObserverOutputs
+            Feedback signals.
         op_par : InductionMachineInvGammaPars
             Inverse-Γ model parameters at the operating point.
 
         Returns
         -------
         tuple[complex, float]
-            Stator current reference (A) and limited torque reference (Nm).
+            Stator current reference (A) in the coordinates of the feedback signals and
+            limited torque reference (Nm).
 
         """
+        # Rotor flux of the inverse-Γ model and its direction
+        psi_R_vec = fbk.psi_s - op_par.L_sgm * fbk.i_s
+        psi_R = abs(psi_R_vec)
+        e_R = psi_R_vec / psi_R if psi_R > 0 else 1.0
+        k_fw = 2 * op_par.R_R / (self.w_s_nom * op_par.L_sgm**2)
+        self._k_fw = k_fw if self.k_fw is None else self.k_fw
+
         # q-axis current reference, limited by the maximum current (priority given to
         # the d component) and by the breakdown torque
         i_sq_ref = tau_M_ref / (1.5 * op_par.n_p * psi_R) if psi_R > 0 else 0
@@ -125,20 +156,14 @@ class CurrentReferenceGenerator:
             0.0,
         )
         i_sq_ref = clip(i_sq_ref, -i_sq_max, i_sq_max)
-        i_s_ref = self.i_sd_ref + 1j * i_sq_ref
+        i_s_ref = e_R * (self.i_sd_ref + 1j * i_sq_ref)
 
         # Limited torque (for the speed controller)
         tau_M_ref = 1.5 * op_par.n_p * psi_R * i_sq_ref
 
         return i_s_ref, tau_M_ref
 
-    def update(
-        self,
-        T_s: float,
-        u_s_ref: complex,
-        u_dc: float,
-        op_par: InductionMachineInvGammaPars,
-    ) -> None:
+    def update(self, T_s: float, u_s_ref: complex, u_dc: float) -> None:
         """
         Field-weakening based on the unlimited reference voltage.
 
@@ -150,15 +175,10 @@ class CurrentReferenceGenerator:
             Unlimited stator voltage reference (V).
         u_dc : float
             DC-bus voltage (V).
-        op_par : InductionMachineInvGammaPars
-            Inverse-Γ model parameters at the operating point.
 
         """
-        k_fw = self.k_fw
-        if k_fw is None:
-            k_fw = 2 * op_par.R_R / (self.w_s_nom * op_par.L_sgm**2)
         u_s_max = self.k_u * u_dc / sqrt(3)
-        self.i_sd_ref += T_s * k_fw * (u_s_max - abs(u_s_ref))
+        self.i_sd_ref += T_s * self._k_fw * (u_s_max - abs(u_s_ref))
         self.i_sd_ref = clip(self.i_sd_ref, -self.i_s_max, self.i_sd_nom)
 
 
@@ -183,12 +203,12 @@ class CurrentVectorControllerCfg:
         Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
         otherwise 2*pi*400. If `J` is given, the default is halved, which keeps the
         speed estimation gain approximately the same.
-    k_o : Callable[[float, InductionMachineInvGammaPars], complex] | None, optional
+    k_o : Callable[[float, float], complex] | None, optional
         Observer gain as a function of the electrical rotor angular speed and the
-        inverse-Γ model parameters at the operating point. If None, defaults to
-        ``lambda w_m, par: (0.5*par.alpha + 0.2*abs(w_m))/(par.alpha - 1j*w_m)`` if
-        `sensorless` is True, otherwise ``lambda w_m, par: 1 + 0.2*abs(w_m)/(par.alpha
-        - 1j*w_m)``.
+        inverse rotor time constant at the operating point. If None, defaults to
+        ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
+        `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
+        1j*w_m)``.
     w_s_nom : float, optional
         Nominal stator angular frequency (rad/s), defaults to 2*pi*50.
     k_u : float, optional
@@ -213,7 +233,7 @@ class CurrentVectorControllerCfg:
     alpha_c: float = 2 * pi * 200
     alpha_i: float | None = None
     alpha_o: float | None = None
-    k_o: Callable[[float, InductionMachineInvGammaPars], complex] | None = None
+    k_o: Callable[[float, float], complex] | None = None
     w_s_nom: float = 2 * pi * 50
     k_u: float = 0.95
     k_fw: float | None = None
@@ -227,11 +247,13 @@ class CurrentVectorController:
     """
     Current-vector controller for induction machine drives.
 
-    The currents are mapped to the leakage flux linkages ``L_sgm*i_s``, where `L_sgm` is
-    evaluated at the operating point, and the flux linkages are controlled by the 2DOF
-    PI controller or, if `discrete` is True, by the direct discrete-time controller. The
-    magnetic saturation is thus taken into account as in the flux-linkage-based current
-    control of synchronous machines [#Awa2019a]_.
+    The reference and measured currents are mapped by the hybrid map of the machine to
+    the stator flux linkages at the rotor flux estimate, relative to the stator flux
+    linkage at zero current, i.e., to the leakage flux linkages ``L_sgm*i_s`` of the
+    inverse-Γ model. These flux linkages are controlled by the 2DOF PI controller or, if
+    `discrete` is True, by the direct discrete-time controller. The magnetic saturation
+    is thus taken into account as in the flux-linkage-based current control of
+    synchronous machines [#Awa2019a]_.
 
     Parameters
     ----------
@@ -254,6 +276,7 @@ class CurrentVectorController:
         self.par = par
         self.cfg = cfg
         self.sensorless = cfg.sensorless
+        self._cage = par.cage  # Read once, since the property builds the impedance
         self.reference_gen = CurrentReferenceGenerator(
             par, cfg.psi_s_nom, cfg.i_s_max, cfg.w_s_nom, cfg.k_u, cfg.k_fw
         )
@@ -287,22 +310,22 @@ class CurrentVectorController:
 
     def compute_output(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
         """Compute references."""
-        op_par = self.observer.op_par
         ref = References(T_s=self.T_s, tau_M=tau_M_ref)
-        ref.i_s, ref.tau_M = self.reference_gen.compute_output(
-            ref.tau_M, abs(fbk.psi_R), op_par
+        # Machine model at the operating point of the estimates
+        lin = self.par.linearize_hybrid_map(fbk.i_s, fbk.psi_r)
+        op_par = inv_gamma_pars(self.par, self._cage, fbk.psi_r, lin)
+        ref.i_s, ref.tau_M = self.reference_gen.compute_output(ref.tau_M, fbk, op_par)
+        # Map the currents to the stator flux linkages relative to zero current
+        psi_ref, psi_0 = (
+            self.par.hybrid_map(i_s, fbk.psi_r)[0] for i_s in (ref.i_s, 0j)
         )
-        # Transform the reference to the same coordinates as the feedback
-        ref.i_s = exp(1j * phase(fbk.psi_R)) * ref.i_s
-        # Map the currents to the leakage flux linkages at the operating point
-        L_sgm = op_par.L_sgm
-        ref.u_s = self.current_ctrl.compute_output(L_sgm * ref.i_s, L_sgm * fbk.i_s)
+        ref.u_s = self.current_ctrl.compute_output(psi_ref - psi_0, lin.psi_s - psi_0)
         return ref
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:
         """Update states."""
         self.observer.update(ref.T_s, fbk)
-        self.reference_gen.update(ref.T_s, ref.u_s, fbk.u_dc, self.observer.op_par)
+        self.reference_gen.update(ref.T_s, ref.u_s, fbk.u_dc)
         # The discrete-time controller takes its limited output, except with blocked
         # gates, when the open-circuit voltage of the observer is the realized one
         u_s = ref.u_s_lim if self.cfg.discrete and ref.enabled else fbk.u_s

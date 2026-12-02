@@ -42,6 +42,7 @@ from motulator.drive.utils._parameters import (
     HybridMapLinearization,
     InductionMachineInvGammaPars,
     InductionMachinePars,
+    SaturatedInductionMachinePars,
 )
 
 __all__ = [
@@ -61,6 +62,7 @@ __all__ = [
     "HybridMapLinearization",
     "InductionMachineInvGammaPars",
     "InductionMachinePars",
+    "SaturatedInductionMachinePars",
     "ObserverBasedVHzController",
     "ObserverBasedVHzControllerCfg",
     "ObserverOutputs",

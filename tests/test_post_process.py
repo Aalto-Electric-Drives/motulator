@@ -76,7 +76,7 @@ CASES: dict[str, tuple[Any, Any, str, Callable[[TimeSeries], None]]] = {
     "im_rotor_flux": (
         InductionMachineObserverOutputs(),
         DriveReferences(),
-        "psi_R",
+        "psi_r",
         to_rotor_flux_coordinates,
     ),
     "gfm_v_c": (

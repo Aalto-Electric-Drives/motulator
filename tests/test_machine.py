@@ -22,7 +22,7 @@ from typing import Any
 
 import numpy as np
 import pytest
-from helpers import im_mutual_par, im_par, im_sat_par, mutual_saturation_map
+from helpers import im_mutual_par, im_par, im_sat_par, mutual_saturation_map, op_par
 
 import motulator.drive.control.im as im_control
 from motulator.drive import model
@@ -198,6 +198,41 @@ def test_im_hybrid_map_at_rounding_error() -> None:
         assert complex(current_map(psi_s, psi_r)[0]) == pytest.approx(i_s, abs=1e-14)
 
 
+def test_im_inv_gamma_pars() -> None:
+    """At no load, the inverse-Γ parameters of the saturated Γ model are its chord
+    parameters at the stator flux. The parameters do not depend on the scaling of the
+    rotor quantities, also with mutual saturation under load."""
+    par = im_sat_par()
+    L_ell, R_r, L_s = par.L_ell, par.R_r, par.L_s
+    assert callable(L_s) and not isinstance(R_r, model.CageImpedance)
+    for psi in (0.3, 1.0, 1.3):
+        # At no load, the rotor current is zero, and the rotor flux equals the stator
+        # flux in the Γ model
+        inv = op_par(par, psi / L_s(psi) + 0j, psi + 0j)
+        gamma = L_s(psi) / (L_s(psi) + L_ell)
+        assert inv.L_sgm == pytest.approx(gamma * L_ell, rel=1e-12)
+        assert inv.L_M == pytest.approx(gamma * L_s(psi), rel=1e-12)
+        assert inv.R_R == pytest.approx(gamma**2 * R_r, rel=1e-12)
+
+    k = 40.0  # Rotor scaling, e.g., by a turns ratio
+
+    def scaled_map(psi_s: Any, psi_r: Any) -> tuple[Any, Any]:
+        i_s, i_r = mutual_saturation_map(psi_s, psi_r / k)
+        return i_s, i_r / k
+
+    pars = [
+        model.SaturatedInductionMachinePars(
+            n_p=2, R_s=3.7, R_r=k_r**2 * R_r, current_map_fcn=map_
+        )
+        for k_r, map_ in [(1, mutual_saturation_map), (k, scaled_map)]
+    ]
+    i_s, psi_r = 4 + 5j, 0.8 - 0.3j
+    ref, scaled = (
+        op_par(p, i_s, k_r * psi_r) for p, k_r in zip(pars, [1, k], strict=True)
+    )
+    assert astuple(scaled) == pytest.approx(astuple(ref), rel=1e-6)
+
+
 def test_im_cage_impedance() -> None:
     """The ladder of rectangular bars equals the second-order impedance (8) of [Mol2020]
     and approaches the bar impedance (6) as its order increases. The parameters are
@@ -278,9 +313,8 @@ def test_im_deep_bars() -> None:
     par_dc = model.InductionMachinePars(
         n_p=2, R_s=R_s, R_r=0.16, L_ell=L_ell + 6e-3, L_s=L_s
     )
-    inv_gamma, inv_dc = par_gamma.inv_gamma_pars(0.0), par_dc.inv_gamma_pars(0.0)
-    for attr in ("R_R", "L_sgm", "L_M", "alpha", "w_rb"):
-        assert getattr(inv_gamma, attr) == pytest.approx(getattr(inv_dc, attr))
+    inv_gamma, inv_dc = (op_par(p, 3 - 2j, 0.6 + 0.7j) for p in (par_gamma, par_dc))
+    assert astuple(inv_gamma) == pytest.approx(astuple(inv_dc))
     machine_gamma = model.InductionMachine(par_gamma)
     state = [0.9 + 0.5j, 0.6 + 0.7j, 0.4, 1e-3 - 2e-3j, 3e-3 + 1e-3j]
     for m in (machine, machine_gamma):
