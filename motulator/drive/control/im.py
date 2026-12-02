@@ -39,6 +39,7 @@ from motulator.drive.control._im_open_loop_vhz import (
 )
 from motulator.drive.utils._parameters import (
     BaseInductionMachineControlPars,
+    HybridMapLinearization,
     InductionMachineInvGammaPars,
     InductionMachinePars,
 )
@@ -57,6 +58,7 @@ __all__ = [
     "SpeedFluxObserver",
     "FluxVectorController",
     "FluxVectorControllerCfg",
+    "HybridMapLinearization",
     "InductionMachineInvGammaPars",
     "InductionMachinePars",
     "ObserverBasedVHzController",
