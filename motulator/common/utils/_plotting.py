@@ -3,7 +3,6 @@
 from collections.abc import Sequence
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 from cycler import cycler
 from numpy.typing import ArrayLike
 
@@ -23,6 +22,8 @@ def set_style(latex: bool = False) -> None:
         defaults to False.
 
     """
+    import matplotlib.pyplot as plt
+
     plt.style.use("default")
     plt.rcParams.update(
         {
@@ -58,6 +59,8 @@ def set_style(latex: bool = False) -> None:
 
 def setup_time_series_plot(latex: bool) -> tuple[float, float]:
     """Set the style and return the figure size (width, height) for time series."""
+    import matplotlib.pyplot as plt
+
     set_style(latex)
     width, height = plt.rcParams["figure.figsize"]
     return width, height * (2.2 if latex else 1.8)
@@ -65,6 +68,8 @@ def setup_time_series_plot(latex: bool) -> tuple[float, float]:
 
 def setup_map_plot(latex: bool) -> tuple[float, float]:
     """Set the style and return the figure size (width, height) for 3D map plots."""
+    import matplotlib.pyplot as plt
+
     set_style(latex)
     width, height = plt.rcParams["figure.figsize"]
     if latex:
@@ -133,6 +138,8 @@ def save_and_show(save_path: str | Path | None = None, **savefig_kwargs) -> None
         Additional keyword arguments for `plt.savefig`.
 
     """
+    import matplotlib.pyplot as plt
+
     if save_path is not None:
         save_path = Path(save_path)
         save_path.parent.mkdir(parents=True, exist_ok=True)

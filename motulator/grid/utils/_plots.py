@@ -3,7 +3,6 @@
 from collections.abc import Sequence
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 from numpy.typing import ArrayLike
 
@@ -164,6 +163,8 @@ def plot_control_signals(
         Additional keyword arguments passed to plt.savefig().
 
     """
+    import matplotlib.pyplot as plt
+
     width, height = setup_time_series_plot(latex)
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
@@ -278,6 +279,8 @@ def plot_grid_waveforms(
         Additional keyword arguments passed to plt.savefig().
 
     """
+    import matplotlib.pyplot as plt
+
     width, height = setup_time_series_plot(latex)
     pu = base is not None
     base = base if base is not None else BaseValues.unity()

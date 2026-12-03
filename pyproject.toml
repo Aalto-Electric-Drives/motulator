@@ -73,6 +73,10 @@ ignore = ["PLR2004"]  # Ignore magic value warnings
 pylint = {max-args = 14}
 flake8-bugbear = {extend-immutable-calls = ["math.sqrt"]}
 
+[tool.ruff.lint.per-file-ignores]
+# The plotting modules import matplotlib.pyplot when plotting, since its import is slow
+"motulator/**/_*plot*.py" = ["PLC0415"]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
