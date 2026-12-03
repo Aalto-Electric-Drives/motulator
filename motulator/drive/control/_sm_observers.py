@@ -106,6 +106,22 @@ class FluxObserver:
         """Flux map of the model, shifted by the PM-flux estimate."""
         return complex(self.par.psi_s_dq(i_s)) + (self.psi_f - self.par.psi_f)
 
+    def initialize(self, theta_m: float, i_s_ab: complex) -> None:
+        """
+        Initialize the rotor angle estimate and the flux estimate.
+
+        Parameters
+        ----------
+        theta_m : float
+            Electrical rotor angle (rad).
+        i_s_ab : complex
+            Stator current (A) in stator coordinates, which gives the flux estimate
+            through the flux map.
+
+        """
+        self.theta_m = theta_m
+        self.psi_s = self.psi_s_dq(exp(-1j * theta_m) * i_s_ab)
+
     def compute_output(
         self,
         u_s_ab: complex | None,
@@ -267,6 +283,7 @@ class SpeedFluxObserver:
         self.flux_observer = FluxObserver(par, k_theta, k_o, k_f)
         # Current at the start of the latest sampling period with an unknown voltage
         self._i_s_ab: complex | None = None
+        self._T_s: float = 0.0  # Length of the previous sampling period
 
     @property
     def w_M(self) -> float:
@@ -313,7 +330,7 @@ class SpeedFluxObserver:
         elif self._i_s_ab is not None:
             if h < 1:
                 delta_i_s_ab = i_s_ab - self._i_s_ab
-                caught = self.catch(delta_i_s_ab, i_s_ab, self.flux_observer._T_s)
+                caught = self.catch(delta_i_s_ab, i_s_ab, self._T_s)
             self._i_s_ab = None
         w_M, tau_L = self.speed_observer.compute_output()
         out = self.flux_observer.compute_output(u_s_ab, i_s_ab, w_M, eps_ext, h)
@@ -324,6 +341,7 @@ class SpeedFluxObserver:
         """Update the state estimates."""
         self.speed_observer.update(T_s, out.eps, out.tau_M)
         self.flux_observer.update(T_s, out)
+        self._T_s = T_s
 
     def catch(self, delta_i_s_ab: complex, i_s_ab: complex, T_s: float) -> bool:
         """
@@ -378,8 +396,7 @@ class SpeedFluxObserver:
         # rotates during the period
         theta_m = wrap(phase(e_s_ab) - sign * pi / 2 + w_m * T_s * L_q / (2 * L_d))
         self.w_M = w_m / par.n_p
-        fo.theta_m = theta_m
-        fo.psi_s = fo.psi_s_dq(exp(-1j * theta_m) * i_s_ab)
+        fo.initialize(theta_m, i_s_ab)
         return True
 
 
