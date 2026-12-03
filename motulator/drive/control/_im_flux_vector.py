@@ -4,8 +4,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from math import inf, pi, sqrt
 
-import numpy as np
-
 from motulator.common.control._base import TimeSeries
 from motulator.common.utils._utils import sign
 from motulator.drive.control._common import FluxTorqueControllerBase, References
@@ -19,9 +17,11 @@ from motulator.drive.control._im_observers import (
 )
 from motulator.drive.utils._parameters import (
     BaseInductionMachineControlPars,
+    HybridMapLinearization,
     InductionMachineInvGammaPars,
-    aux_current,
     inv_gamma_pars,
+    mat_solve,
+    mat_vec,
 )
 
 
@@ -31,7 +31,7 @@ class FluxTorqueController(FluxTorqueControllerBase):
     Flux and torque controller for induction machines.
 
     The control directions are given by the auxiliary current, which is computed from
-    the incremental transient inductance matrix at the operating point.
+    the partial derivatives of the hybrid map at the operating point.
 
     Parameters
     ----------
@@ -57,7 +57,11 @@ class FluxTorqueController(FluxTorqueControllerBase):
         self.par = par
 
     def compute_output(
-        self, psi_s_ref: float, tau_M_ref: float, fbk: ObserverOutputs, L_t: np.ndarray
+        self,
+        psi_s_ref: float,
+        tau_M_ref: float,
+        fbk: ObserverOutputs,
+        lin: HybridMapLinearization,
     ) -> complex:
         """
         Calculate the voltage reference.
@@ -70,9 +74,8 @@ class FluxTorqueController(FluxTorqueControllerBase):
             Torque reference (Nm).
         fbk : ObserverOutputs
             Feedback signals.
-        L_t : ndarray, shape (2, 2)
-            Incremental transient inductance matrix (H) at the operating point, see
-            `HybridMapLinearization`.
+        lin : HybridMapLinearization
+            Hybrid map and its partial derivatives at the operating point.
 
         Returns
         -------
@@ -80,7 +83,9 @@ class FluxTorqueController(FluxTorqueControllerBase):
             Voltage reference (V).
 
         """
-        i_a = aux_current(fbk.psi_s, fbk.i_s, L_t)
+        # Rotational symmetry gives 1j*psi_s = L_t @ (1j*i_s) + S @ (1j*psi_r).
+        # This form avoids cancellation near zero rotor flux.
+        i_a = -1j * mat_solve(lin.L_t, mat_vec(lin.S, 1j * fbk.psi_r))
         return self._compute_voltage_ref(psi_s_ref, tau_M_ref, fbk, i_a, fbk.w_s)
 
 
@@ -297,9 +302,7 @@ class FluxVectorController:
         lin = self.par.linearize_hybrid_map(fbk.i_s, fbk.psi_r)
         op_par = inv_gamma_pars(self.par, self._cage, fbk.psi_r, lin)
         ref.psi_s, ref.tau_M = self.reference_gen.compute_output(ref.tau_M, fbk, op_par)
-        ref.u_s = self.flux_torque_ctrl.compute_output(
-            ref.psi_s, ref.tau_M, fbk, lin.L_t
-        )
+        ref.u_s = self.flux_torque_ctrl.compute_output(ref.psi_s, ref.tau_M, fbk, lin)
         return ref
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:
@@ -403,17 +406,15 @@ class ObserverBasedVHzController:
         ref.psi_s, ref.tau_M = self.reference_gen.compute_output(
             self.tau_M_lpf, fbk, op_par
         )
-        ref.u_s = self.flux_torque_ctrl.compute_output(
-            ref.psi_s, ref.tau_M, fbk, lin.L_t
-        )
+        ref.u_s = self.flux_torque_ctrl.compute_output(ref.psi_s, ref.tau_M, fbk, lin)
         return ref
 
     def compute_standby_output(self, fbk: ObserverOutputs) -> References:
         """Compute references while the gates are blocked."""
         # The flux and torque controller tracks the estimated flux and torque
         ref = References(T_s=self.T_s, tau_M=fbk.tau_M, psi_s=abs(fbk.psi_s))
-        L_t = self.par.linearize_hybrid_map(fbk.i_s, fbk.psi_r).L_t
-        ref.u_s = self.flux_torque_ctrl.compute_output(ref.psi_s, ref.tau_M, fbk, L_t)
+        lin = self.par.linearize_hybrid_map(fbk.i_s, fbk.psi_r)
+        ref.u_s = self.flux_torque_ctrl.compute_output(ref.psi_s, ref.tau_M, fbk, lin)
         return ref
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:

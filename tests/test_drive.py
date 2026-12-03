@@ -778,6 +778,37 @@ def test_im_flux_observer_current_model() -> None:
         assert psi_r[k + 1] == pytest.approx(cm)
 
 
+@pytest.mark.parametrize("magnetics", ["gamma", "inv_gamma", "saturated"])
+def test_im_fvc_at_zero_rotor_flux(magnetics: str) -> None:
+    """In sensorless operation at standstill, the rotor flux estimate is zero at the
+    first sample with a stator current, in both representations of the same machine and
+    with saturation. There, the slip angular frequency estimate is zero, and flux-vector
+    control controls the flux magnitude only, i.e., the voltage reference does not
+    depend on the torque reference."""
+    k = 0.245 / (0.245 + 0.023)  # Magnetic coupling factor of the Γ model
+    par = {
+        "gamma": model.InductionMachinePars(
+            n_p=2, R_s=3.7, R_r=2.5, L_ell=0.023, L_s=0.245
+        ),
+        "inv_gamma": model.InductionMachineInvGammaPars(
+            n_p=2, R_s=3.7, R_R=k**2 * 2.5, L_sgm=k * 0.023, L_M=k * 0.245
+        ),
+        "saturated": im_sat_par(),
+    }[magnetics]
+    cfg = im_control.FluxVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
+    vector_ctrl = im_control.FluxVectorController(par, cfg)
+    observer = vector_ctrl.observer.flux_observer
+    for u_s, i_s in [(0j, 0j), (100 + 300j, 0j), (100 + 300j, 3j)]:
+        fbk = observer.compute_output(u_s, i_s, 0)
+        observer.update(125e-6, fbk)
+    fbk.u_dc = 540
+    u_s_ref = [vector_ctrl.compute_output(tau, fbk).u_s for tau in (0.0, 14.6)]
+
+    assert fbk.psi_r == 0
+    assert fbk.w_r == 0
+    assert u_s_ref[0] == u_s_ref[1]
+
+
 def test_im_flux_observer_after_unknown_voltage() -> None:
     """The flux estimate follows the current model while the voltage is unknown and at
     the first sampling instant after that, so the estimation error is zero also in a
