@@ -14,6 +14,7 @@ import pytest
 
 from motulator.common.model import SimulationResults
 from motulator.grid import control, model
+from motulator.grid.control._common import PowerReferenceLimiter
 from motulator.grid.control._gfm_observer import Observer
 from motulator.grid.control._gfm_sequence_observer import SequenceObserver
 
@@ -269,6 +270,16 @@ def test_power_references_follow_current_limit() -> None:
     s_g = 1.5 * fbk.u_g * ref.i_c.conjugate()
     assert (ref.p_g, ref.q_g) == pytest.approx((s_g.real, s_g.imag))
     assert abs(ref.p_g + 1j * ref.q_g) == pytest.approx(1.5 * 300 * 10)
+
+
+def test_power_reference_limiter() -> None:
+    """The reactive current is prioritized in the maximum active power, which is zero
+    at zero voltage."""
+    limiter = PowerReferenceLimiter(i_d_max=10, alpha_l=1e3, u_nom=300)
+    limiter.update(1e-3, 300 + 0j, 6j)
+    assert limiter.p_max == pytest.approx(1.5 * 300 * 8)
+    limiter.update(1e-3, 0j, 0j)
+    assert limiter.p_max == 0
 
 
 @pytest.mark.parametrize(

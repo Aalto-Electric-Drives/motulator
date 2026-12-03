@@ -147,8 +147,9 @@ class PowerReferenceLimiter:
             Negative-sequence converter current (A), defaults to 0.
 
         """
-        abs_u_c = max(abs(u_c), 1e-6)
-        i_q = (u_c * i_c.conjugate()).imag / abs_u_c
-        i_d_lim_sqr = max(max(self.i_d_max - abs(i_cn), 0.0) ** 2 - i_q**2, 0.0)
-        p_max = 1.5 * abs_u_c * sqrt(i_d_lim_sqr)
+        # Of the current left by the negative sequence, the reactive current q/abs(u_c)
+        # is prioritized, and the rest gives the active-power limit
+        i_max = max(self.i_d_max - abs(i_cn), 0.0)
+        q = (u_c * i_c.conjugate()).imag
+        p_max = 1.5 * sqrt(max((abs(u_c) * i_max) ** 2 - q**2, 0.0))
         self.p_max += T_s * self.alpha_l * (p_max - self.p_max)

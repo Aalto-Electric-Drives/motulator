@@ -576,6 +576,20 @@ def test_pm_flux_without_solution(psi_max: float) -> None:
         model.SaturatedSynchronousMachinePars(n_p=2, R_s=0.5, i_s_dq_fcn=i_s_dq_fcn)
 
 
+def test_flux_map_inversion_outside_domain() -> None:
+    """An error is raised if the current solved from the flux map is outside the
+    domain of the map."""
+
+    def psi_s_dq_fcn(i_s_dq: complex | np.ndarray) -> complex | np.ndarray:
+        return np.where(abs(i_s_dq) <= 1, 0.1 * i_s_dq, np.nan)
+
+    par = model.SaturatedSynchronousMachinePars(
+        n_p=2, R_s=0.5, psi_s_dq_fcn=psi_s_dq_fcn
+    )
+    with pytest.raises(ValueError, match="not invertible"):
+        par.iterate_i_s_dq(0.2 + 0j)
+
+
 @pytest.mark.parametrize(
     "d_range",
     [
