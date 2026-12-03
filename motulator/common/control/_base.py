@@ -153,7 +153,6 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
 
     def run_control_loop(self, mdl: Mdl) -> tuple[float, Any]:
         """Run the default control loop, can be overridden."""
-        self.enabled = self.get_enable()
         meas = self.get_measurement(mdl)
         fbk = self.get_feedback(meas)
         if self.enabled:
@@ -175,8 +174,15 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
         """
         raise NotImplementedError
 
-    def __call__(self, mdl: Mdl) -> tuple[float, Any]:
-        """Make the control system callable."""
+    def __call__(self, mdl: Mdl, enabled: bool | None = None) -> tuple[float, Any]:
+        """
+        Run the control loop.
+
+        The simulation passes the gate enable `enabled` that it has applied to the
+        converter. Otherwise, the enable is evaluated with `get_enable`.
+
+        """
+        self.enabled = self.get_enable() if enabled is None else enabled
         return self.run_control_loop(mdl)
 
     def post_process(self) -> TimeSeries:

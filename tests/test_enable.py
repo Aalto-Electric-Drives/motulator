@@ -83,6 +83,40 @@ def test_open_circuit(pwm: bool, discrete: bool) -> None:
     assert res.ctrl.ref.u_s[-1] == pytest.approx(res.ctrl.fbk.u_s[-1], abs=1)
 
 
+def test_enable_sampled_once() -> None:
+    """The gate enable is evaluated once per sampling instant, so that the converter and
+    the control system use the same value, also for an enable with a state."""
+    calls: list[float] = []
+
+    def enable(t: float) -> bool:
+        calls.append(t)
+        return len(calls) % 2 == 0  # Alternates at every evaluation
+
+    mdl = spinning_pmsm(w_M=0, u_dc=540)
+    ctrl = pmsm_cvc(sensorless=False)
+    ctrl.set_speed_ref(0)
+    ctrl.set_enable(enable)
+    res = Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=1e-3)
+    assert calls == list(res.ctrl.t)
+    # Gate enable of the converter within each sampling period
+    k = np.searchsorted(res.ctrl.t, res.mdl.t, side="right") - 1
+    within = ~np.isin(res.mdl.t, res.ctrl.t)
+    np.testing.assert_array_equal(
+        res.mdl.converter.enabled[within], res.ctrl.ref.enabled[k[within]]
+    )
+
+
+def test_enable_direct_call() -> None:
+    """A direct call of the control system evaluates the gate enable itself."""
+    mdl = spinning_pmsm(w_M=0, u_dc=540)
+    ctrl = pmsm_cvc(sensorless=False)
+    ctrl.set_speed_ref(0)
+    ctrl.set_enable(lambda t: t > 0)
+    ctrl(mdl)
+    ctrl(mdl)
+    np.testing.assert_array_equal(ctrl.post_process().ref.enabled, [False, True])
+
+
 # The long sampling period with a single evaluation point per period gives integration
 # intervals with several diode transitions and no solution points
 @pytest.mark.parametrize("N_eval, T_s", [(0, 125e-6), (1, 1e-3)])
