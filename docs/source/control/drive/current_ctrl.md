@@ -7,17 +7,7 @@ Synchronous-frame two-degrees-of-freedom (2DOF) proportional-integral (PI) curre
 ```{figure} ../figs/current_vector_ctrl.svg
 ---
 name: fig:current_vector_ctrl
-class: only-light
-width: 100%
-align: center
-alt: Current-vector control
----
-*Figure 1:* Current-vector control. The observer transforms the measured current $\iss$ into the controller coordinates and estimates their angle $\thetac$ and angular speed $\omegac$. For synchronous machines, estimated rotor coordinates are used, $\thetac = \hatthetam$, while for induction machines the coordinates rotate at the estimated stator angular frequency, $\omegac = \hatomegas$. For induction machines, the reference generation uses the rotor flux magnitude estimate $\hatabspsiR$ and the unlimited voltage reference $\usref$ instead of $\hatomegam$. The PWM realizes the limited voltage reference $\ussreflim$ in stationary coordinates, which the observer gets with the computational delay of one sampling period.
-```
-
-```{figure} ../figs/current_vector_ctrl.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Current-vector control

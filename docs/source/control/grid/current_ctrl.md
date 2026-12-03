@@ -11,17 +11,7 @@ This controller design assumes an L filter, but it can also be applied with LCL 
 ```{figure} ../figs/gfl_ctrl.svg
 ---
 name: fig:gfl_ctrl
-class: only-light
-width: 100%
-align: center
-alt: Grid-following control
----
-*Figure 1:* Grid-following control. The PLL transforms the measured converter current $\ics$ into the estimated PCC voltage coordinates and estimates the angle $\thetac$ and the angular speed $\omegac$ of these coordinates. The PCC voltage estimate $\hatug$ is used to compute the current reference and as feedforward in the current controller.
-```
-
-```{figure} ../figs/gfl_ctrl.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Grid-following control

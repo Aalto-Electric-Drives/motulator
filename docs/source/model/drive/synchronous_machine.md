@@ -11,17 +11,7 @@ This document describes continuous-time synchronous machine models of the {mod}`
 ```{figure} ../figs/sm.svg
 ---
 name: fig:sm
-class: only-light
-width: 100%
-align: center
-alt: Equivalent circuit model of a synchronous machine
----
-*Figure 1:* Space-vector equivalent circuit model of a synchronous machine in rotor coordinates. The nonlinear stator inductance is defined by the current map $\is = \isfcn(\psis)$.
-```
-
-```{figure} ../figs/sm.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Equivalent circuit model of a synchronous machine
@@ -63,17 +53,7 @@ label: sm_torque
 ```{figure} ../figs/sm_block_rot.svg
 ---
 name: fig:sm_block_rot
-class: only-light
-width: 100%
-align: center
-alt: Synchronous machine model
----
-*Figure 2:* Block diagram of the synchronous machine model in rotor coordinates. The magnetic model includes {eq}`sm_current` and {eq}`sm_torque`, and it depends on the angle $\thetam$ only if spatial harmonics are modeled.
-```
-
-```{figure} ../figs/sm_block_rot.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Synchronous machine model
@@ -84,17 +64,7 @@ alt: Synchronous machine model
 ```{figure} ../figs/sm_block_stat.svg
 ---
 name: fig:sm_block_stat
-class: only-light
-width: 100%
-align: center
-alt: Synchronous machine model seen from stator coordinates
----
-*Figure 3:* Synchronous machine model seen from stator coordinates.
-```
-
-```{figure} ../figs/sm_block_stat.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Synchronous machine model seen from stator coordinates

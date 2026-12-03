@@ -7,17 +7,7 @@ Flux-vector control directly controls the stator flux magnitude and the electrom
 ```{figure} ../figs/flux_vector_ctrl.svg
 ---
 name: fig:flux_vector_ctrl
-class: only-light
-width: 100%
-align: center
-alt: Flux-vector control
----
-*Figure 1:* Flux-vector control. For induction machines, the reference generation uses the estimates $\hatomegas$ and $\hatabspsiR$ instead of $\hatomegam$. The flux and torque controller uses the stator flux linkage and torque estimates shown in the figure as well as other estimates from the observer, such as the stator current and the angular speed of the coordinate system. The PWM realizes the limited voltage reference $\ussreflim$ in stationary coordinates, which the observer gets with the computational delay of one sampling period.
-```
-
-```{figure} ../figs/flux_vector_ctrl.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Flux-vector control

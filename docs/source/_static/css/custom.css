@@ -1,6 +1,4 @@
-/* Only apply inversion in dark mode */
-@media (prefers-color-scheme: dark) {
-    .invert-colors-dark img {
-        filter: invert(1) hue-rotate(180deg) !important;
-    }
+/* Invert the colors of the figures in the dark theme */
+html[data-theme="dark"] .invert-colors-dark img {
+    filter: invert(1) hue-rotate(180deg) !important;
 }

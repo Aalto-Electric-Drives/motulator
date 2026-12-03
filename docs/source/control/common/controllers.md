@@ -21,17 +21,7 @@ where $r$ is the reference signal, $y$ is the measured (or estimated) feedback s
 ```{figure} ../figs/2dof_pi.svg
 ---
 name: fig:2dof_pi
-class: only-light
-width: 100%
-align: center
-alt: 2DOF PI controller
----
-*Figure 1:* 2DOF PI controller with an optional feedforward term. The operator $1/s$ refers to integration. A discrete-time variant of this controller with the integrator anti-windup is implemented in the {class}`motulator.common.control.PIController` class.
-```
-
-```{figure} ../figs/2dof_pi.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: 2DOF PI controller
@@ -106,17 +96,7 @@ where $\mathbf{u}$ is the output of the controller, $\mathbf{r}$ is the referenc
 ```{figure} ../figs/complex_vector_2dof_pi.svg
 ---
 name: fig:complex_vector_2dof_pi
-class: only-light
-width: 100%
-align: center
-alt: 2DOF complex-vector PI controller with feedforward
----
-*Figure 2:* 2DOF complex-vector PI controller with an optional feedforward term.
-```
-
-```{figure} ../figs/complex_vector_2dof_pi.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: 2DOF complex-vector PI controller with feedforward
