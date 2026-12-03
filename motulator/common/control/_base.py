@@ -152,7 +152,13 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
                 group.setdefault(key, []).append(value)
 
     def run_control_loop(self, mdl: Mdl) -> tuple[float, Any]:
-        """Run the default control loop, can be overridden."""
+        """
+        Run the default control loop, can be overridden.
+
+        An override uses the gate enable `enabled`, which the call of the control system
+        has set for the sampling instant, and does not evaluate `get_enable` again.
+
+        """
         meas = self.get_measurement(mdl)
         fbk = self.get_feedback(meas)
         if self.enabled:
