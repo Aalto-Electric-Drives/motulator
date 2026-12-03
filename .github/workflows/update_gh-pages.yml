@@ -40,7 +40,11 @@ jobs:
         git config --local user.email "action@github.com"
         git config --local user.name "GitHub Action"
         git add .
-        git commit -m "Update documentation" -a || true
+        if git diff --cached --quiet; then
+          echo "The documentation is unchanged"
+        else
+          git commit -m "Update documentation"
+        fi
 
     - name: Push changes
       uses: ad-m/github-push-action@v1.3.0
