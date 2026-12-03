@@ -3,10 +3,8 @@
 from pathlib import Path
 from typing import Literal
 
-import matplotlib.pyplot as plt
 import numpy as np
 from contourpy import contour_generator
-from matplotlib.ticker import MaxNLocator
 from numpy.typing import ArrayLike
 
 from motulator.common.utils._plotting import (
@@ -112,6 +110,8 @@ def _configure_3d_axes(
     ticks: dict[str, ArrayLike] | None,
 ) -> tuple[tuple[float, float], tuple[float, float]]:
     """Set the axis limits and ticks, the x and y limits from the data by default."""
+    from matplotlib.ticker import MaxNLocator
+
     lims, ticks = lims or {}, ticks or {}
     x_lims = lims.get("x")
     x_lims = (np.min(x), np.max(x)) if x_lims is None else x_lims
@@ -183,6 +183,8 @@ def plot_map(
         Additional keyword arguments passed to plt.savefig().
 
     """
+    import matplotlib.pyplot as plt
+
     size = setup_map_plot(latex)
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
@@ -268,6 +270,8 @@ def plot_flux_vs_current(
         Additional keyword arguments passed to plt.savefig().
 
     """
+    import matplotlib.pyplot as plt
+
     set_style(latex)
     pu = base is not None
     base = base if base is not None else BaseValues.unity()

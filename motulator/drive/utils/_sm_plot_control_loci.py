@@ -2,16 +2,18 @@
 
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import matplotlib.pyplot as plt
 import numpy as np
 from cycler import cycler
-from matplotlib.axes import Axes
 
 from motulator.common.utils._plotting import save_and_show, set_style
 from motulator.common.utils._utils import BaseValues
 from motulator.drive.utils._parameters import BaseSynchronousMachineControlPars
 from motulator.drive.utils._sm_control_loci import ControlLoci, Locus
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
 
 
 # %%
@@ -73,7 +75,7 @@ class MachineCharacteristics:
 
     def _plot_loci(
         self,
-        ax: Axes,
+        ax: "Axes",
         x: Callable[[Locus], np.ndarray],
         y: Callable[[Locus], np.ndarray],
     ) -> None:
@@ -114,6 +116,8 @@ class MachineCharacteristics:
             Additional keyword arguments passed to plt.savefig().
 
         """
+        import matplotlib.pyplot as plt
+
         set_style(latex)
         _, ax = plt.subplots()
         psi = self.base.psi
@@ -150,6 +154,8 @@ class MachineCharacteristics:
             Additional keyword arguments passed to plt.savefig().
 
         """
+        import matplotlib.pyplot as plt
+
         set_style(latex)
         _, ax = plt.subplots()
         i = self.base.i
@@ -183,6 +189,8 @@ class MachineCharacteristics:
             Additional keyword arguments passed to plt.savefig().
 
         """
+        import matplotlib.pyplot as plt
+
         set_style(latex)
         _, ax = plt.subplots()
         tau, psi = self.base.tau, self.base.psi
@@ -214,6 +222,8 @@ class MachineCharacteristics:
             Additional keyword arguments passed to plt.savefig().
 
         """
+        import matplotlib.pyplot as plt
+
         set_style(latex)
         width, height = plt.rcParams["figure.figsize"]
         figsize = (width, 1.6 * height) if latex else None

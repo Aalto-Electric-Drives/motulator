@@ -4,7 +4,6 @@ from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 from numpy.typing import ArrayLike
 
@@ -199,6 +198,8 @@ def plot(
         Additional keyword arguments passed to plt.savefig().
 
     """
+    import matplotlib.pyplot as plt
+
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
     M = r"\mathrm{m}" if pu else r"\mathrm{M}"  # Subscript of mechanical quantities
@@ -304,6 +305,8 @@ def plot_stator_waveforms(
         Additional keyword arguments passed to plt.savefig().
 
     """
+    import matplotlib.pyplot as plt
+
     set_style(latex)
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
