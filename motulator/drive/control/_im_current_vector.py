@@ -12,6 +12,7 @@ from motulator.common.utils._utils import clip
 from motulator.drive.control._common import References
 from motulator.drive.control._im_observers import (
     ObserverOutputs,
+    StatorResistanceAdaptation,
     compute_feedback,
     create_speed_flux_observer,
     to_rotor_flux_coordinates,
@@ -214,6 +215,9 @@ class CurrentVectorControllerCfg:
     J : float | None, optional
         Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
         used in speed estimation.
+    R_s_adaptation : StatorResistanceAdaptation | None, optional
+        Stator resistance adaptation in sensorless control. Defaults to None, i.e., the
+        stator resistance estimate is `par.R_s`.
     sensorless : bool, optional
         If True, sensorless control is used, defaults to True.
     T_s : float, optional
@@ -234,6 +238,7 @@ class CurrentVectorControllerCfg:
     k_u: float = 0.95
     k_fw: float | None = None
     J: float | None = None
+    R_s_adaptation: StatorResistanceAdaptation | None = None
     sensorless: bool = True
     T_s: float = 125e-6
     discrete: bool = False
@@ -286,7 +291,13 @@ class CurrentVectorController:
                 k_p=cfg.alpha_c + alpha_i, k_i=cfg.alpha_c * alpha_i, k_t=cfg.alpha_c
             )
         self.observer = create_speed_flux_observer(
-            par, cfg.alpha_o, cfg.T_s, cfg.k_o, cfg.sensorless, cfg.J
+            par,
+            cfg.alpha_o,
+            cfg.T_s,
+            cfg.k_o,
+            cfg.sensorless,
+            cfg.J,
+            cfg.R_s_adaptation,
         )
         # The discrete-time current controller compensates for the delays itself
         self.k_comp = 0.0 if cfg.discrete else 1.5

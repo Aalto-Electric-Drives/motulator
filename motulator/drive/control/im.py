@@ -32,6 +32,7 @@ from motulator.drive.control._im_observers import (
     FluxObserver,
     ObserverOutputs,
     SpeedFluxObserver,
+    StatorResistanceAdaptation,
 )
 from motulator.drive.control._im_open_loop_vhz import (
     OpenLoopVHzController,
@@ -73,6 +74,7 @@ __all__ = [
     "References",
     "SpeedController",
     "SpeedObserver",
+    "StatorResistanceAdaptation",
     "VectorControlSystem",
     "VectorController",
     "VHzControlSystem",

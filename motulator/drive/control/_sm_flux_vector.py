@@ -70,7 +70,9 @@ class FluxTorqueController(FluxTorqueControllerBase):
         c_tau_negative = (i_a * fbk.psi_s.conjugate()).real < 0
         if c_tau_negative and self.par.psi_f > 0 and fbk.psi_s.real > 0:
             psi_s_ref = 0.0
-        return self._compute_voltage_ref(psi_s_ref, tau_M_ref, fbk, i_a, fbk.w_m)
+        return self._compute_voltage_ref(
+            psi_s_ref, tau_M_ref, fbk, i_a, fbk.w_m, self.par.R_s
+        )
 
 
 # %%

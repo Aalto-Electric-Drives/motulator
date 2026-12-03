@@ -14,6 +14,10 @@ https://doi.org/10.1109/TIA.2010.2045210
 an induction motor model including deep-bar and saturation characteristics," IEEE Trans.
 Ind. Appl., 2021, https://doi.org/10.1109/TIA.2021.3089458
 
+[Hin2010] Hinkkanen, Harnefors, Luomi, "Reduced-order flux observers with
+stator-resistance adaptation for speed-sensorless induction motor drives," IEEE Trans.
+Power Electron., 2010, https://doi.org/10.1109/TPEL.2009.2039650
+
 """
 
 import pickle
@@ -823,6 +827,67 @@ def test_im_flux_observer_after_unknown_voltage() -> None:
         out = observer.compute_output(u_s_ab, 0j, 300.0)
         assert out.e_o == 0
         observer.update(125e-6, out)
+
+
+def test_im_stator_resistance_adaptation_is_stabilizing() -> None:
+    """With the default sensorless gain, the adaptation rate makes the linearized
+    estimation-error dynamics (43) of [Hin2010] stable in the motoring, plugging, and
+    regenerating modes. The flux-producing current is 1 A, so the adaptation gain of
+    [Hin2010] equals the rate."""
+    adaptation = im_control.StatorResistanceAdaptation()
+    alpha, n_rates = 9.4, 0
+    for w_m in np.linspace(-75, 75, 16):
+        for w_r in np.linspace(-20, 20, 8):
+            w_s = w_m + w_r
+            G = 2 * (0.5 * alpha + 0.2 * abs(w_m)) / (alpha - 1j * w_m)
+            k_R = adaptation.rate(alpha, w_m, w_s, G)
+            if k_R == 0:
+                continue
+            assert k_R * w_s * w_r < 0
+            g1, g2, i_sq = G.real, G.imag, w_r / alpha
+            A = np.array(
+                [
+                    [-g1 * alpha, -g1 * w_m + w_s, g1 - 1],
+                    [-g2 * alpha - w_s, -g2 * w_m, g2 - i_sq],
+                    [-k_R * alpha, -k_R * w_m, k_R],
+                ]
+            )
+            assert np.max(np.real(np.linalg.eigvals(A))) < 0
+            n_rates += 1
+    assert n_rates > 50
+
+
+@pytest.mark.parametrize("controller", ["fvc", "cvc"])
+def test_im_stator_resistance_adaptation(controller: str) -> None:
+    """In sensorless control at a low speed under the rated load, the stator resistance
+    estimate converges from 0.9*R_s to R_s, and the torque estimate follows its
+    reference, also without the integral action of the flux-vector control."""
+    par = im_par()
+    mdl = im_drive()
+    est_par = replace(par, R_s=0.9 * par.R_s)
+    adaptation = im_control.StatorResistanceAdaptation(k_R=1.0)
+    vector_ctrl: im_control.FluxVectorController | im_control.CurrentVectorController
+    if controller == "fvc":
+        cfg = im_control.FluxVectorControllerCfg(
+            psi_s_nom=1.04, i_s_max=10.6, alpha_i=0, R_s_adaptation=adaptation
+        )
+        vector_ctrl = im_control.FluxVectorController(est_par, cfg)
+    else:
+        cfg = im_control.CurrentVectorControllerCfg(
+            psi_s_nom=1.04, i_s_max=10.6, R_s_adaptation=adaptation
+        )
+        vector_ctrl = im_control.CurrentVectorController(est_par, cfg)
+    ctrl = im_control.VectorControlSystem(
+        vector_ctrl, im_control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
+    )
+    ctrl.set_speed_ref(lambda t: (t > 0.05) * 10.0)
+    mdl.mechanics.set_external_load_torque(lambda t: (t > 0.2) * 14.6)
+    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.8)
+
+    end = res.ctrl.t > 0.7
+    tau_M_err = np.mean(res.ctrl.ref.tau_M[end] - res.ctrl.fbk.tau_M[end])
+    assert res.ctrl.fbk.R_s[-1] == pytest.approx(par.R_s, rel=0.01)
+    assert abs(tau_M_err) < 0.1
 
 
 @pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma", "mutual"])

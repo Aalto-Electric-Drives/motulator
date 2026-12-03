@@ -10,6 +10,7 @@ from motulator.drive.control._common import FluxTorqueControllerBase, References
 from motulator.drive.control._im_observers import (
     FluxObserver,
     ObserverOutputs,
+    StatorResistanceAdaptation,
     compute_feedback,
     create_speed_flux_observer,
     sensorless_k_o,
@@ -86,7 +87,9 @@ class FluxTorqueController(FluxTorqueControllerBase):
         # Rotational symmetry gives 1j*psi_s = L_t @ (1j*i_s) + S @ (1j*psi_r).
         # This form avoids cancellation near zero rotor flux.
         i_a = -1j * mat_solve(lin.L_t, mat_vec(lin.S, 1j * fbk.psi_r))
-        return self._compute_voltage_ref(psi_s_ref, tau_M_ref, fbk, i_a, fbk.w_s)
+        return self._compute_voltage_ref(
+            psi_s_ref, tau_M_ref, fbk, i_a, fbk.w_s, fbk.R_s
+        )
 
 
 # %%
@@ -216,6 +219,9 @@ class FluxVectorControllerCfg:
     J : float | None, optional
         Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
         used in speed estimation.
+    R_s_adaptation : StatorResistanceAdaptation | None, optional
+        Stator resistance adaptation in sensorless control. Defaults to None, i.e., the
+        stator resistance estimate is `par.R_s`.
     sensorless : bool, optional
         If True, sensorless control is used, defaults to True.
     T_s : float, optional
@@ -234,6 +240,7 @@ class FluxVectorControllerCfg:
     k_u: float = 0.9
     k_b: float = 0.9
     J: float | None = None
+    R_s_adaptation: StatorResistanceAdaptation | None = None
     sensorless: bool = True
     T_s: float = 125e-6
 
@@ -278,7 +285,13 @@ class FluxVectorController:
             par, alpha_psi, cfg.alpha_tau, alpha_i
         )
         self.observer = create_speed_flux_observer(
-            par, cfg.alpha_o, cfg.T_s, cfg.k_o, cfg.sensorless, cfg.J
+            par,
+            cfg.alpha_o,
+            cfg.T_s,
+            cfg.k_o,
+            cfg.sensorless,
+            cfg.J,
+            cfg.R_s_adaptation,
         )
         self.sensorless = cfg.sensorless
         self.T_s = cfg.T_s

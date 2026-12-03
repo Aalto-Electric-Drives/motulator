@@ -275,6 +275,50 @@ label: im_speed_obs_ro_lin
 
 The gain $\koomega = \alphao$ determines the speed-estimation bandwidth.
 
+### Stator Resistance Adaptation
+
+In sensorless drives, the stator resistance estimate can be adapted {cite}`Hin2010`. The adaptation law is
+
+```{math}
+---
+label: im_obs_rs_adapt
+---
+    \frac{\D\hatRs}{\D t} = \kappa\hatLM\RE\left\{\frac{\eo}{\hatpsiR}\right\}
+```
+
+where $\kappa$ is the adaptation rate and $\hatLM$ is the magnetizing inductance of the inverse-Γ parameters at the operating point. The law uses the component of the estimation error along the rotor flux estimate, while the perpendicular component drives the speed estimation in {eq}`im_obs_eps_weighted`. The adaptation rate is weighted by $1 - h$, i.e., the adaptation is used in sensorless operation only.
+
+Assuming accurate parameter estimates other than $\hatRs$, the linearized dynamics of the rotor flux and stator resistance estimation errors have the characteristic polynomial {cite}`Hin2010`
+
+```{math}
+---
+label: im_obs_rs_poly
+---
+    D(s) = s^3 + (b - \kappa)s^2 + \left(c - \frac{\kappa A}{\alpha}\right)s - 2\kappa\omegaso\omegaro
+```
+
+where $A = \alpha^2 + \omegamo\omegaro$, and $b$ and $c$ are the coefficients of the characteristic polynomial $s^2 + bs + c$ of the observer without the adaptation, e.g., $b = 2\sigma$ and $c = \omegaso^2$ for the gain {eq}`k1_sensorless`. According to the Routh–Hurwitz criterion, these dynamics are stable if
+
+```{math}
+---
+label: im_obs_rs_stability
+---
+    \kappa\omegaso\omegaro < 0 \qquad
+    \kappa < b \qquad
+    A\kappa^2 + B\kappa + C > 0
+```
+
+where $B = \alpha(2\omegaso\omegaro - c) - bA$ and $C = \alpha bc$. Hence, the adaptation rate has to be negative if $\omegaso\omegaro > 0$ (the motoring and plugging modes) and positive if $\omegaso\omegaro < 0$ (the regenerating mode). Similarly to {cite}`Hin2010`, its magnitude is selected as
+
+```{math}
+---
+label: im_obs_rs_rate
+---
+    |\kappa| = k_\mathrm{R}\left(1 - \frac{|\hatomegas|}{\omega_\mathrm{D}}\right)|\hatomegar|
+```
+
+for $|\hatomegas| < \omega_\mathrm{D}$ and $\kappa = 0$ otherwise, where $k_\mathrm{R}$ is a unitless positive design parameter, $k_\mathrm{R} = 0.25$ by default, and $\omega_\mathrm{D} = 2\pi\cdot 12.5$ rad/s by default. The adaptation thus fades out near no load and at higher stator frequencies, where the signal-to-noise ratio is poor {cite}`Hin2010`. Furthermore, $|\kappa|$ is limited to $r$ times the stability limit, i.e., the magnitude of the nearest root of the quadratic in {eq}`im_obs_rs_stability` with the sign of $\kappa$ (if any), where $0 < r < 1$ sets the stability margin, $r = 0.2$ by default {cite}`Hin2010`. For a stable observer, $b > 0$ and $c > 0$, so the quadratic is positive at $\kappa = 0$. In the regenerating mode, it is negative at $\kappa = b$. Hence, the limited rate fulfills all the stability conditions. The conditions are evaluated at the estimated operating point. See the example {doc}`/drive_examples/current_vector/plot_2kw_im_cvc_adapt`.
+
 ## For Synchronous Machines
 
 In synchronous machine drives, the flux linkage and the torque are estimated. In sensorless drives, the rotor speed and position are also estimated {cite}`Jon1989,Cap2001,Pii2008,Hin2018`. This document describes an observer design implemented in the {class}`motulator.drive.control.sm.FluxObserver` and {class}`motulator.drive.control.sm.SpeedFluxObserver` classes, based on {cite}`Hin2018`. The observer supports both sensorless and sensored operating modes and accounts for magnetic saturation.
