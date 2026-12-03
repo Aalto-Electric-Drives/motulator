@@ -545,9 +545,8 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">aux_current</span><span class="p">(</span><span class="n">psi_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">L_s</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Auxiliary current in the coordinates of the arguments, with the incremental</span>
-<span class="sd">    inductance matrix `L_s` of a synchronous machine or the incremental transient</span>
-<span class="sd">    inductance matrix of an induction machine."""</span>
+<span class="w">    </span><span class="sd">"""Auxiliary current of a synchronous machine in the coordinates of the arguments,</span>
+<span class="sd">    with the incremental inductance matrix `L_s`."""</span>
     <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">=</span> <span class="n">L_s</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">mat_vec</span><span class="p">(</span><span class="n">L_s</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">d</span> <span class="o">-</span> <span class="n">b</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">i_s</span>
 
