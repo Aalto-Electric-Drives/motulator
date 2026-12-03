@@ -53,7 +53,7 @@ class FluxTorqueControllerBase:
     Parameters
     ----------
     par : BaseSynchronousMachineControlPars | BaseInductionMachineControlPars
-        Machine model parameters, of which `n_p` and `R_s` are used here.
+        Machine model parameters, of which `n_p` is used here.
     alpha_psi : float
         Flux-control bandwidth (rad/s).
     alpha_tau : float
@@ -88,9 +88,11 @@ class FluxTorqueControllerBase:
         fbk: FluxTorqueFeedbacks,
         i_a: complex,
         w: float,
+        R_s: float,
     ) -> complex:
         """Voltage reference for the control directions given by the auxiliary current
-        `i_a` (flux control only if zero), with the back-EMF term ``1j*w*psi_s``."""
+        `i_a` (flux control only if zero), with the feedforward term
+        ``R_s*i_s + 1j*w*psi_s``."""
         par = self.par
 
         # Torque-production factor and directions. If the torque cannot be controlled
@@ -112,7 +114,7 @@ class FluxTorqueControllerBase:
 
         # Voltage reference, consisting of the feedforward and integral action (u_ff)
         # and the proportional action (e_u)
-        u_ff = par.R_s * fbk.i_s + 1j * w * fbk.psi_s + e_v
+        u_ff = R_s * fbk.i_s + 1j * w * fbk.psi_s + e_v
         self._i_a, self._u_ff = i_a, u_ff
         return u_ff + e_u
 
