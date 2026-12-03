@@ -116,7 +116,7 @@ width: 100%
 align: center
 alt: Inverse-Gamma model of an induction machine
 ---
-*Figure 3:* Inverse-Γ model of an induction machine in stator coordinates. If main-flux saturation is included, the parameters become nonlinear functions of the stator flux magnitude, $\Lsgm(\abspsis)$, $\RR(\abspsis)$, and $\LM(\abspsis)$.
+*Figure 3:* Inverse-Γ model of an induction machine in stator coordinates.
 ```
 
 ```{figure} ../figs/im_inv_gamma.svg
@@ -126,7 +126,7 @@ width: 100%
 align: center
 alt: Inverse-Gamma model of an induction machine
 ---
-*Figure 3:* Inverse-Γ model of an induction machine in stator coordinates. If main-flux saturation is included, the parameters become nonlinear functions of the stator flux magnitude, $\Lsgm(\abspsis)$, $\RR(\abspsis)$, and $\LM(\abspsis)$.
+*Figure 3:* Inverse-Γ model of an induction machine in stator coordinates.
 ```
 
 The stator and rotor flux linkages, respectively, are
@@ -152,9 +152,7 @@ label: gamma_to_inv_gamma
 
 where $\gamma$ is defined in {eq}`gamma_factor`.
 
-While the inverse-Γ model is convenient for control, incorporating magnetic saturation directly into it is challenging. A more practical approach is to map the saturation effects from the Γ model using the factor $\gamma$ in {eq}`gamma_factor`. As a result, the inverse-Γ model parameters become flux-dependent: $\Lsgm(\abspsis)$, $\RR(\abspsis)$, and $\LM(\abspsis)$. The {class}`motulator.drive.model.InductionMachinePars` class provides these inverse-Γ parameters at a given stator flux linkage magnitude through its method `inv_gamma_pars`, which the control systems evaluate at the estimated flux in each sampling period. This enables saturation-aware control methods (see example {doc}`/drive_examples/flux_vector/plot_2kw_im_sat_fvc`).
-
-Using the stator flux linkage and the stator current as state variables, the nonlinear state-space form becomes
+Using the stator flux linkage and the stator current as state variables, the state-space form becomes
 
 ```{math}
 ---
@@ -162,20 +160,11 @@ label: im_inv_gamma_ss
 ---
     \frac{\D \psis}{\D t} &= \us - \Rs\is - \jj\omegac\psis \\
     \Lsgm\frac{\D \is}{\D t} &= \us - (\Rs + \RR + \jj\omegac \Lsgm)\is
-    + \left(\alpha - \jj\omegam\right)\psiR - \boldsymbol{\upepsilon} \\
+    + \left(\alpha - \jj\omegam\right)\psiR \\
     \psiR &= \psis - \Lsgm\is
 ```
 
-where $\Lsgm$, $\RR$, $\LM$, $\alpha = \RR/\LM$ are nonlinear functions of the stator flux magnitude. Saturation introduces a transient voltage term
-
-```{math}
----
-label: im_inv_gamma_eps
----
-    \boldsymbol{\upepsilon} = \frac{1}{2}\frac{\abspsis}{\gamma(\abspsis)}\frac{\D\gamma(\abspsis)}{\D\abspsis} \left[ \us - \Rs\is + \frac{\psis}{\psis^*}(\us^* - \Rs\is^*)\right]
-```
-
-This voltage term only appears during changes in the stator-flux magnitude. When the transient voltage term is included, the inverse-Γ model {eq}`im_inv_gamma_ss` is mathematically identical to the original nonlinear Γ model. However, in control methods, the transient voltage term can typically be neglected.
+where $\alpha = \RR/\LM$ is the inverse rotor time constant.
 
 ### General Magnetic Model
 
@@ -208,6 +197,47 @@ label: im_torque_harmonics
 ```
 
 Such a map, including the torque, can be given using the {class}`motulator.drive.model.SpatialSaturatedInductionMachinePars` class.
+
+(im_hybrid_map)=
+
+### Hybrid Map
+
+The control methods take the machine parameters in the same classes as the machine model: {class}`motulator.drive.model.InductionMachineInvGammaPars`, {class}`motulator.drive.model.InductionMachinePars`, or {class}`motulator.drive.model.SaturatedInductionMachinePars`. No separate model is needed for control. From the parameters, the control methods compute the stator flux linkage and the rotor current as functions of the stator current and the rotor flux linkage. This relation is called the hybrid map, after the hybrid parameters of two-port networks, which also mix the voltages and currents of the two ports. The hybrid map plays the role of the flux map of a synchronous machine: the control methods evaluate it at the measured stator current and at the estimated rotor flux linkage, which changes slowly compared with the stator current. For the inverse-Γ model, the hybrid map is
+
+```{math}
+---
+label: im_hybrid_inv_gamma
+---
+    \psis &= \Lsgm\is + \psiR \\
+    \iR &= \frac{\psiR}{\LM} - \is
+```
+
+For the Γ model with the main-flux saturation, the stator flux linkage follows from
+
+```{math}
+---
+label: im_hybrid_gamma
+---
+    \left[1 + \frac{L_\ell}{\Ls(\abspsis)}\right]\psis = \psir + L_\ell\is
+```
+
+i.e., it is parallel to $\psir + L_\ell\is$, and its magnitude $\abspsis$ is solved from the magnitudes of both sides. For a general current map, the hybrid map is solved iteratively. The hybrid map and its partial derivatives are provided by the parameter classes, see {class}`motulator.drive.control.im.BaseInductionMachineControlPars`.
+
+(im_inv_gamma_op)=
+
+### Inverse-Γ Parameters at an Operating Point
+
+The reference generation and the default observer gains use the inverse-Γ parameters at the operating point. In the Γ model, the rotor flux linkage is $\psir = \Ls\is + L_\mathrm{r}\ir$, where $L_\mathrm{r} = \Ls + L_\ell$ is the rotor self-inductance. Solving it for $\ir$ and substituting into $\psis = \psir - L_\ell\ir$ gives the hybrid map in the form
+
+```{math}
+---
+label: im_hybrid_chord
+---
+    \psis &= \Lsgm\is + k\psir \\
+    \ir &= \frac{\psir}{L_\mathrm{r}} - k\is
+```
+
+where $k = \Ls/L_\mathrm{r} = \gamma$ and $\Lsgm = \gamma L_\ell$, also with the main-flux saturation $\Ls = \Ls(\abspsis)$. More generally, if the model is lossless and has neither spatial harmonics nor a preferred direction of rotation, the field energy depends only on the magnitudes of the flux linkages and on their dot product. Its gradients {eq}`im_energy` then give the currents as real linear combinations of the flux linkages, in which the coefficient of $\psir$ in $\is$ equals that of $\psis$ in $\ir$, and the hybrid map takes the form {eq}`im_hybrid_chord` with real coefficients $\Lsgm$, $k$, and $L_\mathrm{r}$ that depend on the operating point. At each operating point, the quantities are thus related as in the inverse-Γ model with the rotor flux linkage $\psiR = k\psir$ and the magnetizing inductance $\LM = k^2 L_\mathrm{r}$. This form is exact, but the control methods obtain its coefficients from the partial derivatives of the hybrid map, which give them exactly at no load and approximately under load.
 
 (im_cage_impedance)=
 
@@ -264,7 +294,18 @@ label: im_cage_elements
     L_n = \frac{3L_0}{4n + 3}
 ```
 
-The cage impedance is defined in the {class}`motulator.drive.model.CageImpedance` class, which can be given as the rotor resistance to the Γ-model parameters and to the general magnetic model classes. The inverse-Γ parameters of the Γ-model class, used in control, are then those of the low-frequency equivalent $Z_\mathrm{c}(s) \approx R_0 + sL_0$, i.e., the DC inductance of the cage adds to the leakage inductance. See also the example {doc}`/drive_examples/grid_connection/plot_6kw_im_deep_bars_dol`.
+The cage impedance is defined in the {class}`motulator.drive.model.CageImpedance` class, which can be given as the rotor resistance to the Γ-model parameters and to the general magnetic model classes. See also the example {doc}`/drive_examples/grid_connection/plot_6kw_im_deep_bars_dol`.
+
+The control methods use the same cage impedance. The flux observer uses its equivalent Foster form
+
+```{math}
+---
+label: im_cage_foster
+---
+    Z_\mathrm{c}(s) = R_0 + \sum_{n=1}^{N} \frac{sL_n' R_n'}{R_n' + sL_n'}
+```
+
+i.e., the DC resistance in series with the parallel connections of the resistances $R_n'$ and the inductances $L_n'$, whose flux linkages are decoupled state variables. The inductances $L_n'$ sum up to $L_0$. The inverse-Γ parameters at the operating point use the low-frequency equivalent $Z_\mathrm{c}(s) \approx R_0 + sL_0$, i.e., the DC inductance of the cage adds to the rotor side of the magnetic model.
 
 (im_core_losses)=
 
@@ -285,36 +326,44 @@ where $\us - \Rs\is$ is the voltage across the core-loss conductance. The corres
 For notational simplicity, $\Gc = 0$ is assumed elsewhere in this documentation, i.e., $\is = \isp$. Otherwise, the magnetic model and the expressions derived from it hold as such, if the current $\isp$ is used in place of $\is$.
 ```
 
+(im_flux_torque_dynamics)=
+
 ## Flux and Torque Dynamics
 
-Using the Γ model with the rotor resistance, the flux and torque dynamics can be written as {cite}`Tii2025b`
+Without spatial harmonics, the flux and torque dynamics can be written in the same form as for synchronous machines, compare {eq}`sm_flux_torque` in {ref}`synchronous_machine`,
 
 ```{math}
 ---
 label: im_flux_torque
 ---
-    \frac{\D \abspsis}{\D t} &= \frac{1}{\abspsis} \RE \{\left[\us - \Rs \is - \jj(\omegam + \omegar)\psis\right] \psis^*\} \\
-    \frac{\D\tauM}{\D t} &= \frac{3 \np}{2 L_\ell} \IM \{\left[\us - \Rs \is - \jj(\omegam + \omegar)\psis\right] \psir^*\} \\
-    \omegar &= \frac{\omegarb \IM\{\psis\psir^*\}}{\RE\{\psis\psir^*\}}
-
+    \frac{\D \abspsis}{\D t} &= \frac{1}{\abspsis} \RE \{\left[\us - \Rs \is - \jj\omegas\psis\right] \psis^*\} \\
+    \frac{\D\tauM}{\D t} &= \frac{3 \np}{2} \IM \{\left[\us - \Rs \is - \jj\omegas\psis\right] \iaux^*\}
 ```
 
-where $\abspsis = |\psis|$ is the flux magnitude, $\omegarb = \Rr/L_\ell$ is the breakdown slip angular frequency, and $\omegar$ is the slip angular frequency. These dynamics are valid also for saturated machines where $\Ls = \Ls(\abspsis)$, and they are also independent of the coordinate system. In this documentation, the sum of the electrical angular speed and the slip angular frequency
+where $\abspsis = |\psis|$ is the flux magnitude and $\iaux$ is the auxiliary current. It is given by {eq}`sm_mtpv_aux`, where the incremental inverse inductances are the partial derivatives of the stator current with respect to the stator flux linkage at a constant rotor flux linkage. In this documentation, the angular frequency
 
 ```{math}
 ---
 label: im_omegas
 ---
     \omegas = \omegam + \omegar
-
 ```
 
-is referred to as the stator angular frequency. This definition does not depend on the coordinate system, and it also holds in transient states.
+is referred to as the stator angular frequency, where $\omegar$ is the slip angular frequency. In rotor coordinates, the rotor flux linkage changes at the rate $-\mathbf{u}_\mathrm{c}$, where $\mathbf{u}_\mathrm{c}$ is the voltage across the cage impedance ($\mathbf{u}_\mathrm{c} = \Rr\ir$ without the deep-bar effect). The slip angular frequency is defined as the angular speed at which a rotation of the rotor flux linkage relative to the rotor would change the torque at the same rate as the cage voltage does, both at a constant stator flux linkage. With this definition, the torque dynamics take the form {eq}`im_flux_torque`, and in the steady state, $\omegar$ is the angular frequency of the rotor currents. The control methods compute $\omegar$ from the partial derivatives of the hybrid map. These definitions do not depend on the coordinate system, and they also hold in transient states.
 
-The flux and torque dynamics can be easily transformed to the inverse-Γ form by substituting $\psir = \psiR/\gamma$, $L_\ell = \Lsgm/\gamma$, and $\Rr = \RR/\gamma^2$. Compare also to {eq}`sm_flux_torque` in the {ref}`synchronous_machine` document.
+For the Γ model, the torque is $\tauM = (3\np/2)\IM\{\psis\psir^*\}/L_\ell$, which does not depend on the stator inductance. The auxiliary current is $\iaux = \psir/L_\ell$, and the slip angular frequency becomes {cite}`Tii2025b`
+
+```{math}
+---
+label: im_slip_gamma
+---
+    \omegar = \frac{\omegarb \IM\{\psis\psir^*\}}{\RE\{\psis\psir^*\}}
+```
+
+where $\omegarb = \Rr/L_\ell$ is the breakdown slip angular frequency. These expressions hold also with the main-flux saturation, $\Ls = \Ls(\abspsis)$. They can be transformed to the inverse-Γ form by substituting $\psir = \psiR/\gamma$, $L_\ell = \Lsgm/\gamma$, and $\Rr = \RR/\gamma^2$.
 
 ```{note}
-Substituting $\omegar = \omegarb$ in {eq}`im_flux_torque` yields the breakdown condition $\IM\{\psis\psir^*\} = \RE\{\psis\psir^*\}$. Applying this condition in the Γ model and assuming the steady state results in the breakdown torque expression
+Substituting $\omegar = \omegarb$ in {eq}`im_slip_gamma` yields the breakdown condition $\IM\{\psis\psir^*\} = \RE\{\psis\psir^*\}$. Applying this condition in the Γ model and assuming the steady state results in the breakdown torque expression
 
 \begin{equation}
     \tau_\mathrm{b} = \frac{3\np}{2} \frac{\abspsis^2}{2 L_\ell}

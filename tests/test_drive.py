@@ -3,7 +3,16 @@ Closed-loop tests for machine drives.
 
 The tests check physical properties of the closed-loop response (speed tracking, torque
 balance, and speed estimation) with loose tolerances. They catch broken interfaces and
-sign errors but tolerate retuning of the controllers.
+sign errors but tolerate retuning of the controllers. The published models and
+parameters are from the following references.
+
+[Tuo2010] Tuovinen, Hinkkanen, Luomi, "Modeling of saturation due to main and leakage
+flux interaction in induction machines," IEEE Trans. Ind. Appl., 2010,
+https://doi.org/10.1109/TIA.2010.2045210
+
+[Mol2021] Mölsä, Tiitinen, Saarakkala, Peretti, Hinkkanen, "Standstill identification of
+an induction motor model including deep-bar and saturation characteristics," IEEE Trans.
+Ind. Appl., 2021, https://doi.org/10.1109/TIA.2021.3089458
 
 """
 
@@ -14,7 +23,7 @@ from typing import Any
 
 import numpy as np
 import pytest
-from helpers import im_par, ipmsm_par
+from helpers import im_mutual_par, im_par, im_sat_par, ipmsm_par, op_par
 
 import motulator.drive.control.im as im_control
 import motulator.drive.control.sm as sm_control
@@ -630,14 +639,7 @@ def test_im_vector_control_with_saturation(controller: str, w_M_ref: float) -> N
     """With the main-flux saturation in the control parameters, sensorless vector
     control estimates the speed of the saturated machine without a steady-state error,
     both at the nominal flux and in field weakening."""
-    # The 2.2-kW machine of examples/drive/flux_vector/plot_2kw_im_sat_fvc.py
-    par = model.InductionMachinePars(
-        n_p=2,
-        R_s=3.7,
-        R_r=2.5,
-        L_ell=0.023,
-        L_s=lambda psi: 0.34 / (1 + (0.84 * psi) ** 7),
-    )
+    par = im_sat_par()
     mdl = model.Drive(
         model.InductionMachine(par),
         model.MechanicalSystem(J=0.015),
@@ -668,23 +670,154 @@ def test_im_vector_control_with_saturation(controller: str, w_M_ref: float) -> N
     assert w_M_est == pytest.approx(w_M, abs=0.1)
 
 
+@pytest.mark.parametrize("controller", ["fvc", "cvc"])
+def test_im_vector_control_with_mutual_saturation(controller: str) -> None:
+    """With the mutual saturation model of [Tuo2010] in the control parameters,
+    sensorless vector control estimates the speed of the machine accurately under
+    load."""
+    par = im_mutual_par()
+    mdl = model.Drive(
+        model.InductionMachine(par),
+        model.MechanicalSystem(J=0.015),
+        model.VoltageSourceConverter(u_dc=540),
+    )
+    vector_ctrl: im_control.FluxVectorController | im_control.CurrentVectorController
+    if controller == "fvc":
+        cfg = im_control.FluxVectorControllerCfg(
+            psi_s_nom=0.99, i_s_max=10.6, J=0.015, alpha_i=0
+        )
+        vector_ctrl = im_control.FluxVectorController(par, cfg)
+    else:
+        cfg = im_control.CurrentVectorControllerCfg(
+            psi_s_nom=0.99, i_s_max=10.6, J=0.015
+        )
+        vector_ctrl = im_control.CurrentVectorController(par, cfg)
+    ctrl = im_control.VectorControlSystem(
+        vector_ctrl, im_control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
+    )
+    ctrl.set_speed_ref(lambda t: (t > 0.05) * 100.0)
+    mdl.mechanics.set_external_load_torque(lambda t: (t > T_LOAD) * 7.0)
+    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=T_STOP)
+
+    end = res.mdl.t > T_STOP - 0.05
+    w_M = np.mean(res.mdl.machine.w_M[end])
+    w_M_est = np.mean(res.ctrl.fbk.w_M[res.ctrl.t > T_STOP - 0.05])
+    assert w_M == pytest.approx(100.0, rel=0.01)
+    assert w_M_est == pytest.approx(w_M, abs=0.02)
+
+
+def test_im_current_model_with_deep_bars() -> None:
+    """The current model of the observer includes the cage. Driven by the measured
+    speed, it follows the rotor flux of the 5.6-kW deep-bar machine of [Mol2021] through
+    torque steps. The parameters are those of the example plot_6kw_im_deep_bars_dol.py.
+    """
+    par = model.InductionMachinePars(
+        n_p=2,
+        R_s=0.93,
+        R_r=model.CageImpedance(R=[0.64, 2.1], L=[3.6e-3]),
+        L_ell=12.4e-3,
+        L_s=lambda psi: 0.1857 / (1 + (psi / 1.4) ** 6),
+    )
+    mdl = model.Drive(
+        model.InductionMachine(par),
+        model.ExternalRotorSpeed(lambda t: 100.0),
+        model.VoltageSourceConverter(u_dc=650),
+        sensors=model.DriveSensors(w_M=model.Sensor()),
+    )
+    cfg = im_control.CurrentVectorControllerCfg(
+        psi_s_nom=1.0, i_s_max=20, sensorless=False, k_o=lambda w_m, alpha: 1
+    )
+    ctrl = im_control.VectorControlSystem(im_control.CurrentVectorController(par, cfg))
+    ctrl.set_torque_ref(lambda t: (t > 0.3) * 20.0 * np.sign(np.sin(2 * pi * 10 * t)))
+    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.6)
+
+    t, ts = res.ctrl.t, res.mdl.machine
+    psi_r_ab = ts.exp_j_theta_m * ts.psi_r_dq
+    psi_r = np.interp(t, res.mdl.t, psi_r_ab.real) + 1j * np.interp(
+        t, res.mdl.t, psi_r_ab.imag
+    )
+    psi_r_est = np.exp(1j * res.ctrl.fbk.theta_c) * res.ctrl.fbk.psi_r
+    steps = t > 0.3
+    assert np.ptp(res.ctrl.fbk.tau_M[steps]) > 35
+    assert np.abs(psi_r_est - psi_r)[steps] == pytest.approx(0, abs=5e-3)
+
+
+def test_im_cvc_magnetizes_with_overestimated_leakage() -> None:
+    """Sensorless current-vector control builds up the flux from zero, also if the
+    leakage inductance is overestimated."""
+    par = im_par()
+    mdl = im_drive()
+    cfg = im_control.CurrentVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
+    vector_ctrl = im_control.CurrentVectorController(
+        replace(par, L_sgm=1.2 * par.L_sgm), cfg
+    )
+    ctrl = im_control.VectorControlSystem(
+        vector_ctrl, im_control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
+    )
+    ctrl.set_speed_ref(lambda t: 0.0)
+    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.15)
+
+    assert abs(res.mdl.machine.psi_r_dq[-1]) > 0.7
+
+
 def test_im_flux_observer_current_model() -> None:
     """The gain k_o = 1 with h = 1 gives the current model, also if T_s varies."""
     par = im_control.InductionMachineInvGammaPars(
         n_p=2, R_s=0, R_R=2.1, L_sgm=0.021, L_M=0.224
     )
-    observer = im_control.FluxObserver(par, lambda w_m, par: 1)
+    observer = im_control.FluxObserver(par, lambda w_m, alpha: 1)
     T_s, i_s = [1e-3, 2e-3, 0.5e-3, 1e-3] * 5, 5.0
-    psi_R = []
+    psi_r = []
     for T in T_s:
         # At zero speed and with zero voltage, the voltage model keeps the flux constant
         out = observer.compute_output(0j, i_s, 0, 0, 1)
-        psi_R.append(out.psi_R)
+        psi_r.append(out.psi_r)
         observer.update(T, out)
-    # The estimate lags the correction by one step
-    for k in range(2, len(T_s) - 1):
-        cm = psi_R[k] + T_s[k - 1] * (par.R_R * i_s - par.alpha * psi_R[k])
-        assert psi_R[k + 1] == pytest.approx(cm)
+    for k in range(len(T_s) - 1):
+        cm = psi_r[k] + T_s[k] * (par.R_R * i_s - par.alpha * psi_r[k])
+        assert psi_r[k + 1] == pytest.approx(cm)
+
+
+def test_im_flux_observer_after_unknown_voltage() -> None:
+    """The flux estimate follows the current model while the voltage is unknown and at
+    the first sampling instant after that, so the estimation error is zero also in a
+    rotating machine."""
+    observer = im_control.FluxObserver(im_par(), lambda w_m, alpha: 1)
+    observer.psi_s = 1.0
+    for u_s_ab in [None, None, None, 0j]:
+        out = observer.compute_output(u_s_ab, 0j, 300.0)
+        assert out.e_o == 0
+        observer.update(125e-6, out)
+
+
+@pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma", "mutual"])
+def test_im_reference_generators_at_operating_point(magnetics: str) -> None:
+    """At an operating point on the current limit, the limited torque reference of the
+    flux-vector control equals the torque. Given the torque of the operating point and
+    its flux-producing current, the current reference of the current-vector control
+    equals the current. Both hold also with magnetic saturation."""
+    par = {"inv_gamma": im_par(), "gamma": im_sat_par(), "mutual": im_mutual_par()}[
+        magnetics
+    ]
+    i_s, psi_r = 4 + 9j, 0.9 + 0j
+    psi_s = par.hybrid_map(i_s, psi_r)[0]
+    tau_M = 1.5 * par.n_p * (i_s * psi_s.conjugate()).imag
+    inv = op_par(par, i_s, psi_r)
+    fbk = im_control.ObserverOutputs(i_s=i_s, psi_s=psi_s, psi_r=psi_r, u_dc=540)
+
+    ref_gen = im_control.ReferenceGenerator(abs(psi_s), abs(i_s), inf, 0.9, 0.9)
+    psi_s_ref, tau_M_ref = ref_gen.compute_output(2 * tau_M, fbk, inv)
+    assert psi_s_ref == pytest.approx(abs(psi_s))
+    assert tau_M_ref == pytest.approx(tau_M, rel=1e-12)
+
+    cur_gen = im_control.CurrentReferenceGenerator(
+        par, 0.9, 20, 2 * pi * 50, 0.95, None
+    )
+    psi_R = psi_s - inv.L_sgm * i_s  # Rotor flux of the inverse-Γ model
+    cur_gen.i_sd_ref = (i_s * psi_R.conjugate()).real / abs(psi_R)
+    i_s_ref, tau_M_ref = cur_gen.compute_output(tau_M, fbk, inv)
+    assert i_s_ref == pytest.approx(i_s, rel=1e-12)
+    assert tau_M_ref == pytest.approx(tau_M, rel=1e-12)
 
 
 @pytest.mark.parametrize("J", [None, 0.015])
@@ -694,7 +827,7 @@ def test_speed_observer_poles(machine: str, J: float | None) -> None:
     T_s, alpha_o = 1e-3, 2 * pi * 400
     if machine == "im":
         observer = im_control.SpeedFluxObserver(
-            im_par(), alpha_o, T_s, lambda w_m, par: 1, J
+            im_par(), alpha_o, T_s, lambda w_m, alpha: 1, J
         )
         k_w, k_tau = observer.speed_observer.k_w, observer.speed_observer.k_tau
         # States: speed and load-torque estimation errors

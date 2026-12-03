@@ -110,6 +110,7 @@ mathjax3_config = {
             "psiR": "\\boldsymbol{\\uppsi}_\\mathrm{R}",
             "psiRo": "\\boldsymbol{\\uppsi}_\\mathrm{R0}",
             "hatpsiR": "\\hat{\\boldsymbol{\\uppsi}}_\\mathrm{R}",
+            "hatpsir": "\\hat{\\boldsymbol{\\uppsi}}_\\mathrm{r}",
             "psiaux": "\\boldsymbol{\\uppsi}_\\mathrm{a}",
             "hatpsiaux": "\\hat{\\boldsymbol{\\uppsi}}_\\mathrm{a}",
             "iaux": "\\mathbf{i}_\\mathrm{a}",

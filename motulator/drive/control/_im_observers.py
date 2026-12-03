@@ -12,7 +12,11 @@ from motulator.common.utils._utils import wrap
 from motulator.drive.control._common import SpeedObserver, hold_equivalent, matched_pole
 from motulator.drive.utils._parameters import (
     BaseInductionMachineControlPars,
-    InductionMachineInvGammaPars,
+    CageImpedance,
+    HybridMapLinearization,
+    mat_solve,
+    mat_vec,
+    perpendicular,
 )
 
 
@@ -28,7 +32,7 @@ class ObserverOutputs:
     u_s: complex = 0j
     u_s_zoh: complex = 0j  # Stator voltage averaged over the ongoing sampling period
     psi_s: complex = 0j  # Stator flux estimate
-    psi_R: complex = 0j  # Rotor flux estimate
+    psi_r: complex = 0j  # Rotor flux estimate, scaled as in the machine parameters
     tau_M: float = 0.0  # Electromagnetic torque estimate
     tau_L: float = 0.0  # Load torque estimate
     w_c: float = 0.0  # Angular speed of the coordinate system
@@ -43,39 +47,83 @@ class ObserverOutputs:
 
 
 # %%
+class _RotorCage:
+    """Rotor cage in its Foster form."""
+
+    def __init__(self, cage: CageImpedance) -> None:
+        self.R_0 = float(cage.R[0])
+        self.L_0 = float(cage.L[0]) if cage.L.size else 0.0
+        R, L = cage.foster_form()
+        self._branches: list[tuple[float, float]] = list(
+            zip(R.tolist(), L.tolist(), strict=True)
+        )
+        self._psi = [0j] * len(self._branches)
+
+    def voltage(self, i_r: complex) -> complex:
+        """Voltage across the cage."""
+        u_c = self.R_0 * i_r
+        if not self._branches:
+            return u_c
+        return u_c + sum(
+            R * (i_r - psi / L)
+            for (R, L), psi in zip(self._branches, self._psi, strict=True)
+        )
+
+    def predict_flux(
+        self, T_s: float, w: float, psi_r: complex, i_r: complex
+    ) -> complex:
+        """Predict the rotor flux and the branch states."""
+        Phi, Gamma = hold_equivalent(T_s, w)
+        if not self._branches:
+            return Phi * psi_r - Gamma * self.R_0 * i_r
+
+        # The DC resistance drives the rotor flux plus the branch fluxes.
+        psi_c = Phi * (psi_r + sum(self._psi)) - Gamma * self.R_0 * i_r
+        for n, (R, L) in enumerate(self._branches):
+            p = -R / L - 1j * w
+            Phi_f = exp(p * T_s)
+            self._psi[n] = Phi_f * self._psi[n] + (Phi_f - 1) / p * R * i_r
+        return psi_c - sum(self._psi)
+
+
+def _slip_frequency(
+    lin: HybridMapLinearization, psi_s: complex, psi_r: complex, u_c: complex
+) -> float:
+    """Slip angular frequency from the torque dynamics."""
+    # At a constant stator flux, the rotor flux rate v gives di_s/dt = -inv(L_t)*S*v.
+    d_tau_c, d_tau_r = (
+        (psi_s * mat_solve(lin.L_t, mat_vec(lin.S, v)).conjugate()).imag
+        for v in (-u_c, 1j * psi_r)
+    )
+    return d_tau_c / d_tau_r if d_tau_r < 0 else 0.0
+
+
 class FluxObserver:
     """
     Reduced-order flux observer.
 
-    This class implements a reduced-order flux observer for induction machines. The
-    observer structure is similar to [#Hin2010]_. The observer operates in synchronous
-    coordinates rotating at `w_c` (but not locked to any particular vector). The rotor
-    speed error signal is either computed internally from the flux estimation error or
-    supplied externally, e.g., from the speed measurement. The weight `h` of the
-    external signal, given to `compute_output`, selects between these: `h = 0` gives
-    purely model-based (sensorless) operation, `h = 1` relies on the external signal
-    alone, and intermediate values blend the two. The conjugate-error observer gain
-    follows the same weight. The machine parameters are evaluated at the stator flux
-    estimate at the beginning of each sampling period (see `op_par`), which takes, e.g.,
-    the main-flux saturation modeled by `InductionMachinePars` into account.
-
-    The flux estimate is corrected and predicted using a hold-equivalent discrete-time
-    model, and the estimation error is the difference between the rotor flux predictions
-    of the current model and the voltage model, cf. [#Bot1993]_, [#Hin2018]_.
+    The observer structure is similar to [#Hin2010]_. The voltage model gives the stator
+    flux linkage and the current model the rotor flux linkage, related by the hybrid map
+    at the measured stator current. The estimation error is the difference between their
+    rotor flux predictions. The estimates are corrected at the sampling instant, which
+    gives the outputs, and predicted with a hold-equivalent discrete-time model, cf.
+    [#Bot1993]_, [#Hin2018]_. The weight `h` selects between the model-based rotor
+    speed error signal (`h = 0`, sensorless) and an external one (`h = 1`, e.g., from
+    the speed measurement).
 
     Parameters
     ----------
     par : BaseInductionMachineControlPars
         Machine model parameters.
-    k_o : Callable[[float, InductionMachineInvGammaPars], complex]
+    k_o : Callable[[float, float], complex]
         Observer gain as a function of the electrical angular speed of the rotor and the
-        inverse-Γ model parameters at the operating point.
+        inverse rotor time constant at the operating point.
 
     Notes
     -----
-    The pure voltage model corresponds to ``k_o = lambda w_m, par: 0``, resulting in the
-    marginally stable estimation-error dynamics. The current model is obtained by
-    setting ``k_o = lambda w_m, par: 1`` together with `h = 1`.
+    The pure voltage model corresponds to ``k_o = lambda w_m, alpha: 0``, resulting in
+    the marginally stable estimation-error dynamics. The current model is obtained by
+    setting ``k_o = lambda w_m, alpha: 1`` together with `h = 1`.
 
     References
     ----------
@@ -96,22 +144,17 @@ class FluxObserver:
     def __init__(
         self,
         par: BaseInductionMachineControlPars,
-        k_o: Callable[[float, InductionMachineInvGammaPars], complex],
+        k_o: Callable[[float, float], complex],
     ) -> None:
         self.par = par
         self.k_o = k_o
-        # States
+        self._cage = _RotorCage(par.cage)
         self.psi_s: complex = 0j
         self.theta_c: float = 0.0
-        # Other memory variables
-        self._T_s: float = 0.0
-        self._psi_R_pred: complex = 0j  # Rotor flux predicted by the current model
-        self._op_par = par.inv_gamma_pars(0.0)
-
-    @property
-    def op_par(self) -> InductionMachineInvGammaPars:
-        """Inverse-Γ model parameters at the operating point of the sampling period."""
-        return self._op_par
+        self._T_s: float = 0.0  # Previous sampling period
+        self._psi_r_pred: complex = 0j  # Rotor flux predicted by the current model
+        self._u_s_known: bool = True  # Voltage known over the previous sampling period
+        self._i_r: complex = 0j  # Corrected rotor current, for `update`
 
     def compute_output(
         self,
@@ -130,7 +173,7 @@ class FluxObserver:
             Stator voltage (V) in stator coordinates, averaged over the ongoing sampling
             period, i.e., from this sampling instant to the next one. If None (unknown
             voltage, e.g., with blocked gates), the flux estimate follows the current
-            model alone.
+            model alone, also at the next sampling instant.
         i_s_ab : complex
             Stator current (A) in stator coordinates.
         w_M : float
@@ -147,81 +190,68 @@ class FluxObserver:
             Estimated feedback signals for the control system.
 
         """
-        # Machine parameters at the flux estimate of this sampling period
-        par = self._op_par = self.par.inv_gamma_pars(abs(self.psi_s))
+        par = self.par
 
-        # Initialize the output signals
-        out = ObserverOutputs(psi_s=self.psi_s, theta_c=self.theta_c, h=h)
+        rotation = exp(-1j * self.theta_c)
+        out = ObserverOutputs(
+            i_s=rotation * i_s_ab, theta_c=self.theta_c, w_M=w_M, w_m=par.n_p * w_M, h=h
+        )
 
-        # Current vector in synchronous coordinates
-        out.i_s = exp(-1j * out.theta_c) * i_s_ab
+        lin = par.linearize_hybrid_map(out.i_s, self._psi_r_pred)
+        # Use the current model alone during and immediately after an unknown voltage.
+        psi_s = self.psi_s
+        if (u_s_ab is None or not self._u_s_known) and self._T_s > 0:
+            psi_s = lin.psi_s
+        self._u_s_known = u_s_ab is not None
 
-        # Mechanical and electrical angular speeds of the rotor
-        out.w_M = w_M
-        out.w_m = par.n_p * w_M
+        # Difference between the rotor flux predictions of the current model and the
+        # voltage model over the previous sampling period
+        d_psi_r = mat_solve(lin.S, lin.psi_s - psi_s)
+        psi_r = self._psi_r_pred - d_psi_r  # Voltage-model prediction
+        # Inverse rotor time constant R_R/L_M at the operating point
+        G = perpendicular(lin.G_r, psi_r)
+        alpha = self._cage.R_0 * G / (1 + self._cage.L_0 * G)
+        k_o1 = self.k_o(out.w_m, alpha)
+        if self._T_s > 0:
+            out.e_o = d_psi_r / self._T_s
+            # The conjugate-error gain fades out with the model-based error signal.
+            proj = psi_r / psi_r.conjugate() if abs(psi_r) > 0.0 else 0.0
+            k_o2 = (1 - h) * k_o1 * proj
+            # Correct the estimates toward the current model, which leaves the
+            # uncorrected part of the difference
+            d_psi_r -= k_o1 * d_psi_r + k_o2 * d_psi_r.conjugate()
+        out.psi_r = self._psi_r_pred - d_psi_r
+        out.psi_s = lin.psi_s - mat_vec(lin.S, d_psi_r)
+        self._i_r = lin.i_r - mat_vec(lin.G_r, d_psi_r)
 
-        # Rotor flux estimate. If the voltage is unknown, the flux estimate follows the
-        # current model alone, so the estimation error is zero.
-        if u_s_ab is None and self._T_s > 0:
-            out.psi_s = self._psi_R_pred + par.L_sgm * out.i_s
-        out.psi_R = out.psi_s - par.L_sgm * out.i_s
-
-        # Slip angular frequency
-        prod = out.psi_s * out.psi_R.conjugate()
-        out.w_r = par.w_rb * prod.imag / prod.real if prod.real > 0 else 0.0
-
-        # Angular speed of the coordinate system equals the stator angular frequency
+        u_c = self._cage.voltage(self._i_r)
+        out.w_r = _slip_frequency(lin, out.psi_s, out.psi_r, u_c)
         out.w_c = out.w_s = out.w_m + out.w_r
 
-        # Voltage vector in the observer coordinates, or the open-circuit voltage if
-        # unknown, averaged over a period of the length of the previous one. The rotor
-        # flux decays as in the current model below, so their predictions match.
         if u_s_ab is not None:
-            out.u_s_zoh = exp(-1j * out.theta_c) * u_s_ab
-        elif self._T_s > 0:
-            Phi = exp(1j * out.w_m * self._T_s) * (1 - par.alpha * self._T_s)
-            out.u_s_zoh = (Phi - 1) / self._T_s * out.psi_R + par.R_s * out.i_s
+            out.u_s_zoh = rotation * u_s_ab
         else:
-            out.u_s_zoh = (1j * out.w_m - par.alpha) * out.psi_R + par.R_s * out.i_s
+            # Voltage of the current model at a constant stator current
+            d_psi_s = mat_vec(lin.S, u_c + 1j * out.w_r * out.psi_r)
+            out.u_s_zoh = par.R_s * out.i_s + 1j * out.w_c * out.psi_s - d_psi_s
 
-        # Estimation error, i.e., the difference between the rotor flux predictions of
-        # the current model and the voltage model
-        if self._T_s > 0:
-            out.e_o = (self._psi_R_pred - out.psi_R) / self._T_s
-
-        # Torque estimate
         out.tau_M = 1.5 * par.n_p * (out.i_s * out.psi_s.conjugate()).imag
-
-        # Rotor speed error signal for the speed observer. The model-based part is faded
-        # out as the external error signal takes over.
-        eps_o = -(out.e_o / out.psi_R).imag / par.n_p if abs(out.psi_R) > 0 else 0.0
+        # The error signal is taken along the same rotor flux as the gain k_o2.
+        eps_o = -(out.e_o / psi_r).imag / par.n_p if abs(psi_r) > 0 else 0.0
         out.eps = h * eps_ext + (1 - h) * eps_o
 
         return out
 
     def update(self, T_s: float, out: ObserverOutputs) -> None:
         """Update the state estimates."""
-        par = self._op_par
-
-        # Observer gains. The conjugate-error gain decouples the speed estimation error,
-        # so it is faded out together with the model-based error signal.
-        k_o1 = self.k_o(out.w_m, par)
-        proj = out.psi_R / out.psi_R.conjugate() if abs(out.psi_R) > 0.0 else 0.0
-        k_o2 = (1 - out.h) * k_o1 * proj
-
-        # Correct the flux estimate at the sampling instant. The estimation error has
-        # accumulated over the previous sampling period, whose length scales it.
-        v_err = k_o1 * out.e_o + k_o2 * out.e_o.conjugate()
-        psi_s = out.psi_s + self._T_s * v_err
-        psi_R = psi_s - par.L_sgm * out.i_s
-
-        # Predict the voltage model and the current model to the next sampling instant.
-        # The stator voltage is constant in stator coordinates, while the other terms
-        # are constant in the observer coordinates.
+        # Predict both fluxes to the next sampling instant.
         Phi, Gamma = hold_equivalent(T_s, out.w_c)
-        self.psi_s = Phi * (psi_s + T_s * out.u_s_zoh) - Gamma * par.R_s * out.i_s
-        Phi, Gamma = hold_equivalent(T_s, out.w_c - out.w_m)
-        self._psi_R_pred = Phi * psi_R + Gamma * (par.R_R * out.i_s - par.alpha * psi_R)
+        self.psi_s = (
+            Phi * (out.psi_s + T_s * out.u_s_zoh) - Gamma * self.par.R_s * out.i_s
+        )
+        self._psi_r_pred = self._cage.predict_flux(
+            T_s, out.w_c - out.w_m, out.psi_r, self._i_r
+        )
         self.theta_c = wrap(self.theta_c + T_s * out.w_c)
         self._T_s = T_s
 
@@ -245,7 +275,7 @@ class SpeedFluxObserver:
     T_s : float
         Sampling period (s). The poles of the ideal sensored estimation-error dynamics
         are placed at ``exp(-alpha_o*T_s)``.
-    k_o : Callable[[float, InductionMachineInvGammaPars], complex]
+    k_o : Callable[[float, float], complex]
         Observer gain, see :class:`FluxObserver`.
     J : float | None, optional
         Inertia of the mechanical system (kgm²). Defaults to None, which means the
@@ -258,7 +288,7 @@ class SpeedFluxObserver:
         par: BaseInductionMachineControlPars,
         alpha_o: float,
         T_s: float,
-        k_o: Callable[[float, InductionMachineInvGammaPars], complex],
+        k_o: Callable[[float, float], complex],
         J: float | None = None,
     ) -> None:
         # Configure observer gains for critically damped dynamics
@@ -281,11 +311,6 @@ class SpeedFluxObserver:
     @w_M.setter
     def w_M(self, value: float) -> None:
         self.speed_observer.w_M = value
-
-    @property
-    def op_par(self) -> InductionMachineInvGammaPars:
-        """Inverse-Γ model parameters at the operating point of the sampling period."""
-        return self.flux_observer.op_par
 
     def compute_output(
         self,
@@ -350,25 +375,25 @@ def compute_feedback(
 
 def to_rotor_flux_coordinates(ts: TimeSeries) -> None:
     """Transform the controller time series to estimated rotor flux coordinates."""
-    rotate_coordinates(ts, np.angle(ts.fbk.psi_R))
+    rotate_coordinates(ts, np.angle(ts.fbk.psi_r))
 
 
 # %%
 # The default gains are module-level functions, so that the observers can be pickled
 # (e.g., for parallel simulations)
-def sensorless_k_o(w_m: float, par: InductionMachineInvGammaPars) -> complex:
-    return (0.5 * par.alpha + 0.2 * abs(w_m)) / (par.alpha - 1j * w_m)
+def sensorless_k_o(w_m: float, alpha: float) -> complex:
+    return (0.5 * alpha + 0.2 * abs(w_m)) / (alpha - 1j * w_m)
 
 
-def _sensored_k_o(w_m: float, par: InductionMachineInvGammaPars) -> complex:
-    return 1.0 + 0.2 * abs(w_m) / (par.alpha - 1j * w_m)
+def _sensored_k_o(w_m: float, alpha: float) -> complex:
+    return 1.0 + 0.2 * abs(w_m) / (alpha - 1j * w_m)
 
 
 def create_speed_flux_observer(
     par: BaseInductionMachineControlPars,
     alpha_o: float | None,
     T_s: float,
-    k_o: Callable[[float, InductionMachineInvGammaPars], complex] | None,
+    k_o: Callable[[float, float], complex] | None,
     sensorless: bool,
     J: float | None,
 ) -> SpeedFluxObserver:
