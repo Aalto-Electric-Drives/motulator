@@ -156,7 +156,7 @@ label: k1_sensored
     \kob = 0
 ```
 
-where $g$ is a unitless positive design parameter, $g = 0.2$ by default. In this and the following gains, the observer uses the inverse rotor time constant $\hatalpha = \hatRR/\hatLM$ of the inverse-Γ parameters at the operating point, see {ref}`im_hybrid_map`. The corresponding pole is located at $s = -\alpha - g |\omegamo| - \jj\omegaro$, where $\omegaro = \omegaso - \omegamo$ is the slip angular frequency.
+where $g$ is a unitless positive design parameter, $g = 0.2$ by default. In this and the following gains, the observer uses the inverse rotor time constant $\hatalpha = \hatRR/\hatLM$ of the inverse-Γ parameters at the operating point, see {ref}`im_inv_gamma_op`. The corresponding pole is located at $s = -\alpha - g |\omegamo| - \jj\omegaro$, where $\omegaro = \omegaso - \omegamo$ is the slip angular frequency.
 
 ```{note}
 As a special case, $\koa = 0$ yields the voltage model. As another special case, the current model is obtained choosing $\koa = 1$.

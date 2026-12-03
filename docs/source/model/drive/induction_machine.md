@@ -202,7 +202,7 @@ Such a map, including the torque, can be given using the {class}`motulator.drive
 
 ### Hybrid Map
 
-The control methods use the magnetic model in the form of a hybrid map, which gives the stator flux linkage and the rotor current as functions of the stator current and the rotor flux linkage. The name refers to the hybrid parameters of two-port networks, which also mix the voltages and currents of the two ports. The hybrid map plays the role of the flux map of a synchronous machine: the control methods evaluate it at the measured stator current and at the estimated rotor flux linkage, which changes slowly compared with the stator current. For the inverse-Γ model, the hybrid map is
+The control methods take the machine parameters in the same classes as the machine model: {class}`motulator.drive.model.InductionMachineInvGammaPars`, {class}`motulator.drive.model.InductionMachinePars`, or {class}`motulator.drive.model.SaturatedInductionMachinePars`. No separate model is needed for control. From the parameters, the control methods compute the stator flux linkage and the rotor current as functions of the stator current and the rotor flux linkage. This relation is called the hybrid map, after the hybrid parameters of two-port networks, which also mix the voltages and currents of the two ports. The hybrid map plays the role of the flux map of a synchronous machine: the control methods evaluate it at the measured stator current and at the estimated rotor flux linkage, which changes slowly compared with the stator current. For the inverse-Γ model, the hybrid map is
 
 ```{math}
 ---
@@ -223,7 +223,11 @@ label: im_hybrid_gamma
 
 i.e., it is parallel to $\psir + L_\ell\is$, and its magnitude $\abspsis$ is solved from the magnitudes of both sides. For a general current map, the hybrid map is solved iteratively. The hybrid map and its partial derivatives are provided by the parameter classes, see {class}`motulator.drive.control.im.BaseInductionMachineControlPars`.
 
-If the model is lossless and has neither spatial harmonics nor a preferred direction of rotation, the hybrid map can be written as
+(im_inv_gamma_op)=
+
+### Inverse-Γ Parameters at an Operating Point
+
+The reference generation and the default observer gains use the inverse-Γ parameters at the operating point. In the Γ model, the rotor flux linkage is $\psir = \Ls\is + L_\mathrm{r}\ir$, where $L_\mathrm{r} = \Ls + L_\ell$ is the rotor self-inductance. Solving it for $\ir$ and substituting into $\psis = \psir - L_\ell\ir$ gives the hybrid map in the form
 
 ```{math}
 ---
@@ -233,7 +237,7 @@ label: im_hybrid_chord
     \ir &= \frac{\psir}{L_\mathrm{r}} - k\is
 ```
 
-where the real coefficients $\Lsgm$, $k$, and $L_\mathrm{r}$ depend on the operating point. At each operating point, the quantities are thus related as in the inverse-Γ model with the rotor flux linkage $\psiR = k\psir$ and the magnetizing inductance $\LM = k^2 L_\mathrm{r}$. The reference generation and the default observer gains use these inverse-Γ parameters. The control methods obtain them from the partial derivatives of the hybrid map, which give them exactly at no load and approximately under load.
+where $k = \Ls/L_\mathrm{r} = \gamma$ and $\Lsgm = \gamma L_\ell$, also with the main-flux saturation $\Ls = \Ls(\abspsis)$. More generally, if the model is lossless and has neither spatial harmonics nor a preferred direction of rotation, the field energy depends only on the magnitudes of the flux linkages and on their dot product. Its gradients {eq}`im_energy` then give the currents as real linear combinations of the flux linkages, in which the coefficient of $\psir$ in $\is$ equals that of $\psis$ in $\ir$, and the hybrid map takes the form {eq}`im_hybrid_chord` with real coefficients $\Lsgm$, $k$, and $L_\mathrm{r}$ that depend on the operating point. At each operating point, the quantities are thus related as in the inverse-Γ model with the rotor flux linkage $\psiR = k\psir$ and the magnetizing inductance $\LM = k^2 L_\mathrm{r}$. This form is exact, but the control methods obtain its coefficients from the partial derivatives of the hybrid map, which give them exactly at no load and approximately under load.
 
 (im_cage_impedance)=
 

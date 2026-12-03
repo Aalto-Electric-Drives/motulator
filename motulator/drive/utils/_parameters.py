@@ -880,22 +880,22 @@ class InductionMachinePars(BaseInductionMachinePars, BaseInductionMachineControl
     ) -> HybridMapLinearization:
         """Hybrid map and its partial derivatives."""
         psi_s, i_r = self.hybrid_map(i_s, psi_r)
-        p, L_s = abs(psi_s), self.L_s
-        # The magnetizing current psi_s/L_s(p) has the conductance 1/L_s(p) in the
-        # tangential direction and the derivative of p/L_s(p) in the radial direction,
-        # to which the conductance 1/L_ell of the leakage inductance adds
-        g_c = 1 / get_value(L_s, p) + 1 / self.L_ell
-        g_t = g_c
-        if callable(L_s):
-            # The magnetizing current p/L_s(p) is extended to an odd function of p
-            h = H_PSI
-            d_i_m = (p + h) / L_s(p + h) - (p - h) / L_s(abs(p - h))
-            g_t = d_i_m / (2 * h) + 1 / self.L_ell
-        e = np.array([psi_s.real, psi_s.imag]) / p if p > 0 else np.array([1.0, 0.0])
-        radial = np.outer(e, e)  # Projection onto the radial direction
-        L_t = radial / g_t + (_EYE - radial) / g_c
-        S = L_t / self.L_ell
-        return HybridMapLinearization(psi_s, i_r, L_t, S, (_EYE - S) / self.L_ell)
+        L_s, L_ell = self.L_s, self.L_ell
+        if not callable(L_s):
+            L_t = L_s * L_ell / (L_s + L_ell) * _EYE
+        else:
+            # The magnetizing current p/L_s(p), extended to an odd function of p, has
+            # the conductance 1/L_s(p) tangentially and its derivative radially. The
+            # leakage conductance 1/L_ell adds to both.
+            p, h = abs(psi_s), H_PSI
+            g_c = 1 / L_s(p) + 1 / L_ell
+            g_t = ((p + h) / L_s(p + h) - (p - h) / L_s(abs(p - h))) / (2 * h)
+            g_t += 1 / L_ell
+            e = np.array([psi_s.real, psi_s.imag]) / p if p > 0 else np.array([1.0, 0])
+            radial = np.outer(e, e)
+            L_t = radial / g_t + (_EYE - radial) / g_c
+        S = L_t / L_ell
+        return HybridMapLinearization(psi_s, i_r, L_t, S, (_EYE - S) / L_ell)
 
 
 # %%

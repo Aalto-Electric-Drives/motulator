@@ -47,26 +47,26 @@ class CurrentReferenceGenerator:
     """
     Current reference generator.
 
-    The current reference is formed in the coordinates of the rotor flux linkage
-    ``psi_R = psi_s - L_sgm*i_s`` of the inverse-Γ model at the operating point and
-    returned in the coordinates of the feedback signals. In these rotor flux
-    coordinates, the torque is ``1.5*n_p*abs(psi_R)*i_s.imag``, also with magnetic
-    saturation. In the base-speed region, the current reference in them is::
+    The d component `i_sd_ref` of the current reference sets the magnetization and the
+    q component `i_sq_ref` the torque. The components are in the coordinates of the
+    inverse-Γ rotor flux linkage ``psi_R = psi_s - L_sgm*i_s`` at the operating point,
+    and the reference is returned in the coordinates of the feedback signals::
 
-        i_s_ref = i_sd_nom + 1j*tau_M_ref/(1.5*n_p*abs(psi_R))
+        i_s_ref = (i_sd_ref + 1j*i_sq_ref)*psi_R/abs(psi_R)
 
-    where the nominal flux-producing current component `i_sd_nom` is the stator current
-    at no load at the nominal stator flux, solved from the hybrid map of the machine. In
-    the field-weakening operation, the flux-producing current component is::
+    At ``psi_R = 0``, the reference is not rotated and `i_sq_ref` is zero. In the
+    coordinates of `psi_R`, the torque is ``1.5*n_p*abs(psi_R)*i_sq``, where `i_sq` is
+    the q component of the stator current, also with magnetic saturation. In the
+    base-speed region, `i_sd_ref` is the stator current at no load at the nominal stator
+    flux, solved from the hybrid map. In field weakening::
 
-        i_s_ref.real = (k_fw/s)*(u_s_max - abs(u_s_ref))
+        i_sd_ref = (k_fw/s)*(u_s_max - abs(u_s_ref))
 
     where `1/s` refers to integration, ``u_s_max = k_u*u_dc/sqrt(3)`` is the maximum
     stator voltage in the linear modulation region, `u_s_ref` is the (unlimited) stator
     voltage reference, and `k_fw` is the field-weakening gain. The field-weakening
-    method and its tuning correspond roughly to [#Hin2006]_. Furthermore, the
-    torque-producing current component `i_s_ref.imag` is limited based on the maximum
-    stator current and the breakdown slip.
+    method and its tuning correspond roughly to [#Hin2006]_. The q component is limited
+    by the maximum stator current and the breakdown torque.
 
     Parameters
     ----------
@@ -145,16 +145,12 @@ class CurrentReferenceGenerator:
         k_fw = 2 * op_par.R_R / (self.w_s_nom * op_par.L_sgm**2)
         self._k_fw = k_fw if self.k_fw is None else self.k_fw
 
-        # q-axis current reference, limited by the maximum current (priority given to
-        # the d component) and by the breakdown torque
+        # Limits of the q component: the maximum current, with priority given to the d
+        # component, and the breakdown torque
+        i_sq_max_current = sqrt(self.i_s_max**2 - self.i_sd_ref**2)
+        i_sq_max_breakdown = max(psi_R / op_par.L_sgm + self.i_sd_ref, 0.0)
+        i_sq_max = min(i_sq_max_current, i_sq_max_breakdown)
         i_sq_ref = tau_M_ref / (1.5 * op_par.n_p * psi_R) if psi_R > 0 else 0
-        i_sq_max = max(
-            min(
-                sqrt(self.i_s_max**2 - self.i_sd_ref**2),
-                psi_R / op_par.L_sgm + self.i_sd_ref,
-            ),
-            0.0,
-        )
         i_sq_ref = clip(i_sq_ref, -i_sq_max, i_sq_max)
         i_s_ref = e_R * (self.i_sd_ref + 1j * i_sq_ref)
 
