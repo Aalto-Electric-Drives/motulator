@@ -39,20 +39,26 @@ In induction machine drives, the flux linkages and torque are estimated. In sens
 
 ### Machine Model
 
-The inverse-Γ model of an induction machine is considered (see {eq}`im_inv_gamma_ss` in {doc}`/model/drive/induction_machine`). In a coordinate system rotating at the angular speed $\omegac$, the dynamics can be expressed as
+The observer uses the machine model with the hybrid map, see {ref}`im_hybrid_map` in {doc}`/model/drive/induction_machine`. In a coordinate system rotating at the angular speed $\omegac$, the voltage equations are
 
 ```{math}
 ---
 label: im_model_obs
 ---
     \frac{\D \psis}{\D t} &= \us - \Rs\is - \jj\omegac\psis \\
-    \Lsgm\frac{\D \is}{\D t} &= \us - (\Rsgm + \jj\omegac \Lsgm)\is
-    + \left(\alpha - \jj\omegam\right)\psiR \\
-    \psiR &= \psis - \Lsgm\is \\
-    \tauM &= \frac{3\np}{2}\IM\left\{\is \psis^* \right\}
+    \frac{\D \psir}{\D t} &= -\mathbf{u}_\mathrm{c} - \jj(\omegac - \omegam)\psir
 ```
 
-where $\alpha = \RR/\LM$ and $\Rsgm = \Rs + \RR$.
+where $\mathbf{u}_\mathrm{c}$ is the voltage across the cage impedance, $\mathbf{u}_\mathrm{c} = \Rr\ir$ without the deep-bar effect. The stator flux linkage $\psis$ and the rotor current $\ir$ are given by the hybrid map as functions of the stator current $\is$ and the rotor flux linkage $\psir$. The torque is $\tauM = (3\np/2)\IM\{\is \psis^*\}$. For the inverse-Γ model {eq}`im_hybrid_inv_gamma`, the rotor voltage equation becomes
+
+```{math}
+---
+label: im_model_obs_inv_gamma
+---
+    \frac{\D \psiR}{\D t} = \RR\is - \left[\alpha + \jj(\omegac - \omegam)\right]\psiR
+```
+
+where $\alpha = \RR/\LM$.
 
 ### Flux Observer
 
@@ -62,20 +68,19 @@ A reduced-order observer is implemented in the {class}`motulator.drive.control.i
 ---
 label: im_obs
 ---
-    \frac{\D \hatpsis}{\D t} &= \us - \hatRs\is - \jj\omegac\hatpsis + \koa\eo + \kob\eo^* \\
-    \hatpsiR &= \hatpsis - \hatLsgm\is
+    \frac{\D \hatpsir}{\D t} = \mathbf{v}_\mathrm{v} + \koa\eo + \kob\eo^*
 ```
 
-where $\us$ is the realized voltage estimate obtained from the PWM algorithm, $\koa$ and $\kob$ are complex gains, the estimates are marked with the hat, and $^*$ marks the complex conjugate. The estimation error is
+where $\mathbf{v}_\mathrm{v}$ is the rate of change of the rotor flux linkage according to the voltage model, i.e., the rate at which the rotor flux linkage changes when the stator flux linkage, given by the hybrid map at the measured stator current, follows the stator voltage equation. The realized voltage estimate $\us$ is obtained from the PWM algorithm, $\koa$ and $\kob$ are complex gains, the estimates are marked with the hat, and $^*$ marks the complex conjugate. The stator flux estimate $\hatpsis$ and the rotor current estimate are given by the hybrid map. The estimation error is
 
 ```{math}
 ---
 label: im_eo
 ---
-    \eo = \hatLsgm\frac{\D \is}{\D t} - \us + \left(\hatRsgm + \jj\omegac\hatLsgm\right)\is - \left(\hatalpha - \jj\hatomegam\right)\hatpsiR
+    \eo = \mathbf{v}_\mathrm{c} - \mathbf{v}_\mathrm{v}
 ```
 
-where $\hatomegam = \np\hatomegaM$ represents the filtered rotor speed in sensored drives and estimated rotor speed in sensorless drives. In observer-based V/Hz control {cite}`Tii2025b`, the speed estimate is replaced with the (rate-limited) speed reference, $\hatomegam = \omegamref$, see {doc}`/control/drive/vhz_ctrl`. Note that the derivative of the stator current in {eq}`im_eo` is integrated, i.e., the noise is not amplified. The torque estimate is given by
+where $\mathbf{v}_\mathrm{c} = -\hat{\mathbf{u}}_\mathrm{c} - \jj(\omegac - \hatomegam)\hatpsir$ is the rate of change of the rotor flux linkage according to the current model. Hence, $\koa = 1$ and $\kob = 0$ give the current model, and $\koa = \kob = 0$ give the voltage model. Furthermore, $\hatomegam = \np\hatomegaM$ represents the filtered rotor speed in sensored drives and estimated rotor speed in sensorless drives. In observer-based V/Hz control {cite}`Tii2025b`, the speed estimate is replaced with the (rate-limited) speed reference, $\hatomegam = \omegamref$, see {doc}`/control/drive/vhz_ctrl`. The torque estimate is given by
 
 ```{math}
 ---
@@ -84,10 +89,22 @@ label: im_obs_tauM
     \hattauM = \frac{3\np}{2}\IM\left\{\is \hatpsis^* \right\}
 ```
 
-The magnetic saturation $\hatLs = \hatLs(\hatabspsis)$ can be taken into account using the {class}`motulator.drive.model.InductionMachinePars` class.
+For the inverse-Γ model, the stator flux estimate is $\hatpsis = \hatpsiR + \hatLsgm\is$, and the observer {eq}`im_obs` equals
+
+```{math}
+---
+label: im_obs_inv_gamma
+---
+    \frac{\D \hatpsis}{\D t} &= \us - \hatRs\is - \jj\omegac\hatpsis + \koa\eo + \kob\eo^* \\
+    \eo &= \hatLsgm\frac{\D \is}{\D t} - \us + \left(\hatRsgm + \jj\omegac\hatLsgm\right)\is - \left(\hatalpha - \jj\hatomegam\right)\hatpsiR
+```
+
+where $\hatRsgm = \hatRs + \hatRR$. Note that the derivative of the stator current in {eq}`im_obs_inv_gamma` is integrated, i.e., the noise is not amplified.
+
+The magnetic saturation and the deep-bar effect are taken into account as modeled in the machine parameters, e.g., by the {class}`motulator.drive.model.InductionMachinePars` and {class}`motulator.drive.model.SaturatedInductionMachinePars` classes. The observer is implemented in discrete time. Its estimation error is the difference between the rotor flux linkages predicted by the current model and the voltage model over the sampling period, and the branches of the Foster form {eq}`im_cage_foster` of the cage impedance are predicted exactly.
 
 ```{note}
-The angular speed $\omegac$ of the controller coordinate system can be arbitrarily selected. In the {class}`motulator.drive.control.im.FluxObserver` class, it is set to $\omegac = \hatomegam + \hatomegar$, which allows simple discretization since the DC quantities are estimated in the steady state. Estimated rotor coordinates $\omegac = \hatomegam$ could also be used, but using $\omegac = 0$ would require a more complex discretization.
+The angular speed $\omegac$ of the controller coordinate system can be arbitrarily selected. In the {class}`motulator.drive.control.im.FluxObserver` class, it is set to $\omegac = \hatomegam + \hatomegar$, where the slip angular frequency is defined in {ref}`im_flux_torque_dynamics`. This choice allows simple discretization since the DC quantities are estimated in the steady state. Estimated rotor coordinates $\omegac = \hatomegam$ could also be used, but using $\omegac = 0$ would require a more complex discretization.
 ```
 
 ```{note}
@@ -98,7 +115,7 @@ Real-valued column vectors and the corresponding $2\times 2$ gain matrix were us
 
 #### Gain Analysis and Selection
 
-The estimation-error dynamics are obtained by subtracting {eq}`im_obs` from {eq}`im_model_obs`. The resulting system is linearized for analysis and gain selection purposes. Assuming accurate parameter estimates, linearized estimation-error dynamics are {cite}`Hin2010`
+The gains are designed using the inverse-Γ model. The estimation-error dynamics are obtained by subtracting {eq}`im_obs_inv_gamma` from {eq}`im_inv_gamma_ss`. The resulting system is linearized for analysis and gain selection purposes. Assuming accurate parameter estimates, linearized estimation-error dynamics are {cite}`Hin2010`
 
 ```{math}
 ---
@@ -139,7 +156,7 @@ label: k1_sensored
     \kob = 0
 ```
 
-where $g$ is a unitless positive design parameter, $g = 0.2$ by default. The corresponding pole is located at $s = -\alpha - g |\omegamo| - \jj\omegaro$, where $\omegaro = \omegaso - \omegamo$ is the slip angular frequency.
+where $g$ is a unitless positive design parameter, $g = 0.2$ by default. In this and the following gains, the observer uses the inverse rotor time constant $\hatalpha = \hatRR/\hatLM$ of the inverse-Γ parameters at the operating point, see {ref}`im_inv_gamma_op`. The corresponding pole is located at $s = -\alpha - g |\omegamo| - \jj\omegaro$, where $\omegaro = \omegaso - \omegamo$ is the slip angular frequency.
 
 ```{note}
 As a special case, $\koa = 0$ yields the voltage model. As another special case, the current model is obtained choosing $\koa = 1$.
@@ -485,4 +502,4 @@ label: im_obs_discrete_eo
     \eo(k) = \frac{\hat{\boldsymbol{\uppsi}}_\mathrm{R,cm}(k) - \hatpsiR(k)}{\Ts}
 ```
 
-which approaches {eq}`im_eo` as $\Ts \rightarrow 0$. For $\koa = 1$ and $\kob = 0$, the corrected rotor flux equals the current-model prediction. If the sampling period varies, the estimation error is accumulated over the previous sampling period, whose length is then used in the correction {eq}`obs_discrete_corr`. A similar structure, in which the voltage is assumed to be constant in synchronous coordinates, is used in {cite}`Bot1993`.
+which approaches {eq}`im_eo` as $\Ts \rightarrow 0$. For $\koa = 1$ and $\kob = 0$, the corrected rotor flux equals the current-model prediction. The corrected estimates are the feedback signals for the control system, while the gain {eq}`im_k2_weighted` and the error signals use the prediction $\hatpsiR(k)$. If the sampling period varies, the estimation error is accumulated over the previous sampling period, whose length is then used in the correction {eq}`obs_discrete_corr`. A similar structure, in which the voltage is assumed to be constant in synchronous coordinates, is used in {cite}`Bot1993`.

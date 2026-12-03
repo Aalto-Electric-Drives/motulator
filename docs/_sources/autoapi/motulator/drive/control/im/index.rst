@@ -25,6 +25,7 @@ Classes
    motulator.drive.control.im.FluxObserver
    motulator.drive.control.im.FluxVectorController
    motulator.drive.control.im.FluxVectorControllerCfg
+   motulator.drive.control.im.HybridMapLinearization
    motulator.drive.control.im.InductionMachineInvGammaPars
    motulator.drive.control.im.InductionMachinePars
    motulator.drive.control.im.InverterNonlinearity
@@ -38,6 +39,7 @@ Classes
    motulator.drive.control.im.PWM
    motulator.drive.control.im.ReferenceGenerator
    motulator.drive.control.im.References
+   motulator.drive.control.im.SaturatedInductionMachinePars
    motulator.drive.control.im.SpeedController
    motulator.drive.control.im.SpeedFluxObserver
    motulator.drive.control.im.SpeedObserver
@@ -58,8 +60,12 @@ Module Contents
    
    Base class for induction machine parameters, as used by the control systems.
 
-   The control systems use the inverse-Γ model, whose parameters may depend on the
-   operating point, e.g., due to the magnetic saturation.
+   The control systems use the stator resistance, the rotor cage, and the hybrid map of
+   the magnetic model, which gives the stator flux linkage and the rotor current as
+   functions of the stator current and the rotor flux linkage. The hybrid map plays the
+   role of the flux map of a synchronous machine: it is evaluated at the measured
+   stator current and at the rotor flux linkage, which changes slowly. The rotor
+   quantities can be scaled freely, as in `BaseInductionMachinePars`.
 
 
 
@@ -78,16 +84,76 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: inv_gamma_pars(psi_s)
+   .. py:property:: cage
+      :type: CageImpedance
+
 
       
-      Inverse-Γ model parameters at the operating point.
+      Impedance of the rotor cage.
 
-      :param psi_s: Stator flux linkage magnitude (Vs).
-      :type psi_s: float
 
-      :returns: Inverse-Γ model parameters.
-      :rtype: InductionMachineInvGammaPars
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: hybrid_map(i_s, psi_r)
+
+      
+      Hybrid map as a function of the stator current and the rotor flux linkage.
+
+      :param i_s: Stator current (A).
+      :type i_s: complex
+      :param psi_r: Rotor flux linkage (Vs).
+      :type psi_r: complex
+
+      :returns: Stator flux linkage (Vs) and rotor current (A), in the coordinates of the
+                arguments.
+      :rtype: tuple[complex, complex]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: linearize_hybrid_map(i_s, psi_r)
+
+      
+      Hybrid map and its partial derivatives.
+
+      :param i_s: Stator current (A).
+      :type i_s: complex
+      :param psi_r: Rotor flux linkage (Vs).
+      :type psi_r: complex
+
+      :returns: Hybrid map and its partial derivatives, in the coordinates of the arguments.
+      :rtype: HybridMapLinearization
 
 
 
@@ -112,26 +178,26 @@ Module Contents
    
    Current reference generator.
 
-   In the base-speed region, the current reference in rotor-flux coordinates is::
+   The d component `i_sd_ref` of the current reference sets the magnetization and the
+   q component `i_sq_ref` the torque. The components are in the coordinates of the
+   inverse-Γ rotor flux linkage ``psi_R = psi_s - L_sgm*i_s`` at the operating point,
+   and the reference is returned in the coordinates of the feedback signals::
 
-       i_s_ref = i_sd_nom + 1j*tau_M_ref/(1.5*n_p*abs(psi_R))
+       i_s_ref = (i_sd_ref + 1j*i_sq_ref)*psi_R/abs(psi_R)
 
-   where `psi_R` is the estimated rotor flux. The nominal flux-producing current
-   component is computed from the nominal stator flux in the no-load condition::
+   At ``psi_R = 0``, the reference is not rotated and `i_sq_ref` is zero. In the
+   coordinates of `psi_R`, the torque is ``1.5*n_p*abs(psi_R)*i_sq``, where `i_sq` is
+   the q component of the stator current, also with magnetic saturation. In the
+   base-speed region, `i_sd_ref` is the stator current at no load at the nominal stator
+   flux, solved from the hybrid map. In field weakening::
 
-       i_sd_nom = psi_s_nom/(L_M + L_sgm)
-
-   If the saturation is modeled, the inductances are evaluated at `psi_s_nom`. In the
-   field-weakening operation, the flux-producing current component is::
-
-       i_s_ref.real = (k_fw/s)*(u_s_max - abs(u_s_ref))
+       i_sd_ref = (k_fw/s)*(u_s_max - abs(u_s_ref))
 
    where `1/s` refers to integration, ``u_s_max = k_u*u_dc/sqrt(3)`` is the maximum
    stator voltage in the linear modulation region, `u_s_ref` is the (unlimited) stator
    voltage reference, and `k_fw` is the field-weakening gain. The field-weakening
-   method and its tuning correspond roughly to [#Hin2006]_. Furthermore, the
-   torque-producing current component `i_s_ref.imag` is limited based on the maximum
-   stator current and the breakdown slip.
+   method and its tuning correspond roughly to [#Hin2006]_. The q component is limited
+   by the maximum stator current and the breakdown torque.
 
    :param par: Machine model parameters.
    :type par: BaseInductionMachineControlPars
@@ -144,7 +210,7 @@ Module Contents
    :param k_u: Voltage utilization factor.
    :type k_u: float
    :param k_fw: Field-weakening gain (1/H). If None, ``2*R_R/(w_s_nom*L_sgm**2)`` is used, with
-                the parameters at the operating point.
+                the inverse-Γ model parameters at the operating point.
    :type k_fw: float | None
 
    .. rubric:: References
@@ -170,19 +236,20 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: compute_output(tau_M_ref, psi_R, op_par)
+   .. py:method:: compute_output(tau_M_ref, fbk, op_par)
 
       
       Compute the stator current reference.
 
       :param tau_M_ref: Torque reference (Nm).
       :type tau_M_ref: float
-      :param psi_R: Estimated rotor flux magnitude (Vs).
-      :type psi_R: float
+      :param fbk: Feedback signals.
+      :type fbk: ObserverOutputs
       :param op_par: Inverse-Γ model parameters at the operating point.
       :type op_par: InductionMachineInvGammaPars
 
-      :returns: Stator current reference (A) and limited torque reference (Nm).
+      :returns: Stator current reference (A) in the coordinates of the feedback signals and
+                limited torque reference (Nm).
       :rtype: tuple[complex, float]
 
 
@@ -203,7 +270,7 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: update(T_s, u_s_ref, u_dc, op_par)
+   .. py:method:: update(T_s, u_s_ref, u_dc)
 
       
       Field-weakening based on the unlimited reference voltage.
@@ -214,8 +281,6 @@ Module Contents
       :type u_s_ref: complex
       :param u_dc: DC-bus voltage (V).
       :type u_dc: float
-      :param op_par: Inverse-Γ model parameters at the operating point.
-      :type op_par: InductionMachineInvGammaPars
 
 
 
@@ -240,11 +305,13 @@ Module Contents
    
    Current-vector controller for induction machine drives.
 
-   The currents are mapped to the leakage flux linkages ``L_sgm*i_s``, where `L_sgm` is
-   evaluated at the operating point, and the flux linkages are controlled by the 2DOF
-   PI controller or, if `discrete` is True, by the direct discrete-time controller. The
-   magnetic saturation is thus taken into account as in the flux-linkage-based current
-   control of synchronous machines [#Awa2019a]_.
+   The reference and measured currents are mapped by the hybrid map of the machine to
+   the stator flux linkages at the rotor flux estimate, relative to the stator flux
+   linkage at zero current, i.e., to the leakage flux linkages ``L_sgm*i_s`` of the
+   inverse-Γ model. These flux linkages are controlled by the 2DOF PI controller or, if
+   `discrete` is True, by the direct discrete-time controller. The magnetic saturation
+   is thus taken into account as in the flux-linkage-based current control of
+   synchronous machines [#Awa2019a]_.
 
    :param par: Machine model parameters.
    :type par: BaseInductionMachineControlPars
@@ -389,11 +456,11 @@ Module Contents
                    speed estimation gain approximately the same.
    :type alpha_o: float | None, optional
    :param k_o: Observer gain as a function of the electrical rotor angular speed and the
-               inverse-Γ model parameters at the operating point. If None, defaults to
-               ``lambda w_m, par: (0.5*par.alpha + 0.2*abs(w_m))/(par.alpha - 1j*w_m)`` if
-               `sensorless` is True, otherwise ``lambda w_m, par: 1 + 0.2*abs(w_m)/(par.alpha
-               - 1j*w_m)``.
-   :type k_o: Callable[[float, InductionMachineInvGammaPars], complex] | None, optional
+               inverse rotor time constant at the operating point. If None, defaults to
+               ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
+               `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
+               1j*w_m)``.
+   :type k_o: Callable[[float, float], complex] | None, optional
    :param w_s_nom: Nominal stator angular frequency (rad/s), defaults to 2*pi*50.
    :type w_s_nom: float, optional
    :param k_u: Voltage utilization factor, defaults to 0.95.
@@ -620,33 +687,26 @@ Module Contents
    
    Reduced-order flux observer.
 
-   This class implements a reduced-order flux observer for induction machines. The
-   observer structure is similar to [#Hin2010]_. The observer operates in synchronous
-   coordinates rotating at `w_c` (but not locked to any particular vector). The rotor
-   speed error signal is either computed internally from the flux estimation error or
-   supplied externally, e.g., from the speed measurement. The weight `h` of the
-   external signal, given to `compute_output`, selects between these: `h = 0` gives
-   purely model-based (sensorless) operation, `h = 1` relies on the external signal
-   alone, and intermediate values blend the two. The conjugate-error observer gain
-   follows the same weight. The machine parameters are evaluated at the stator flux
-   estimate at the beginning of each sampling period (see `op_par`), which takes, e.g.,
-   the main-flux saturation modeled by `InductionMachinePars` into account.
-
-   The flux estimate is corrected and predicted using a hold-equivalent discrete-time
-   model, and the estimation error is the difference between the rotor flux predictions
-   of the current model and the voltage model, cf. [#Bot1993]_, [#Hin2018]_.
+   The observer structure is similar to [#Hin2010]_. The voltage model gives the stator
+   flux linkage and the current model the rotor flux linkage, related by the hybrid map
+   at the measured stator current. The estimation error is the difference between their
+   rotor flux predictions. The estimates are corrected at the sampling instant, which
+   gives the outputs, and predicted with a hold-equivalent discrete-time model, cf.
+   [#Bot1993]_, [#Hin2018]_. The weight `h` selects between the model-based rotor
+   speed error signal (`h = 0`, sensorless) and an external one (`h = 1`, e.g., from
+   the speed measurement).
 
    :param par: Machine model parameters.
    :type par: BaseInductionMachineControlPars
    :param k_o: Observer gain as a function of the electrical angular speed of the rotor and the
-               inverse-Γ model parameters at the operating point.
-   :type k_o: Callable[[float, InductionMachineInvGammaPars], complex]
+               inverse rotor time constant at the operating point.
+   :type k_o: Callable[[float, float], complex]
 
    .. rubric:: Notes
 
-   The pure voltage model corresponds to ``k_o = lambda w_m, par: 0``, resulting in the
-   marginally stable estimation-error dynamics. The current model is obtained by
-   setting ``k_o = lambda w_m, par: 1`` together with `h = 1`.
+   The pure voltage model corresponds to ``k_o = lambda w_m, alpha: 0``, resulting in
+   the marginally stable estimation-error dynamics. The current model is obtained by
+   setting ``k_o = lambda w_m, alpha: 1`` together with `h = 1`.
 
    .. rubric:: References
 
@@ -687,7 +747,7 @@ Module Contents
       :param u_s_ab: Stator voltage (V) in stator coordinates, averaged over the ongoing sampling
                      period, i.e., from this sampling instant to the next one. If None (unknown
                      voltage, e.g., with blocked gates), the flux estimate follows the current
-                     model alone.
+                     model alone, also at the next sampling instant.
       :type u_s_ab: complex | None
       :param i_s_ab: Stator current (A) in stator coordinates.
       :type i_s_ab: complex
@@ -701,32 +761,6 @@ Module Contents
 
       :returns: **out** -- Estimated feedback signals for the control system.
       :rtype: ObserverOutputs
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:property:: op_par
-      :type: motulator.drive.utils._parameters.InductionMachineInvGammaPars
-
-
-      
-      Inverse-Γ model parameters at the operating point of the sampling period.
-
 
 
 
@@ -922,11 +956,11 @@ Module Contents
                    speed estimation gain approximately the same.
    :type alpha_o: float | None, optional
    :param k_o: Observer gain as a function of the electrical rotor angular speed and the
-               inverse-Γ model parameters at the operating point. If None, defaults to
-               ``lambda w_m, par: (0.5*par.alpha + 0.2*abs(w_m))/(par.alpha - 1j*w_m)`` if
-               `sensorless` is True, otherwise ``lambda w_m, par: 1 + 0.2*abs(w_m)/(par.alpha
-               - 1j*w_m)``.
-   :type k_o: Callable[[float, InductionMachineInvGammaPars], complex] | None, optional
+               inverse rotor time constant at the operating point. If None, defaults to
+               ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
+               `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
+               1j*w_m)``.
+   :type k_o: Callable[[float, float], complex] | None, optional
    :param tau_M_max: Maximum torque reference (Nm), defaults to `inf`.
    :type tau_M_max: float, optional
    :param k_u: Voltage utilization factor, defaults to 0.9.
@@ -940,6 +974,49 @@ Module Contents
    :type sensorless: bool, optional
    :param T_s: Sampling period (s), defaults to 125e-6.
    :type T_s: float, optional
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:class:: HybridMapLinearization
+
+   Bases: :py:obj:`NamedTuple`
+
+
+   
+   Hybrid map and its partial derivatives at an operating point.
+
+   The matrices act on the real and imaginary parts of the space vectors. For a
+   lossless magnetic model, `L_t` and `G_r` are symmetric, and the partial derivative
+   of the rotor current with respect to the stator current is ``-S.T``.
+
+   :param psi_s: Stator flux linkage (Vs).
+   :type psi_s: complex
+   :param i_r: Rotor current (A).
+   :type i_r: complex
+   :param L_t: Incremental transient inductance matrix (H), i.e., the partial derivative of the
+               stator flux linkage with respect to the stator current.
+   :type L_t: ndarray, shape (2, 2)
+   :param S: Partial derivative of the stator flux linkage with respect to the rotor flux
+             linkage.
+   :type S: ndarray, shape (2, 2)
+   :param G_r: Partial derivative (1/H) of the rotor current with respect to the rotor flux
+               linkage.
+   :type G_r: ndarray, shape (2, 2)
 
 
 
@@ -995,12 +1072,6 @@ Module Contents
 
       :type: float
 
-   .. attribute:: w_rb
-
-      Breakdown slip angular frequency (rad/s).
-
-      :type: float
-
 
 
 
@@ -1044,10 +1115,34 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: inv_gamma_pars(psi_s)
+   .. py:method:: hybrid_map(i_s, psi_r)
 
       
-      Inverse-Γ model parameters, independent of the operating point.
+      Hybrid map, the rotor quantities being `psi_R` and `i_R`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: linearize_hybrid_map(i_s, psi_r)
+
+      
+      Hybrid map and its partial derivatives, which are constant.
 
 
 
@@ -1107,11 +1202,7 @@ Module Contents
        psi_r = psi_s + L_ell*i_r
 
    The main-flux saturation is modeled by providing a callable `L_s` and the deep-bar
-   effect by providing the cage impedance as `R_r`. For control systems, the class
-   provides the corresponding inverse-Γ model parameters at a given stator flux linkage
-   magnitude, see `inv_gamma_pars`. With the cage impedance, they are those of its
-   low-frequency equivalent, i.e., the DC resistance of the cage in series with its DC
-   inductance, which adds to the leakage inductance.
+   effect by providing the cage impedance as `R_r`.
 
    :param n_p: Number of pole pairs.
    :type n_p: int
@@ -1122,7 +1213,8 @@ Module Contents
    :param L_ell: Leakage inductance (H).
    :type L_ell: float
    :param L_s: Stator inductance (H). If callable, it should be a function of the stator flux
-               linkage magnitude (Vs).
+               linkage magnitude (Vs), and the magnetizing current ``psi/L_s(psi)`` should
+               increase with the flux linkage magnitude `psi`.
    :type L_s: float | Callable[[float], float]
    :param G_c: Core-loss conductance (S), connected between the stator resistance and the
                magnetic model, defaults to 0 (no core losses).
@@ -1176,17 +1268,35 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: inv_gamma_pars(psi_s)
+   .. py:method:: hybrid_map(i_s, psi_r)
 
       
-      Inverse-Γ model parameters at the operating point.
+      Hybrid map.
 
-      :param psi_s: Stator flux linkage magnitude (Vs), at which the stator inductance `L_s` is
-                    evaluated.
-      :type psi_s: float
 
-      :returns: Inverse-Γ model parameters.
-      :rtype: InductionMachineInvGammaPars
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: linearize_hybrid_map(i_s, psi_r)
+
+      
+      Hybrid map and its partial derivatives.
+
 
 
 
@@ -1466,9 +1576,9 @@ Module Contents
                    2*pi*1.
    :type alpha_f: float, optional
    :param k_o: Observer gain as a function of the electrical rotor angular speed and the
-               inverse-Γ model parameters at the operating point. If None, defaults to
-               ``lambda w_m, par: (0.5*par.alpha + 0.2*abs(w_m))/(par.alpha - 1j*w_m)``.
-   :type k_o: Callable[[float, InductionMachineInvGammaPars], complex] | None, optional
+               inverse rotor time constant at the operating point. If None, defaults to
+               ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)``.
+   :type k_o: Callable[[float, float], complex] | None, optional
    :param k_u: Voltage utilization factor, defaults to 0.9.
    :type k_u: float, optional
    :param k_b: Breakdown torque margin, defaults to 0.9.
@@ -2061,6 +2171,12 @@ Module Contents
    
    Reference generator for flux-vector control and observer-based V/Hz control.
 
+   The current and breakdown torque limits are computed with the inverse-Γ model
+   parameters at the operating point. The rotor flux magnitude ``psi_R = abs(psi_s -
+   L_sgm*i_s)`` is computed from the estimates with the same leakage inductance, which
+   makes the current limit exact at the operating points on the limit, also with
+   magnetic saturation.
+
    :param psi_s_nom: Nominal stator flux linkage (Vs).
    :type psi_s_nom: float
    :param i_s_max: Maximum stator current (A).
@@ -2089,19 +2205,15 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: compute_output(tau_M_ref, w_s, psi_R, u_dc, op_par)
+   .. py:method:: compute_output(tau_M_ref, fbk, op_par)
 
       
       Compute the stator flux and limited torque references.
 
       :param tau_M_ref: Torque reference (Nm).
       :type tau_M_ref: float
-      :param w_s: Stator angular frequency estimate (rad/s).
-      :type w_s: float
-      :param psi_R: Rotor flux magnitude estimate (Vs).
-      :type psi_R: float
-      :param u_dc: DC-bus voltage (V).
-      :type u_dc: float
+      :param fbk: Feedback signals.
+      :type fbk: ObserverOutputs
       :param op_par: Inverse-Γ model parameters at the operating point.
       :type op_par: InductionMachineInvGammaPars
 
@@ -2148,6 +2260,196 @@ Module Contents
 
    ..
        !! processed by numpydoc !!
+
+.. py:class:: SaturatedInductionMachinePars
+
+   Bases: :py:obj:`BaseInductionMachinePars`, :py:obj:`BaseInductionMachineControlPars`
+
+
+   
+   Parameters of an induction machine with a general magnetic model.
+
+   The magnetic model is specified as a current map (stator and rotor currents as
+   functions of the stator and rotor flux linkages), which can include the saturation
+   of the main flux and of the leakage flux as well as their mutual effects. The
+   machine model uses the current map. The control systems use the hybrid map (see
+   `BaseInductionMachineControlPars`), which the class solves from the current map
+   iteratively at each evaluation. A class of its own that implements the hybrid map
+   directly is faster.
+
+   :param n_p: Number of pole pairs.
+   :type n_p: int
+   :param R_s: Stator resistance (Ω).
+   :type R_s: float
+   :param R_r: Rotor resistance (Ω) or, for modeling the deep-bar effect, the cage impedance.
+   :type R_r: float | CageImpedance
+   :param current_map_fcn: Stator current (A) and rotor current (A) as functions of the stator flux linkage
+                           (Vs) and the rotor flux linkage (Vs). The quantities are complex space vectors
+                           in any common coordinates, and both currents are positive into the windings. The
+                           function should also accept arrays and be differentiable.
+   :type current_map_fcn: Callable[[complex, complex], tuple[complex, complex]]
+   :param G_c: Core-loss conductance (S), connected between the stator resistance and the
+               magnetic model, defaults to 0 (no core losses).
+   :type G_c: float, optional
+
+   .. rubric:: Notes
+
+   The magnetic model is lossless if the currents are the gradients of `W`, i.e., the
+   stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is
+   ``dW/dpsi_rd + 1j*dW/dpsi_rq``, where `W` is the field energy multiplied by 2/3 and
+   the flux linkages are ``psi_s = psi_sd + 1j*psi_sq`` and ``psi_r = psi_rd +
+   1j*psi_rq``. Furthermore, `W` should depend only on the magnitudes of the flux
+   linkages and on the angle between them, so that the map is the same in any
+   coordinates. These conditions are not checked. As an example, the Γ model with
+   constant inductances corresponds to::
+
+       W = abs(psi_s)**2/(2*L_s) + abs(psi_r - psi_s)**2/(2*L_ell)
+
+   .. rubric:: Examples
+
+   The mutual saturation model in [#Tuo2010]_ fulfills the above conditions. Its
+   per-unit parameters below are fitted to the experimental data of a 2.2-kW machine,
+   with the exponents ``b = 1``, ``c = 1``, and ``d = 0``:
+
+   >>> from motulator.drive.model import SaturatedInductionMachinePars
+   >>> from motulator.drive.utils import BaseValues, NominalValues
+   >>> base = BaseValues.from_nominal(NominalValues(U=400, I=5, f=50, P=2.2e3))
+   >>> L_su, L_ellu, alpha, beta, gamma, a = 2.28, 0.216, 0.383, 0.511, 3.20, 7.5
+   >>> def current_map(psi_s, psi_r):
+   ...     psi_ell = psi_r - psi_s  # Leakage flux linkage
+   ...     x, y = abs(psi_s) / base.psi, abs(psi_ell) / base.psi
+   ...     k_m = 1 + alpha * x**a + gamma * L_su / 2 * x * y**2
+   ...     k_r = 1 + beta * y + gamma * L_ellu / 3 * x**3
+   ...     i_m = k_m * psi_s / (L_su * base.L)  # Magnetizing current
+   ...     i_r = k_r * psi_ell / (L_ellu * base.L)
+   ...     return i_m - i_r, i_r
+   >>> par = SaturatedInductionMachinePars(
+   ...     n_p=2,
+   ...     R_s=0.0628 * base.Z,
+   ...     R_r=0.0433 * base.Z,
+   ...     current_map_fcn=current_map,
+   ... )
+
+   .. rubric:: References
+
+   .. [#Tuo2010] Tuovinen, Hinkkanen, Luomi, "Modeling of saturation due to main and
+      leakage flux interaction in induction machines," IEEE Trans. Ind. Appl., 2010,
+      https://doi.org/10.1109/TIA.2010.2045210
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:property:: cage
+      :type: CageImpedance
+
+
+      
+      Impedance of the rotor cage.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: hybrid_map(i_s, psi_r)
+
+      
+      Hybrid map, solved from the current map.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: linearize_hybrid_map(i_s, psi_r)
+
+      
+      Hybrid map, solved from the current map, and its partial derivatives.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: magnetic_map(psi_s_dq, psi_r_dq, exp_j_theta_m)
+
+      
+      Magnetic map.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
 
 .. py:class:: SpeedController(J, alpha_s, alpha_i = None, tau_M_max = inf)
 
@@ -2204,7 +2506,7 @@ Module Contents
                are placed at ``exp(-alpha_o*T_s)``.
    :type T_s: float
    :param k_o: Observer gain, see :class:`FluxObserver`.
-   :type k_o: Callable[[float, InductionMachineInvGammaPars], complex]
+   :type k_o: Callable[[float, float], complex]
    :param J: Inertia of the mechanical system (kgm²). Defaults to None, which means the
              mechanical system model is not used.
    :type J: float | None, optional
@@ -2244,32 +2546,6 @@ Module Contents
 
       :returns: **out** -- Estimated feedback signals for the control system.
       :rtype: ObserverOutputs
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:property:: op_par
-      :type: motulator.drive.utils._parameters.InductionMachineInvGammaPars
-
-
-      
-      Inverse-Γ model parameters at the operating point of the sampling period.
-
 
 
 

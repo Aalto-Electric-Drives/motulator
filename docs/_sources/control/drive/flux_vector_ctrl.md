@@ -36,21 +36,19 @@ Using the machine model \[see {eq}`im_flux_torque` in {ref}`induction_machine`\]
 label: im_flux_torque_fvc
 ---
     \frac{\D \abspsis}{\D t} &= \frac{1}{\abspsis} \RE \{\left[\us - \Rs \is - \jj\omegas\psis\right] \psis^*\} \\
-    \frac{\D\tauM}{\D t} &= \frac{3 \np}{2 \Lsgm} \IM \{\left[\us - \Rs \is - \jj\omegas\psis\right] \psiR^*\}
-
+    \frac{\D\tauM}{\D t} &= \frac{3 \np}{2} \IM \{\left[\us - \Rs \is - \jj\omegas\psis\right] \iaux^*\}
 ```
 
-where $\abspsis = |\psis|$ is the flux magnitude. The stator angular frequency is defined by $\omegas = \omegam + \omegar$, where $\omegam$ is the rotor angular speed. The slip angular frequency is
+where $\abspsis = |\psis|$ is the flux magnitude, $\iaux$ is the auxiliary current, and $\omegas = \omegam + \omegar$ is the stator angular frequency with the slip angular frequency $\omegar$ defined in {ref}`im_flux_torque_dynamics`. For the inverse-Γ model, the auxiliary current is $\iaux = \psiR/\Lsgm$, and the slip angular frequency is
 
 ```{math}
 ---
 label: omegar_fvc
 ---
     \omegar = \frac{\omegarb \IM\{\psis\psiR^*\}}{\RE\{\psis\psiR^*\}}
-
 ```
 
-where $\omegarb = \Rr/L_\ell = [(\LM + \Lsgm)/(\LM\Lsgm)]\RR$ is the breakdown angular slip frequency. Note that the above expressions are independent of the coordinate system. Furthermore, they hold also for saturated machines, where $\Ls = \Ls(\abspsis)$.
+where $\omegarb = [(\LM + \Lsgm)/(\LM\Lsgm)]\RR$ is the breakdown angular slip frequency. Note that the above expressions are independent of the coordinate system. The dynamics {eq}`im_flux_torque_fvc` hold also for saturated machines and with the deep-bar effect.
 
 ### Proportional Control Law
 
@@ -69,11 +67,11 @@ where $e_\uppsi = \alpha_\uppsi(\abspsisref - \hatabspsis)$ and $e_\uptau = \alp
 ---
 label: im_flux_vector_control_dir
 ---
-    \mathbf{t}_\uppsi = \frac{ \hatabspsis}{ \RE\{\hatpsiR\hatpsis^*\}}\hatpsiR \qquad
-    \mathbf{t}_\uptau = \frac{2\Lsgm}{3 \np \RE\{\hatpsiR\hatpsis^*\}}\jj\hatpsis
+    \mathbf{t}_\uppsi = \frac{ \hatabspsis}{ \RE\{\hatiaux\hatpsis^*\}}\hatiaux \qquad
+    \mathbf{t}_\uptau = \frac{2}{3 \np \RE\{\hatiaux\hatpsis^*\}}\jj\hatpsis
 ```
 
-Note that $\RE\{\hatpsiR\hatpsis^*\} > 0$ holds in the whole feasible operating region.
+Note that $\RE\{\hatiaux\hatpsis^*\} > 0$ holds in the whole feasible operating region. The auxiliary current is computed from the hybrid map at the operating point, see {ref}`im_hybrid_map`.
 
 ### Closed-Loop System Analysis
 

@@ -470,14 +470,19 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">NamedTuple</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">cast</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">root</span><span class="p">,</span> <span class="n">root_scalar</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">brentq</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">root_scalar</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_value</span>
 
 <span class="n">EPS</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-3</span>
+<span class="c1"># Step (Vs) of the finite differences of the flux linkages in the induction machine maps</span>
+<span class="n">H_PSI</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span>
+<span class="c1"># Read-only identity matrix for the partial derivatives of the hybrid maps</span>
+<span class="n">_EYE</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">_EYE</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">writeable</span> <span class="o">=</span> <span class="kc">False</span>
 
 
 <span class="c1"># %%</span>
@@ -504,9 +509,29 @@
 
 
 <span class="c1"># %%</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">mat_vec</span><span class="p">(</span><span class="n">L_s</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Matrix-vector product ``L_s @ x`` for a symmetric 2x2 matrix."""</span>
-    <span class="k">return</span> <span class="n">L_s</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">real</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">L_s</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">imag</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">L_s</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span>
+<span class="c1"># The 2x2 matrix helpers compute with Python floats, which are faster than NumPy</span>
+<span class="c1"># scalars in the scalar arithmetic of the controllers</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">mat_vec</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Product ``M @ x`` of a real 2x2 matrix and a complex number as a vector."""</span>
+    <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="k">return</span> <span class="nb">complex</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">real</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span> <span class="n">c</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">real</span> <span class="o">+</span> <span class="n">d</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">perpendicular</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Component of ``M @ u`` along `u`, where `u` is the unit vector perpendicular to</span>
+<span class="sd">    `x` and `M` is a real 2x2 matrix."""</span>
+    <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">d</span>
+    <span class="c1"># Quadratic form of M with the unit vector (-x.imag, x.real)/abs(x)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">imag</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="p">(</span><span class="n">b</span> <span class="o">+</span> <span class="n">c</span><span class="p">)</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">real</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">imag</span> <span class="o">+</span> <span class="n">d</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">real</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">mat_solve</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Solution ``y`` of ``M @ y = x`` for a real 2x2 matrix and a complex number."""</span>
+    <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="n">det</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">d</span> <span class="o">-</span> <span class="n">b</span> <span class="o">*</span> <span class="n">c</span>
+    <span class="k">return</span> <span class="nb">complex</span><span class="p">(</span><span class="n">d</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">real</span> <span class="o">-</span> <span class="n">b</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span> <span class="n">a</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">imag</span> <span class="o">-</span> <span class="n">c</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">real</span><span class="p">)</span> <span class="o">/</span> <span class="n">det</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">aux_flux</span><span class="p">(</span><span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">L_s</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
@@ -520,9 +545,11 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">aux_current</span><span class="p">(</span><span class="n">psi_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">L_s</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Auxiliary current of a synchronous machine in rotor coordinates."""</span>
-    <span class="n">det_L</span> <span class="o">=</span> <span class="n">L_s</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">L_s</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">L_s</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span>
-    <span class="k">return</span> <span class="n">mat_vec</span><span class="p">(</span><span class="n">L_s</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">)</span> <span class="o">/</span> <span class="n">det_L</span> <span class="o">-</span> <span class="n">i_s</span>
+<span class="w">    </span><span class="sd">"""Auxiliary current in the coordinates of the arguments, with the incremental</span>
+<span class="sd">    inductance matrix `L_s` of a synchronous machine or the incremental transient</span>
+<span class="sd">    inductance matrix of an induction machine."""</span>
+    <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">=</span> <span class="n">L_s</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">mat_vec</span><span class="p">(</span><span class="n">L_s</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">d</span> <span class="o">-</span> <span class="n">b</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">i_s</span>
 
 
 <span class="c1"># %%</span>
@@ -1007,6 +1034,43 @@
         <span class="k">return</span> <span class="n">Z</span></div>
 
 
+<div class="viewcode-block" id="CageImpedance.foster_form">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.CageImpedance.foster_form">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">foster_form</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Branches of the equivalent Foster circuit.</span>
+
+<span class="sd">        The impedance is equivalently::</span>
+
+<span class="sd">            Z(s) = R[0] + sum(s*L_f*R_f/(R_f + s*L_f))</span>
+
+<span class="sd">        i.e., the DC resistance in series with the parallel connections of the</span>
+<span class="sd">        resistances `R_f` and the inductances `L_f`, one branch for each inductance of</span>
+<span class="sd">        the ladder. The inductances `L_f` sum up to the DC inductance ``L[0]``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        R_f : ndarray</span>
+<span class="sd">            Resistances (Ω) of the branches.</span>
+<span class="sd">        L_f : ndarray</span>
+<span class="sd">            Inductances (H) of the branches.</span>
+
+<span class="sd">        """</span>
+        <span class="c1"># The ladder states psi_c of `rhs` follow d(psi_c)/dt = -B @ (psi_c/L) + b*i_r,</span>
+        <span class="c1"># where B = T.T @ diag(R[1:]) @ T is symmetric, T being the lower triangular</span>
+        <span class="c1"># matrix of ones. The branches are the modes of this system, and their</span>
+        <span class="c1"># resistances are the residues of the flux linkage of the first inductance.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tril</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="o">.</span><span class="n">size</span><span class="p">)))</span>
+        <span class="n">B</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">T</span><span class="p">)</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+        <span class="n">sqrt_L</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="p">)</span>
+        <span class="n">mu</span><span class="p">,</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">B</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">sqrt_L</span><span class="p">,</span> <span class="n">sqrt_L</span><span class="p">))</span>
+        <span class="n">R_f</span> <span class="o">=</span> <span class="n">sqrt_L</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">b</span> <span class="o">/</span> <span class="n">sqrt_L</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">R_f</span><span class="p">,</span> <span class="n">R_f</span> <span class="o">/</span> <span class="n">mu</span></div>
+
+
 <div class="viewcode-block" id="CageImpedance.rhs">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.CageImpedance.rhs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">rhs</span><span class="p">(</span>
@@ -1101,46 +1165,108 @@
     <span class="k">return</span> <span class="n">R_r</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">R_r</span><span class="p">,</span> <span class="n">CageImpedance</span><span class="p">)</span> <span class="k">else</span> <span class="n">CageImpedance</span><span class="p">([</span><span class="n">R_r</span><span class="p">])</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_dc_resistance</span><span class="p">(</span><span class="n">R_r</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">CageImpedance</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""DC resistance of the cage given as a resistance or as an impedance."""</span>
-    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">R_r</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">R_r</span><span class="p">,</span> <span class="n">CageImpedance</span><span class="p">)</span> <span class="k">else</span> <span class="n">R_r</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_dc_inductance</span><span class="p">(</span><span class="n">R_r</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">CageImpedance</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""DC inductance of the cage given as a resistance or as an impedance."""</span>
-    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">R_r</span><span class="o">.</span><span class="n">L</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">R_r</span><span class="p">,</span> <span class="n">CageImpedance</span><span class="p">)</span> <span class="ow">and</span> <span class="n">R_r</span><span class="o">.</span><span class="n">L</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="mf">0.0</span>
-
-
 <span class="c1"># %%</span>
+<div class="viewcode-block" id="HybridMapLinearization">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.HybridMapLinearization">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">HybridMapLinearization</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Hybrid map and its partial derivatives at an operating point.</span>
+
+<span class="sd">    The matrices act on the real and imaginary parts of the space vectors. For a</span>
+<span class="sd">    lossless magnetic model, `L_t` and `G_r` are symmetric, and the partial derivative</span>
+<span class="sd">    of the rotor current with respect to the stator current is ``-S.T``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    psi_s : complex</span>
+<span class="sd">        Stator flux linkage (Vs).</span>
+<span class="sd">    i_r : complex</span>
+<span class="sd">        Rotor current (A).</span>
+<span class="sd">    L_t : ndarray, shape (2, 2)</span>
+<span class="sd">        Incremental transient inductance matrix (H), i.e., the partial derivative of the</span>
+<span class="sd">        stator flux linkage with respect to the stator current.</span>
+<span class="sd">    S : ndarray, shape (2, 2)</span>
+<span class="sd">        Partial derivative of the stator flux linkage with respect to the rotor flux</span>
+<span class="sd">        linkage.</span>
+<span class="sd">    G_r : ndarray, shape (2, 2)</span>
+<span class="sd">        Partial derivative (1/H) of the rotor current with respect to the rotor flux</span>
+<span class="sd">        linkage.</span>
+
+<span class="sd">    """</span>
+
+    <span class="n">psi_s</span><span class="p">:</span> <span class="nb">complex</span>
+    <span class="n">i_r</span><span class="p">:</span> <span class="nb">complex</span>
+    <span class="n">L_t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">S</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">G_r</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></div>
+
+
+
 <div class="viewcode-block" id="BaseInductionMachineControlPars">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.BaseInductionMachineControlPars">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseInductionMachineControlPars</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Base class for induction machine parameters, as used by the control systems.</span>
 
-<span class="sd">    The control systems use the inverse-Γ model, whose parameters may depend on the</span>
-<span class="sd">    operating point, e.g., due to the magnetic saturation.</span>
+<span class="sd">    The control systems use the stator resistance, the rotor cage, and the hybrid map of</span>
+<span class="sd">    the magnetic model, which gives the stator flux linkage and the rotor current as</span>
+<span class="sd">    functions of the stator current and the rotor flux linkage. The hybrid map plays the</span>
+<span class="sd">    role of the flux map of a synchronous machine: it is evaluated at the measured</span>
+<span class="sd">    stator current and at the rotor flux linkage, which changes slowly. The rotor</span>
+<span class="sd">    quantities can be scaled freely, as in `BaseInductionMachinePars`.</span>
 
 <span class="sd">    """</span>
 
     <span class="n">n_p</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">R_s</span><span class="p">:</span> <span class="nb">float</span>
 
-<div class="viewcode-block" id="BaseInductionMachineControlPars.inv_gamma_pars">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.BaseInductionMachineControlPars.inv_gamma_pars">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">inv_gamma_pars</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"InductionMachineInvGammaPars"</span><span class="p">:</span>
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CageImpedance</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Impedance of the rotor cage."""</span>
+        <span class="o">...</span>
+
+<div class="viewcode-block" id="BaseInductionMachineControlPars.hybrid_map">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.BaseInductionMachineControlPars.hybrid_map">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">hybrid_map</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">complex</span><span class="p">,</span> <span class="nb">complex</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Inverse-Γ model parameters at the operating point.</span>
+<span class="sd">        Hybrid map as a function of the stator current and the rotor flux linkage.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        psi_s : float</span>
-<span class="sd">            Stator flux linkage magnitude (Vs).</span>
+<span class="sd">        i_s : complex</span>
+<span class="sd">            Stator current (A).</span>
+<span class="sd">        psi_r : complex</span>
+<span class="sd">            Rotor flux linkage (Vs).</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        InductionMachineInvGammaPars</span>
-<span class="sd">            Inverse-Γ model parameters.</span>
+<span class="sd">        tuple[complex, complex]</span>
+<span class="sd">            Stator flux linkage (Vs) and rotor current (A), in the coordinates of the</span>
+<span class="sd">            arguments.</span>
+
+<span class="sd">        """</span>
+        <span class="o">...</span></div>
+
+
+<div class="viewcode-block" id="BaseInductionMachineControlPars.linearize_hybrid_map">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.BaseInductionMachineControlPars.linearize_hybrid_map">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">linearize_hybrid_map</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HybridMapLinearization</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Hybrid map and its partial derivatives.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        i_s : complex</span>
+<span class="sd">            Stator current (A).</span>
+<span class="sd">        psi_r : complex</span>
+<span class="sd">            Rotor flux linkage (Vs).</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        HybridMapLinearization</span>
+<span class="sd">            Hybrid map and its partial derivatives, in the coordinates of the arguments.</span>
 
 <span class="sd">        """</span>
         <span class="o">...</span></div>
@@ -1187,8 +1313,6 @@
 <span class="sd">    ----------</span>
 <span class="sd">    alpha : float</span>
 <span class="sd">        Inverse rotor time constant (rad/s).</span>
-<span class="sd">    w_rb : float</span>
-<span class="sd">        Breakdown slip angular frequency (rad/s).</span>
 
 <span class="sd">    """</span>
 
@@ -1199,20 +1323,9 @@
     <span class="n">L_M</span><span class="p">:</span> <span class="nb">float</span>
     <span class="n">G_c</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
 
-<div class="viewcode-block" id="InductionMachineInvGammaPars.inv_gamma_pars">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.InductionMachineInvGammaPars.inv_gamma_pars">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">inv_gamma_pars</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"InductionMachineInvGammaPars"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Inverse-Γ model parameters, independent of the operating point."""</span>
-        <span class="k">return</span> <span class="bp">self</span></div>
-
-
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">alpha</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_R</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_M</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">w_rb</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_R</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_sgm</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_M</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">cage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CageImpedance</span><span class="p">:</span>
@@ -1231,6 +1344,25 @@
         <span class="n">i_s_dq</span> <span class="o">=</span> <span class="p">(</span><span class="n">psi_s_dq</span> <span class="o">-</span> <span class="n">psi_r_dq</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_sgm</span>
         <span class="n">i_r_dq</span> <span class="o">=</span> <span class="n">psi_r_dq</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_M</span> <span class="o">-</span> <span class="n">i_s_dq</span>
         <span class="k">return</span> <span class="n">i_s_dq</span><span class="p">,</span> <span class="n">i_r_dq</span><span class="p">,</span> <span class="n">_torque</span><span class="p">(</span><span class="n">i_s_dq</span><span class="p">,</span> <span class="n">psi_s_dq</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="InductionMachineInvGammaPars.hybrid_map">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.InductionMachineInvGammaPars.hybrid_map">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">hybrid_map</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">complex</span><span class="p">,</span> <span class="nb">complex</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Hybrid map, the rotor quantities being `psi_R` and `i_R`."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_sgm</span> <span class="o">*</span> <span class="n">i_s</span> <span class="o">+</span> <span class="n">psi_r</span><span class="p">,</span> <span class="n">psi_r</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_M</span> <span class="o">-</span> <span class="n">i_s</span></div>
+
+
+<div class="viewcode-block" id="InductionMachineInvGammaPars.linearize_hybrid_map">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.InductionMachineInvGammaPars.linearize_hybrid_map">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">linearize_hybrid_map</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HybridMapLinearization</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Hybrid map and its partial derivatives, which are constant."""</span>
+        <span class="n">psi_s</span><span class="p">,</span> <span class="n">i_r</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hybrid_map</span><span class="p">(</span><span class="n">i_s</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">HybridMapLinearization</span><span class="p">(</span>
+            <span class="n">psi_s</span><span class="p">,</span> <span class="n">i_r</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_sgm</span> <span class="o">*</span> <span class="n">_EYE</span><span class="p">,</span> <span class="n">_EYE</span><span class="p">,</span> <span class="n">_EYE</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_M</span>
+        <span class="p">)</span></div>
 </div>
 
 
@@ -1250,11 +1382,7 @@
 <span class="sd">        psi_r = psi_s + L_ell*i_r</span>
 
 <span class="sd">    The main-flux saturation is modeled by providing a callable `L_s` and the deep-bar</span>
-<span class="sd">    effect by providing the cage impedance as `R_r`. For control systems, the class</span>
-<span class="sd">    provides the corresponding inverse-Γ model parameters at a given stator flux linkage</span>
-<span class="sd">    magnitude, see `inv_gamma_pars`. With the cage impedance, they are those of its</span>
-<span class="sd">    low-frequency equivalent, i.e., the DC resistance of the cage in series with its DC</span>
-<span class="sd">    inductance, which adds to the leakage inductance.</span>
+<span class="sd">    effect by providing the cage impedance as `R_r`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1268,7 +1396,8 @@
 <span class="sd">        Leakage inductance (H).</span>
 <span class="sd">    L_s : float | Callable[[float], float]</span>
 <span class="sd">        Stator inductance (H). If callable, it should be a function of the stator flux</span>
-<span class="sd">        linkage magnitude (Vs).</span>
+<span class="sd">        linkage magnitude (Vs), and the magnetizing current ``psi/L_s(psi)`` should</span>
+<span class="sd">        increase with the flux linkage magnitude `psi`.</span>
 <span class="sd">    G_c : float, optional</span>
 <span class="sd">        Core-loss conductance (S), connected between the stator resistance and the</span>
 <span class="sd">        magnetic model, defaults to 0 (no core losses).</span>
@@ -1287,37 +1416,6 @@
     <span class="n">L_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">]</span>
     <span class="n">G_c</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
 
-<div class="viewcode-block" id="InductionMachinePars.inv_gamma_pars">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.InductionMachinePars.inv_gamma_pars">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">inv_gamma_pars</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InductionMachineInvGammaPars</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Inverse-Γ model parameters at the operating point.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        psi_s : float</span>
-<span class="sd">            Stator flux linkage magnitude (Vs), at which the stator inductance `L_s` is</span>
-<span class="sd">            evaluated.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        InductionMachineInvGammaPars</span>
-<span class="sd">            Inverse-Γ model parameters.</span>
-
-<span class="sd">        """</span>
-        <span class="n">L_s</span> <span class="o">=</span> <span class="n">get_value</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">L_s</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">)</span>
-        <span class="n">L_ell</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_ell</span> <span class="o">+</span> <span class="n">_dc_inductance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">R_r</span><span class="p">)</span>
-        <span class="n">gamma</span> <span class="o">=</span> <span class="n">L_s</span> <span class="o">/</span> <span class="p">(</span><span class="n">L_s</span> <span class="o">+</span> <span class="n">L_ell</span><span class="p">)</span>  <span class="c1"># Magnetic coupling factor</span>
-        <span class="k">return</span> <span class="n">InductionMachineInvGammaPars</span><span class="p">(</span>
-            <span class="n">n_p</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">n_p</span><span class="p">,</span>
-            <span class="n">R_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">R_s</span><span class="p">,</span>
-            <span class="n">R_R</span><span class="o">=</span><span class="n">gamma</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">_dc_resistance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">R_r</span><span class="p">),</span>
-            <span class="n">L_sgm</span><span class="o">=</span><span class="n">gamma</span> <span class="o">*</span> <span class="n">L_ell</span><span class="p">,</span>
-            <span class="n">L_M</span><span class="o">=</span><span class="n">gamma</span> <span class="o">*</span> <span class="n">L_s</span><span class="p">,</span>
-            <span class="n">G_c</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">G_c</span><span class="p">,</span>
-        <span class="p">)</span></div>
-
-
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">cage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CageImpedance</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Impedance of the rotor cage."""</span>
@@ -1335,6 +1433,52 @@
         <span class="n">i_r_dq</span> <span class="o">=</span> <span class="p">(</span><span class="n">psi_r_dq</span> <span class="o">-</span> <span class="n">psi_s_dq</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_ell</span>
         <span class="n">i_s_dq</span> <span class="o">=</span> <span class="n">psi_s_dq</span> <span class="o">/</span> <span class="n">get_value</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">L_s</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_s_dq</span><span class="p">))</span> <span class="o">-</span> <span class="n">i_r_dq</span>
         <span class="k">return</span> <span class="n">i_s_dq</span><span class="p">,</span> <span class="n">i_r_dq</span><span class="p">,</span> <span class="n">_torque</span><span class="p">(</span><span class="n">i_s_dq</span><span class="p">,</span> <span class="n">psi_s_dq</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_psi_s</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Stator flux linkage as a function of the stator current and rotor flux."""</span>
+        <span class="c1"># The stator flux linkage is parallel to psi = psi_r + L_ell*i_s, and its</span>
+        <span class="c1"># magnitude p solves p*(1 + L_ell/L_s(p)) = abs(psi)</span>
+        <span class="n">psi</span><span class="p">,</span> <span class="n">L_s</span> <span class="o">=</span> <span class="n">psi_r</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_ell</span> <span class="o">*</span> <span class="n">i_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_s</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">callable</span><span class="p">(</span><span class="n">L_s</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">L_s</span> <span class="o">/</span> <span class="p">(</span><span class="n">L_s</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_ell</span><span class="p">)</span> <span class="o">*</span> <span class="n">psi</span>
+        <span class="k">if</span> <span class="n">psi</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">0</span><span class="n">j</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi</span><span class="p">)</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">brentq</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_ell</span> <span class="o">/</span> <span class="n">L_s</span><span class="p">(</span><span class="n">p</span><span class="p">))</span> <span class="o">-</span> <span class="n">x</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">x</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">p</span> <span class="o">/</span> <span class="n">x</span> <span class="o">*</span> <span class="n">psi</span>
+
+<div class="viewcode-block" id="InductionMachinePars.hybrid_map">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.InductionMachinePars.hybrid_map">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">hybrid_map</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">complex</span><span class="p">,</span> <span class="nb">complex</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Hybrid map."""</span>
+        <span class="n">psi_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_psi_s</span><span class="p">(</span><span class="n">i_s</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">psi_s</span><span class="p">,</span> <span class="p">(</span><span class="n">psi_r</span> <span class="o">-</span> <span class="n">psi_s</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_ell</span></div>
+
+
+<div class="viewcode-block" id="InductionMachinePars.linearize_hybrid_map">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.InductionMachinePars.linearize_hybrid_map">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">linearize_hybrid_map</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HybridMapLinearization</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Hybrid map and its partial derivatives."""</span>
+        <span class="n">psi_s</span><span class="p">,</span> <span class="n">i_r</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hybrid_map</span><span class="p">(</span><span class="n">i_s</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">)</span>
+        <span class="n">L_s</span><span class="p">,</span> <span class="n">L_ell</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_ell</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">callable</span><span class="p">(</span><span class="n">L_s</span><span class="p">):</span>
+            <span class="n">L_t</span> <span class="o">=</span> <span class="n">L_s</span> <span class="o">*</span> <span class="n">L_ell</span> <span class="o">/</span> <span class="p">(</span><span class="n">L_s</span> <span class="o">+</span> <span class="n">L_ell</span><span class="p">)</span> <span class="o">*</span> <span class="n">_EYE</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># The magnetizing current p/L_s(p), extended to an odd function of p, has</span>
+            <span class="c1"># the conductance 1/L_s(p) tangentially and its derivative radially. The</span>
+            <span class="c1"># leakage conductance 1/L_ell adds to both.</span>
+            <span class="n">p</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_s</span><span class="p">),</span> <span class="n">H_PSI</span>
+            <span class="n">g_c</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">L_s</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">L_ell</span>
+            <span class="n">g_t</span> <span class="o">=</span> <span class="p">((</span><span class="n">p</span> <span class="o">+</span> <span class="n">h</span><span class="p">)</span> <span class="o">/</span> <span class="n">L_s</span><span class="p">(</span><span class="n">p</span> <span class="o">+</span> <span class="n">h</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">h</span><span class="p">)</span> <span class="o">/</span> <span class="n">L_s</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">h</span><span class="p">)))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">h</span><span class="p">)</span>
+            <span class="n">g_t</span> <span class="o">+=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">L_ell</span>
+            <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">psi_s</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">psi_s</span><span class="o">.</span><span class="n">imag</span><span class="p">])</span> <span class="o">/</span> <span class="n">p</span> <span class="k">if</span> <span class="n">p</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+            <span class="n">radial</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+            <span class="n">L_t</span> <span class="o">=</span> <span class="n">radial</span> <span class="o">/</span> <span class="n">g_t</span> <span class="o">+</span> <span class="p">(</span><span class="n">_EYE</span> <span class="o">-</span> <span class="n">radial</span><span class="p">)</span> <span class="o">/</span> <span class="n">g_c</span>
+        <span class="n">S</span> <span class="o">=</span> <span class="n">L_t</span> <span class="o">/</span> <span class="n">L_ell</span>
+        <span class="k">return</span> <span class="n">HybridMapLinearization</span><span class="p">(</span><span class="n">psi_s</span><span class="p">,</span> <span class="n">i_r</span><span class="p">,</span> <span class="n">L_t</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="p">(</span><span class="n">_EYE</span> <span class="o">-</span> <span class="n">S</span><span class="p">)</span> <span class="o">/</span> <span class="n">L_ell</span><span class="p">)</span></div>
 </div>
 
 
@@ -1343,15 +1487,19 @@
 <div class="viewcode-block" id="SaturatedInductionMachinePars">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.SaturatedInductionMachinePars">[docs]</a>
 <span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">SaturatedInductionMachinePars</span><span class="p">(</span><span class="n">BaseInductionMachinePars</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SaturatedInductionMachinePars</span><span class="p">(</span>
+    <span class="n">BaseInductionMachinePars</span><span class="p">,</span> <span class="n">BaseInductionMachineControlPars</span>
+<span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Parameters of an induction machine with a general magnetic model.</span>
 
 <span class="sd">    The magnetic model is specified as a current map (stator and rotor currents as</span>
 <span class="sd">    functions of the stator and rotor flux linkages), which can include the saturation</span>
-<span class="sd">    of the main flux and of the leakage flux as well as their mutual effects. The class</span>
-<span class="sd">    parametrizes the machine model only, since the control methods do not support</span>
-<span class="sd">    general magnetic models.</span>
+<span class="sd">    of the main flux and of the leakage flux as well as their mutual effects. The</span>
+<span class="sd">    machine model uses the current map. The control systems use the hybrid map (see</span>
+<span class="sd">    `BaseInductionMachineControlPars`), which the class solves from the current map</span>
+<span class="sd">    iteratively at each evaluation. A class of its own that implements the hybrid map</span>
+<span class="sd">    directly is faster.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1365,20 +1513,21 @@
 <span class="sd">        Stator current (A) and rotor current (A) as functions of the stator flux linkage</span>
 <span class="sd">        (Vs) and the rotor flux linkage (Vs). The quantities are complex space vectors</span>
 <span class="sd">        in any common coordinates, and both currents are positive into the windings. The</span>
-<span class="sd">        function should also accept arrays.</span>
+<span class="sd">        function should also accept arrays and be differentiable.</span>
 <span class="sd">    G_c : float, optional</span>
 <span class="sd">        Core-loss conductance (S), connected between the stator resistance and the</span>
 <span class="sd">        magnetic model, defaults to 0 (no core losses).</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The magnetic model is lossless if the stator and rotor currents are the gradients of</span>
-<span class="sd">    `W` with respect to the real and imaginary parts of the stator and rotor flux</span>
-<span class="sd">    linkages, respectively, where `W` is the field energy multiplied by 2/3.</span>
-<span class="sd">    Furthermore, `W` should depend only on the magnitudes of the flux linkages and on</span>
-<span class="sd">    the angle between them, so that the map is the same in any coordinates. These</span>
-<span class="sd">    conditions are not checked. As an example, the Γ model with constant inductances</span>
-<span class="sd">    corresponds to::</span>
+<span class="sd">    The magnetic model is lossless if the currents are the gradients of `W`, i.e., the</span>
+<span class="sd">    stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is</span>
+<span class="sd">    ``dW/dpsi_rd + 1j*dW/dpsi_rq``, where `W` is the field energy multiplied by 2/3 and</span>
+<span class="sd">    the flux linkages are ``psi_s = psi_sd + 1j*psi_sq`` and ``psi_r = psi_rd +</span>
+<span class="sd">    1j*psi_rq``. Furthermore, `W` should depend only on the magnitudes of the flux</span>
+<span class="sd">    linkages and on the angle between them, so that the map is the same in any</span>
+<span class="sd">    coordinates. These conditions are not checked. As an example, the Γ model with</span>
+<span class="sd">    constant inductances corresponds to::</span>
 
 <span class="sd">        W = abs(psi_s)**2/(2*L_s) + abs(psi_r - psi_s)**2/(2*L_ell)</span>
 
@@ -1423,6 +1572,13 @@
         <span class="nb">tuple</span><span class="p">[</span><span class="nb">complex</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">complex</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
     <span class="p">]</span>
     <span class="n">G_c</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="c1"># Partial derivatives of the hybrid map at zero flux, which give the initial values</span>
+    <span class="c1"># of the iterations</span>
+    <span class="n">_L_t0</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">_S_0</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_L_t0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_S_0</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_incr</span><span class="p">(</span><span class="mi">0</span><span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="n">j</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">cage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CageImpedance</span><span class="p">:</span>
@@ -1440,6 +1596,59 @@
 <span class="w">        </span><span class="sd">"""Magnetic map."""</span>
         <span class="n">i_s_dq</span><span class="p">,</span> <span class="n">i_r_dq</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_map_fcn</span><span class="p">(</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">psi_r_dq</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">i_s_dq</span><span class="p">,</span> <span class="n">i_r_dq</span><span class="p">,</span> <span class="n">_torque</span><span class="p">(</span><span class="n">i_s_dq</span><span class="p">,</span> <span class="n">psi_s_dq</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_incr</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Partial derivatives of the hybrid map at the flux linkages."""</span>
+        <span class="c1"># Jacobian matrix of the currents with respect to the flux linkages, by central</span>
+        <span class="c1"># differences along the real and imaginary axes of psi_s and psi_r</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">H_PSI</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+        <span class="n">currents</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_map_fcn</span><span class="p">(</span><span class="n">psi_s</span> <span class="o">+</span> <span class="n">d</span><span class="p">,</span> <span class="n">psi_r</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+        <span class="n">i_s</span><span class="p">,</span> <span class="n">i_r</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">currents</span><span class="p">)</span>
+        <span class="n">d_i_s</span><span class="p">,</span> <span class="n">d_i_r</span> <span class="o">=</span> <span class="n">i_s</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">-</span> <span class="n">i_s</span><span class="p">[</span><span class="mi">4</span><span class="p">:],</span> <span class="n">i_r</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">-</span> <span class="n">i_r</span><span class="p">[</span><span class="mi">4</span><span class="p">:]</span>
+        <span class="n">J</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">d_i_s</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">imag</span><span class="p">(</span><span class="n">d_i_s</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">d_i_r</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">imag</span><span class="p">(</span><span class="n">d_i_r</span><span class="p">)])</span>
+        <span class="n">J</span> <span class="o">/=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">H_PSI</span>
+        <span class="c1"># Partial derivatives of the inverse map in the stator variables</span>
+        <span class="n">L_t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">J</span><span class="p">[:</span><span class="mi">2</span><span class="p">,</span> <span class="p">:</span><span class="mi">2</span><span class="p">])</span>
+        <span class="n">S</span> <span class="o">=</span> <span class="o">-</span><span class="n">L_t</span> <span class="o">@</span> <span class="n">J</span><span class="p">[:</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">:]</span>
+        <span class="k">return</span> <span class="n">L_t</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">J</span><span class="p">[</span><span class="mi">2</span><span class="p">:,</span> <span class="mi">2</span><span class="p">:]</span> <span class="o">+</span> <span class="n">J</span><span class="p">[</span><span class="mi">2</span><span class="p">:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">@</span> <span class="n">S</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">complex</span><span class="p">,</span> <span class="nb">complex</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Stator flux linkage and rotor current solved from the current map."""</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">error</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+            <span class="n">e</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">current_map_fcn</span><span class="p">(</span><span class="nb">complex</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">psi_r</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="o">-</span> <span class="n">i_s</span>
+            <span class="k">return</span> <span class="p">[</span><span class="n">e</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">imag</span><span class="p">]</span>
+
+        <span class="n">x_0</span> <span class="o">=</span> <span class="n">mat_vec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_L_t0</span><span class="p">,</span> <span class="n">i_s</span><span class="p">)</span> <span class="o">+</span> <span class="n">mat_vec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_S_0</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">)</span>
+        <span class="n">sol</span> <span class="o">=</span> <span class="n">root</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="p">[</span><span class="n">x_0</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">x_0</span><span class="o">.</span><span class="n">imag</span><span class="p">],</span> <span class="n">method</span><span class="o">=</span><span class="s2">"hybr"</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"xtol"</span><span class="p">:</span> <span class="mf">1e-12</span><span class="p">})</span>
+        <span class="n">psi_s</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">i_r</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">current_map_fcn</span><span class="p">(</span><span class="n">psi_s</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="c1"># The residual is checked instead of sol.success, since the solver reports no</span>
+        <span class="c1"># progress at the rounding error of the map, e.g., near zero current, hence the</span>
+        <span class="c1"># absolute floor. A NaN residual, e.g., outside the domain of the map, fails</span>
+        <span class="c1"># the check.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="o">*</span><span class="n">sol</span><span class="o">.</span><span class="n">fun</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-6</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">i_s</span><span class="p">),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">i_r</span><span class="p">),</span> <span class="mf">0.1</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Hybrid map not solved at </span><span class="si">{</span><span class="n">i_s</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">psi_r</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">sol</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">psi_s</span><span class="p">,</span> <span class="n">i_r</span>
+
+<div class="viewcode-block" id="SaturatedInductionMachinePars.hybrid_map">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.SaturatedInductionMachinePars.hybrid_map">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">hybrid_map</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">complex</span><span class="p">,</span> <span class="nb">complex</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Hybrid map, solved from the current map."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solve</span><span class="p">(</span><span class="n">i_s</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SaturatedInductionMachinePars.linearize_hybrid_map">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.SaturatedInductionMachinePars.linearize_hybrid_map">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">linearize_hybrid_map</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HybridMapLinearization</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Hybrid map, solved from the current map, and its partial derivatives."""</span>
+        <span class="n">psi_s</span><span class="p">,</span> <span class="n">i_r</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solve</span><span class="p">(</span><span class="n">i_s</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">HybridMapLinearization</span><span class="p">(</span><span class="n">psi_s</span><span class="p">,</span> <span class="n">i_r</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_incr</span><span class="p">(</span><span class="n">psi_s</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">))</span></div>
 </div>
 
 
@@ -1478,9 +1687,9 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The magnetic model is lossless if the stator and rotor currents are the gradients of</span>
-<span class="sd">    `W` with respect to the real and imaginary parts of the stator and rotor flux</span>
-<span class="sd">    linkages, respectively, and the torque per pole pair is::</span>
+<span class="sd">    The magnetic model is lossless if the currents are the gradients of `W`, i.e., the</span>
+<span class="sd">    stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is</span>
+<span class="sd">    ``dW/dpsi_rd + 1j*dW/dpsi_rq``, and the torque per pole pair is::</span>
 
 <span class="sd">        tau_m = 3/2*(imag(i_s*conj(psi_s)) - dW/dtheta_m)</span>
 
@@ -1515,6 +1724,45 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">magnetic_map_fcn</span><span class="p">(</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">psi_r_dq</span><span class="p">,</span> <span class="n">exp_j_theta_m</span><span class="p">)</span></div>
 </div>
 
+
+
+<span class="c1"># %%</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">inv_gamma_pars</span><span class="p">(</span>
+    <span class="n">par</span><span class="p">:</span> <span class="n">BaseInductionMachineControlPars</span><span class="p">,</span>
+    <span class="n">cage</span><span class="p">:</span> <span class="n">CageImpedance</span><span class="p">,</span>
+    <span class="n">psi_r</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span>
+    <span class="n">lin</span><span class="p">:</span> <span class="n">HybridMapLinearization</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InductionMachineInvGammaPars</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Inverse-Γ model parameters at an operating point, as used by the control systems.</span>
+
+<span class="sd">    A lossless magnetic model without spatial harmonics and without a preferred</span>
+<span class="sd">    direction of rotation can be written in the form::</span>
+
+<span class="sd">        psi_s = L_sgm*i_s + k*psi_r</span>
+<span class="sd">        i_r = psi_r/L_r - k*i_s</span>
+
+<span class="sd">    where `L_sgm`, `k`, and `L_r` are real coefficients that depend on the operating</span>
+<span class="sd">    point. They are approximated by the partial derivatives of the hybrid map `lin` for</span>
+<span class="sd">    changes perpendicular to the rotor flux linkage `psi_r`, which give them exactly if</span>
+<span class="sd">    the stator current is parallel to the rotor flux linkage, e.g., at no load. The cage</span>
+<span class="sd">    `cage` of the machine is approximated by its low-frequency equivalent, i.e., the DC</span>
+<span class="sd">    resistance in series with the DC inductance, which is added to the rotor side. The</span>
+<span class="sd">    model is then transformed to the inverse-Γ form. The core losses are omitted, as in</span>
+<span class="sd">    the control systems.</span>
+
+<span class="sd">    """</span>
+    <span class="n">L_sgm</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">G</span> <span class="o">=</span> <span class="p">(</span><span class="n">perpendicular</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">)</span> <span class="k">for</span> <span class="n">M</span> <span class="ow">in</span> <span class="p">(</span><span class="n">lin</span><span class="o">.</span><span class="n">L_t</span><span class="p">,</span> <span class="n">lin</span><span class="o">.</span><span class="n">S</span><span class="p">,</span> <span class="n">lin</span><span class="o">.</span><span class="n">G_r</span><span class="p">))</span>
+    <span class="c1"># DC inductance of the cage on the rotor side, which reduces the coupling by c</span>
+    <span class="n">L_0</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">cage</span><span class="o">.</span><span class="n">L</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">cage</span><span class="o">.</span><span class="n">L</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">L_0</span> <span class="o">*</span> <span class="n">G</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">InductionMachineInvGammaPars</span><span class="p">(</span>
+        <span class="n">n_p</span><span class="o">=</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span><span class="p">,</span>
+        <span class="n">R_s</span><span class="o">=</span><span class="n">par</span><span class="o">.</span><span class="n">R_s</span><span class="p">,</span>
+        <span class="n">R_R</span><span class="o">=</span><span class="p">(</span><span class="n">c</span> <span class="o">*</span> <span class="n">k</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">cage</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+        <span class="n">L_sgm</span><span class="o">=</span><span class="n">L_sgm</span> <span class="o">+</span> <span class="n">c</span> <span class="o">*</span> <span class="n">L_0</span> <span class="o">*</span> <span class="n">k</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span>
+        <span class="n">L_M</span><span class="o">=</span><span class="n">c</span> <span class="o">*</span> <span class="n">k</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">G</span><span class="p">,</span>
+    <span class="p">)</span>
 </pre></div>
 
                 </article>

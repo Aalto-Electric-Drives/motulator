@@ -519,7 +519,9 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classes">Classes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.BaseInductionMachineControlPars"><code class="docutils literal notranslate"><span class="pre">BaseInductionMachineControlPars</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.BaseInductionMachineControlPars.inv_gamma_pars"><code class="docutils literal notranslate"><span class="pre">BaseInductionMachineControlPars.inv_gamma_pars()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.BaseInductionMachineControlPars.cage"><code class="docutils literal notranslate"><span class="pre">BaseInductionMachineControlPars.cage</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.BaseInductionMachineControlPars.hybrid_map"><code class="docutils literal notranslate"><span class="pre">BaseInductionMachineControlPars.hybrid_map()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.BaseInductionMachineControlPars.linearize_hybrid_map"><code class="docutils literal notranslate"><span class="pre">BaseInductionMachineControlPars.linearize_hybrid_map()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.CurrentReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">CurrentReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
@@ -546,7 +548,6 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.Feedbacks"><code class="docutils literal notranslate"><span class="pre">Feedbacks</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.FluxObserver"><code class="docutils literal notranslate"><span class="pre">FluxObserver</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.FluxObserver.compute_output"><code class="docutils literal notranslate"><span class="pre">FluxObserver.compute_output()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.FluxObserver.op_par"><code class="docutils literal notranslate"><span class="pre">FluxObserver.op_par</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.FluxObserver.update"><code class="docutils literal notranslate"><span class="pre">FluxObserver.update()</span></code></a></li>
 </ul>
 </li>
@@ -558,17 +559,19 @@
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.FluxVectorControllerCfg"><code class="docutils literal notranslate"><span class="pre">FluxVectorControllerCfg</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.HybridMapLinearization"><code class="docutils literal notranslate"><span class="pre">HybridMapLinearization</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.alpha"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.alpha</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.w_rb"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.w_rb</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.cage"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.cage</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.inv_gamma_pars"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.inv_gamma_pars()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.hybrid_map"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.hybrid_map()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.linearize_hybrid_map"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.linearize_hybrid_map()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.magnetic_map"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.magnetic_map()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars.cage"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars.cage</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars.inv_gamma_pars"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars.inv_gamma_pars()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars.hybrid_map"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars.hybrid_map()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars.linearize_hybrid_map"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars.linearize_hybrid_map()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars.magnetic_map"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars.magnetic_map()</span></code></a></li>
 </ul>
 </li>
@@ -610,10 +613,16 @@
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.References"><code class="docutils literal notranslate"><span class="pre">References</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SaturatedInductionMachinePars"><code class="docutils literal notranslate"><span class="pre">SaturatedInductionMachinePars</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SaturatedInductionMachinePars.cage"><code class="docutils literal notranslate"><span class="pre">SaturatedInductionMachinePars.cage</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SaturatedInductionMachinePars.hybrid_map"><code class="docutils literal notranslate"><span class="pre">SaturatedInductionMachinePars.hybrid_map()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SaturatedInductionMachinePars.linearize_hybrid_map"><code class="docutils literal notranslate"><span class="pre">SaturatedInductionMachinePars.linearize_hybrid_map()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SaturatedInductionMachinePars.magnetic_map"><code class="docutils literal notranslate"><span class="pre">SaturatedInductionMachinePars.magnetic_map()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedController"><code class="docutils literal notranslate"><span class="pre">SpeedController</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedFluxObserver"><code class="docutils literal notranslate"><span class="pre">SpeedFluxObserver</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedFluxObserver.compute_output"><code class="docutils literal notranslate"><span class="pre">SpeedFluxObserver.compute_output()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedFluxObserver.op_par"><code class="docutils literal notranslate"><span class="pre">SpeedFluxObserver.op_par</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedFluxObserver.update"><code class="docutils literal notranslate"><span class="pre">SpeedFluxObserver.update()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedFluxObserver.w_M"><code class="docutils literal notranslate"><span class="pre">SpeedFluxObserver.w_M</span></code></a></li>
 </ul>
@@ -691,44 +700,50 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.FluxVectorControllerCfg" title="motulator.drive.control.im.FluxVectorControllerCfg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FluxVectorControllerCfg</span></code></a></p></td>
 <td><p>Flux-vector controller configuration.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.HybridMapLinearization" title="motulator.drive.control.im.HybridMapLinearization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HybridMapLinearization</span></code></a></p></td>
+<td><p>Hybrid map and its partial derivatives at an operating point.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars</span></code></a></p></td>
 <td><p>Inverse-Γ model parameters of an induction machine.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.InductionMachinePars" title="motulator.drive.control.im.InductionMachinePars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InductionMachinePars</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.InductionMachinePars" title="motulator.drive.control.im.InductionMachinePars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InductionMachinePars</span></code></a></p></td>
 <td><p>Γ-model parameters of an induction machine.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.InverterNonlinearity" title="motulator.drive.control.im.InverterNonlinearity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InverterNonlinearity</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.InverterNonlinearity" title="motulator.drive.control.im.InverterNonlinearity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InverterNonlinearity</span></code></a></p></td>
 <td><p>Duty-ratio error due to the dead time and the threshold voltages.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.Measurements" title="motulator.drive.control.im.Measurements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Measurements</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.Measurements" title="motulator.drive.control.im.Measurements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Measurements</span></code></a></p></td>
 <td><p>Measured signals.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.ObserverBasedVHzController" title="motulator.drive.control.im.ObserverBasedVHzController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObserverBasedVHzController</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.ObserverBasedVHzController" title="motulator.drive.control.im.ObserverBasedVHzController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObserverBasedVHzController</span></code></a></p></td>
 <td><p>Observer-based V/Hz controller for induction machine drives.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.ObserverBasedVHzControllerCfg" title="motulator.drive.control.im.ObserverBasedVHzControllerCfg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObserverBasedVHzControllerCfg</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.ObserverBasedVHzControllerCfg" title="motulator.drive.control.im.ObserverBasedVHzControllerCfg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObserverBasedVHzControllerCfg</span></code></a></p></td>
 <td><p>Observer-based V/Hz controller configuration.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.ObserverOutputs" title="motulator.drive.control.im.ObserverOutputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObserverOutputs</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.ObserverOutputs" title="motulator.drive.control.im.ObserverOutputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObserverOutputs</span></code></a></p></td>
 <td><p>Feedback signals for the control system.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.OpenLoopVHzController" title="motulator.drive.control.im.OpenLoopVHzController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OpenLoopVHzController</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.OpenLoopVHzController" title="motulator.drive.control.im.OpenLoopVHzController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OpenLoopVHzController</span></code></a></p></td>
 <td><p>Open-loop V/Hz controller for induction machine drives.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.OpenLoopVHzFeedbacks" title="motulator.drive.control.im.OpenLoopVHzFeedbacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OpenLoopVHzFeedbacks</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.OpenLoopVHzFeedbacks" title="motulator.drive.control.im.OpenLoopVHzFeedbacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OpenLoopVHzFeedbacks</span></code></a></p></td>
 <td><p>Feedback signals of the open-loop V/Hz controller.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.PIController" title="motulator.drive.control.im.PIController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PIController</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.PIController" title="motulator.drive.control.im.PIController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PIController</span></code></a></p></td>
 <td><p>2DOF PI controller.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.PWM" title="motulator.drive.control.im.PWM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PWM</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.PWM" title="motulator.drive.control.im.PWM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PWM</span></code></a></p></td>
 <td><p>Duty ratios and realized voltage for three-phase carrier-based PWM.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.ReferenceGenerator" title="motulator.drive.control.im.ReferenceGenerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ReferenceGenerator</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.ReferenceGenerator" title="motulator.drive.control.im.ReferenceGenerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ReferenceGenerator</span></code></a></p></td>
 <td><p>Reference generator for flux-vector control and observer-based V/Hz control.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.References" title="motulator.drive.control.im.References"><code class="xref py py-obj docutils literal notranslate"><span class="pre">References</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.References" title="motulator.drive.control.im.References"><code class="xref py py-obj docutils literal notranslate"><span class="pre">References</span></code></a></p></td>
 <td><p>Reference signals of the drive controllers.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.SaturatedInductionMachinePars" title="motulator.drive.control.im.SaturatedInductionMachinePars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SaturatedInductionMachinePars</span></code></a></p></td>
+<td><p>Parameters of an induction machine with a general magnetic model.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.SpeedController" title="motulator.drive.control.im.SpeedController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpeedController</span></code></a></p></td>
 <td><p>2DOF PI speed controller.</p></td>
@@ -762,21 +777,60 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">BaseInductionMachineControlPars</span></span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#BaseInductionMachineControlPars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.BaseInductionMachineControlPars" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
 <p>Base class for induction machine parameters, as used by the control systems.</p>
-<p>The control systems use the inverse-Γ model, whose parameters may depend on the
-operating point, e.g., due to the magnetic saturation.</p>
+<p>The control systems use the stator resistance, the rotor cage, and the hybrid map of
+the magnetic model, which gives the stator flux linkage and the rotor current as
+functions of the stator current and the rotor flux linkage. The hybrid map plays the
+role of the flux map of a synchronous machine: it is evaluated at the measured
+stator current and at the rotor flux linkage, which changes slowly. The rotor
+quantities can be scaled freely, as in <cite>BaseInductionMachinePars</cite>.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="motulator.drive.control.im.BaseInductionMachineControlPars.cage">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cage</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../../model/index.html#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance"><span class="pre">CageImpedance</span></a></span><a class="headerlink" href="#motulator.drive.control.im.BaseInductionMachineControlPars.cage" title="Link to this definition">#</a></dt>
+<dd><p>Impedance of the rotor cage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="../../model/index.html#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance">CageImpedance</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
-<dt class="sig sig-object py" id="motulator.drive.control.im.BaseInductionMachineControlPars.inv_gamma_pars">
-<span class="sig-name descname"><span class="pre">inv_gamma_pars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi_s</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#BaseInductionMachineControlPars.inv_gamma_pars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.BaseInductionMachineControlPars.inv_gamma_pars" title="Link to this definition">#</a></dt>
-<dd><p>Inverse-Γ model parameters at the operating point.</p>
+<dt class="sig sig-object py" id="motulator.drive.control.im.BaseInductionMachineControlPars.hybrid_map">
+<span class="sig-name descname"><span class="pre">hybrid_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#BaseInductionMachineControlPars.hybrid_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.BaseInductionMachineControlPars.hybrid_map" title="Link to this definition">#</a></dt>
+<dd><p>Hybrid map as a function of the stator current and the rotor flux linkage.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>psi_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Stator flux linkage magnitude (Vs).</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>) – Stator current (A).</p></li>
+<li><p><strong>psi_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>) – Rotor flux linkage (Vs).</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Inverse-Γ model parameters.</p>
+<dd class="field-even"><p>Stator flux linkage (Vs) and rotor current (A), in the coordinates of the
+arguments.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars">InductionMachineInvGammaPars</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="motulator.drive.control.im.BaseInductionMachineControlPars.linearize_hybrid_map">
+<span class="sig-name descname"><span class="pre">linearize_hybrid_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#BaseInductionMachineControlPars.linearize_hybrid_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.BaseInductionMachineControlPars.linearize_hybrid_map" title="Link to this definition">#</a></dt>
+<dd><p>Hybrid map and its partial derivatives.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>) – Stator current (A).</p></li>
+<li><p><strong>psi_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>) – Rotor flux linkage (Vs).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Hybrid map and its partial derivatives, in the coordinates of the arguments.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.control.im.HybridMapLinearization" title="motulator.drive.control.im.HybridMapLinearization">HybridMapLinearization</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -787,26 +841,26 @@ operating point, e.g., due to the magnetic saturation.</p>
 <dt class="sig sig-object py" id="motulator.drive.control.im.CurrentReferenceGenerator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">CurrentReferenceGenerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_s_nom</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_s_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_s_nom</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_u</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_fw</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_current_vector.html#CurrentReferenceGenerator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.CurrentReferenceGenerator" title="Link to this definition">#</a></dt>
 <dd><p>Current reference generator.</p>
-<p>In the base-speed region, the current reference in rotor-flux coordinates is:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="n">i_sd_nom</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">tau_M_ref</span><span class="o">/</span><span class="p">(</span><span class="mf">1.5</span><span class="o">*</span><span class="n">n_p</span><span class="o">*</span><span class="nb">abs</span><span class="p">(</span><span class="n">psi_R</span><span class="p">))</span>
+<p>The d component <cite>i_sd_ref</cite> of the current reference sets the magnetization and the
+q component <cite>i_sq_ref</cite> the torque. The components are in the coordinates of the
+inverse-Γ rotor flux linkage <code class="docutils literal notranslate"><span class="pre">psi_R</span> <span class="pre">=</span> <span class="pre">psi_s</span> <span class="pre">-</span> <span class="pre">L_sgm*i_s</span></code> at the operating point,
+and the reference is returned in the coordinates of the feedback signals:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="p">(</span><span class="n">i_sd_ref</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">i_sq_ref</span><span class="p">)</span><span class="o">*</span><span class="n">psi_R</span><span class="o">/</span><span class="nb">abs</span><span class="p">(</span><span class="n">psi_R</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>where <cite>psi_R</cite> is the estimated rotor flux. The nominal flux-producing current
-component is computed from the nominal stator flux in the no-load condition:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">i_sd_nom</span> <span class="o">=</span> <span class="n">psi_s_nom</span><span class="o">/</span><span class="p">(</span><span class="n">L_M</span> <span class="o">+</span> <span class="n">L_sgm</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>If the saturation is modeled, the inductances are evaluated at <cite>psi_s_nom</cite>. In the
-field-weakening operation, the flux-producing current component is:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">i_s_ref</span><span class="o">.</span><span class="n">real</span> <span class="o">=</span> <span class="p">(</span><span class="n">k_fw</span><span class="o">/</span><span class="n">s</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">u_s_max</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">u_s_ref</span><span class="p">))</span>
+<p>At <code class="docutils literal notranslate"><span class="pre">psi_R</span> <span class="pre">=</span> <span class="pre">0</span></code>, the reference is not rotated and <cite>i_sq_ref</cite> is zero. In the
+coordinates of <cite>psi_R</cite>, the torque is <code class="docutils literal notranslate"><span class="pre">1.5*n_p*abs(psi_R)*i_sq</span></code>, where <cite>i_sq</cite> is
+the q component of the stator current, also with magnetic saturation. In the
+base-speed region, <cite>i_sd_ref</cite> is the stator current at no load at the nominal stator
+flux, solved from the hybrid map. In field weakening:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">i_sd_ref</span> <span class="o">=</span> <span class="p">(</span><span class="n">k_fw</span><span class="o">/</span><span class="n">s</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">u_s_max</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">u_s_ref</span><span class="p">))</span>
 </pre></div>
 </div>
 <p>where <cite>1/s</cite> refers to integration, <code class="docutils literal notranslate"><span class="pre">u_s_max</span> <span class="pre">=</span> <span class="pre">k_u*u_dc/sqrt(3)</span></code> is the maximum
 stator voltage in the linear modulation region, <cite>u_s_ref</cite> is the (unlimited) stator
 voltage reference, and <cite>k_fw</cite> is the field-weakening gain. The field-weakening
-method and its tuning correspond roughly to <a class="footnote-reference brackets" href="#hin2006" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Furthermore, the
-torque-producing current component <cite>i_s_ref.imag</cite> is limited based on the maximum
-stator current and the breakdown slip.</p>
+method and its tuning correspond roughly to <a class="footnote-reference brackets" href="#hin2006" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. The q component is limited
+by the maximum stator current and the breakdown torque.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -816,7 +870,7 @@ stator current and the breakdown slip.</p>
 <li><p><strong>w_s_nom</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Nominal stator angular frequency (rad/s).</p></li>
 <li><p><strong>k_u</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Voltage utilization factor.</p></li>
 <li><p><strong>k_fw</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em>) – Field-weakening gain (1/H). If None, <code class="docutils literal notranslate"><span class="pre">2*R_R/(w_s_nom*L_sgm**2)</span></code> is used, with
-the parameters at the operating point.</p></li>
+the inverse-Γ model parameters at the operating point.</p></li>
 </ul>
 </dd>
 </dl>
@@ -831,18 +885,19 @@ Ind. Appl., 2006, <a class="reference external" href="https://doi.org/10.1109/TI
 </aside>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.control.im.CurrentReferenceGenerator.compute_output">
-<span class="sig-name descname"><span class="pre">compute_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tau_M_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_R</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op_par</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_current_vector.html#CurrentReferenceGenerator.compute_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.CurrentReferenceGenerator.compute_output" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">compute_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tau_M_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op_par</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_current_vector.html#CurrentReferenceGenerator.compute_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.CurrentReferenceGenerator.compute_output" title="Link to this definition">#</a></dt>
 <dd><p>Compute the stator current reference.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>tau_M_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Torque reference (Nm).</p></li>
-<li><p><strong>psi_R</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Estimated rotor flux magnitude (Vs).</p></li>
+<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.drive.control.im.ObserverOutputs" title="motulator.drive.control.im.ObserverOutputs"><em>ObserverOutputs</em></a>) – Feedback signals.</p></li>
 <li><p><strong>op_par</strong> (<a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><em>InductionMachineInvGammaPars</em></a>) – Inverse-Γ model parameters at the operating point.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Stator current reference (A) and limited torque reference (Nm).</p>
+<dd class="field-even"><p>Stator current reference (A) in the coordinates of the feedback signals and
+limited torque reference (Nm).</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
@@ -852,7 +907,7 @@ Ind. Appl., 2006, <a class="reference external" href="https://doi.org/10.1109/TI
 
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.control.im.CurrentReferenceGenerator.update">
-<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">T_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_s_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_dc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op_par</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_current_vector.html#CurrentReferenceGenerator.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.CurrentReferenceGenerator.update" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">T_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_s_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_dc</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_current_vector.html#CurrentReferenceGenerator.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.CurrentReferenceGenerator.update" title="Link to this definition">#</a></dt>
 <dd><p>Field-weakening based on the unlimited reference voltage.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -860,7 +915,6 @@ Ind. Appl., 2006, <a class="reference external" href="https://doi.org/10.1109/TI
 <li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Sampling period (s).</p></li>
 <li><p><strong>u_s_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>) – Unlimited stator voltage reference (V).</p></li>
 <li><p><strong>u_dc</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – DC-bus voltage (V).</p></li>
-<li><p><strong>op_par</strong> (<a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><em>InductionMachineInvGammaPars</em></a>) – Inverse-Γ model parameters at the operating point.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -875,11 +929,13 @@ Ind. Appl., 2006, <a class="reference external" href="https://doi.org/10.1109/TI
 <dt class="sig sig-object py" id="motulator.drive.control.im.CurrentVectorController">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">CurrentVectorController</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_current_vector.html#CurrentVectorController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.CurrentVectorController" title="Link to this definition">#</a></dt>
 <dd><p>Current-vector controller for induction machine drives.</p>
-<p>The currents are mapped to the leakage flux linkages <code class="docutils literal notranslate"><span class="pre">L_sgm*i_s</span></code>, where <cite>L_sgm</cite> is
-evaluated at the operating point, and the flux linkages are controlled by the 2DOF
-PI controller or, if <cite>discrete</cite> is True, by the direct discrete-time controller. The
-magnetic saturation is thus taken into account as in the flux-linkage-based current
-control of synchronous machines <a class="footnote-reference brackets" href="#awa2019a" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
+<p>The reference and measured currents are mapped by the hybrid map of the machine to
+the stator flux linkages at the rotor flux estimate, relative to the stator flux
+linkage at zero current, i.e., to the leakage flux linkages <code class="docutils literal notranslate"><span class="pre">L_sgm*i_s</span></code> of the
+inverse-Γ model. These flux linkages are controlled by the 2DOF PI controller or, if
+<cite>discrete</cite> is True, by the direct discrete-time controller. The magnetic saturation
+is thus taken into account as in the flux-linkage-based current control of
+synchronous machines <a class="footnote-reference brackets" href="#awa2019a" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -981,11 +1037,11 @@ used if <cite>discrete</cite> is True.</p></li>
 <li><p><strong>alpha_o</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Speed estimation poles (rad/s). Defaults to 2*pi*60 if <cite>sensorless</cite> is True,
 otherwise 2*pi*400. If <cite>J</cite> is given, the default is halved, which keeps the
 speed estimation gain approximately the same.</p></li>
-<li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><em>InductionMachineInvGammaPars</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Observer gain as a function of the electrical rotor angular speed and the
-inverse-Γ model parameters at the operating point. If None, defaults to
-<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">par:</span> <span class="pre">(0.5*par.alpha</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m))/(par.alpha</span> <span class="pre">-</span> <span class="pre">1j*w_m)</span></code> if
-<cite>sensorless</cite> is True, otherwise <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">par:</span> <span class="pre">1</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m)/(par.alpha</span>
-<span class="pre">-</span> <span class="pre">1j*w_m)</span></code>.</p></li>
+<li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Observer gain as a function of the electrical rotor angular speed and the
+inverse rotor time constant at the operating point. If None, defaults to
+<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">alpha:</span> <span class="pre">(0.5*alpha</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m))/(alpha</span> <span class="pre">-</span> <span class="pre">1j*w_m)</span></code> if
+<cite>sensorless</cite> is True, otherwise <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">alpha:</span> <span class="pre">1</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m)/(alpha</span> <span class="pre">-</span>
+<span class="pre">1j*w_m)</span></code>.</p></li>
 <li><p><strong>w_s_nom</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Nominal stator angular frequency (rad/s), defaults to 2*pi*50.</p></li>
 <li><p><strong>k_u</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Voltage utilization factor, defaults to 0.95.</p></li>
 <li><p><strong>k_fw</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Field-weakening gain (1/H), defaults to <cite>2*R_R/(w_s_nom*L_sgm**2)</cite>.</p></li>
@@ -1103,33 +1159,27 @@ its observer, if any, runs on its open-circuit model.</p>
 <dt class="sig sig-object py" id="motulator.drive.control.im.FluxObserver">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">FluxObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_o</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#FluxObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.FluxObserver" title="Link to this definition">#</a></dt>
 <dd><p>Reduced-order flux observer.</p>
-<p>This class implements a reduced-order flux observer for induction machines. The
-observer structure is similar to <a class="footnote-reference brackets" href="#hin2010" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The observer operates in synchronous
-coordinates rotating at <cite>w_c</cite> (but not locked to any particular vector). The rotor
-speed error signal is either computed internally from the flux estimation error or
-supplied externally, e.g., from the speed measurement. The weight <cite>h</cite> of the
-external signal, given to <cite>compute_output</cite>, selects between these: <cite>h = 0</cite> gives
-purely model-based (sensorless) operation, <cite>h = 1</cite> relies on the external signal
-alone, and intermediate values blend the two. The conjugate-error observer gain
-follows the same weight. The machine parameters are evaluated at the stator flux
-estimate at the beginning of each sampling period (see <cite>op_par</cite>), which takes, e.g.,
-the main-flux saturation modeled by <cite>InductionMachinePars</cite> into account.</p>
-<p>The flux estimate is corrected and predicted using a hold-equivalent discrete-time
-model, and the estimation error is the difference between the rotor flux predictions
-of the current model and the voltage model, cf. <a class="footnote-reference brackets" href="#bot1993" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, <a class="footnote-reference brackets" href="#hin2018" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>.</p>
+<p>The observer structure is similar to <a class="footnote-reference brackets" href="#hin2010" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The voltage model gives the stator
+flux linkage and the current model the rotor flux linkage, related by the hybrid map
+at the measured stator current. The estimation error is the difference between their
+rotor flux predictions. The estimates are corrected at the sampling instant, which
+gives the outputs, and predicted with a hold-equivalent discrete-time model, cf.
+<a class="footnote-reference brackets" href="#bot1993" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, <a class="footnote-reference brackets" href="#hin2018" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. The weight <cite>h</cite> selects between the model-based rotor
+speed error signal (<cite>h = 0</cite>, sensorless) and an external one (<cite>h = 1</cite>, e.g., from
+the speed measurement).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>par</strong> (<a class="reference internal" href="#motulator.drive.control.im.BaseInductionMachineControlPars" title="motulator.drive.control.im.BaseInductionMachineControlPars"><em>BaseInductionMachineControlPars</em></a>) – Machine model parameters.</p></li>
-<li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><em>InductionMachineInvGammaPars</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>]</em>) – Observer gain as a function of the electrical angular speed of the rotor and the
-inverse-Γ model parameters at the operating point.</p></li>
+<li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>]</em>) – Observer gain as a function of the electrical angular speed of the rotor and the
+inverse rotor time constant at the operating point.</p></li>
 </ul>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The pure voltage model corresponds to <code class="docutils literal notranslate"><span class="pre">k_o</span> <span class="pre">=</span> <span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">par:</span> <span class="pre">0</span></code>, resulting in the
-marginally stable estimation-error dynamics. The current model is obtained by
-setting <code class="docutils literal notranslate"><span class="pre">k_o</span> <span class="pre">=</span> <span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">par:</span> <span class="pre">1</span></code> together with <cite>h = 1</cite>.</p>
+<p>The pure voltage model corresponds to <code class="docutils literal notranslate"><span class="pre">k_o</span> <span class="pre">=</span> <span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">alpha:</span> <span class="pre">0</span></code>, resulting in
+the marginally stable estimation-error dynamics. The current model is obtained by
+setting <code class="docutils literal notranslate"><span class="pre">k_o</span> <span class="pre">=</span> <span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">alpha:</span> <span class="pre">1</span></code> together with <cite>h = 1</cite>.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="hin2010" role="doc-footnote">
@@ -1161,7 +1211,7 @@ Trans. Ind. Appl., 2018, <a class="reference external" href="https://doi.org/10.
 <li><p><strong>u_s_ab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>None</em>) – Stator voltage (V) in stator coordinates, averaged over the ongoing sampling
 period, i.e., from this sampling instant to the next one. If None (unknown
 voltage, e.g., with blocked gates), the flux estimate follows the current
-model alone.</p></li>
+model alone, also at the next sampling instant.</p></li>
 <li><p><strong>i_s_ab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>) – Stator current (A) in stator coordinates.</p></li>
 <li><p><strong>w_M</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Rotor speed (mechanical rad/s), typically from the speed observer.</p></li>
 <li><p><strong>eps_ext</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – External rotor speed error signal (mechanical rad/s), defaults to 0.</p></li>
@@ -1174,17 +1224,6 @@ model-based error signal is used exclusively.</p></li>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.control.im.ObserverOutputs" title="motulator.drive.control.im.ObserverOutputs">ObserverOutputs</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="motulator.drive.control.im.FluxObserver.op_par">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">op_par</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><span class="pre">motulator.drive.control.im.InductionMachineInvGammaPars</span></a></span><a class="headerlink" href="#motulator.drive.control.im.FluxObserver.op_par" title="Link to this definition">#</a></dt>
-<dd><p>Inverse-Γ model parameters at the operating point of the sampling period.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars">motulator.drive.control.im.InductionMachineInvGammaPars</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1316,11 +1355,11 @@ framework: An extension for induction machines,” IEEE Trans. Ind. Electron.,
 <li><p><strong>alpha_o</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Speed estimation poles (rad/s). Defaults to 2*pi*60 if <cite>sensorless</cite> is True,
 otherwise 2*pi*400. If <cite>J</cite> is given, the default is halved, which keeps the
 speed estimation gain approximately the same.</p></li>
-<li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><em>InductionMachineInvGammaPars</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Observer gain as a function of the electrical rotor angular speed and the
-inverse-Γ model parameters at the operating point. If None, defaults to
-<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">par:</span> <span class="pre">(0.5*par.alpha</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m))/(par.alpha</span> <span class="pre">-</span> <span class="pre">1j*w_m)</span></code> if
-<cite>sensorless</cite> is True, otherwise <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">par:</span> <span class="pre">1</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m)/(par.alpha</span>
-<span class="pre">-</span> <span class="pre">1j*w_m)</span></code>.</p></li>
+<li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Observer gain as a function of the electrical rotor angular speed and the
+inverse rotor time constant at the operating point. If None, defaults to
+<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">alpha:</span> <span class="pre">(0.5*alpha</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m))/(alpha</span> <span class="pre">-</span> <span class="pre">1j*w_m)</span></code> if
+<cite>sensorless</cite> is True, otherwise <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">alpha:</span> <span class="pre">1</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m)/(alpha</span> <span class="pre">-</span>
+<span class="pre">1j*w_m)</span></code>.</p></li>
 <li><p><strong>tau_M_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Maximum torque reference (Nm), defaults to <cite>inf</cite>.</p></li>
 <li><p><strong>k_u</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Voltage utilization factor, defaults to 0.9.</p></li>
 <li><p><strong>k_b</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Breakdown torque margin, defaults to 0.9.</p></li>
@@ -1328,6 +1367,30 @@ inverse-Γ model parameters at the operating point. If None, defaults to
 used in speed estimation.</p></li>
 <li><p><strong>sensorless</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, sensorless control is used, defaults to True.</p></li>
 <li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Sampling period (s), defaults to 125e-6.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="motulator.drive.control.im.HybridMapLinearization">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">HybridMapLinearization</span></span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#HybridMapLinearization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.HybridMapLinearization" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">NamedTuple</span></code></p>
+<p>Hybrid map and its partial derivatives at an operating point.</p>
+<p>The matrices act on the real and imaginary parts of the space vectors. For a
+lossless magnetic model, <cite>L_t</cite> and <cite>G_r</cite> are symmetric, and the partial derivative
+of the rotor current with respect to the stator current is <code class="docutils literal notranslate"><span class="pre">-S.T</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>psi_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>) – Stator flux linkage (Vs).</p></li>
+<li><p><strong>i_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>) – Rotor current (A).</p></li>
+<li><p><strong>L_t</strong> (<em>ndarray</em><em>, </em><em>shape</em><em> (</em><em>2</em><em>, </em><em>2</em><em>)</em>) – Incremental transient inductance matrix (H), i.e., the partial derivative of the
+stator flux linkage with respect to the stator current.</p></li>
+<li><p><strong>S</strong> (<em>ndarray</em><em>, </em><em>shape</em><em> (</em><em>2</em><em>, </em><em>2</em><em>)</em>) – Partial derivative of the stator flux linkage with respect to the rotor flux
+linkage.</p></li>
+<li><p><strong>G_r</strong> (<em>ndarray</em><em>, </em><em>shape</em><em> (</em><em>2</em><em>, </em><em>2</em><em>)</em>) – Partial derivative (1/H) of the rotor current with respect to the rotor flux
+linkage.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1373,20 +1436,6 @@ magnetic model, defaults to 0 (no core losses).</p></li>
 </dl>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="motulator.drive.control.im.InductionMachineInvGammaPars.w_rb">
-<span class="sig-name descname"><span class="pre">w_rb</span></span><a class="headerlink" href="#motulator.drive.control.im.InductionMachineInvGammaPars.w_rb" title="Link to this definition">#</a></dt>
-<dd><p>Breakdown slip angular frequency (rad/s).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
-</dd>
-</dl>
-</dd></dl>
-
 <dl class="py property">
 <dt class="sig sig-object py" id="motulator.drive.control.im.InductionMachineInvGammaPars.cage">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cage</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../../model/index.html#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance"><span class="pre">CageImpedance</span></a></span><a class="headerlink" href="#motulator.drive.control.im.InductionMachineInvGammaPars.cage" title="Link to this definition">#</a></dt>
@@ -1399,15 +1448,35 @@ magnetic model, defaults to 0 (no core losses).</p></li>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="motulator.drive.control.im.InductionMachineInvGammaPars.inv_gamma_pars">
-<span class="sig-name descname"><span class="pre">inv_gamma_pars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi_s</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#InductionMachineInvGammaPars.inv_gamma_pars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.InductionMachineInvGammaPars.inv_gamma_pars" title="Link to this definition">#</a></dt>
-<dd><p>Inverse-Γ model parameters, independent of the operating point.</p>
+<dt class="sig sig-object py" id="motulator.drive.control.im.InductionMachineInvGammaPars.hybrid_map">
+<span class="sig-name descname"><span class="pre">hybrid_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#InductionMachineInvGammaPars.hybrid_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.InductionMachineInvGammaPars.hybrid_map" title="Link to this definition">#</a></dt>
+<dd><p>Hybrid map, the rotor quantities being <cite>psi_R</cite> and <cite>i_R</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>psi_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+<li><p><strong>psi_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+</ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars">InductionMachineInvGammaPars</a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="motulator.drive.control.im.InductionMachineInvGammaPars.linearize_hybrid_map">
+<span class="sig-name descname"><span class="pre">linearize_hybrid_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#InductionMachineInvGammaPars.linearize_hybrid_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.InductionMachineInvGammaPars.linearize_hybrid_map" title="Link to this definition">#</a></dt>
+<dd><p>Hybrid map and its partial derivatives, which are constant.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+<li><p><strong>psi_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.drive.control.im.HybridMapLinearization" title="motulator.drive.control.im.HybridMapLinearization">HybridMapLinearization</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1444,11 +1513,7 @@ magnetic model is <a class="footnote-reference brackets" href="#sle1989" id="id7
 </pre></div>
 </div>
 <p>The main-flux saturation is modeled by providing a callable <cite>L_s</cite> and the deep-bar
-effect by providing the cage impedance as <cite>R_r</cite>. For control systems, the class
-provides the corresponding inverse-Γ model parameters at a given stator flux linkage
-magnitude, see <cite>inv_gamma_pars</cite>. With the cage impedance, they are those of its
-low-frequency equivalent, i.e., the DC resistance of the cage in series with its DC
-inductance, which adds to the leakage inductance.</p>
+effect by providing the cage impedance as <cite>R_r</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1457,7 +1522,8 @@ inductance, which adds to the leakage inductance.</p>
 <li><p><strong>R_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><a class="reference internal" href="../../model/index.html#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance"><em>CageImpedance</em></a>) – Rotor resistance (Ω) or, for modeling the deep-bar effect, the cage impedance.</p></li>
 <li><p><strong>L_ell</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Leakage inductance (H).</p></li>
 <li><p><strong>L_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>) – Stator inductance (H). If callable, it should be a function of the stator flux
-linkage magnitude (Vs).</p></li>
+linkage magnitude (Vs), and the magnetizing current <code class="docutils literal notranslate"><span class="pre">psi/L_s(psi)</span></code> should
+increase with the flux linkage magnitude <cite>psi</cite>.</p></li>
 <li><p><strong>G_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Core-loss conductance (S), connected between the stator resistance and the
 magnetic model, defaults to 0 (no core losses).</p></li>
 </ul>
@@ -1483,19 +1549,35 @@ Trans. Ind. Appl., 1989, <a class="reference external" href="https://doi.org/10.
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="motulator.drive.control.im.InductionMachinePars.inv_gamma_pars">
-<span class="sig-name descname"><span class="pre">inv_gamma_pars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi_s</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#InductionMachinePars.inv_gamma_pars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.InductionMachinePars.inv_gamma_pars" title="Link to this definition">#</a></dt>
-<dd><p>Inverse-Γ model parameters at the operating point.</p>
+<dt class="sig sig-object py" id="motulator.drive.control.im.InductionMachinePars.hybrid_map">
+<span class="sig-name descname"><span class="pre">hybrid_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#InductionMachinePars.hybrid_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.InductionMachinePars.hybrid_map" title="Link to this definition">#</a></dt>
+<dd><p>Hybrid map.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>psi_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Stator flux linkage magnitude (Vs), at which the stator inductance <cite>L_s</cite> is
-evaluated.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+<li><p><strong>psi_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+</ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Inverse-Γ model parameters.</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a>]</p>
 </dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars">InductionMachineInvGammaPars</a></p>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="motulator.drive.control.im.InductionMachinePars.linearize_hybrid_map">
+<span class="sig-name descname"><span class="pre">linearize_hybrid_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#InductionMachinePars.linearize_hybrid_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.InductionMachinePars.linearize_hybrid_map" title="Link to this definition">#</a></dt>
+<dd><p>Hybrid map and its partial derivatives.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+<li><p><strong>psi_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.drive.control.im.HybridMapLinearization" title="motulator.drive.control.im.HybridMapLinearization">HybridMapLinearization</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1661,9 +1743,9 @@ stator flux and torque channels is used <a class="footnote-reference brackets" h
 <li><p><strong>alpha_tau</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Torque-control bandwidth (rad/s), defaults to 2*pi*20.</p></li>
 <li><p><strong>alpha_f</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Bandwidth of the low-pass filter of the torque estimate (rad/s), defaults to
 2*pi*1.</p></li>
-<li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><em>InductionMachineInvGammaPars</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Observer gain as a function of the electrical rotor angular speed and the
-inverse-Γ model parameters at the operating point. If None, defaults to
-<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">par:</span> <span class="pre">(0.5*par.alpha</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m))/(par.alpha</span> <span class="pre">-</span> <span class="pre">1j*w_m)</span></code>.</p></li>
+<li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Observer gain as a function of the electrical rotor angular speed and the
+inverse rotor time constant at the operating point. If None, defaults to
+<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">alpha:</span> <span class="pre">(0.5*alpha</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m))/(alpha</span> <span class="pre">-</span> <span class="pre">1j*w_m)</span></code>.</p></li>
 <li><p><strong>k_u</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Voltage utilization factor, defaults to 0.9.</p></li>
 <li><p><strong>k_b</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Breakdown torque margin, defaults to 0.9.</p></li>
 <li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Sampling period (s), defaults to 250e-6.</p></li>
@@ -2062,6 +2144,11 @@ inverters in the overmodulation range,” IEEE Trans. Ind. Appl., 1997,
 <dt class="sig sig-object py" id="motulator.drive.control.im.ReferenceGenerator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">ReferenceGenerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi_s_nom</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_s_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_M_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_u</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_b</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_flux_vector.html#ReferenceGenerator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.ReferenceGenerator" title="Link to this definition">#</a></dt>
 <dd><p>Reference generator for flux-vector control and observer-based V/Hz control.</p>
+<p>The current and breakdown torque limits are computed with the inverse-Γ model
+parameters at the operating point. The rotor flux magnitude <code class="docutils literal notranslate"><span class="pre">psi_R</span> <span class="pre">=</span> <span class="pre">abs(psi_s</span> <span class="pre">-</span>
+<span class="pre">L_sgm*i_s)</span></code> is computed from the estimates with the same leakage inductance, which
+makes the current limit exact at the operating points on the limit, also with
+magnetic saturation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2075,15 +2162,13 @@ inverters in the overmodulation range,” IEEE Trans. Ind. Appl., 1997,
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.control.im.ReferenceGenerator.compute_output">
-<span class="sig-name descname"><span class="pre">compute_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tau_M_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_R</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_dc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op_par</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_flux_vector.html#ReferenceGenerator.compute_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.ReferenceGenerator.compute_output" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">compute_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tau_M_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op_par</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_flux_vector.html#ReferenceGenerator.compute_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.ReferenceGenerator.compute_output" title="Link to this definition">#</a></dt>
 <dd><p>Compute the stator flux and limited torque references.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>tau_M_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Torque reference (Nm).</p></li>
-<li><p><strong>w_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Stator angular frequency estimate (rad/s).</p></li>
-<li><p><strong>psi_R</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Rotor flux magnitude estimate (Vs).</p></li>
-<li><p><strong>u_dc</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – DC-bus voltage (V).</p></li>
+<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.drive.control.im.ObserverOutputs" title="motulator.drive.control.im.ObserverOutputs"><em>ObserverOutputs</em></a>) – Feedback signals.</p></li>
 <li><p><strong>op_par</strong> (<a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><em>InductionMachineInvGammaPars</em></a>) – Inverse-Γ model parameters at the operating point.</p></li>
 </ul>
 </dd>
@@ -2102,6 +2187,143 @@ inverters in the overmodulation range,” IEEE Trans. Ind. Appl., 1997,
 <dt class="sig sig-object py" id="motulator.drive.control.im.References">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">References</span></span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_common.html#References"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.References" title="Link to this definition">#</a></dt>
 <dd><p>Reference signals of the drive controllers.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="motulator.drive.control.im.SaturatedInductionMachinePars">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">SaturatedInductionMachinePars</span></span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#SaturatedInductionMachinePars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.SaturatedInductionMachinePars" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="../../model/index.html#motulator.drive.model.BaseInductionMachinePars" title="motulator.drive.model.BaseInductionMachinePars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BaseInductionMachinePars</span></code></a>, <a class="reference internal" href="#motulator.drive.control.im.BaseInductionMachineControlPars" title="motulator.drive.control.im.BaseInductionMachineControlPars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BaseInductionMachineControlPars</span></code></a></p>
+<p>Parameters of an induction machine with a general magnetic model.</p>
+<p>The magnetic model is specified as a current map (stator and rotor currents as
+functions of the stator and rotor flux linkages), which can include the saturation
+of the main flux and of the leakage flux as well as their mutual effects. The
+machine model uses the current map. The control systems use the hybrid map (see
+<cite>BaseInductionMachineControlPars</cite>), which the class solves from the current map
+iteratively at each evaluation. A class of its own that implements the hybrid map
+directly is faster.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_p</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of pole pairs.</p></li>
+<li><p><strong>R_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Stator resistance (Ω).</p></li>
+<li><p><strong>R_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><a class="reference internal" href="../../model/index.html#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance"><em>CageImpedance</em></a>) – Rotor resistance (Ω) or, for modeling the deep-bar effect, the cage impedance.</p></li>
+<li><p><strong>current_map_fcn</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>]</em><em>]</em>) – Stator current (A) and rotor current (A) as functions of the stator flux linkage
+(Vs) and the rotor flux linkage (Vs). The quantities are complex space vectors
+in any common coordinates, and both currents are positive into the windings. The
+function should also accept arrays and be differentiable.</p></li>
+<li><p><strong>G_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Core-loss conductance (S), connected between the stator resistance and the
+magnetic model, defaults to 0 (no core losses).</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>The magnetic model is lossless if the currents are the gradients of <cite>W</cite>, i.e., the
+stator current is <code class="docutils literal notranslate"><span class="pre">dW/dpsi_sd</span> <span class="pre">+</span> <span class="pre">1j*dW/dpsi_sq</span></code> and the rotor current is
+<code class="docutils literal notranslate"><span class="pre">dW/dpsi_rd</span> <span class="pre">+</span> <span class="pre">1j*dW/dpsi_rq</span></code>, where <cite>W</cite> is the field energy multiplied by 2/3 and
+the flux linkages are <code class="docutils literal notranslate"><span class="pre">psi_s</span> <span class="pre">=</span> <span class="pre">psi_sd</span> <span class="pre">+</span> <span class="pre">1j*psi_sq</span></code> and <code class="docutils literal notranslate"><span class="pre">psi_r</span> <span class="pre">=</span> <span class="pre">psi_rd</span> <span class="pre">+</span>
+<span class="pre">1j*psi_rq</span></code>. Furthermore, <cite>W</cite> should depend only on the magnitudes of the flux
+linkages and on the angle between them, so that the map is the same in any
+coordinates. These conditions are not checked. As an example, the Γ model with
+constant inductances corresponds to:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">W</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_s</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">L_s</span><span class="p">)</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_r</span> <span class="o">-</span> <span class="n">psi_s</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">L_ell</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="rubric">Examples</p>
+<p>The mutual saturation model in <a class="footnote-reference brackets" href="#tuo2010" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a> fulfills the above conditions. Its
+per-unit parameters below are fitted to the experimental data of a 2.2-kW machine,
+with the exponents <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">=</span> <span class="pre">1</span></code>, and <code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">=</span> <span class="pre">0</span></code>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SaturatedInductionMachinePars</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseValues</span><span class="p">,</span> <span class="n">NominalValues</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">base</span> <span class="o">=</span> <span class="n">BaseValues</span><span class="o">.</span><span class="n">from_nominal</span><span class="p">(</span><span class="n">NominalValues</span><span class="p">(</span><span class="n">U</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">I</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">P</span><span class="o">=</span><span class="mf">2.2e3</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">L_su</span><span class="p">,</span> <span class="n">L_ellu</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">a</span> <span class="o">=</span> <span class="mf">2.28</span><span class="p">,</span> <span class="mf">0.216</span><span class="p">,</span> <span class="mf">0.383</span><span class="p">,</span> <span class="mf">0.511</span><span class="p">,</span> <span class="mf">3.20</span><span class="p">,</span> <span class="mf">7.5</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">current_map</span><span class="p">(</span><span class="n">psi_s</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">psi_ell</span> <span class="o">=</span> <span class="n">psi_r</span> <span class="o">-</span> <span class="n">psi_s</span>  <span class="c1"># Leakage flux linkage</span>
+<span class="gp">... </span>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_s</span><span class="p">)</span> <span class="o">/</span> <span class="n">base</span><span class="o">.</span><span class="n">psi</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_ell</span><span class="p">)</span> <span class="o">/</span> <span class="n">base</span><span class="o">.</span><span class="n">psi</span>
+<span class="gp">... </span>    <span class="n">k_m</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">x</span><span class="o">**</span><span class="n">a</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">L_su</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">x</span> <span class="o">*</span> <span class="n">y</span><span class="o">**</span><span class="mi">2</span>
+<span class="gp">... </span>    <span class="n">k_r</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">y</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">L_ellu</span> <span class="o">/</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">x</span><span class="o">**</span><span class="mi">3</span>
+<span class="gp">... </span>    <span class="n">i_m</span> <span class="o">=</span> <span class="n">k_m</span> <span class="o">*</span> <span class="n">psi_s</span> <span class="o">/</span> <span class="p">(</span><span class="n">L_su</span> <span class="o">*</span> <span class="n">base</span><span class="o">.</span><span class="n">L</span><span class="p">)</span>  <span class="c1"># Magnetizing current</span>
+<span class="gp">... </span>    <span class="n">i_r</span> <span class="o">=</span> <span class="n">k_r</span> <span class="o">*</span> <span class="n">psi_ell</span> <span class="o">/</span> <span class="p">(</span><span class="n">L_ellu</span> <span class="o">*</span> <span class="n">base</span><span class="o">.</span><span class="n">L</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">i_m</span> <span class="o">-</span> <span class="n">i_r</span><span class="p">,</span> <span class="n">i_r</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">par</span> <span class="o">=</span> <span class="n">SaturatedInductionMachinePars</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">n_p</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">R_s</span><span class="o">=</span><span class="mf">0.0628</span> <span class="o">*</span> <span class="n">base</span><span class="o">.</span><span class="n">Z</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">R_r</span><span class="o">=</span><span class="mf">0.0433</span> <span class="o">*</span> <span class="n">base</span><span class="o">.</span><span class="n">Z</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">current_map_fcn</span><span class="o">=</span><span class="n">current_map</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="rubric">References</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="tuo2010" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">13</a><span class="fn-bracket">]</span></span>
+<p>Tuovinen, Hinkkanen, Luomi, “Modeling of saturation due to main and
+leakage flux interaction in induction machines,” IEEE Trans. Ind. Appl., 2010,
+<a class="reference external" href="https://doi.org/10.1109/TIA.2010.2045210">https://doi.org/10.1109/TIA.2010.2045210</a></p>
+</aside>
+</aside>
+<dl class="py property">
+<dt class="sig sig-object py" id="motulator.drive.control.im.SaturatedInductionMachinePars.cage">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cage</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../../model/index.html#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance"><span class="pre">CageImpedance</span></a></span><a class="headerlink" href="#motulator.drive.control.im.SaturatedInductionMachinePars.cage" title="Link to this definition">#</a></dt>
+<dd><p>Impedance of the rotor cage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="../../model/index.html#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance">CageImpedance</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="motulator.drive.control.im.SaturatedInductionMachinePars.hybrid_map">
+<span class="sig-name descname"><span class="pre">hybrid_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#SaturatedInductionMachinePars.hybrid_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.SaturatedInductionMachinePars.hybrid_map" title="Link to this definition">#</a></dt>
+<dd><p>Hybrid map, solved from the current map.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+<li><p><strong>psi_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="motulator.drive.control.im.SaturatedInductionMachinePars.linearize_hybrid_map">
+<span class="sig-name descname"><span class="pre">linearize_hybrid_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#SaturatedInductionMachinePars.linearize_hybrid_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.SaturatedInductionMachinePars.linearize_hybrid_map" title="Link to this definition">#</a></dt>
+<dd><p>Hybrid map, solved from the current map, and its partial derivatives.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+<li><p><strong>psi_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.drive.control.im.HybridMapLinearization" title="motulator.drive.control.im.HybridMapLinearization">HybridMapLinearization</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="motulator.drive.control.im.SaturatedInductionMachinePars.magnetic_map">
+<span class="sig-name descname"><span class="pre">magnetic_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi_s_dq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r_dq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exp_j_theta_m</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#SaturatedInductionMachinePars.magnetic_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.SaturatedInductionMachinePars.magnetic_map" title="Link to this definition">#</a></dt>
+<dd><p>Magnetic map.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>psi_s_dq</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>numpy.ndarray</em>)</p></li>
+<li><p><strong>psi_r_dq</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>numpy.ndarray</em>)</p></li>
+<li><p><strong>exp_j_theta_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>numpy.ndarray</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a> | numpy.ndarray, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a> | numpy.ndarray, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | numpy.ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
@@ -2138,7 +2360,7 @@ speed error signal is defined in <a class="reference internal" href="#motulator.
 <li><p><strong>alpha_o</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Speed estimation pole (rad/s).</p></li>
 <li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Sampling period (s). The poles of the ideal sensored estimation-error dynamics
 are placed at <code class="docutils literal notranslate"><span class="pre">exp(-alpha_o*T_s)</span></code>.</p></li>
-<li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><em>InductionMachineInvGammaPars</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>]</em>) – Observer gain, see <a class="reference internal" href="#motulator.drive.control.im.FluxObserver" title="motulator.drive.control.im.FluxObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">FluxObserver</span></code></a>.</p></li>
+<li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>]</em>) – Observer gain, see <a class="reference internal" href="#motulator.drive.control.im.FluxObserver" title="motulator.drive.control.im.FluxObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">FluxObserver</span></code></a>.</p></li>
 <li><p><strong>J</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Inertia of the mechanical system (kgm²). Defaults to None, which means the
 mechanical system model is not used.</p></li>
 </ul>
@@ -2164,17 +2386,6 @@ model-based error signal is used exclusively.</p></li>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.control.im.ObserverOutputs" title="motulator.drive.control.im.ObserverOutputs">ObserverOutputs</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="motulator.drive.control.im.SpeedFluxObserver.op_par">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">op_par</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars"><span class="pre">motulator.drive.control.im.InductionMachineInvGammaPars</span></a></span><a class="headerlink" href="#motulator.drive.control.im.SpeedFluxObserver.op_par" title="Link to this definition">#</a></dt>
-<dd><p>Inverse-Γ model parameters at the operating point of the sampling period.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.control.im.InductionMachineInvGammaPars" title="motulator.drive.control.im.InductionMachineInvGammaPars">motulator.drive.control.im.InductionMachineInvGammaPars</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2216,7 +2427,7 @@ model-based error signal is used exclusively.</p></li>
 <p>This observer estimates the mechanical rotor speed from an error signal. If the
 inertia of the mechanical system is provided, the observer also uses the mechanical
 model and estimates the load torque, which avoids the lag in the speed estimate
-<a class="footnote-reference brackets" href="#lor1991" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a>.</p>
+<a class="footnote-reference brackets" href="#lor1991" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2232,7 +2443,7 @@ not used.</p></li>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="lor1991" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">13</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">14</a><span class="fn-bracket">]</span></span>
 <p>Lorenz, Van Patten, “High-resolution velocity estimation for
 all-digital, AC servo drives,” IEEE Trans. Ind. Appl., 1991,
 <a class="reference external" href="https://doi.org/10.1109/28.85485">https://doi.org/10.1109/28.85485</a></p>
@@ -2554,7 +2765,9 @@ instead of measured.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classes">Classes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.BaseInductionMachineControlPars"><code class="docutils literal notranslate"><span class="pre">BaseInductionMachineControlPars</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.BaseInductionMachineControlPars.inv_gamma_pars"><code class="docutils literal notranslate"><span class="pre">BaseInductionMachineControlPars.inv_gamma_pars()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.BaseInductionMachineControlPars.cage"><code class="docutils literal notranslate"><span class="pre">BaseInductionMachineControlPars.cage</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.BaseInductionMachineControlPars.hybrid_map"><code class="docutils literal notranslate"><span class="pre">BaseInductionMachineControlPars.hybrid_map()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.BaseInductionMachineControlPars.linearize_hybrid_map"><code class="docutils literal notranslate"><span class="pre">BaseInductionMachineControlPars.linearize_hybrid_map()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.CurrentReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">CurrentReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
@@ -2581,7 +2794,6 @@ instead of measured.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.Feedbacks"><code class="docutils literal notranslate"><span class="pre">Feedbacks</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.FluxObserver"><code class="docutils literal notranslate"><span class="pre">FluxObserver</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.FluxObserver.compute_output"><code class="docutils literal notranslate"><span class="pre">FluxObserver.compute_output()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.FluxObserver.op_par"><code class="docutils literal notranslate"><span class="pre">FluxObserver.op_par</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.FluxObserver.update"><code class="docutils literal notranslate"><span class="pre">FluxObserver.update()</span></code></a></li>
 </ul>
 </li>
@@ -2593,17 +2805,19 @@ instead of measured.</p>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.FluxVectorControllerCfg"><code class="docutils literal notranslate"><span class="pre">FluxVectorControllerCfg</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.HybridMapLinearization"><code class="docutils literal notranslate"><span class="pre">HybridMapLinearization</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.alpha"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.alpha</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.w_rb"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.w_rb</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.cage"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.cage</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.inv_gamma_pars"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.inv_gamma_pars()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.hybrid_map"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.hybrid_map()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.linearize_hybrid_map"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.linearize_hybrid_map()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachineInvGammaPars.magnetic_map"><code class="docutils literal notranslate"><span class="pre">InductionMachineInvGammaPars.magnetic_map()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars.cage"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars.cage</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars.inv_gamma_pars"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars.inv_gamma_pars()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars.hybrid_map"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars.hybrid_map()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars.linearize_hybrid_map"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars.linearize_hybrid_map()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.InductionMachinePars.magnetic_map"><code class="docutils literal notranslate"><span class="pre">InductionMachinePars.magnetic_map()</span></code></a></li>
 </ul>
 </li>
@@ -2645,10 +2859,16 @@ instead of measured.</p>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.References"><code class="docutils literal notranslate"><span class="pre">References</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SaturatedInductionMachinePars"><code class="docutils literal notranslate"><span class="pre">SaturatedInductionMachinePars</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SaturatedInductionMachinePars.cage"><code class="docutils literal notranslate"><span class="pre">SaturatedInductionMachinePars.cage</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SaturatedInductionMachinePars.hybrid_map"><code class="docutils literal notranslate"><span class="pre">SaturatedInductionMachinePars.hybrid_map()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SaturatedInductionMachinePars.linearize_hybrid_map"><code class="docutils literal notranslate"><span class="pre">SaturatedInductionMachinePars.linearize_hybrid_map()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SaturatedInductionMachinePars.magnetic_map"><code class="docutils literal notranslate"><span class="pre">SaturatedInductionMachinePars.magnetic_map()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedController"><code class="docutils literal notranslate"><span class="pre">SpeedController</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedFluxObserver"><code class="docutils literal notranslate"><span class="pre">SpeedFluxObserver</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedFluxObserver.compute_output"><code class="docutils literal notranslate"><span class="pre">SpeedFluxObserver.compute_output()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedFluxObserver.op_par"><code class="docutils literal notranslate"><span class="pre">SpeedFluxObserver.op_par</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedFluxObserver.update"><code class="docutils literal notranslate"><span class="pre">SpeedFluxObserver.update()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedFluxObserver.w_M"><code class="docutils literal notranslate"><span class="pre">SpeedFluxObserver.w_M</span></code></a></li>
 </ul>

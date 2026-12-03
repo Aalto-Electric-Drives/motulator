@@ -292,6 +292,40 @@ Package Contents
           !! processed by numpydoc !!
 
 
+   .. py:method:: foster_form()
+
+      
+      Branches of the equivalent Foster circuit.
+
+      The impedance is equivalently::
+
+          Z(s) = R[0] + sum(s*L_f*R_f/(R_f + s*L_f))
+
+      i.e., the DC resistance in series with the parallel connections of the
+      resistances `R_f` and the inductances `L_f`, one branch for each inductance of
+      the ladder. The inductances `L_f` sum up to the DC inductance ``L[0]``.
+
+      :returns: * **R_f** (*ndarray*) -- Resistances (Ω) of the branches.
+                * **L_f** (*ndarray*) -- Inductances (H) of the branches.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
    .. py:method:: from_rectangular_bars(R_0, L_0, N)
       :classmethod:
 
@@ -1118,12 +1152,6 @@ Package Contents
 
       :type: float
 
-   .. attribute:: w_rb
-
-      Breakdown slip angular frequency (rad/s).
-
-      :type: float
-
 
 
 
@@ -1167,10 +1195,34 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: inv_gamma_pars(psi_s)
+   .. py:method:: hybrid_map(i_s, psi_r)
 
       
-      Inverse-Γ model parameters, independent of the operating point.
+      Hybrid map, the rotor quantities being `psi_R` and `i_R`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: linearize_hybrid_map(i_s, psi_r)
+
+      
+      Hybrid map and its partial derivatives, which are constant.
 
 
 
@@ -1230,11 +1282,7 @@ Package Contents
        psi_r = psi_s + L_ell*i_r
 
    The main-flux saturation is modeled by providing a callable `L_s` and the deep-bar
-   effect by providing the cage impedance as `R_r`. For control systems, the class
-   provides the corresponding inverse-Γ model parameters at a given stator flux linkage
-   magnitude, see `inv_gamma_pars`. With the cage impedance, they are those of its
-   low-frequency equivalent, i.e., the DC resistance of the cage in series with its DC
-   inductance, which adds to the leakage inductance.
+   effect by providing the cage impedance as `R_r`.
 
    :param n_p: Number of pole pairs.
    :type n_p: int
@@ -1245,7 +1293,8 @@ Package Contents
    :param L_ell: Leakage inductance (H).
    :type L_ell: float
    :param L_s: Stator inductance (H). If callable, it should be a function of the stator flux
-               linkage magnitude (Vs).
+               linkage magnitude (Vs), and the magnetizing current ``psi/L_s(psi)`` should
+               increase with the flux linkage magnitude `psi`.
    :type L_s: float | Callable[[float], float]
    :param G_c: Core-loss conductance (S), connected between the stator resistance and the
                magnetic model, defaults to 0 (no core losses).
@@ -1299,17 +1348,35 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: inv_gamma_pars(psi_s)
+   .. py:method:: hybrid_map(i_s, psi_r)
 
       
-      Inverse-Γ model parameters at the operating point.
+      Hybrid map.
 
-      :param psi_s: Stator flux linkage magnitude (Vs), at which the stator inductance `L_s` is
-                    evaluated.
-      :type psi_s: float
 
-      :returns: Inverse-Γ model parameters.
-      :rtype: InductionMachineInvGammaPars
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: linearize_hybrid_map(i_s, psi_r)
+
+      
+      Hybrid map and its partial derivatives.
+
 
 
 
@@ -1612,7 +1679,7 @@ Package Contents
 
 .. py:class:: SaturatedInductionMachinePars
 
-   Bases: :py:obj:`BaseInductionMachinePars`
+   Bases: :py:obj:`BaseInductionMachinePars`, :py:obj:`BaseInductionMachineControlPars`
 
 
    
@@ -1620,9 +1687,11 @@ Package Contents
 
    The magnetic model is specified as a current map (stator and rotor currents as
    functions of the stator and rotor flux linkages), which can include the saturation
-   of the main flux and of the leakage flux as well as their mutual effects. The class
-   parametrizes the machine model only, since the control methods do not support
-   general magnetic models.
+   of the main flux and of the leakage flux as well as their mutual effects. The
+   machine model uses the current map. The control systems use the hybrid map (see
+   `BaseInductionMachineControlPars`), which the class solves from the current map
+   iteratively at each evaluation. A class of its own that implements the hybrid map
+   directly is faster.
 
    :param n_p: Number of pole pairs.
    :type n_p: int
@@ -1633,7 +1702,7 @@ Package Contents
    :param current_map_fcn: Stator current (A) and rotor current (A) as functions of the stator flux linkage
                            (Vs) and the rotor flux linkage (Vs). The quantities are complex space vectors
                            in any common coordinates, and both currents are positive into the windings. The
-                           function should also accept arrays.
+                           function should also accept arrays and be differentiable.
    :type current_map_fcn: Callable[[complex, complex], tuple[complex, complex]]
    :param G_c: Core-loss conductance (S), connected between the stator resistance and the
                magnetic model, defaults to 0 (no core losses).
@@ -1641,13 +1710,14 @@ Package Contents
 
    .. rubric:: Notes
 
-   The magnetic model is lossless if the stator and rotor currents are the gradients of
-   `W` with respect to the real and imaginary parts of the stator and rotor flux
-   linkages, respectively, where `W` is the field energy multiplied by 2/3.
-   Furthermore, `W` should depend only on the magnitudes of the flux linkages and on
-   the angle between them, so that the map is the same in any coordinates. These
-   conditions are not checked. As an example, the Γ model with constant inductances
-   corresponds to::
+   The magnetic model is lossless if the currents are the gradients of `W`, i.e., the
+   stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is
+   ``dW/dpsi_rd + 1j*dW/dpsi_rq``, where `W` is the field energy multiplied by 2/3 and
+   the flux linkages are ``psi_s = psi_sd + 1j*psi_sq`` and ``psi_r = psi_rd +
+   1j*psi_rq``. Furthermore, `W` should depend only on the magnitudes of the flux
+   linkages and on the angle between them, so that the map is the same in any
+   coordinates. These conditions are not checked. As an example, the Γ model with
+   constant inductances corresponds to::
 
        W = abs(psi_s)**2/(2*L_s) + abs(psi_r - psi_s)**2/(2*L_ell)
 
@@ -1705,6 +1775,54 @@ Package Contents
 
       
       Impedance of the rotor cage.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: hybrid_map(i_s, psi_r)
+
+      
+      Hybrid map, solved from the current map.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: linearize_hybrid_map(i_s, psi_r)
+
+      
+      Hybrid map, solved from the current map, and its partial derivatives.
 
 
 
@@ -2285,9 +2403,9 @@ Package Contents
 
    .. rubric:: Notes
 
-   The magnetic model is lossless if the stator and rotor currents are the gradients of
-   `W` with respect to the real and imaginary parts of the stator and rotor flux
-   linkages, respectively, and the torque per pole pair is::
+   The magnetic model is lossless if the currents are the gradients of `W`, i.e., the
+   stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is
+   ``dW/dpsi_rd + 1j*dW/dpsi_rq``, and the torque per pole pair is::
 
        tau_m = 3/2*(imag(i_s*conj(psi_s)) - dW/dtheta_m)
 

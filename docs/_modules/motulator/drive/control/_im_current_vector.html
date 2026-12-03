@@ -468,10 +468,11 @@
   <h1>Source code for motulator.drive.control._im_current_vector</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Current-vector control methods for induction machine drives."""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">cmath</span><span class="w"> </span><span class="kn">import</span> <span class="n">exp</span><span class="p">,</span> <span class="n">phase</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">root</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComplexPIController</span><span class="p">,</span> <span class="n">DiscreteComplexController</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
@@ -486,7 +487,27 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.utils._parameters</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">BaseInductionMachineControlPars</span><span class="p">,</span>
     <span class="n">InductionMachineInvGammaPars</span><span class="p">,</span>
+    <span class="n">inv_gamma_pars</span><span class="p">,</span>
 <span class="p">)</span>
+
+
+<span class="c1"># %%</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_no_load_current</span><span class="p">(</span><span class="n">par</span><span class="p">:</span> <span class="n">BaseInductionMachineControlPars</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Stator current (A) at no load at the stator flux magnitude `psi_s` (Vs)."""</span>
+
+    <span class="c1"># At no load, the rotor current is zero, and the stator current, the stator flux,</span>
+    <span class="c1"># and the rotor flux are parallel</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">error</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+        <span class="n">psi_s_x</span><span class="p">,</span> <span class="n">i_r</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">hybrid_map</span><span class="p">(</span><span class="nb">complex</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">complex</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">psi_s_x</span><span class="o">.</span><span class="n">real</span> <span class="o">-</span> <span class="n">psi_s</span><span class="p">,</span> <span class="n">i_r</span><span class="o">.</span><span class="n">real</span><span class="p">]</span>
+
+    <span class="c1"># Initial values from the hybrid map linearized at zero flux</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">L_t</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">G_r</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">linearize_hybrid_map</span><span class="p">(</span><span class="mi">0</span><span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="n">j</span><span class="p">)</span>
+    <span class="n">i_s</span> <span class="o">=</span> <span class="n">psi_s</span> <span class="o">/</span> <span class="p">(</span><span class="n">L_t</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">G_r</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+    <span class="n">sol</span> <span class="o">=</span> <span class="n">root</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="p">[</span><span class="n">i_s</span><span class="p">,</span> <span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">i_s</span> <span class="o">/</span> <span class="n">G_r</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"xtol"</span><span class="p">:</span> <span class="mf">1e-12</span><span class="p">})</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">fun</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mf">1e-6</span> <span class="o">*</span> <span class="n">psi_s</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">fun</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mf">1e-6</span> <span class="o">*</span> <span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No-load current not solved at </span><span class="si">{</span><span class="n">psi_s</span><span class="si">}</span><span class="s2"> Vs: </span><span class="si">{</span><span class="n">sol</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 
 
 <span class="c1"># %%</span>
@@ -496,26 +517,26 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Current reference generator.</span>
 
-<span class="sd">    In the base-speed region, the current reference in rotor-flux coordinates is::</span>
+<span class="sd">    The d component `i_sd_ref` of the current reference sets the magnetization and the</span>
+<span class="sd">    q component `i_sq_ref` the torque. The components are in the coordinates of the</span>
+<span class="sd">    inverse-Γ rotor flux linkage ``psi_R = psi_s - L_sgm*i_s`` at the operating point,</span>
+<span class="sd">    and the reference is returned in the coordinates of the feedback signals::</span>
 
-<span class="sd">        i_s_ref = i_sd_nom + 1j*tau_M_ref/(1.5*n_p*abs(psi_R))</span>
+<span class="sd">        i_s_ref = (i_sd_ref + 1j*i_sq_ref)*psi_R/abs(psi_R)</span>
 
-<span class="sd">    where `psi_R` is the estimated rotor flux. The nominal flux-producing current</span>
-<span class="sd">    component is computed from the nominal stator flux in the no-load condition::</span>
+<span class="sd">    At ``psi_R = 0``, the reference is not rotated and `i_sq_ref` is zero. In the</span>
+<span class="sd">    coordinates of `psi_R`, the torque is ``1.5*n_p*abs(psi_R)*i_sq``, where `i_sq` is</span>
+<span class="sd">    the q component of the stator current, also with magnetic saturation. In the</span>
+<span class="sd">    base-speed region, `i_sd_ref` is the stator current at no load at the nominal stator</span>
+<span class="sd">    flux, solved from the hybrid map. In field weakening::</span>
 
-<span class="sd">        i_sd_nom = psi_s_nom/(L_M + L_sgm)</span>
-
-<span class="sd">    If the saturation is modeled, the inductances are evaluated at `psi_s_nom`. In the</span>
-<span class="sd">    field-weakening operation, the flux-producing current component is::</span>
-
-<span class="sd">        i_s_ref.real = (k_fw/s)*(u_s_max - abs(u_s_ref))</span>
+<span class="sd">        i_sd_ref = (k_fw/s)*(u_s_max - abs(u_s_ref))</span>
 
 <span class="sd">    where `1/s` refers to integration, ``u_s_max = k_u*u_dc/sqrt(3)`` is the maximum</span>
 <span class="sd">    stator voltage in the linear modulation region, `u_s_ref` is the (unlimited) stator</span>
 <span class="sd">    voltage reference, and `k_fw` is the field-weakening gain. The field-weakening</span>
-<span class="sd">    method and its tuning correspond roughly to [#Hin2006]_. Furthermore, the</span>
-<span class="sd">    torque-producing current component `i_s_ref.imag` is limited based on the maximum</span>
-<span class="sd">    stator current and the breakdown slip.</span>
+<span class="sd">    method and its tuning correspond roughly to [#Hin2006]_. The q component is limited</span>
+<span class="sd">    by the maximum stator current and the breakdown torque.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -531,7 +552,7 @@
 <span class="sd">        Voltage utilization factor.</span>
 <span class="sd">    k_fw : float | None</span>
 <span class="sd">        Field-weakening gain (1/H). If None, ``2*R_R/(w_s_nom*L_sgm**2)`` is used, with</span>
-<span class="sd">        the parameters at the operating point.</span>
+<span class="sd">        the inverse-Γ model parameters at the operating point.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -554,19 +575,21 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">w_s_nom</span> <span class="o">=</span> <span class="n">w_s_nom</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k_u</span> <span class="o">=</span> <span class="n">k_u</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k_fw</span> <span class="o">=</span> <span class="n">k_fw</span>
-        <span class="c1"># Magnetizing current at the nominal flux, taking the saturation into account</span>
-        <span class="n">par_nom</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">inv_gamma_pars</span><span class="p">(</span><span class="n">psi_s_nom</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_nom</span> <span class="o">=</span> <span class="n">psi_s_nom</span> <span class="o">/</span> <span class="p">(</span><span class="n">par_nom</span><span class="o">.</span><span class="n">L_M</span> <span class="o">+</span> <span class="n">par_nom</span><span class="o">.</span><span class="n">L_sgm</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_nom</span> <span class="o">=</span> <span class="n">_no_load_current</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">psi_s_nom</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">i_s_max</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_nom</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"i_s_max is less than the magnetizing current at psi_s_nom"</span>
             <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_nom</span>  <span class="c1"># Integral state</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_k_fw</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Field-weakening gain at the operating point</span>
 
 <div class="viewcode-block" id="CurrentReferenceGenerator.compute_output">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.CurrentReferenceGenerator.compute_output">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">psi_R</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">op_par</span><span class="p">:</span> <span class="n">InductionMachineInvGammaPars</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">,</span>
+        <span class="n">op_par</span><span class="p">:</span> <span class="n">InductionMachineInvGammaPars</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">complex</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Compute the stator current reference.</span>
@@ -575,29 +598,33 @@
 <span class="sd">        ----------</span>
 <span class="sd">        tau_M_ref : float</span>
 <span class="sd">            Torque reference (Nm).</span>
-<span class="sd">        psi_R : float</span>
-<span class="sd">            Estimated rotor flux magnitude (Vs).</span>
+<span class="sd">        fbk : ObserverOutputs</span>
+<span class="sd">            Feedback signals.</span>
 <span class="sd">        op_par : InductionMachineInvGammaPars</span>
 <span class="sd">            Inverse-Γ model parameters at the operating point.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        tuple[complex, float]</span>
-<span class="sd">            Stator current reference (A) and limited torque reference (Nm).</span>
+<span class="sd">            Stator current reference (A) in the coordinates of the feedback signals and</span>
+<span class="sd">            limited torque reference (Nm).</span>
 
 <span class="sd">        """</span>
-        <span class="c1"># q-axis current reference, limited by the maximum current (priority given to</span>
-        <span class="c1"># the d component) and by the breakdown torque</span>
+        <span class="c1"># Rotor flux of the inverse-Γ model and its direction</span>
+        <span class="n">psi_R_vec</span> <span class="o">=</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span> <span class="o">-</span> <span class="n">op_par</span><span class="o">.</span><span class="n">L_sgm</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_s</span>
+        <span class="n">psi_R</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_R_vec</span><span class="p">)</span>
+        <span class="n">e_R</span> <span class="o">=</span> <span class="n">psi_R_vec</span> <span class="o">/</span> <span class="n">psi_R</span> <span class="k">if</span> <span class="n">psi_R</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">1.0</span>
+        <span class="n">k_fw</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">op_par</span><span class="o">.</span><span class="n">R_R</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">w_s_nom</span> <span class="o">*</span> <span class="n">op_par</span><span class="o">.</span><span class="n">L_sgm</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_k_fw</span> <span class="o">=</span> <span class="n">k_fw</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_fw</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_fw</span>
+
+        <span class="c1"># Limits of the q component: the maximum current, with priority given to the d</span>
+        <span class="c1"># component, and the breakdown torque</span>
+        <span class="n">i_sq_max_current</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_max</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_ref</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+        <span class="n">i_sq_max_breakdown</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">psi_R</span> <span class="o">/</span> <span class="n">op_par</span><span class="o">.</span><span class="n">L_sgm</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_ref</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="n">i_sq_max</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">i_sq_max_current</span><span class="p">,</span> <span class="n">i_sq_max_breakdown</span><span class="p">)</span>
         <span class="n">i_sq_ref</span> <span class="o">=</span> <span class="n">tau_M_ref</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">op_par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="n">psi_R</span><span class="p">)</span> <span class="k">if</span> <span class="n">psi_R</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
-        <span class="n">i_sq_max</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
-            <span class="nb">min</span><span class="p">(</span>
-                <span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_max</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_ref</span><span class="o">**</span><span class="mi">2</span><span class="p">),</span>
-                <span class="n">psi_R</span> <span class="o">/</span> <span class="n">op_par</span><span class="o">.</span><span class="n">L_sgm</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_ref</span><span class="p">,</span>
-            <span class="p">),</span>
-            <span class="mf">0.0</span><span class="p">,</span>
-        <span class="p">)</span>
         <span class="n">i_sq_ref</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span><span class="n">i_sq_ref</span><span class="p">,</span> <span class="o">-</span><span class="n">i_sq_max</span><span class="p">,</span> <span class="n">i_sq_max</span><span class="p">)</span>
-        <span class="n">i_s_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_ref</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">i_sq_ref</span>
+        <span class="n">i_s_ref</span> <span class="o">=</span> <span class="n">e_R</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_sd_ref</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">i_sq_ref</span><span class="p">)</span>
 
         <span class="c1"># Limited torque (for the speed controller)</span>
         <span class="n">tau_M_ref</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">op_par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="n">psi_R</span> <span class="o">*</span> <span class="n">i_sq_ref</span>
@@ -607,13 +634,7 @@
 
 <div class="viewcode-block" id="CurrentReferenceGenerator.update">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.CurrentReferenceGenerator.update">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">u_s_ref</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span>
-        <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">op_par</span><span class="p">:</span> <span class="n">InductionMachineInvGammaPars</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">u_s_ref</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Field-weakening based on the unlimited reference voltage.</span>
 
@@ -625,15 +646,10 @@
 <span class="sd">            Unlimited stator voltage reference (V).</span>
 <span class="sd">        u_dc : float</span>
 <span class="sd">            DC-bus voltage (V).</span>
-<span class="sd">        op_par : InductionMachineInvGammaPars</span>
-<span class="sd">            Inverse-Γ model parameters at the operating point.</span>
 
 <span class="sd">        """</span>
-        <span class="n">k_fw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_fw</span>
-        <span class="k">if</span> <span class="n">k_fw</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">k_fw</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">op_par</span><span class="o">.</span><span class="n">R_R</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">w_s_nom</span> <span class="o">*</span> <span class="n">op_par</span><span class="o">.</span><span class="n">L_sgm</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
         <span class="n">u_s_max</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_u</span> <span class="o">*</span> <span class="n">u_dc</span> <span class="o">/</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_ref</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="n">k_fw</span> <span class="o">*</span> <span class="p">(</span><span class="n">u_s_max</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">u_s_ref</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_ref</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_k_fw</span> <span class="o">*</span> <span class="p">(</span><span class="n">u_s_max</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">u_s_ref</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_ref</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_sd_ref</span><span class="p">,</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_max</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_nom</span><span class="p">)</span></div>
 </div>
 
@@ -662,12 +678,12 @@
 <span class="sd">        Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,</span>
 <span class="sd">        otherwise 2*pi*400. If `J` is given, the default is halved, which keeps the</span>
 <span class="sd">        speed estimation gain approximately the same.</span>
-<span class="sd">    k_o : Callable[[float, InductionMachineInvGammaPars], complex] | None, optional</span>
+<span class="sd">    k_o : Callable[[float, float], complex] | None, optional</span>
 <span class="sd">        Observer gain as a function of the electrical rotor angular speed and the</span>
-<span class="sd">        inverse-Γ model parameters at the operating point. If None, defaults to</span>
-<span class="sd">        ``lambda w_m, par: (0.5*par.alpha + 0.2*abs(w_m))/(par.alpha - 1j*w_m)`` if</span>
-<span class="sd">        `sensorless` is True, otherwise ``lambda w_m, par: 1 + 0.2*abs(w_m)/(par.alpha</span>
-<span class="sd">        - 1j*w_m)``.</span>
+<span class="sd">        inverse rotor time constant at the operating point. If None, defaults to</span>
+<span class="sd">        ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if</span>
+<span class="sd">        `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -</span>
+<span class="sd">        1j*w_m)``.</span>
 <span class="sd">    w_s_nom : float, optional</span>
 <span class="sd">        Nominal stator angular frequency (rad/s), defaults to 2*pi*50.</span>
 <span class="sd">    k_u : float, optional</span>
@@ -692,7 +708,7 @@
     <span class="n">alpha_c</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">200</span>
     <span class="n">alpha_i</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">alpha_o</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">k_o</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">,</span> <span class="n">InductionMachineInvGammaPars</span><span class="p">],</span> <span class="nb">complex</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">k_o</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="nb">complex</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">w_s_nom</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">50</span>
     <span class="n">k_u</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.95</span>
     <span class="n">k_fw</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
@@ -709,11 +725,13 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Current-vector controller for induction machine drives.</span>
 
-<span class="sd">    The currents are mapped to the leakage flux linkages ``L_sgm*i_s``, where `L_sgm` is</span>
-<span class="sd">    evaluated at the operating point, and the flux linkages are controlled by the 2DOF</span>
-<span class="sd">    PI controller or, if `discrete` is True, by the direct discrete-time controller. The</span>
-<span class="sd">    magnetic saturation is thus taken into account as in the flux-linkage-based current</span>
-<span class="sd">    control of synchronous machines [#Awa2019a]_.</span>
+<span class="sd">    The reference and measured currents are mapped by the hybrid map of the machine to</span>
+<span class="sd">    the stator flux linkages at the rotor flux estimate, relative to the stator flux</span>
+<span class="sd">    linkage at zero current, i.e., to the leakage flux linkages ``L_sgm*i_s`` of the</span>
+<span class="sd">    inverse-Γ model. These flux linkages are controlled by the 2DOF PI controller or, if</span>
+<span class="sd">    `discrete` is True, by the direct discrete-time controller. The magnetic saturation</span>
+<span class="sd">    is thus taken into account as in the flux-linkage-based current control of</span>
+<span class="sd">    synchronous machines [#Awa2019a]_.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -736,6 +754,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">par</span> <span class="o">=</span> <span class="n">par</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">cfg</span> <span class="o">=</span> <span class="n">cfg</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sensorless</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">sensorless</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cage</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">cage</span>  <span class="c1"># Read once, since the property builds the impedance</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span> <span class="o">=</span> <span class="n">CurrentReferenceGenerator</span><span class="p">(</span>
             <span class="n">par</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">psi_s_nom</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">i_s_max</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">w_s_nom</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">k_u</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">k_fw</span>
         <span class="p">)</span>
@@ -774,16 +793,16 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.CurrentVectorController.compute_output">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compute references."""</span>
-        <span class="n">op_par</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">op_par</span>
         <span class="n">ref</span> <span class="o">=</span> <span class="n">References</span><span class="p">(</span><span class="n">T_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">tau_M</span><span class="o">=</span><span class="n">tau_M_ref</span><span class="p">)</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">i_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span>
-            <span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_R</span><span class="p">),</span> <span class="n">op_par</span>
+        <span class="c1"># Machine model at the operating point of the estimates</span>
+        <span class="n">lin</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">linearize_hybrid_map</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">i_s</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_r</span><span class="p">)</span>
+        <span class="n">op_par</span> <span class="o">=</span> <span class="n">inv_gamma_pars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cage</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_r</span><span class="p">,</span> <span class="n">lin</span><span class="p">)</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">i_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span><span class="p">,</span> <span class="n">fbk</span><span class="p">,</span> <span class="n">op_par</span><span class="p">)</span>
+        <span class="c1"># Map the currents to the stator flux linkages relative to zero current</span>
+        <span class="n">psi_ref</span><span class="p">,</span> <span class="n">psi_0</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">hybrid_map</span><span class="p">(</span><span class="n">i_s</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_r</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">i_s</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">i_s</span><span class="p">,</span> <span class="mi">0</span><span class="n">j</span><span class="p">)</span>
         <span class="p">)</span>
-        <span class="c1"># Transform the reference to the same coordinates as the feedback</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">i_s</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">phase</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_R</span><span class="p">))</span> <span class="o">*</span> <span class="n">ref</span><span class="o">.</span><span class="n">i_s</span>
-        <span class="c1"># Map the currents to the leakage flux linkages at the operating point</span>
-        <span class="n">L_sgm</span> <span class="o">=</span> <span class="n">op_par</span><span class="o">.</span><span class="n">L_sgm</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">u_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_ctrl</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">L_sgm</span> <span class="o">*</span> <span class="n">ref</span><span class="o">.</span><span class="n">i_s</span><span class="p">,</span> <span class="n">L_sgm</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_s</span><span class="p">)</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">u_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_ctrl</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">psi_ref</span> <span class="o">-</span> <span class="n">psi_0</span><span class="p">,</span> <span class="n">lin</span><span class="o">.</span><span class="n">psi_s</span> <span class="o">-</span> <span class="n">psi_0</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">ref</span></div>
 
 
@@ -792,7 +811,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update states."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">u_s</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_dc</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">op_par</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">u_s</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_dc</span><span class="p">)</span>
         <span class="c1"># The discrete-time controller takes its limited output, except with blocked</span>
         <span class="c1"># gates, when the open-circuit voltage of the observer is the realized one</span>
         <span class="n">u_s</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">u_s_lim</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cfg</span><span class="o">.</span><span class="n">discrete</span> <span class="ow">and</span> <span class="n">ref</span><span class="o">.</span><span class="n">enabled</span> <span class="k">else</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_s</span>
