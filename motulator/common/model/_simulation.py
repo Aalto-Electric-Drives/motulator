@@ -264,7 +264,7 @@ class Simulation:
                     if not enabled and self._enabled[k]:
                         mdl.converter.set_enable(False)
                         self.mdl.set_outputs(t0)
-                    T_s, command = ctrl(mdl)
+                    T_s, command = ctrl(mdl, enabled)
                     if enabled and not self._enabled[k]:
                         mdl.converter.set_enable(True)
                     self._enabled[k] = enabled
