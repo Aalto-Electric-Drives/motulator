@@ -77,9 +77,8 @@ def aux_flux(i_s: complex, psi_s: complex, L_s: np.ndarray) -> complex:
 
 
 def aux_current(psi_s: complex, i_s: complex, L_s: np.ndarray) -> complex:
-    """Auxiliary current in the coordinates of the arguments, with the incremental
-    inductance matrix `L_s` of a synchronous machine or the incremental transient
-    inductance matrix of an induction machine."""
+    """Auxiliary current of a synchronous machine in the coordinates of the arguments,
+    with the incremental inductance matrix `L_s`."""
     (a, b), (_, d) = L_s.tolist()
     return mat_vec(L_s, psi_s) / (a * d - b**2) - i_s
 

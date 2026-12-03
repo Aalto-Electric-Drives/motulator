@@ -220,6 +220,11 @@ class FluxObserver:
             # Correct the estimates toward the current model, which leaves the
             # uncorrected part of the difference
             d_psi_r -= k_o1 * d_psi_r + k_o2 * d_psi_r.conjugate()
+        # A rotor flux at the rounding-error level is zero, e.g., when the magnetization
+        # starts at standstill. Its component S @ psi_r in the stator flux is compared,
+        # which does not depend on the scaling of the rotor quantities.
+        if abs(mat_vec(lin.S, self._psi_r_pred - d_psi_r)) <= 1e-8 * abs(lin.psi_s):
+            d_psi_r = self._psi_r_pred
         out.psi_r = self._psi_r_pred - d_psi_r
         out.psi_s = lin.psi_s - mat_vec(lin.S, d_psi_r)
         self._i_r = lin.i_r - mat_vec(lin.G_r, d_psi_r)
