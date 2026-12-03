@@ -742,6 +742,24 @@ def test_im_current_model_with_deep_bars() -> None:
     assert np.abs(psi_r_est - psi_r)[steps] == pytest.approx(0, abs=5e-3)
 
 
+def test_im_cvc_magnetizes_with_overestimated_leakage() -> None:
+    """Sensorless current-vector control builds up the flux from zero, also if the
+    leakage inductance is overestimated."""
+    par = im_par()
+    mdl = im_drive()
+    cfg = im_control.CurrentVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
+    vector_ctrl = im_control.CurrentVectorController(
+        replace(par, L_sgm=1.2 * par.L_sgm), cfg
+    )
+    ctrl = im_control.VectorControlSystem(
+        vector_ctrl, im_control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
+    )
+    ctrl.set_speed_ref(lambda t: 0.0)
+    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.15)
+
+    assert abs(res.mdl.machine.psi_r_dq[-1]) > 0.7
+
+
 def test_im_flux_observer_current_model() -> None:
     """The gain k_o = 1 with h = 1 gives the current model, also if T_s varies."""
     par = im_control.InductionMachineInvGammaPars(
@@ -755,9 +773,8 @@ def test_im_flux_observer_current_model() -> None:
         out = observer.compute_output(0j, i_s, 0, 0, 1)
         psi_r.append(out.psi_r)
         observer.update(T, out)
-    # The estimate lags the correction by one step
-    for k in range(2, len(T_s) - 1):
-        cm = psi_r[k] + T_s[k - 1] * (par.R_R * i_s - par.alpha * psi_r[k])
+    for k in range(len(T_s) - 1):
+        cm = psi_r[k] + T_s[k] * (par.R_R * i_s - par.alpha * psi_r[k])
         assert psi_r[k + 1] == pytest.approx(cm)
 
 

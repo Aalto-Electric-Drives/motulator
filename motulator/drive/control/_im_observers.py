@@ -105,10 +105,11 @@ class FluxObserver:
     The observer structure is similar to [#Hin2010]_. The voltage model gives the stator
     flux linkage and the current model the rotor flux linkage, related by the hybrid map
     at the measured stator current. The estimation error is the difference between their
-    rotor flux predictions, and the estimates are corrected and predicted with a
-    hold-equivalent discrete-time model, cf. [#Bot1993]_, [#Hin2018]_. The weight `h`
-    selects between the model-based rotor speed error signal (`h = 0`, sensorless) and
-    an external one (`h = 1`, e.g., from the speed measurement).
+    rotor flux predictions. The estimates are corrected at the sampling instant, which
+    gives the outputs, and predicted with a hold-equivalent discrete-time model, cf.
+    [#Bot1993]_, [#Hin2018]_. The weight `h` selects between the model-based rotor
+    speed error signal (`h = 0`, sensorless) and an external one (`h = 1`, e.g., from
+    the speed measurement).
 
     Parameters
     ----------
@@ -153,10 +154,7 @@ class FluxObserver:
         self._T_s: float = 0.0  # Previous sampling period
         self._psi_r_pred: complex = 0j  # Rotor flux predicted by the current model
         self._u_s_known: bool = True  # Voltage known over the previous sampling period
-        # Hybrid map linearized at the sampling instant and the rotor current, for the
-        # correction in `update`
-        self._lin = par.linearize_hybrid_map(0j, 0j)
-        self._i_r: complex = 0j
+        self._i_r: complex = 0j  # Corrected rotor current, for `update`
 
     def compute_output(
         self,
@@ -196,25 +194,34 @@ class FluxObserver:
 
         rotation = exp(-1j * self.theta_c)
         out = ObserverOutputs(
-            i_s=rotation * i_s_ab,
-            psi_s=self.psi_s,
-            theta_c=self.theta_c,
-            w_M=w_M,
-            w_m=par.n_p * w_M,
-            h=h,
+            i_s=rotation * i_s_ab, theta_c=self.theta_c, w_M=w_M, w_m=par.n_p * w_M, h=h
         )
 
-        self._lin = lin = par.linearize_hybrid_map(out.i_s, self._psi_r_pred)
+        lin = par.linearize_hybrid_map(out.i_s, self._psi_r_pred)
         # Use the current model alone during and immediately after an unknown voltage.
+        psi_s = self.psi_s
         if (u_s_ab is None or not self._u_s_known) and self._T_s > 0:
-            out.psi_s = lin.psi_s
+            psi_s = lin.psi_s
         self._u_s_known = u_s_ab is not None
 
-        # Express the stator flux mismatch as a rotor flux error.
-        d_psi_r = mat_solve(lin.S, lin.psi_s - out.psi_s)
-        out.psi_r = self._psi_r_pred - d_psi_r
+        # Difference between the rotor flux predictions of the current model and the
+        # voltage model over the previous sampling period
+        d_psi_r = mat_solve(lin.S, lin.psi_s - psi_s)
+        psi_r = self._psi_r_pred - d_psi_r  # Voltage-model prediction
+        # Inverse rotor time constant R_R/L_M at the operating point
+        G = perpendicular(lin.G_r, psi_r)
+        alpha = self._cage.R_0 * G / (1 + self._cage.L_0 * G)
+        k_o1 = self.k_o(out.w_m, alpha)
         if self._T_s > 0:
             out.e_o = d_psi_r / self._T_s
+            # The conjugate-error gain fades out with the model-based error signal.
+            proj = psi_r / psi_r.conjugate() if abs(psi_r) > 0.0 else 0.0
+            k_o2 = (1 - h) * k_o1 * proj
+            # Correct the estimates toward the current model, which leaves the
+            # uncorrected part of the difference
+            d_psi_r -= k_o1 * d_psi_r + k_o2 * d_psi_r.conjugate()
+        out.psi_r = self._psi_r_pred - d_psi_r
+        out.psi_s = lin.psi_s - mat_vec(lin.S, d_psi_r)
         self._i_r = lin.i_r - mat_vec(lin.G_r, d_psi_r)
 
         u_c = self._cage.voltage(self._i_r)
@@ -229,32 +236,22 @@ class FluxObserver:
             out.u_s_zoh = par.R_s * out.i_s + 1j * out.w_c * out.psi_s - d_psi_s
 
         out.tau_M = 1.5 * par.n_p * (out.i_s * out.psi_s.conjugate()).imag
-        eps_o = -(out.e_o / out.psi_r).imag / par.n_p if abs(out.psi_r) > 0 else 0.0
+        # The error signal is taken along the same rotor flux as the gain k_o2.
+        eps_o = -(out.e_o / psi_r).imag / par.n_p if abs(psi_r) > 0 else 0.0
         out.eps = h * eps_ext + (1 - h) * eps_o
 
         return out
 
     def update(self, T_s: float, out: ObserverOutputs) -> None:
         """Update the state estimates."""
-        lin = self._lin
-        # Inverse rotor time constant R_R/L_M at the operating point
-        G = perpendicular(lin.G_r, out.psi_r)
-        alpha = self._cage.R_0 * G / (1 + self._cage.L_0 * G)
-        k_o1 = self.k_o(out.w_m, alpha)
-        # The conjugate-error gain fades out with the model-based error signal.
-        proj = out.psi_r / out.psi_r.conjugate() if abs(out.psi_r) > 0.0 else 0.0
-        k_o2 = (1 - out.h) * k_o1 * proj
-
-        # Correct with the error accumulated over the previous sampling period.
-        d_psi_r = self._T_s * (k_o1 * out.e_o + k_o2 * out.e_o.conjugate())
-        psi_r = out.psi_r + d_psi_r
-        psi_s = out.psi_s + mat_vec(lin.S, d_psi_r)
-        i_r = self._i_r + mat_vec(lin.G_r, d_psi_r)
-
         # Predict both fluxes to the next sampling instant.
         Phi, Gamma = hold_equivalent(T_s, out.w_c)
-        self.psi_s = Phi * (psi_s + T_s * out.u_s_zoh) - Gamma * self.par.R_s * out.i_s
-        self._psi_r_pred = self._cage.predict_flux(T_s, out.w_c - out.w_m, psi_r, i_r)
+        self.psi_s = (
+            Phi * (out.psi_s + T_s * out.u_s_zoh) - Gamma * self.par.R_s * out.i_s
+        )
+        self._psi_r_pred = self._cage.predict_flux(
+            T_s, out.w_c - out.w_m, out.psi_r, self._i_r
+        )
         self.theta_c = wrap(self.theta_c + T_s * out.w_c)
         self._T_s = T_s
 

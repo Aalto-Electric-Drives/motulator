@@ -502,4 +502,4 @@ label: im_obs_discrete_eo
     \eo(k) = \frac{\hat{\boldsymbol{\uppsi}}_\mathrm{R,cm}(k) - \hatpsiR(k)}{\Ts}
 ```
 
-which approaches {eq}`im_eo` as $\Ts \rightarrow 0$. For $\koa = 1$ and $\kob = 0$, the corrected rotor flux equals the current-model prediction. If the sampling period varies, the estimation error is accumulated over the previous sampling period, whose length is then used in the correction {eq}`obs_discrete_corr`. A similar structure, in which the voltage is assumed to be constant in synchronous coordinates, is used in {cite}`Bot1993`.
+which approaches {eq}`im_eo` as $\Ts \rightarrow 0$. For $\koa = 1$ and $\kob = 0$, the corrected rotor flux equals the current-model prediction. The corrected estimates are the feedback signals for the control system, while the gain {eq}`im_k2_weighted` and the error signals use the prediction $\hatpsiR(k)$. If the sampling period varies, the estimation error is accumulated over the previous sampling period, whose length is then used in the correction {eq}`obs_discrete_corr`. A similar structure, in which the voltage is assumed to be constant in synchronous coordinates, is used in {cite}`Bot1993`.

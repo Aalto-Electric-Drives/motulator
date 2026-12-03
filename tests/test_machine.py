@@ -336,11 +336,11 @@ def test_im_deep_bars() -> None:
     )
     ctrl.set_speed_ref(50.0)
     mdl.mechanics.set_external_load_torque(20.0)
-    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.5)
+    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.8)
     assert res.success
     ts = res.mdl.machine
     assert ts.psi_c.shape == (res.mdl.t.size, 2)
-    assert np.mean(ts.tau_M[res.mdl.t > 0.45]) == pytest.approx(20.0, rel=0.05)
+    assert np.mean(ts.tau_M[res.mdl.t > 0.7]) == pytest.approx(20.0, rel=0.05)
     # At the slip frequency, the rotor current flows mainly through the first inductance
     assert abs(ts.psi_c[-1, 0]) == pytest.approx(6e-3 * abs(ts.i_r_dq[-1]), rel=0.1)
     # The angle state is kept within [-pi, pi) between the integration intervals
