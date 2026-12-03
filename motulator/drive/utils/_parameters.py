@@ -9,9 +9,13 @@ from scipy.optimize import brentq, root, root_scalar
 
 from motulator.common.utils._utils import get_value
 
-EPS: float = 1e-3
+# Step (A) of the finite differences of the currents in the synchronous machine maps
+H_I: float = 1e-3
 # Step (Vs) of the finite differences of the flux linkages in the induction machine maps
 H_PSI: float = 1e-6
+# PM-flux linkage (Vs) below which a synchronous machine has no permanent magnets, e.g.,
+# for a map fitted to data with a small offset at zero current
+PSI_F_MIN: float = 1e-3
 # Read-only identity matrix for the partial derivatives of the hybrid maps
 _EYE: np.ndarray = np.eye(2)
 _EYE.flags.writeable = False
@@ -22,13 +26,14 @@ def _solve_pm_flux(i_d: Callable[[float], float]) -> float:
     """
     Solve the PM-flux linkage from i_d(psi_f) = 0.
 
-    The root is bracketed by doubling the upper bound and found by Brent's method.
+    The root is bracketed by doubling the upper bound, starting from 1 mVs, and found by
+    Brent's method.
 
     """
     i_lo = i_d(0.0)
     if i_lo >= 0:  # No permanent magnets
         return 0.0
-    psi_lo, psi_hi = 0.0, EPS
+    psi_lo, psi_hi = 0.0, 1e-3
     while (i_hi := i_d(psi_hi)) < 0 and psi_hi < 1e3:
         psi_lo, psi_hi = psi_hi, 2 * psi_hi
     # Accept only a converged root within a finite bracket, e.g., not NaN values outside
@@ -257,6 +262,10 @@ class SaturatedSynchronousMachinePars(
     co-energy with respect to the real and imaginary parts of the current. These
     conditions are not checked. The maps in `motulator.drive.gradnet` fulfill them.
 
+    The PM-flux linkage `psi_f` is the d-axis flux linkage at zero current, computed
+    from the map. A value below 1 mVs is set to zero, and the control methods then
+    treat the machine as one without permanent magnets.
+
     """
 
     n_p: int
@@ -275,7 +284,7 @@ class SaturatedSynchronousMachinePars(
             self.psi_f = complex(self.psi_s_dq_fcn(0j)).real
         else:
             raise ValueError("Either i_s_dq_fcn or psi_s_dq_fcn must be provided")
-        if self.psi_f < EPS:  # No permanent magnets
+        if self.psi_f < PSI_F_MIN:  # No permanent magnets
             self.psi_f = 0.0
 
     def i_s_dq(self, psi_s_dq: complex | np.ndarray) -> complex | np.ndarray:
@@ -298,14 +307,14 @@ class SaturatedSynchronousMachinePars(
         if (jacobian := getattr(self.psi_s_dq_fcn, "jacobian", None)) is not None:
             return np.moveaxis(jacobian(i_s_dq), (-2, -1), (0, 1))
         pts = np.array(
-            [i_s_dq + EPS, i_s_dq - EPS, i_s_dq + 1j * EPS, i_s_dq - 1j * EPS]
+            [i_s_dq + H_I, i_s_dq - H_I, i_s_dq + 1j * H_I, i_s_dq - 1j * H_I]
         )
         psi = cast(np.ndarray, self.psi_s_dq(pts))
         psi_dev_d = psi[0] - psi[1]
         psi_dev_q = psi[2] - psi[3]
-        L_dd = np.real(psi_dev_d) / (2 * EPS)
-        L_qq = np.imag(psi_dev_q) / (2 * EPS)
-        L_dq = np.real(psi_dev_q) / (2 * EPS)
+        L_dd = np.real(psi_dev_d) / (2 * H_I)
+        L_qq = np.imag(psi_dev_q) / (2 * H_I)
+        L_dq = np.real(psi_dev_q) / (2 * H_I)
         return np.array([[L_dd, L_dq], [L_dq, L_qq]])
 
     def iterate_i_s_dq(self, psi_s_dq: complex) -> complex:
@@ -333,8 +342,9 @@ class SaturatedSynchronousMachinePars(
         i_s0 = (psi_s_dq.real - self.psi_f) / L[0, 0] + 1j * psi_s_dq.imag / L[1, 1]
         sol = root(error, [i_s0.real, i_s0.imag], jac=jac, method="hybr")
         # The residual is checked instead of sol.success, since the solver reports no
-        # progress at the rounding error, e.g., of single-precision maps
-        if np.hypot(*sol.fun) > 1e-5 * max(abs(psi_s_dq), 0.1):
+        # progress at the rounding error, e.g., of single-precision maps. A NaN
+        # residual, e.g., outside the domain of the map, fails the check.
+        if not np.hypot(*sol.fun) <= 1e-5 * max(abs(psi_s_dq), 0.1):
             raise ValueError(f"Flux linkage {psi_s_dq} not invertible: {sol.message}")
         return sol.x[0] + 1j * sol.x[1]
 
@@ -396,7 +406,7 @@ class SpatialSaturatedSynchronousMachinePars(BaseSynchronousMachinePars):
         self.psi_f = _solve_pm_flux(
             lambda psi_d: float(np.real(self.magnetic_map_fcn(psi_d, 1.0)[0]))
         )
-        if self.psi_f < EPS:  # No permanent magnets
+        if self.psi_f < PSI_F_MIN:  # No permanent magnets
             self.psi_f = 0.0
 
     def magnetic_map(
