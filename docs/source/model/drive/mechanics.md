@@ -36,17 +36,7 @@ label: mech_angle
 ```{figure} ../figs/mech_block.svg
 ---
 name: fig:mech_block
-class: only-light
-width: 100%
-align: center
-alt: Block diagram of a stiff mechanical system.
----
-*Figure 1:* Block diagram of a stiff mechanical system.
-```
-
-```{figure} ../figs/mech_block.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Block diagram of a stiff mechanical system.
@@ -83,17 +73,7 @@ See the {doc}`/drive_examples/vhz/plot_2kw_ipmsm_2mass_ovhz` example.
 ```{figure} ../figs/two_mass_block.svg
 ---
 name: fig:two_mass_block
-class: only-light
-width: 100%
-align: center
-alt: Block diagram of a two-mass mechanical system.
----
-*Figure 2:* Block diagram of a two-mass mechanical system.
-```
-
-```{figure} ../figs/two_mass_block.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Block diagram of a two-mass mechanical system.

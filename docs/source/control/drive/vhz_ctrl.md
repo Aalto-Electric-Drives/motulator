@@ -48,17 +48,7 @@ The torque reference thus equals the torque estimate in the steady state, and th
 ```{figure} ../figs/vhz_ctrl.svg
 ---
 name: fig:vhz_ctrl
-class: only-light
-width: 100%
-align: center
-alt: Observer-based V/Hz control
----
-*Figure 1:* Observer-based V/Hz control. For induction machines, the reference generation uses the estimates $\hatomegas$ and $\hatabspsiR$ from the observer instead of $\omegamref$. The flux and torque controller uses the stator flux linkage and torque estimates shown in the figure as well as other estimates from the observer, such as the stator current and the angular speed of the coordinate system. The PWM realizes the limited voltage reference $\ussreflim$ in stationary coordinates, which the observer gets with the computational delay of one sampling period.
-```
-
-```{figure} ../figs/vhz_ctrl.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Observer-based V/Hz control

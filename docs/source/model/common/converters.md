@@ -7,17 +7,7 @@
 ```{figure} ../figs/inverter.svg
 ---
 name: fig:inverter
-class: only-light
-width: 100%
-align: center
-alt: Three-phase two-level voltage-source converter
----
-*Figure 1:* Three-phase two-level voltage-source converter. The negative potential of the DC bus is marked with N and the output terminals with a, b, and c.
-```
-
-```{figure} ../figs/inverter.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Three-phase two-level voltage-source converter
@@ -30,17 +20,7 @@ Assuming ideal switches and diodes, the converter can be modeled with the equiva
 ```{figure} ../figs/pwm_inverter.svg
 ---
 name: fig:pwm_inverter
-class: only-light
-width: 100%
-align: center
-alt: Voltage-source converter and carrier comparison
----
-*Figure 2:* Equivalent circuit of a three-phase voltage-source converter, connected to a generic three-phase load. The neutral point of the load is marked with n. In this example, the positions of the bi-positional switches correspond to the instantaneous switching states $\qA = 1$, $\qB = 0$, and $\qC = 0$.
-```
-
-```{figure} ../figs/pwm_inverter.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Voltage-source converter and carrier comparison
@@ -91,17 +71,7 @@ The bridge can also feed a DC load through a DC choke instead of a DC bus. The l
 ```{figure} ../figs/diode_bridge.svg
 ---
 name: fig:diode_bridge
-class: only-light
-width: 100%
-align: center
-alt: Six-pulse diode bridge supplied from the grid through AC inductors
----
-*Figure 3:* Six-pulse diode bridge supplied from the grid through the inductors of an L filter. The DC-side terminals correspond to those of the converter in [Figure 1](fig:inverter).
-```
-
-```{figure} ../figs/diode_bridge.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Six-pulse diode bridge supplied from the grid through AC inductors
@@ -118,17 +88,7 @@ In pulse-width modulation (PWM), carrier comparison is commonly used to generate
 ```{figure} ../figs/carrier_comparison.svg
 ---
 name: fig:carrier_comparison
-class: only-light
-width: 100%
-align: center
-alt: Carrier comparison
----
-*Figure 4:* Carrier comparison. The duty ratios $\dA$, $\dB$, and $\dC$ are constant over the sampling period $\Ts$. The carrier signal is the same for all three phases and varies between 0 and 1.
-```
-
-```{figure} ../figs/carrier_comparison.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Carrier comparison

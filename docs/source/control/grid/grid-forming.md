@@ -41,17 +41,7 @@ The control system consists of a disturbance observer and a control law, see [Fi
 ```{figure} ../figs/do_gfm_ctrl.svg
 ---
 name: fig:do_gfm_ctrl
-class: only-light
-width: 100%
-align: center
-alt: Disturbance-observer-based grid-forming control
----
-*Figure 1:* Disturbance-observer-based grid-forming control. The observer transforms the measured converter current $\ics$ into the controller coordinates, rotating at the nominal grid angular frequency, and estimates the quasi-static converter voltage $\hatvc$ and the power $\hatpg$. The observer uses the realized voltage obtained from the PWM, taking into account the voltage limitation and the computational delay. The control law also uses the converter current for the transparent current limitation.
-```
-
-```{figure} ../figs/do_gfm_ctrl.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Disturbance-observer-based grid-forming control

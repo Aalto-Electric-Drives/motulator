@@ -5,17 +5,7 @@ Machine drives and grid converter systems are sampled-data systems, consisting o
 ```{figure} ../figs/system.svg
 ---
 name: fig:system
-class: only-light
-width: 100%
-align: center
-alt: Block diagram of a sampled-data system
----
-*Figure 1:* Block diagram of a sampled-data system. Discrete signals and systems are shown in blue. Continuous signals and systems are shown in red.
-```
-
-```{figure} ../figs/system.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Block diagram of a sampled-data system

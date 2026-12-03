@@ -200,17 +200,7 @@ which results in the characteristic polynomial $D(s) = s^2 + 2\sigma s + \omegas
 ```{figure} ../figs/poles.svg
 ---
 name: fig:poles
-class: only-light
-width: 100%
-align: center
-alt: Pole placement example in sensorless drives
----
-*Figure 1:* Example pole placement of the sensorless observer.
-```
-
-```{figure} ../figs/poles.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Pole placement example in sensorless drives

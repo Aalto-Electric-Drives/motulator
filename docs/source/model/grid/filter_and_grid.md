@@ -27,17 +27,7 @@ label: L_filter_PCC_voltage
 ```{figure} ../figs/l_filter.svg
 ---
 name: fig:l_filter
-class: only-light
-width: 100%
-align: center
-alt: Diagram of L filter and grid impedance
----
-*Figure 1:* L filter and inductive-resistive grid impedance in stationary coordinates.
-```
-
-```{figure} ../figs/l_filter.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Diagram of L filter and grid impedance
@@ -72,17 +62,7 @@ label: LCL_filter_PCC_voltage
 ```{figure} ../figs/lcl_filter.svg
 ---
 name: fig:lcl_filter
-class: only-light
-width: 100%
-align: center
-alt: Diagram of LCL filter and grid impedance
----
-*Figure 2:* LCL filter and inductive-resistive grid impedance in stationary coordinates.
-```
-
-```{figure} ../figs/lcl_filter.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Diagram of LCL filter and grid impedance

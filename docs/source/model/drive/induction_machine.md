@@ -34,17 +34,7 @@ The model is implemented in the {class}`motulator.drive.model.InductionMachine` 
 ```{figure} ../figs/im_block.svg
 ---
 name: fig:im_block
-class: only-light
-width: 100%
-align: center
-alt: Block diagram of an induction machine model
----
-*Figure 1:* Block diagram of the induction machine model in rotor coordinates. The magnetic model gives the currents and the torque, and it depends on the angle $\thetam$ only if spatial harmonics are modeled. The cage impedance $Z_\mathrm{c}(s)$ reduces to the rotor resistance $\Rr$, if the deep-bar effect is omitted.
-```
-
-```{figure} ../figs/im_block.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Block diagram of an induction machine model
@@ -65,17 +55,7 @@ The rotor quantities can be scaled freely, since the rotor of a cage machine has
 ```{figure} ../figs/im_gamma.svg
 ---
 name: fig:im_gamma
-class: only-light
-width: 100%
-align: center
-alt: Gamma-model of an induction machine
----
-*Figure 2:* Γ model of an induction machine in stator coordinates (denoted by the superscript s). The stator inductance can be parametrized to be a nonlinear function of the stator flux magnitude, $\Ls = \Ls(\abspsis)$.
-```
-
-```{figure} ../figs/im_gamma.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Gamma-model of an induction machine
@@ -111,17 +91,7 @@ The main-flux saturation is modeled using a nonlinear stator inductance $\Ls = \
 ```{figure} ../figs/im_inv_gamma.svg
 ---
 name: fig:im_inv_gamma
-class: only-light
-width: 100%
-align: center
-alt: Inverse-Gamma model of an induction machine
----
-*Figure 3:* Inverse-Γ model of an induction machine in stator coordinates.
-```
-
-```{figure} ../figs/im_inv_gamma.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Inverse-Gamma model of an induction machine
@@ -266,17 +236,7 @@ in rotor coordinates ($\omegac = \omegam$), where $s$ is the differential operat
 ```{figure} ../figs/im_cage.svg
 ---
 name: fig:im_cage
-class: only-light
-width: 100%
-align: center
-alt: Cage impedance as a ladder circuit
----
-*Figure 4:* Cage impedance $Z_\mathrm{c}(s)$ as a ladder circuit of the order $N$.
-```
-
-```{figure} ../figs/im_cage.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Cage impedance as a ladder circuit

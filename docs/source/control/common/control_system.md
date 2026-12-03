@@ -41,20 +41,10 @@ The states of the continuous-time system model and the switching states of the c
 ```{figure} ../figs/overall_system.svg
 ---
 name: fig:overall_system
-class: only-light
+class: invert-colors-dark
 width: 100%
 align: center
-alt: Block diagram of the control system (light mode)
----
-*Figure 1:* Block diagram illustrating the structure and data flow in a typical simulation model. The lower part of the figure illustrates how the data is saved. The post-processing is automatically done after the simulation. The internal structure of a typical control system is exemplified in the figure below.
-```
-
-```{figure} ../figs/overall_system.svg
----
-class: invert-colors-dark only-dark
-width: 100%
-align: center
-alt: Block diagram of the control system (dark mode)
+alt: Block diagram of the control system
 ---
 *Figure 1:* Block diagram illustrating the structure and data flow in a typical simulation model. The lower part of the figure illustrates how the data is saved. The post-processing is automatically done after the simulation. The internal structure of a typical control system is exemplified in the figure below.
 ```
@@ -62,20 +52,10 @@ alt: Block diagram of the control system (dark mode)
 ```{figure} ../figs/discrete_control_system.svg
 ---
 name: fig:discrete_control_system
-class: only-light
+class: invert-colors-dark
 width: 100%
 align: center
-alt: Block diagram of the discrete control system (light mode)
----
-*Figure 2:* Block diagram exemplifying the internal structure of a typical cascade control system. The object `ref` at the control system output should contain the sampling period `T_s` and the converter duty ratios `d_abc` for the modulator of the converter. The observer does not necessarily exist in all control systems (or it can be replaced with, e.g., a phase-locked loop).
-```
-
-```{figure} ../figs/discrete_control_system.svg
----
-class: invert-colors-dark only-dark
-width: 100%
-align: center
-alt: Block diagram of the discrete control system (dark mode)
+alt: Block diagram of the discrete control system
 ---
 *Figure 2:* Block diagram exemplifying the internal structure of a typical cascade control system. The object `ref` at the control system output should contain the sampling period `T_s` and the converter duty ratios `d_abc` for the modulator of the converter. The observer does not necessarily exist in all control systems (or it can be replaced with, e.g., a phase-locked loop).
 ```
