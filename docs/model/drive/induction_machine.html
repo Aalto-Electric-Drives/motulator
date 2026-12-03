@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=ebd526be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=373c2aad" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -225,6 +225,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
@@ -557,17 +558,10 @@
 <p>where the star operator denotes the complex conjugate.</p>
 <p>The model is implemented in the <a class="reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.InductionMachine" title="motulator.drive.model.InductionMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.drive.model.InductionMachine</span></code></a> class in rotor coordinates (<span class="math notranslate nohighlight">\(\omegac = \omegam\)</span>), in which the cage impedance is time invariant and the magnetic model can depend on the electrical rotor angle <span class="math notranslate nohighlight">\(\thetam\)</span>, whose state equation is <span class="math notranslate nohighlight">\(\D\thetam/\D t = \omegam\)</span>. <a class="reference internal" href="#fig-im-block"><span class="std std-ref">Figure 1</span></a> shows the block diagram of the model in these coordinates. Since the machine is fed and observed from stator coordinates, the stator voltage and the stator current are transformed accordingly, in the same way as in the synchronous machine model, see <a class="reference internal" href="synchronous_machine.html#fig-sm-block-stat"><span class="std std-ref">Figure 3</span></a> in <a class="reference internal" href="synchronous_machine.html#synchronous-machine"><span class="std std-ref">Synchronous Machine Model</span></a>.</p>
 <figure class="align-center" id="fig-im-block">
-<a class="only-light reference internal image-reference" href="../../_images/im_block.svg"><img alt="Block diagram of an induction machine model" class="only-light" src="../../_images/im_block.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/im_block.svg"><img alt="Block diagram of an induction machine model" class="invert-colors-dark" src="../../_images/im_block.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 1:</em> Block diagram of the induction machine model in rotor coordinates. The magnetic model gives the currents and the torque, and it depends on the angle <span class="math notranslate nohighlight">\(\thetam\)</span> only if spatial harmonics are modeled. The cage impedance <span class="math notranslate nohighlight">\(Z_\mathrm{c}(s)\)</span> reduces to the rotor resistance <span class="math notranslate nohighlight">\(\Rr\)</span>, if the deep-bar effect is omitted.</span><a class="headerlink" href="#fig-im-block" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id9">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/im_block.svg"><img alt="Block diagram of an induction machine model" class="invert-colors-dark only-dark" src="../../_images/im_block.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 1:</em> Block diagram of the induction machine model in rotor coordinates. The magnetic model gives the currents and the torque, and it depends on the angle <span class="math notranslate nohighlight">\(\thetam\)</span> only if spatial harmonics are modeled. The cage impedance <span class="math notranslate nohighlight">\(Z_\mathrm{c}(s)\)</span> reduces to the rotor resistance <span class="math notranslate nohighlight">\(\Rr\)</span>, if the deep-bar effect is omitted.</span><a class="headerlink" href="#id9" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>The rotor quantities can be scaled freely, since the rotor of a cage machine has no terminals. The class uses the scaling of its parameters, e.g., the rotor quantities are those of the inverse-Γ model if the inverse-Γ parameters are used.</p>
@@ -578,17 +572,10 @@
 <h3>Γ Model<a class="headerlink" href="#model" title="Link to this heading">#</a></h3>
 <p><a class="reference internal" href="#fig-im-gamma"><span class="std std-ref">Figure 2</span></a> shows the Γ-equivalent circuit model of an induction machine, which readily extends to include the main-flux saturation <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id50" title="Slemon. Modelling of induction machines for electric drives. IEEE Trans. Ind. Appl., 1989. doi:10.1109/28.44251.">Slemon, 1989</a>]</span>. Its parameters are defined in the <a class="reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.InductionMachinePars" title="motulator.drive.model.InductionMachinePars"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.drive.model.InductionMachinePars</span></code></a> class.</p>
 <figure class="align-center" id="fig-im-gamma">
-<a class="only-light reference internal image-reference" href="../../_images/im_gamma.svg"><img alt="Gamma-model of an induction machine" class="only-light" src="../../_images/im_gamma.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/im_gamma.svg"><img alt="Gamma-model of an induction machine" class="invert-colors-dark" src="../../_images/im_gamma.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 2:</em> Γ model of an induction machine in stator coordinates (denoted by the superscript s). The stator inductance can be parametrized to be a nonlinear function of the stator flux magnitude, <span class="math notranslate nohighlight">\(\Ls = \Ls(\abspsis)\)</span>.</span><a class="headerlink" href="#fig-im-gamma" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id10">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/im_gamma.svg"><img alt="Gamma-model of an induction machine" class="invert-colors-dark only-dark" src="../../_images/im_gamma.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 2:</em> Γ model of an induction machine in stator coordinates (denoted by the superscript s). The stator inductance can be parametrized to be a nonlinear function of the stator flux magnitude, <span class="math notranslate nohighlight">\(\Ls = \Ls(\abspsis)\)</span>.</span><a class="headerlink" href="#id10" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>The stator and rotor currents, respectively, are</p>
@@ -604,17 +591,10 @@
 <h3>Inverse-Γ Model<a class="headerlink" href="#inverse-model" title="Link to this heading">#</a></h3>
 <p><a class="reference internal" href="#fig-im-inv-gamma"><span class="std std-ref">Figure 3</span></a> shows the inverse-Γ model of an induction machine. This model is commonly used in control applications for more straightforward implementation. Its constant parameters are defined in the <a class="reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.InductionMachineInvGammaPars" title="motulator.drive.model.InductionMachineInvGammaPars"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.drive.model.InductionMachineInvGammaPars</span></code></a> class, which can be used both in control methods and to parametrize the <a class="reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.InductionMachine" title="motulator.drive.model.InductionMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.drive.model.InductionMachine</span></code></a> model.</p>
 <figure class="align-center" id="fig-im-inv-gamma">
-<a class="only-light reference internal image-reference" href="../../_images/im_inv_gamma.svg"><img alt="Inverse-Gamma model of an induction machine" class="only-light" src="../../_images/im_inv_gamma.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/im_inv_gamma.svg"><img alt="Inverse-Gamma model of an induction machine" class="invert-colors-dark" src="../../_images/im_inv_gamma.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 3:</em> Inverse-Γ model of an induction machine in stator coordinates.</span><a class="headerlink" href="#fig-im-inv-gamma" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id11">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/im_inv_gamma.svg"><img alt="Inverse-Gamma model of an induction machine" class="invert-colors-dark only-dark" src="../../_images/im_inv_gamma.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 3:</em> Inverse-Γ model of an induction machine in stator coordinates.</span><a class="headerlink" href="#id11" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>The stator and rotor flux linkages, respectively, are</p>
@@ -679,17 +659,10 @@
 <span class="eqno">(15)<a class="headerlink" href="#equation-im-cage-voltage" title="Link to this equation">#</a></span>\[    \frac{\D\psir}{\D t} = \mathbf{u}_\mathrm{r} - Z_\mathrm{c}(s)\ir\]</div>
 <p>in rotor coordinates (<span class="math notranslate nohighlight">\(\omegac = \omegam\)</span>), where <span class="math notranslate nohighlight">\(s\)</span> is the differential operator. The flux linkages of the inductances are additional state variables.</p>
 <figure class="align-center" id="fig-im-cage">
-<a class="only-light reference internal image-reference" href="../../_images/im_cage.svg"><img alt="Cage impedance as a ladder circuit" class="only-light" src="../../_images/im_cage.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/im_cage.svg"><img alt="Cage impedance as a ladder circuit" class="invert-colors-dark" src="../../_images/im_cage.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 4:</em> Cage impedance <span class="math notranslate nohighlight">\(Z_\mathrm{c}(s)\)</span> as a ladder circuit of the order <span class="math notranslate nohighlight">\(N\)</span>.</span><a class="headerlink" href="#fig-im-cage" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id12">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/im_cage.svg"><img alt="Cage impedance as a ladder circuit" class="invert-colors-dark only-dark" src="../../_images/im_cage.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 4:</em> Cage impedance <span class="math notranslate nohighlight">\(Z_\mathrm{c}(s)\)</span> as a ladder circuit of the order <span class="math notranslate nohighlight">\(N\)</span>.</span><a class="headerlink" href="#id12" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>For rectangular rotor bars, the elements are <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../../bibliography.html#id39" title="Mölsä, Saarakkala, Hinkkanen, Arkkio, and Routimo. A dynamic model for saturated induction machines with closed rotor slots and deep bars. IEEE Trans. Energy Convers., 2020. doi:10.1109/TEC.2019.2950810.">Mölsä <em>et al.</em>, 2020</a>]</span></p>
@@ -730,8 +703,8 @@
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Substituting <span class="math notranslate nohighlight">\(\omegar = \omegarb\)</span> in <a class="reference internal" href="#equation-im-slip-gamma">(21)</a> yields the breakdown condition <span class="math notranslate nohighlight">\(\IM\{\psis\psir^*\} = \RE\{\psis\psir^*\}\)</span>. Applying this condition in the Γ model and assuming the steady state results in the breakdown torque expression</p>
-<div class="amsmath math notranslate nohighlight" id="equation-9a221b93-33f5-4dd5-b629-85f5caa108f2">
-<span class="eqno">(22)<a class="headerlink" href="#equation-9a221b93-33f5-4dd5-b629-85f5caa108f2" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-4dc0d152-71d0-41a7-a57f-d8dd1a2a27b0">
+<span class="eqno">(22)<a class="headerlink" href="#equation-4dc0d152-71d0-41a7-a57f-d8dd1a2a27b0" title="Permalink to this equation">#</a></span>\[\begin{equation}
     \tau_\mathrm{b} = \frac{3\np}{2} \frac{\abspsis^2}{2 L_\ell}
 \end{equation}\]</div>
 </div>

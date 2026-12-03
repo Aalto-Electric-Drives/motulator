@@ -5,17 +5,7 @@ An LC filter may be used between the voltage-source converter and the electric m
 ```{figure} ../figs/lc_filter.svg
 ---
 name: fig:lc_filter
-class: only-light
-width: 100%
-align: center
-alt: LC filter
----
-*Figure 1:* LC filter in stator coordinates.
-```
-
-```{figure} ../figs/lc_filter.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: LC filter

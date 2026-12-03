@@ -632,6 +632,35 @@ Module Contents
           !! processed by numpydoc !!
 
 
+   .. py:method:: initialize(theta_m, i_s_ab)
+
+      
+      Initialize the rotor angle estimate and the flux estimate.
+
+      :param theta_m: Electrical rotor angle (rad).
+      :type theta_m: float
+      :param i_s_ab: Stator current (A) in stator coordinates, which gives the flux estimate
+                     through the flux map.
+      :type i_s_ab: complex
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
    .. py:method:: psi_s_dq(i_s)
 
       
@@ -1882,6 +1911,10 @@ Module Contents
    ``di_d/dpsi_q = di_q/dpsi_d``. Similarly, the flux map is the gradient of the
    co-energy with respect to the real and imaginary parts of the current. These
    conditions are not checked. The maps in `motulator.drive.gradnet` fulfill them.
+
+   The PM-flux linkage `psi_f` is the d-axis flux linkage at zero current, computed
+   from the map. A value below 1 mVs is set to zero, and the control methods then
+   treat the machine as one without permanent magnets.
 
 
 

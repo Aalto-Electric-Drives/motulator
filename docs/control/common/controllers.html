@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=ebd526be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=373c2aad" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -225,6 +225,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
@@ -550,17 +551,10 @@
     u &amp;= \kt r - \kp y + \ui + \uff\end{split}\]</div>
 <p>where <span class="math notranslate nohighlight">\(r\)</span> is the reference signal, <span class="math notranslate nohighlight">\(y\)</span> is the measured (or estimated) feedback signal, <span class="math notranslate nohighlight">\(\ui\)</span> is the integral state, and <span class="math notranslate nohighlight">\(\uff\)</span> is the optional feedforward signal. Furthermore, <span class="math notranslate nohighlight">\(\kt\)</span> is the reference-feedforward gain, <span class="math notranslate nohighlight">\(\kp\)</span> is the proportional gain, and <span class="math notranslate nohighlight">\(\ki\)</span> is the integral gain. Setting <span class="math notranslate nohighlight">\(\kt = \kp\)</span> and <span class="math notranslate nohighlight">\(\uff = 0\)</span> results in the standard PI controller. This 2DOF PI controller can also be understood as a state-feedback controller with integral action and reference feedforward <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../../bibliography.html#id13" title="Franklin, Powell, and Workman. Digital Control of Dynamic Systems. Addison-Wesley, Menlo Park, CA, USA, 3rd edition, 1998.">Franklin <em>et al.</em>, 1998</a>]</span>.</p>
 <figure class="align-center" id="fig-2dof-pi">
-<a class="only-light reference internal image-reference" href="../../_images/2dof_pi.svg"><img alt="2DOF PI controller" class="only-light" src="../../_images/2dof_pi.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/2dof_pi.svg"><img alt="2DOF PI controller" class="invert-colors-dark" src="../../_images/2dof_pi.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 1:</em> 2DOF PI controller with an optional feedforward term. The operator <span class="math notranslate nohighlight">\(1/s\)</span> refers to integration. A discrete-time variant of this controller with the integrator anti-windup is implemented in the <a class="reference internal" href="../../autoapi/motulator/common/control/index.html#motulator.common.control.PIController" title="motulator.common.control.PIController"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.common.control.PIController</span></code></a> class.</span><a class="headerlink" href="#fig-2dof-pi" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id10">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/2dof_pi.svg"><img alt="2DOF PI controller" class="invert-colors-dark only-dark" src="../../_images/2dof_pi.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 1:</em> 2DOF PI controller with an optional feedforward term. The operator <span class="math notranslate nohighlight">\(1/s\)</span> refers to integration. A discrete-time variant of this controller with the integrator anti-windup is implemented in the <a class="reference internal" href="../../autoapi/motulator/common/control/index.html#motulator.common.control.PIController" title="motulator.common.control.PIController"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.common.control.PIController</span></code></a> class.</span><a class="headerlink" href="#id10" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
@@ -598,17 +592,10 @@
     \mathbf{u} &amp;= \kT\mathbf{r} - \kP\mathbf{y} + \uI + \uFF\end{split}\]</div>
 <p>where <span class="math notranslate nohighlight">\(\mathbf{u}\)</span> is the output of the controller, <span class="math notranslate nohighlight">\(\mathbf{r}\)</span> is the reference signal, <span class="math notranslate nohighlight">\(\mathbf{y}\)</span> is the feedback signal, <span class="math notranslate nohighlight">\(\uI\)</span> is the integral state, and <span class="math notranslate nohighlight">\(\uFF\)</span> is the optional feedforward signal. Furthermore, <span class="math notranslate nohighlight">\(\kT\)</span> is the reference-feedforward gain, <span class="math notranslate nohighlight">\(\kP\)</span> is the proportional gain, and <span class="math notranslate nohighlight">\(\kI\)</span> is the integral gain.</p>
 <figure class="align-center" id="fig-complex-vector-2dof-pi">
-<a class="only-light reference internal image-reference" href="../../_images/complex_vector_2dof_pi.svg"><img alt="2DOF complex-vector PI controller with feedforward" class="only-light" src="../../_images/complex_vector_2dof_pi.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/complex_vector_2dof_pi.svg"><img alt="2DOF complex-vector PI controller with feedforward" class="invert-colors-dark" src="../../_images/complex_vector_2dof_pi.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 2:</em> 2DOF complex-vector PI controller with an optional feedforward term.</span><a class="headerlink" href="#fig-complex-vector-2dof-pi" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id11">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/complex_vector_2dof_pi.svg"><img alt="2DOF complex-vector PI controller with feedforward" class="invert-colors-dark only-dark" src="../../_images/complex_vector_2dof_pi.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 2:</em> 2DOF complex-vector PI controller with an optional feedforward term.</span><a class="headerlink" href="#id11" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>The discrete-time implementation of <a class="reference internal" href="#equation-complex-vector-2dof-pi">(5)</a> with the anti-windup is given in the <a class="reference internal" href="../../autoapi/motulator/common/control/index.html#motulator.common.control.ComplexPIController" title="motulator.common.control.ComplexPIController"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.common.control.ComplexPIController</span></code></a> class, which is the base class for the <a class="reference internal" href="../../autoapi/motulator/grid/control/index.html#motulator.grid.control.CurrentController" title="motulator.grid.control.CurrentController"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.grid.control.CurrentController</span></code></a> class and is used directly by the <a class="reference internal" href="../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.CurrentVectorController" title="motulator.drive.control.sm.CurrentVectorController"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.drive.control.sm.CurrentVectorController</span></code></a> and <a class="reference internal" href="../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.CurrentVectorController" title="motulator.drive.control.im.CurrentVectorController"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.drive.control.im.CurrentVectorController</span></code></a> classes. The algorithm is similar to the real-valued case given in <a class="reference internal" href="#equation-discrete-2dof-pi">(4)</a>.</p>

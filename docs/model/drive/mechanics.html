@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=ebd526be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=373c2aad" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -225,6 +225,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
@@ -549,17 +550,10 @@
 <div class="math notranslate nohighlight" id="equation-mech-angle">
 <span class="eqno">(3)<a class="headerlink" href="#equation-mech-angle" title="Link to this equation">#</a></span>\[    \frac{\D\thetaM}{\D t} = \omegaM\]</div>
 <figure class="align-center" id="fig-mech-block">
-<a class="only-light reference internal image-reference" href="../../_images/mech_block.svg"><img alt="Block diagram of a stiff mechanical system." class="only-light" src="../../_images/mech_block.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/mech_block.svg"><img alt="Block diagram of a stiff mechanical system." class="invert-colors-dark" src="../../_images/mech_block.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 1:</em> Block diagram of a stiff mechanical system.</span><a class="headerlink" href="#fig-mech-block" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id3">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/mech_block.svg"><img alt="Block diagram of a stiff mechanical system." class="invert-colors-dark only-dark" src="../../_images/mech_block.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 1:</em> Block diagram of a stiff mechanical system.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
@@ -576,17 +570,10 @@
 <p>where <span class="math notranslate nohighlight">\(\KS\)</span> is the torsional stiffness of the shaft, and <span class="math notranslate nohighlight">\(\CS\)</span> is the torsional damping of the shaft. <a class="reference internal" href="#fig-two-mass-block"><span class="std std-ref">Figure 2</span></a> shows the block diagram of the system.</p>
 <p>See the <a class="reference internal" href="../../drive_examples/vhz/plot_2kw_ipmsm_2mass_ovhz.html"><span class="doc">2.2-kW IPMSM, two-mass mechanics, O-V/Hz control</span></a> example.</p>
 <figure class="align-center" id="fig-two-mass-block">
-<a class="only-light reference internal image-reference" href="../../_images/two_mass_block.svg"><img alt="Block diagram of a two-mass mechanical system." class="only-light" src="../../_images/two_mass_block.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/two_mass_block.svg"><img alt="Block diagram of a two-mass mechanical system." class="invert-colors-dark" src="../../_images/two_mass_block.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 2:</em> Block diagram of a two-mass mechanical system.</span><a class="headerlink" href="#fig-two-mass-block" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id4">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/two_mass_block.svg"><img alt="Block diagram of a two-mass mechanical system." class="invert-colors-dark only-dark" src="../../_images/two_mass_block.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 2:</em> Block diagram of a two-mass mechanical system.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>

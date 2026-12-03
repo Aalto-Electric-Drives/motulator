@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=ebd526be" />
+    <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=373c2aad" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -218,6 +218,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
@@ -1210,6 +1211,8 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.Modulator.initial_command">initial_command() (motulator.common.model.Modulator method)</a>
 </li>
+      <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.FluxObserver.initialize">initialize() (motulator.drive.control.sm.FluxObserver method)</a>
+</li>
       <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.InnerController">InnerController (class in motulator.common.control)</a>
 </li>
       <li><a href="autoapi/motulator/drive/utils/index.html#motulator.drive.utils.MagneticModel.invert">invert() (motulator.drive.utils.MagneticModel method)</a>
@@ -1685,6 +1688,8 @@
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.StatorResistanceAdaptation.rate">rate() (motulator.drive.control.im.StatorResistanceAdaptation method)</a>
+</li>
       <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.RateLimiter">RateLimiter (class in motulator.common.control)</a>
 </li>
       <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ReferenceGenerator">ReferenceGenerator (class in motulator.drive.control.im)</a>
@@ -2033,6 +2038,8 @@
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SpeedObserver">(class in motulator.drive.control.sm)</a>
 </li>
       </ul></li>
+      <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.StatorResistanceAdaptation">StatorResistanceAdaptation (class in motulator.drive.control.im)</a>
+</li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.Subsystem">Subsystem (class in motulator.common.model)</a>
 </li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.SubsystemTimeSeries">SubsystemTimeSeries (class in motulator.common.model)</a>

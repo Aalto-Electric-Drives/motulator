@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=ebd526be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=373c2aad" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -225,6 +225,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
@@ -558,17 +559,10 @@
 </ul>
 <p>The torque reference thus equals the torque estimate in the steady state, and the torque control error is the high-pass-filtered torque estimate with the opposite sign, <span class="math notranslate nohighlight">\(\tauMref - \hattauM = -[s/(s + \alpha_\mathrm{f})]\hattauM\)</span>. The stator flux magnitude is controlled as in flux-vector control.</p>
 <figure class="align-center" id="fig-vhz-ctrl">
-<a class="only-light reference internal image-reference" href="../../_images/vhz_ctrl.svg"><img alt="Observer-based V/Hz control" class="only-light" src="../../_images/vhz_ctrl.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/vhz_ctrl.svg"><img alt="Observer-based V/Hz control" class="invert-colors-dark" src="../../_images/vhz_ctrl.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 1:</em> Observer-based V/Hz control. For induction machines, the reference generation uses the estimates <span class="math notranslate nohighlight">\(\hatomegas\)</span> and <span class="math notranslate nohighlight">\(\hatabspsiR\)</span> from the observer instead of <span class="math notranslate nohighlight">\(\omegamref\)</span>. The flux and torque controller uses the stator flux linkage and torque estimates shown in the figure as well as other estimates from the observer, such as the stator current and the angular speed of the coordinate system. The PWM realizes the limited voltage reference <span class="math notranslate nohighlight">\(\ussreflim\)</span> in stationary coordinates, which the observer gets with the computational delay of one sampling period.</span><a class="headerlink" href="#fig-vhz-ctrl" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id3">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/vhz_ctrl.svg"><img alt="Observer-based V/Hz control" class="invert-colors-dark only-dark" src="../../_images/vhz_ctrl.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 1:</em> Observer-based V/Hz control. For induction machines, the reference generation uses the estimates <span class="math notranslate nohighlight">\(\hatomegas\)</span> and <span class="math notranslate nohighlight">\(\hatabspsiR\)</span> from the observer instead of <span class="math notranslate nohighlight">\(\omegamref\)</span>. The flux and torque controller uses the stator flux linkage and torque estimates shown in the figure as well as other estimates from the observer, such as the stator current and the angular speed of the coordinate system. The PWM realizes the limited voltage reference <span class="math notranslate nohighlight">\(\ussreflim\)</span> in stationary coordinates, which the observer gets with the computational delay of one sampling period.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>See the examples in <a class="reference internal" href="../../drive_examples/vhz/index.html"><span class="doc">V/Hz Control</span></a>.</p>

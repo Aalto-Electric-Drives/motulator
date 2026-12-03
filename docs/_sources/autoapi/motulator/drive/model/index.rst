@@ -1905,6 +1905,10 @@ Package Contents
    co-energy with respect to the real and imaginary parts of the current. These
    conditions are not checked. The maps in `motulator.drive.gradnet` fulfill them.
 
+   The PM-flux linkage `psi_f` is the d-axis flux linkage at zero current, computed
+   from the map. A value below 1 mVs is set to zero, and the control methods then
+   treat the machine as one without permanent magnets.
+
 
 
 

@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../../../_static/css/custom.css?v=ebd526be" />
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/css/custom.css?v=373c2aad" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -223,6 +223,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../../drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
@@ -632,6 +633,10 @@
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedObserver.update"><code class="docutils literal notranslate"><span class="pre">SpeedObserver.update()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.StatorResistanceAdaptation"><code class="docutils literal notranslate"><span class="pre">StatorResistanceAdaptation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.StatorResistanceAdaptation.rate"><code class="docutils literal notranslate"><span class="pre">StatorResistanceAdaptation.rate()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.VHzControlSystem"><code class="docutils literal notranslate"><span class="pre">VHzControlSystem</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.VHzController"><code class="docutils literal notranslate"><span class="pre">VHzController</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.VHzController.compute_output"><code class="docutils literal notranslate"><span class="pre">VHzController.compute_output()</span></code></a></li>
@@ -754,16 +759,19 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.SpeedObserver" title="motulator.drive.control.im.SpeedObserver"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpeedObserver</span></code></a></p></td>
 <td><p>Speed observer.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.VHzControlSystem" title="motulator.drive.control.im.VHzControlSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VHzControlSystem</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="motulator.drive.control.im.StatorResistanceAdaptation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StatorResistanceAdaptation</span></code></a></p></td>
+<td><p>Stator resistance adaptation of the flux observer.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.VHzControlSystem" title="motulator.drive.control.im.VHzControlSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VHzControlSystem</span></code></a></p></td>
 <td><p>V/Hz control system.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.VHzController" title="motulator.drive.control.im.VHzController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VHzController</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.VHzController" title="motulator.drive.control.im.VHzController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VHzController</span></code></a></p></td>
 <td><p>Protocol defining the interface for V/Hz controllers.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.VectorControlSystem" title="motulator.drive.control.im.VectorControlSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorControlSystem</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.VectorControlSystem" title="motulator.drive.control.im.VectorControlSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorControlSystem</span></code></a></p></td>
 <td><p>Vector control system.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.VectorController" title="motulator.drive.control.im.VectorController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorController</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.VectorController" title="motulator.drive.control.im.VectorController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorController</span></code></a></p></td>
 <td><p>Protocol defining the interface for vector controllers.</p></td>
 </tr>
 </tbody>
@@ -1047,6 +1055,8 @@ inverse rotor time constant at the operating point. If None, defaults to
 <li><p><strong>k_fw</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Field-weakening gain (1/H), defaults to <cite>2*R_R/(w_s_nom*L_sgm**2)</cite>.</p></li>
 <li><p><strong>J</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
 used in speed estimation.</p></li>
+<li><p><strong>R_s_adaptation</strong> (<a class="reference internal" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="motulator.drive.control.im.StatorResistanceAdaptation"><em>StatorResistanceAdaptation</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Stator resistance adaptation in sensorless control. Defaults to None, i.e., the
+stator resistance estimate is <cite>par.R_s</cite>.</p></li>
 <li><p><strong>sensorless</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, sensorless control is used, defaults to True.</p></li>
 <li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Sampling period (s), defaults to 125e-6.</p></li>
 <li><p><strong>discrete</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, the direct discrete-time current controller is used instead of the
@@ -1157,7 +1167,7 @@ its observer, if any, runs on its open-circuit model.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="motulator.drive.control.im.FluxObserver">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">FluxObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_o</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#FluxObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.FluxObserver" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">FluxObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s_adaptation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#FluxObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.FluxObserver" title="Link to this definition">#</a></dt>
 <dd><p>Reduced-order flux observer.</p>
 <p>The observer structure is similar to <a class="footnote-reference brackets" href="#hin2010" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The voltage model gives the stator
 flux linkage and the current model the rotor flux linkage, related by the hybrid map
@@ -1166,13 +1176,16 @@ rotor flux predictions. The estimates are corrected at the sampling instant, whi
 gives the outputs, and predicted with a hold-equivalent discrete-time model, cf.
 <a class="footnote-reference brackets" href="#bot1993" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, <a class="footnote-reference brackets" href="#hin2018" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. The weight <cite>h</cite> selects between the model-based rotor
 speed error signal (<cite>h = 0</cite>, sensorless) and an external one (<cite>h = 1</cite>, e.g., from
-the speed measurement).</p>
+the speed measurement). In sensorless operation, the stator resistance estimate can
+be adapted.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>par</strong> (<a class="reference internal" href="#motulator.drive.control.im.BaseInductionMachineControlPars" title="motulator.drive.control.im.BaseInductionMachineControlPars"><em>BaseInductionMachineControlPars</em></a>) – Machine model parameters.</p></li>
 <li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>]</em>) – Observer gain as a function of the electrical angular speed of the rotor and the
 inverse rotor time constant at the operating point.</p></li>
+<li><p><strong>R_s_adaptation</strong> (<a class="reference internal" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="motulator.drive.control.im.StatorResistanceAdaptation"><em>StatorResistanceAdaptation</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Stator resistance adaptation, defaults to None, i.e., the stator resistance
+estimate is <cite>par.R_s</cite>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1183,7 +1196,8 @@ setting <code class="docutils literal notranslate"><span class="pre">k_o</span> 
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="hin2010" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id16">2</a>,<a role="doc-backlink" href="#id17">3</a>)</span>
 <p>Hinkkanen, Harnefors, Luomi, “Reduced-order flux observers with
 stator-resistance adaptation for speed-sensorless induction motor drives,” IEEE
 Trans. Power Electron., 2010, <a class="reference external" href="https://doi.org/10.1109/TPEL.2009.2039650">https://doi.org/10.1109/TPEL.2009.2039650</a></p>
@@ -1365,6 +1379,8 @@ inverse rotor time constant at the operating point. If None, defaults to
 <li><p><strong>k_b</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Breakdown torque margin, defaults to 0.9.</p></li>
 <li><p><strong>J</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
 used in speed estimation.</p></li>
+<li><p><strong>R_s_adaptation</strong> (<a class="reference internal" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="motulator.drive.control.im.StatorResistanceAdaptation"><em>StatorResistanceAdaptation</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Stator resistance adaptation in sensorless control. Defaults to None, i.e., the
+stator resistance estimate is <cite>par.R_s</cite>.</p></li>
 <li><p><strong>sensorless</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, sensorless control is used, defaults to True.</p></li>
 <li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Sampling period (s), defaults to 125e-6.</p></li>
 </ul>
@@ -2347,7 +2363,7 @@ estimate.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="motulator.drive.control.im.SpeedFluxObserver">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">SpeedFluxObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#SpeedFluxObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.SpeedFluxObserver" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">SpeedFluxObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s_adaptation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#SpeedFluxObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.SpeedFluxObserver" title="Link to this definition">#</a></dt>
 <dd><p>Flux observer with speed estimation.</p>
 <p>This class implements a reduced-order flux observer for induction machines with
 speed estimation. If the inertia of the mechanical system is provided, the observer
@@ -2363,6 +2379,7 @@ are placed at <code class="docutils literal notranslate"><span class="pre">exp(-
 <li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>]</em>) – Observer gain, see <a class="reference internal" href="#motulator.drive.control.im.FluxObserver" title="motulator.drive.control.im.FluxObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">FluxObserver</span></code></a>.</p></li>
 <li><p><strong>J</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Inertia of the mechanical system (kgm²). Defaults to None, which means the
 mechanical system model is not used.</p></li>
+<li><p><strong>R_s_adaptation</strong> (<a class="reference internal" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="motulator.drive.control.im.StatorResistanceAdaptation"><em>StatorResistanceAdaptation</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Stator resistance adaptation, see <a class="reference internal" href="#motulator.drive.control.im.FluxObserver" title="motulator.drive.control.im.FluxObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">FluxObserver</span></code></a>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -2475,6 +2492,57 @@ all-digital, AC servo drives,” IEEE Trans. Ind. Appl., 1991,
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="motulator.drive.control.im.StatorResistanceAdaptation">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">StatorResistanceAdaptation</span></span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#StatorResistanceAdaptation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="Link to this definition">#</a></dt>
+<dd><p>Stator resistance adaptation of the flux observer.</p>
+<p>The stator resistance estimate is adapted with the component of the estimation
+error along the rotor flux estimate <a class="footnote-reference brackets" href="#hin2010" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">dR_s</span><span class="o">/</span><span class="n">dt</span> <span class="o">=</span> <span class="n">kappa</span><span class="o">*</span><span class="n">L_M</span><span class="o">*</span><span class="n">real</span><span class="p">(</span><span class="n">e_o</span><span class="o">/</span><span class="n">psi_r</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>where <cite>L_M</cite> is the magnetizing inductance of the inverse-Γ parameters at the
+operating point. For stability, the adaptation rate <cite>kappa</cite> is negative if
+<code class="docutils literal notranslate"><span class="pre">w_s*w_r</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> (motoring and plugging) and positive otherwise (regenerating). Its
+magnitude is <code class="docutils literal notranslate"><span class="pre">k_R*(1</span> <span class="pre">-</span> <span class="pre">abs(w_s)/w_D)*abs(w_r)</span></code> below the stator angular frequency
+<cite>w_D</cite> and zero above it, which fades the adaptation out near no load and at high
+speeds, and it is limited to <cite>r</cite> times the stability limit at the operating point
+<a class="footnote-reference brackets" href="#hin2010" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>k_R</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Adaptation rate relative to the slip angular frequency, defaults to 0.25.</p></li>
+<li><p><strong>w_D</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Stator angular frequency (rad/s) above which the adaptation is off, defaults to
+2*pi*12.5.</p></li>
+<li><p><strong>r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Stability margin factor, 0 &lt; r &lt; 1, defaults to 0.2.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="motulator.drive.control.im.StatorResistanceAdaptation.rate">
+<span class="sig-name descname"><span class="pre">rate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">G</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#StatorResistanceAdaptation.rate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.StatorResistanceAdaptation.rate" title="Link to this definition">#</a></dt>
+<dd><p>Adaptation rate (1/s) at the operating point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>alpha</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Inverse rotor time constant (1/s).</p></li>
+<li><p><strong>w_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Electrical angular speed of the rotor (rad/s).</p></li>
+<li><p><strong>w_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Stator angular frequency (rad/s).</p></li>
+<li><p><strong>G</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>) – Observer gain acting on the error component along the rotor flux, i.e.,
+<code class="docutils literal notranslate"><span class="pre">2*k_o1</span></code> in sensorless operation of <cite>FluxObserver</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Adaptation rate (1/s).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2876,6 +2944,10 @@ instead of measured.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedObserver"><code class="docutils literal notranslate"><span class="pre">SpeedObserver</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedObserver.compute_output"><code class="docutils literal notranslate"><span class="pre">SpeedObserver.compute_output()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedObserver.update"><code class="docutils literal notranslate"><span class="pre">SpeedObserver.update()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.StatorResistanceAdaptation"><code class="docutils literal notranslate"><span class="pre">StatorResistanceAdaptation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.StatorResistanceAdaptation.rate"><code class="docutils literal notranslate"><span class="pre">StatorResistanceAdaptation.rate()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.VHzControlSystem"><code class="docutils literal notranslate"><span class="pre">VHzControlSystem</span></code></a></li>

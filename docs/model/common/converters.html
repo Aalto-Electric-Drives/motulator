@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=ebd526be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=373c2aad" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -225,6 +225,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
@@ -540,32 +541,18 @@
 <h2>Model<a class="headerlink" href="#model" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="#fig-inverter"><span class="std std-ref">Figure 1</span></a> shows a three-phase two-level voltage-source converter, where <span class="math notranslate nohighlight">\(\udc\)</span> is the DC-bus voltage, <span class="math notranslate nohighlight">\(\idc\)</span> is the external DC current, and <span class="math notranslate nohighlight">\(\Cdc\)</span> is the DC-bus capacitance. The converter can operate both as an inverter and a rectifier, depending on the direction of the power flow. The model is provided in the <a class="reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.VoltageSourceConverter" title="motulator.common.model.VoltageSourceConverter"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.common.model.VoltageSourceConverter</span></code></a> class. Without the switches, the converter is a six-pulse diode bridge, see <a class="reference internal" href="#sec-diode-bridge"><span class="std std-ref">Diode Bridge</span></a>.</p>
 <figure class="align-center" id="fig-inverter">
-<a class="only-light reference internal image-reference" href="../../_images/inverter.svg"><img alt="Three-phase two-level voltage-source converter" class="only-light" src="../../_images/inverter.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/inverter.svg"><img alt="Three-phase two-level voltage-source converter" class="invert-colors-dark" src="../../_images/inverter.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 1:</em> Three-phase two-level voltage-source converter. The negative potential of the DC bus is marked with N and the output terminals with a, b, and c.</span><a class="headerlink" href="#fig-inverter" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<figure class="align-center" id="id2">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/inverter.svg"><img alt="Three-phase two-level voltage-source converter" class="invert-colors-dark only-dark" src="../../_images/inverter.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 1:</em> Three-phase two-level voltage-source converter. The negative potential of the DC bus is marked with N and the output terminals with a, b, and c.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
 <p>Assuming ideal switches and diodes, the converter can be modeled with the equivalent circuit shown in <a class="reference internal" href="#fig-pwm-inverter"><span class="std std-ref">Figure 2</span></a>, in which the legs are modeled as changeover switches. Each changeover switch is connected to either negative or positive potential of the DC bus, and the switching phenomena are assumed to be infinitely fast. The state of each switch is defined using the switching state, which, using phase <span class="math notranslate nohighlight">\(a\)</span> as an example, is <span class="math notranslate nohighlight">\(\qA = 0\)</span> when the switch is connected to the negative potential and <span class="math notranslate nohighlight">\(\qA = 1\)</span> when the switch is connected to the positive potential.</p>
 <figure class="align-center" id="fig-pwm-inverter">
-<a class="only-light reference internal image-reference" href="../../_images/pwm_inverter.svg"><img alt="Voltage-source converter and carrier comparison" class="only-light" src="../../_images/pwm_inverter.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/pwm_inverter.svg"><img alt="Voltage-source converter and carrier comparison" class="invert-colors-dark" src="../../_images/pwm_inverter.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 2:</em> Equivalent circuit of a three-phase voltage-source converter, connected to a generic three-phase load. The neutral point of the load is marked with n. In this example, the positions of the bi-positional switches correspond to the instantaneous switching states <span class="math notranslate nohighlight">\(\qA = 1\)</span>, <span class="math notranslate nohighlight">\(\qB = 0\)</span>, and <span class="math notranslate nohighlight">\(\qC = 0\)</span>.</span><a class="headerlink" href="#fig-pwm-inverter" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id3">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/pwm_inverter.svg"><img alt="Voltage-source converter and carrier comparison" class="invert-colors-dark only-dark" src="../../_images/pwm_inverter.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 2:</em> Equivalent circuit of a three-phase voltage-source converter, connected to a generic three-phase load. The neutral point of the load is marked with n. In this example, the positions of the bi-positional switches correspond to the instantaneous switching states <span class="math notranslate nohighlight">\(\qA = 1\)</span>, <span class="math notranslate nohighlight">\(\qB = 0\)</span>, and <span class="math notranslate nohighlight">\(\qC = 0\)</span>.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>By default, the DC-bus voltage is constant, i.e., the DC-bus capacitor is replaced with a constant DC voltage source. Alternatively, the converter can be fed from the DC-bus model in the <a class="reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.DCBus" title="motulator.common.model.DCBus"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.common.model.DCBus</span></code></a> class, which is given to the model of the converter. If the DC bus is fed from an external current source <span class="math notranslate nohighlight">\(\idc\)</span>, the DC-bus dynamics are</p>
@@ -590,17 +577,10 @@
 <p>A six-pulse diode bridge is a converter without the switches, i.e., with permanently blocked gates. It is modeled in the <a class="reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.DiodeBridge" title="motulator.common.model.DiodeBridge"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.common.model.DiodeBridge</span></code></a> class. The diodes conduct as described above, so the commutation of the current between the legs, including the overlap of the conduction intervals, follows from the inductance of the load, e.g., of an AC filter and the grid. A diode bridge connected to the grid is modeled with the <a class="reference internal" href="../../autoapi/motulator/grid/model/index.html#motulator.grid.model.GridConverterSystem" title="motulator.grid.model.GridConverterSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.grid.model.GridConverterSystem</span></code></a> class, see <a class="reference internal" href="#fig-diode-bridge"><span class="std std-ref">Figure 3</span></a>. The model can share its DC bus with other models, e.g., with a drive, see <a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_im_diode_vhz.html"><span class="doc">2.2-kW IM, diode bridge, V/Hz control</span></a>.</p>
 <p>The bridge can also feed a DC load through a DC choke instead of a DC bus. The load then provides its DC port, i.e., the relation <span class="math notranslate nohighlight">\(u = e + Ri + L\,\mathrm{d}i/\mathrm{d}t\)</span> between the DC current and the voltage, see <a class="reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.DCPort" title="motulator.common.model.DCPort"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.common.model.DCPort</span></code></a>, and the bridge solves its DC voltage together with the leg voltages. Furthermore, the devices of the legs can be gated, which models thyristors: a floating leg is clamped to a rail only by a gated device, and a conducting device turns off when its current reverses.</p>
 <figure class="align-center" id="fig-diode-bridge">
-<a class="only-light reference internal image-reference" href="../../_images/diode_bridge.svg"><img alt="Six-pulse diode bridge supplied from the grid through AC inductors" class="only-light" src="../../_images/diode_bridge.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/diode_bridge.svg"><img alt="Six-pulse diode bridge supplied from the grid through AC inductors" class="invert-colors-dark" src="../../_images/diode_bridge.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 3:</em> Six-pulse diode bridge supplied from the grid through the inductors of an L filter. The DC-side terminals correspond to those of the converter in <a class="reference internal" href="#fig-inverter"><span class="std std-ref">Figure 1</span></a>.</span><a class="headerlink" href="#fig-diode-bridge" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id4">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/diode_bridge.svg"><img alt="Six-pulse diode bridge supplied from the grid through AC inductors" class="invert-colors-dark only-dark" src="../../_images/diode_bridge.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 3:</em> Six-pulse diode bridge supplied from the grid through the inductors of an L filter. The DC-side terminals correspond to those of the converter in <a class="reference internal" href="#fig-inverter"><span class="std std-ref">Figure 1</span></a>.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
@@ -609,17 +589,10 @@
 <p>In pulse-width modulation (PWM), carrier comparison is commonly used to generate instantaneous switching state signals <span class="math notranslate nohighlight">\(\qA\)</span>, <span class="math notranslate nohighlight">\(\qB\)</span>, and <span class="math notranslate nohighlight">\(\qC\)</span> from duty ratios <span class="math notranslate nohighlight">\(\dA\)</span>, <span class="math notranslate nohighlight">\(\dB\)</span>, and <span class="math notranslate nohighlight">\(\dC\)</span>. The duty ratios can take any value in the range [0, 1], while the switching states are either 0 or 1.</p>
 <p><a class="reference internal" href="#fig-carrier-comparison"><span class="std std-ref">Figure 4</span></a> shows the principle of carrier comparison. The logic shown in the figure is implemented in the <a class="reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.CarrierComparison" title="motulator.common.model.CarrierComparison"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.common.model.CarrierComparison</span></code></a> class, where the switching instants are explicitly computed at the beginning of each half carrier period (instead of searching for zero crossings), allowing faster simulations. The sampling period <span class="math notranslate nohighlight">\(\Ts\)</span> is returned by the control system, and it need not be constant, except with a sampling delay. The carrier comparison is given to the converter model as its modulator, e.g., <code class="docutils literal notranslate"><span class="pre">VoltageSourceConverter(u_dc,</span> <span class="pre">CarrierComparison())</span></code>. The modulator also includes the computational delay of the control system, one sampling period by default.</p>
 <figure class="align-center" id="fig-carrier-comparison">
-<a class="only-light reference internal image-reference" href="../../_images/carrier_comparison.svg"><img alt="Carrier comparison" class="only-light" src="../../_images/carrier_comparison.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/carrier_comparison.svg"><img alt="Carrier comparison" class="invert-colors-dark" src="../../_images/carrier_comparison.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 4:</em> Carrier comparison. The duty ratios <span class="math notranslate nohighlight">\(\dA\)</span>, <span class="math notranslate nohighlight">\(\dB\)</span>, and <span class="math notranslate nohighlight">\(\dC\)</span> are constant over the sampling period <span class="math notranslate nohighlight">\(\Ts\)</span>. The carrier signal is the same for all three phases and varies between 0 and 1.</span><a class="headerlink" href="#fig-carrier-comparison" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id5">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/carrier_comparison.svg"><img alt="Carrier comparison" class="invert-colors-dark only-dark" src="../../_images/carrier_comparison.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 4:</em> Carrier comparison. The duty ratios <span class="math notranslate nohighlight">\(\dA\)</span>, <span class="math notranslate nohighlight">\(\dB\)</span>, and <span class="math notranslate nohighlight">\(\dC\)</span> are constant over the sampling period <span class="math notranslate nohighlight">\(\Ts\)</span>. The carrier signal is the same for all three phases and varies between 0 and 1.</span><a class="headerlink" href="#id5" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>The modulator parameter <code class="docutils literal notranslate"><span class="pre">t_d</span></code> delays the turn-on of each switch. During this dead time, both switches of the leg are off, and the converter resolves the leg state from the phase-current direction. The blanking interval may continue to the next sampling period. If the switching command reverses before a delayed turn-on, the turn-on is canceled. Transitions between the clamped duty ratios 0 and 1 also include the dead time. The converter parameter <code class="docutils literal notranslate"><span class="pre">u_th</span></code> models the threshold voltage of the power semiconductor devices, assumed equal for the switches and the diodes, which reduces each phase voltage by <code class="docutils literal notranslate"><span class="pre">u_th*sign(i)</span></code>, where the current direction is determined at the switching instants, as during the blanking.</p>

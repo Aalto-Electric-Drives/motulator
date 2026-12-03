@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=ebd526be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=373c2aad" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -221,6 +221,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
@@ -520,17 +521,10 @@
 <h1>Output LC Filter<a class="headerlink" href="#output-lc-filter" title="Link to this heading">#</a></h1>
 <p>An LC filter may be used between the voltage-source converter and the electric machine in some applications <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id47" title="Salomäki, Hinkkanen, and Luomi. Sensorless control of induction motor drives equipped with inverter output filter. IEEE Trans. Ind. Electron., 2006. doi:10.1109/TIE.2006.878314.">Salomäki <em>et al.</em>, 2006</a>]</span>. <a class="reference internal" href="#fig-lc-filter"><span class="std std-ref">Figure 1</span></a> shows its space-vector model in stator coordinates. The subscripts c and s refer to the converter-side and stator-side quantities, respectively. The LC filter model is implemented in the <a class="reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.LCFilter" title="motulator.drive.model.LCFilter"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.drive.model.LCFilter</span></code></a> class.</p>
 <figure class="align-center" id="fig-lc-filter">
-<a class="only-light reference internal image-reference" href="../../_images/lc_filter.svg"><img alt="LC filter" class="only-light" src="../../_images/lc_filter.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/lc_filter.svg"><img alt="LC filter" class="invert-colors-dark" src="../../_images/lc_filter.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 1:</em> LC filter in stator coordinates.</span><a class="headerlink" href="#fig-lc-filter" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id2">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/lc_filter.svg"><img alt="LC filter" class="invert-colors-dark only-dark" src="../../_images/lc_filter.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 1:</em> LC filter in stator coordinates.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>In general coordinates rotating at the angular speed <span class="math notranslate nohighlight">\(\omegac\)</span>, the dynamic model of the filter is</p>

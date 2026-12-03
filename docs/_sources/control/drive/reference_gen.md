@@ -41,17 +41,7 @@ This reference generation is used in the {class}`motulator.drive.control.im.Flux
 ```{figure} ../figs/im_ref_gen.svg
 ---
 name: fig:im_ref_gen
-class: only-light
-width: 100%
-align: center
-alt: Reference generation for induction machines
----
-*Figure 1:* Reference generation for induction machines, including field weakening, current limitation (CL), and breakdown torque limitation. The limited torque reference is denoted by $\overline{\tau}_\mathrm{M}^\mathrm{ref}$ and the nominal stator flux linkage by $\psi_\mathrm{s}^\mathrm{nom}$. The parameter $k_\mathrm{u}$ is the voltage utilization factor.
-```
-
-```{figure} ../figs/im_ref_gen.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Reference generation for induction machines
@@ -70,17 +60,7 @@ Instead of the precomputed lookup tables, the optimal references can also be gen
 ```{figure} ../figs/sm_ref_gen.svg
 ---
 name: fig:sm_ref_gen
-class: only-light
-width: 100%
-align: center
-alt: Reference generation for synchronous machines
----
-*Figure 2:* Optimal reference generation for synchronous machines, including field weakening, maximum-torque-per-ampere (MTPA), maximum-torque-per-volt (MTPV), and current limitation (CL). These are one-dimensional lookup tables, see the example in [Figure 3](fig:flux_vs_torque). Two-dimensional transformation to the current reference is needed only in the case of current-vector control.
-```
-
-```{figure} ../figs/sm_ref_gen.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Reference generation for synchronous machines
@@ -91,17 +71,7 @@ alt: Reference generation for synchronous machines
 ```{figure} ../figs/flux_vs_torque.svg
 ---
 name: fig:flux_vs_torque
-class: only-light
-width: 100%
-align: center
-alt: Example of optimal reference characteristics
----
-*Figure 3:* Example of optimal reference characteristics for a 5.6-kW PM-SyRM.
-```
-
-```{figure} ../figs/flux_vs_torque.svg
----
-class: invert-colors-dark only-dark
+class: invert-colors-dark
 width: 100%
 align: center
 alt: Example of optimal reference characteristics

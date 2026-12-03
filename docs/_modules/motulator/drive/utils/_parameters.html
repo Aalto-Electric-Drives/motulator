@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=ebd526be" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=373c2aad" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -218,6 +218,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
@@ -477,9 +478,13 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_value</span>
 
-<span class="n">EPS</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-3</span>
+<span class="c1"># Step (A) of the finite differences of the currents in the synchronous machine maps</span>
+<span class="n">H_I</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-3</span>
 <span class="c1"># Step (Vs) of the finite differences of the flux linkages in the induction machine maps</span>
 <span class="n">H_PSI</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span>
+<span class="c1"># PM-flux linkage (Vs) below which a synchronous machine has no permanent magnets, e.g.,</span>
+<span class="c1"># for a map fitted to data with a small offset at zero current</span>
+<span class="n">PSI_F_MIN</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-3</span>
 <span class="c1"># Read-only identity matrix for the partial derivatives of the hybrid maps</span>
 <span class="n">_EYE</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">_EYE</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">writeable</span> <span class="o">=</span> <span class="kc">False</span>
@@ -490,13 +495,14 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Solve the PM-flux linkage from i_d(psi_f) = 0.</span>
 
-<span class="sd">    The root is bracketed by doubling the upper bound and found by Brent's method.</span>
+<span class="sd">    The root is bracketed by doubling the upper bound, starting from 1 mVs, and found by</span>
+<span class="sd">    Brent's method.</span>
 
 <span class="sd">    """</span>
     <span class="n">i_lo</span> <span class="o">=</span> <span class="n">i_d</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">i_lo</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># No permanent magnets</span>
         <span class="k">return</span> <span class="mf">0.0</span>
-    <span class="n">psi_lo</span><span class="p">,</span> <span class="n">psi_hi</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">EPS</span>
+    <span class="n">psi_lo</span><span class="p">,</span> <span class="n">psi_hi</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1e-3</span>
     <span class="k">while</span> <span class="p">(</span><span class="n">i_hi</span> <span class="o">:=</span> <span class="n">i_d</span><span class="p">(</span><span class="n">psi_hi</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">psi_hi</span> <span class="o">&lt;</span> <span class="mf">1e3</span><span class="p">:</span>
         <span class="n">psi_lo</span><span class="p">,</span> <span class="n">psi_hi</span> <span class="o">=</span> <span class="n">psi_hi</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">psi_hi</span>
     <span class="c1"># Accept only a converged root within a finite bracket, e.g., not NaN values outside</span>
@@ -763,6 +769,10 @@
 <span class="sd">    co-energy with respect to the real and imaginary parts of the current. These</span>
 <span class="sd">    conditions are not checked. The maps in `motulator.drive.gradnet` fulfill them.</span>
 
+<span class="sd">    The PM-flux linkage `psi_f` is the d-axis flux linkage at zero current, computed</span>
+<span class="sd">    from the map. A value below 1 mVs is set to zero, and the control methods then</span>
+<span class="sd">    treat the machine as one without permanent magnets.</span>
+
 <span class="sd">    """</span>
 
     <span class="n">n_p</span><span class="p">:</span> <span class="nb">int</span>
@@ -781,7 +791,7 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq_fcn</span><span class="p">(</span><span class="mi">0</span><span class="n">j</span><span class="p">))</span><span class="o">.</span><span class="n">real</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Either i_s_dq_fcn or psi_s_dq_fcn must be provided"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">&lt;</span> <span class="n">EPS</span><span class="p">:</span>  <span class="c1"># No permanent magnets</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">&lt;</span> <span class="n">PSI_F_MIN</span><span class="p">:</span>  <span class="c1"># No permanent magnets</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">=</span> <span class="mf">0.0</span>
 
 <div class="viewcode-block" id="SaturatedSynchronousMachinePars.i_s_dq">
@@ -812,14 +822,14 @@
         <span class="k">if</span> <span class="p">(</span><span class="n">jacobian</span> <span class="o">:=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq_fcn</span><span class="p">,</span> <span class="s2">"jacobian"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">jacobian</span><span class="p">(</span><span class="n">i_s_dq</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
         <span class="n">pts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-            <span class="p">[</span><span class="n">i_s_dq</span> <span class="o">+</span> <span class="n">EPS</span><span class="p">,</span> <span class="n">i_s_dq</span> <span class="o">-</span> <span class="n">EPS</span><span class="p">,</span> <span class="n">i_s_dq</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">EPS</span><span class="p">,</span> <span class="n">i_s_dq</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">EPS</span><span class="p">]</span>
+            <span class="p">[</span><span class="n">i_s_dq</span> <span class="o">+</span> <span class="n">H_I</span><span class="p">,</span> <span class="n">i_s_dq</span> <span class="o">-</span> <span class="n">H_I</span><span class="p">,</span> <span class="n">i_s_dq</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">H_I</span><span class="p">,</span> <span class="n">i_s_dq</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">H_I</span><span class="p">]</span>
         <span class="p">)</span>
         <span class="n">psi</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">(</span><span class="n">pts</span><span class="p">))</span>
         <span class="n">psi_dev_d</span> <span class="o">=</span> <span class="n">psi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">psi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
         <span class="n">psi_dev_q</span> <span class="o">=</span> <span class="n">psi</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">psi</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
-        <span class="n">L_dd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">psi_dev_d</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">EPS</span><span class="p">)</span>
-        <span class="n">L_qq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">imag</span><span class="p">(</span><span class="n">psi_dev_q</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">EPS</span><span class="p">)</span>
-        <span class="n">L_dq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">psi_dev_q</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">EPS</span><span class="p">)</span>
+        <span class="n">L_dd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">psi_dev_d</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">H_I</span><span class="p">)</span>
+        <span class="n">L_qq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">imag</span><span class="p">(</span><span class="n">psi_dev_q</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">H_I</span><span class="p">)</span>
+        <span class="n">L_dq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">psi_dev_q</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">H_I</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">L_dd</span><span class="p">,</span> <span class="n">L_dq</span><span class="p">],</span> <span class="p">[</span><span class="n">L_dq</span><span class="p">,</span> <span class="n">L_qq</span><span class="p">]])</span></div>
 
 
@@ -850,8 +860,9 @@
         <span class="n">i_s0</span> <span class="o">=</span> <span class="p">(</span><span class="n">psi_s_dq</span><span class="o">.</span><span class="n">real</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span><span class="p">)</span> <span class="o">/</span> <span class="n">L</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">psi_s_dq</span><span class="o">.</span><span class="n">imag</span> <span class="o">/</span> <span class="n">L</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
         <span class="n">sol</span> <span class="o">=</span> <span class="n">root</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="p">[</span><span class="n">i_s0</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">i_s0</span><span class="o">.</span><span class="n">imag</span><span class="p">],</span> <span class="n">jac</span><span class="o">=</span><span class="n">jac</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"hybr"</span><span class="p">)</span>
         <span class="c1"># The residual is checked instead of sol.success, since the solver reports no</span>
-        <span class="c1"># progress at the rounding error, e.g., of single-precision maps</span>
-        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="o">*</span><span class="n">sol</span><span class="o">.</span><span class="n">fun</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-5</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">psi_s_dq</span><span class="p">),</span> <span class="mf">0.1</span><span class="p">):</span>
+        <span class="c1"># progress at the rounding error, e.g., of single-precision maps. A NaN</span>
+        <span class="c1"># residual, e.g., outside the domain of the map, fails the check.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="o">*</span><span class="n">sol</span><span class="o">.</span><span class="n">fun</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-5</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">psi_s_dq</span><span class="p">),</span> <span class="mf">0.1</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Flux linkage </span><span class="si">{</span><span class="n">psi_s_dq</span><span class="si">}</span><span class="s2"> not invertible: </span><span class="si">{</span><span class="n">sol</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span></div>
 
@@ -920,7 +931,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">=</span> <span class="n">_solve_pm_flux</span><span class="p">(</span>
             <span class="k">lambda</span> <span class="n">psi_d</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">magnetic_map_fcn</span><span class="p">(</span><span class="n">psi_d</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)[</span><span class="mi">0</span><span class="p">]))</span>
         <span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">&lt;</span> <span class="n">EPS</span><span class="p">:</span>  <span class="c1"># No permanent magnets</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">&lt;</span> <span class="n">PSI_F_MIN</span><span class="p">:</span>  <span class="c1"># No permanent magnets</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">=</span> <span class="mf">0.0</span>
 
 <div class="viewcode-block" id="SpatialSaturatedSynchronousMachinePars.magnetic_map">

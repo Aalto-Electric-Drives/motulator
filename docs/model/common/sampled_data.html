@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=ebd526be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=373c2aad" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -221,6 +221,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
@@ -520,17 +521,10 @@
 <h1>Sampled-Data Systems<a class="headerlink" href="#sampled-data-systems" title="Link to this heading">#</a></h1>
 <p>Machine drives and grid converter systems are sampled-data systems, consisting of a continuous-time system and a discrete-time control system as well as the interfaces between them <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id8" title="Buso and Mattavelli. Digital Control in Power Electronics. Springer, 2nd edition, 2015. doi:10.1007/978-3-031-02499-3.">Buso and Mattavelli, 2015</a>, <a class="reference internal" href="../../bibliography.html#id13" title="Franklin, Powell, and Workman. Digital Control of Dynamic Systems. Addison-Wesley, Menlo Park, CA, USA, 3rd edition, 1998.">Franklin <em>et al.</em>, 1998</a>]</span>. <a class="reference internal" href="#fig-system"><span class="std std-ref">Figure 1</span></a> shows a generic example system. The same architecture is used in <em>motulator</em>: the continuous-time system model is simulated in the continuous-time domain while the discrete-time control system runs in the discrete-time domain. The default solver is the explicit Runge-Kutta method of order 5(4) from <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html">scipy.integrate.solve_ivp</a>.</p>
 <figure class="align-center" id="fig-system">
-<a class="only-light reference internal image-reference" href="../../_images/system.svg"><img alt="Block diagram of a sampled-data system" class="only-light" src="../../_images/system.svg" style="width: 100%;" />
+<a class="invert-colors-dark reference internal image-reference" href="../../_images/system.svg"><img alt="Block diagram of a sampled-data system" class="invert-colors-dark" src="../../_images/system.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><em>Figure 1:</em> Block diagram of a sampled-data system. Discrete signals and systems are shown in blue. Continuous signals and systems are shown in red.</span><a class="headerlink" href="#fig-system" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<figure class="align-center" id="id2">
-<a class="invert-colors-dark only-dark reference internal image-reference" href="../../_images/system.svg"><img alt="Block diagram of a sampled-data system" class="invert-colors-dark only-dark" src="../../_images/system.svg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><em>Figure 1:</em> Block diagram of a sampled-data system. Discrete signals and systems are shown in blue. Continuous signals and systems are shown in red.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>As mentioned, the physical components of a machine drive or a grid converter system are modeled as continuous-time systems. Such a system model typically comprises a power converter model along with other subsystem models, such as an electric machine model or a grid model. In addition to the inputs <span class="math notranslate nohighlight">\(\mathbf{q}(t)\)</span> from the control system, the continuous-time system may have external continuous-time inputs <span class="math notranslate nohighlight">\(\mathbf{e}(t)\)</span>, such as a load torque or a current fed to the DC bus. After the simulation, all continuous-time states <span class="math notranslate nohighlight">\(\mathbf{x}(t)\)</span> are available for post-processing and plotting. In the <a class="reference internal" href="../../drive_examples/index.html"><span class="doc">Drives</span></a> and <a class="reference internal" href="../../grid_examples/index.html"><span class="doc">Grid Converters</span></a> examples, the instances of continuous-time system model classes are named <code class="docutils literal notranslate"><span class="pre">mdl</span></code>.</p>

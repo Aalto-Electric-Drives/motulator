@@ -43,6 +43,7 @@ Classes
    motulator.drive.control.im.SpeedController
    motulator.drive.control.im.SpeedFluxObserver
    motulator.drive.control.im.SpeedObserver
+   motulator.drive.control.im.StatorResistanceAdaptation
    motulator.drive.control.im.VHzControlSystem
    motulator.drive.control.im.VHzController
    motulator.drive.control.im.VectorControlSystem
@@ -470,6 +471,9 @@ Module Contents
    :param J: Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
              used in speed estimation.
    :type J: float | None, optional
+   :param R_s_adaptation: Stator resistance adaptation in sensorless control. Defaults to None, i.e., the
+                          stator resistance estimate is `par.R_s`.
+   :type R_s_adaptation: StatorResistanceAdaptation | None, optional
    :param sensorless: If True, sensorless control is used, defaults to True.
    :type sensorless: bool, optional
    :param T_s: Sampling period (s), defaults to 125e-6.
@@ -682,7 +686,7 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: FluxObserver(par, k_o)
+.. py:class:: FluxObserver(par, k_o, R_s_adaptation = None)
 
    
    Reduced-order flux observer.
@@ -694,13 +698,17 @@ Module Contents
    gives the outputs, and predicted with a hold-equivalent discrete-time model, cf.
    [#Bot1993]_, [#Hin2018]_. The weight `h` selects between the model-based rotor
    speed error signal (`h = 0`, sensorless) and an external one (`h = 1`, e.g., from
-   the speed measurement).
+   the speed measurement). In sensorless operation, the stator resistance estimate can
+   be adapted.
 
    :param par: Machine model parameters.
    :type par: BaseInductionMachineControlPars
    :param k_o: Observer gain as a function of the electrical angular speed of the rotor and the
                inverse rotor time constant at the operating point.
    :type k_o: Callable[[float, float], complex]
+   :param R_s_adaptation: Stator resistance adaptation, defaults to None, i.e., the stator resistance
+                          estimate is `par.R_s`.
+   :type R_s_adaptation: StatorResistanceAdaptation | None, optional
 
    .. rubric:: Notes
 
@@ -970,6 +978,9 @@ Module Contents
    :param J: Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
              used in speed estimation.
    :type J: float | None, optional
+   :param R_s_adaptation: Stator resistance adaptation in sensorless control. Defaults to None, i.e., the
+                          stator resistance estimate is `par.R_s`.
+   :type R_s_adaptation: StatorResistanceAdaptation | None, optional
    :param sensorless: If True, sensorless control is used, defaults to True.
    :type sensorless: bool, optional
    :param T_s: Sampling period (s), defaults to 125e-6.
@@ -2488,7 +2499,7 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: SpeedFluxObserver(par, alpha_o, T_s, k_o, J = None)
+.. py:class:: SpeedFluxObserver(par, alpha_o, T_s, k_o, J = None, R_s_adaptation = None)
 
    
    Flux observer with speed estimation.
@@ -2510,6 +2521,8 @@ Module Contents
    :param J: Inertia of the mechanical system (kgm²). Defaults to None, which means the
              mechanical system model is not used.
    :type J: float | None, optional
+   :param R_s_adaptation: Stator resistance adaptation, see :class:`FluxObserver`.
+   :type R_s_adaptation: StatorResistanceAdaptation | None, optional
 
 
 
@@ -2694,6 +2707,85 @@ Module Contents
       :type eps: float
       :param tau_M: Electromagnetic torque estimate (Nm), defaults to 0.
       :type tau_M: float, optional
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: StatorResistanceAdaptation
+
+   
+   Stator resistance adaptation of the flux observer.
+
+   The stator resistance estimate is adapted with the component of the estimation
+   error along the rotor flux estimate [#Hin2010]_::
+
+       dR_s/dt = kappa*L_M*real(e_o/psi_r)
+
+   where `L_M` is the magnetizing inductance of the inverse-Γ parameters at the
+   operating point. For stability, the adaptation rate `kappa` is negative if
+   ``w_s*w_r > 0`` (motoring and plugging) and positive otherwise (regenerating). Its
+   magnitude is ``k_R*(1 - abs(w_s)/w_D)*abs(w_r)`` below the stator angular frequency
+   `w_D` and zero above it, which fades the adaptation out near no load and at high
+   speeds, and it is limited to `r` times the stability limit at the operating point
+   [#Hin2010]_.
+
+   :param k_R: Adaptation rate relative to the slip angular frequency, defaults to 0.25.
+   :type k_R: float, optional
+   :param w_D: Stator angular frequency (rad/s) above which the adaptation is off, defaults to
+               2*pi*12.5.
+   :type w_D: float, optional
+   :param r: Stability margin factor, 0 < r < 1, defaults to 0.2.
+   :type r: float, optional
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: rate(alpha, w_m, w_s, G)
+
+      
+      Adaptation rate (1/s) at the operating point.
+
+      :param alpha: Inverse rotor time constant (1/s).
+      :type alpha: float
+      :param w_m: Electrical angular speed of the rotor (rad/s).
+      :type w_m: float
+      :param w_s: Stator angular frequency (rad/s).
+      :type w_s: float
+      :param G: Observer gain acting on the error component along the rotor flux, i.e.,
+                ``2*k_o1`` in sensorless operation of `FluxObserver`.
+      :type G: complex
+
+      :returns: Adaptation rate (1/s).
+      :rtype: float
 
 
 

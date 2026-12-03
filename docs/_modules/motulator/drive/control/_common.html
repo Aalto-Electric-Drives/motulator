@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=ebd526be" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=373c2aad" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -218,6 +218,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
@@ -524,7 +525,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    par : BaseSynchronousMachineControlPars | BaseInductionMachineControlPars</span>
-<span class="sd">        Machine model parameters, of which `n_p` and `R_s` are used here.</span>
+<span class="sd">        Machine model parameters, of which `n_p` is used here.</span>
 <span class="sd">    alpha_psi : float</span>
 <span class="sd">        Flux-control bandwidth (rad/s).</span>
 <span class="sd">    alpha_tau : float</span>
@@ -559,9 +560,11 @@
         <span class="n">fbk</span><span class="p">:</span> <span class="n">FluxTorqueFeedbacks</span><span class="p">,</span>
         <span class="n">i_a</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span>
         <span class="n">w</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">R_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Voltage reference for the control directions given by the auxiliary current</span>
-<span class="sd">        `i_a` (flux control only if zero), with the back-EMF term ``1j*w*psi_s``."""</span>
+<span class="sd">        `i_a` (flux control only if zero), with the feedforward term</span>
+<span class="sd">        ``R_s*i_s + 1j*w*psi_s``."""</span>
         <span class="n">par</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span>
 
         <span class="c1"># Torque-production factor and directions. If the torque cannot be controlled</span>
@@ -583,7 +586,7 @@
 
         <span class="c1"># Voltage reference, consisting of the feedforward and integral action (u_ff)</span>
         <span class="c1"># and the proportional action (e_u)</span>
-        <span class="n">u_ff</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">R_s</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_s</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span> <span class="o">+</span> <span class="n">e_v</span>
+        <span class="n">u_ff</span> <span class="o">=</span> <span class="n">R_s</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_s</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span> <span class="o">+</span> <span class="n">e_v</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_i_a</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_u_ff</span> <span class="o">=</span> <span class="n">i_a</span><span class="p">,</span> <span class="n">u_ff</span>
         <span class="k">return</span> <span class="n">u_ff</span> <span class="o">+</span> <span class="n">e_u</span>
 

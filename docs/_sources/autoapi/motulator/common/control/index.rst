@@ -434,6 +434,8 @@ Package Contents
       
       Run the default control loop, can be overridden.
 
+      An override uses the gate enable `enabled`, which the call of the control system
+      has set for the sampling instant, and does not evaluate `get_enable` again.
 
 
 

@@ -55,6 +55,23 @@ These examples are for current-vector control (CVC) of induction and synchronous
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW induction machine (IM) drive at low speeds. The stator resistance adaptation is enabled [#Hin2010]_. The initial stator resistance estimate is 10% smaller than the actual value. Under the rated load torque, the speed is slowly reversed. Without the adaptation, the drive would lose stability during the speed reversal.">
+
+.. only:: html
+
+  .. image:: /drive_examples/current_vector/images/thumb/sphx_glr_plot_2kw_im_cvc_adapt_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/current_vector/plot_2kw_im_cvc_adapt`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2.2-kW IM, CVC, stator resistance adaptation</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW induction machine (IM) drive. The magnetic saturation is included in the machine model, while the control system uses constant parameters.">
 
 .. only:: html
@@ -201,6 +218,7 @@ These examples are for current-vector control (CVC) of induction and synchronous
 
    /drive_examples/current_vector/plot_2kw_im_cvc_tq
    /drive_examples/current_vector/plot_7kw_syrm_cvc
+   /drive_examples/current_vector/plot_2kw_im_cvc_adapt
    /drive_examples/current_vector/plot_2kw_im_sat_cvc
    /drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc
    /drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt
