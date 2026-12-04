@@ -531,9 +531,9 @@
 <span class="sd">    (sensorless) operation, `h = 1` relies on the external signal alone, and</span>
 <span class="sd">    intermediate values blend the two. The magnetic saturation is taken into account</span>
 <span class="sd">    based on the provided machine model. The PM-flux estimate shifts the flux map of the</span>
-<span class="sd">    model along the d axis by its deviation from `par.psi_f`. The flux estimate is</span>
-<span class="sd">    corrected and predicted using a hold-equivalent discrete-time model, cf.</span>
-<span class="sd">    [#Hin2018]_.</span>
+<span class="sd">    model along the d axis by its deviation from `par.psi_f`. The flux estimate starts</span>
+<span class="sd">    from the flux map at zero current and is corrected and predicted using a</span>
+<span class="sd">    hold-equivalent discrete-time model, cf. [#Hin2018]_.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -569,9 +569,9 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">k_theta</span> <span class="o">=</span> <span class="n">k_theta</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k_o</span> <span class="o">=</span> <span class="n">k_o</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k_f</span> <span class="o">=</span> <span class="n">k_f</span>
-        <span class="c1"># States</span>
+        <span class="c1"># States, the flux estimate starting from the flux map at zero current</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">theta_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">par</span><span class="o">.</span><span class="n">psi_f</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">par</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">(</span><span class="mi">0</span><span class="n">j</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">psi_f</span>
         <span class="c1"># Other memory variables</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_T_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Length of the previous sampling period</span>

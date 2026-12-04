@@ -207,7 +207,7 @@ Plot the actual and estimated stator resistances.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 14.802 seconds)
+   **Total running time of the script:** (0 minutes 12.781 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_cvc_adapt.py:
