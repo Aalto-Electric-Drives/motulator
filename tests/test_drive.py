@@ -407,6 +407,32 @@ def test_syrm_torque_step_at_start(online_ref: bool) -> None:
         sm_control.CurrentVectorController(par, replace(cfg, psi_s_min=None))
 
 
+def test_syrm_fvc_magnetizes_with_flux_map_offset() -> None:
+    """Sensorless FVC magnetizes a SyRM at start-up, also if the flux map of the
+    controller has a small negative d-axis offset at zero current."""
+    par = model.SynchronousMachinePars(
+        n_p=2, R_s=0.54, L_d=41.5e-3, L_q=6.2e-3, psi_f=0
+    )
+
+    def psi_s_dq_fcn(i_s_dq: complex | np.ndarray) -> complex | np.ndarray:
+        return par.L_d * np.real(i_s_dq) + 1j * par.L_q * np.imag(i_s_dq) - 5e-4
+
+    est_par = sm_control.SaturatedSynchronousMachinePars(
+        n_p=2, R_s=0.54, psi_s_dq_fcn=psi_s_dq_fcn
+    )
+    assert est_par.psi_f == 0  # The offset is below the PM-flux threshold
+    cfg = sm_control.FluxVectorControllerCfg(i_s_max=30, psi_s_min=0.2)
+    ctrl = sm_control.VectorControlSystem(sm_control.FluxVectorController(est_par, cfg))
+    ctrl.set_torque_ref(lambda t: 0.0)
+    mdl = model.Drive(
+        model.SynchronousMachine(par),
+        model.MechanicalSystem(J=0.015),
+        model.VoltageSourceConverter(u_dc=540),
+    )
+    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.05)
+    assert abs(res.mdl.machine.psi_s_ab[-1]) == pytest.approx(0.2, rel=0.05)
+
+
 @pytest.mark.parametrize("two_mass", [False, True])
 def test_scalar_mechanics_functions(two_mass: bool) -> None:
     """The load torque and friction functions are called with scalar arguments."""

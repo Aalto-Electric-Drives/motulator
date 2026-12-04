@@ -57,9 +57,9 @@ class FluxObserver:
     (sensorless) operation, `h = 1` relies on the external signal alone, and
     intermediate values blend the two. The magnetic saturation is taken into account
     based on the provided machine model. The PM-flux estimate shifts the flux map of the
-    model along the d axis by its deviation from `par.psi_f`. The flux estimate is
-    corrected and predicted using a hold-equivalent discrete-time model, cf.
-    [#Hin2018]_.
+    model along the d axis by its deviation from `par.psi_f`. The flux estimate starts
+    from the flux map at zero current and is corrected and predicted using a
+    hold-equivalent discrete-time model, cf. [#Hin2018]_.
 
     Parameters
     ----------
@@ -95,9 +95,9 @@ class FluxObserver:
         self.k_theta = k_theta
         self.k_o = k_o
         self.k_f = k_f
-        # States
+        # States, the flux estimate starting from the flux map at zero current
         self.theta_m: float = 0.0
-        self.psi_s: complex = complex(par.psi_f)
+        self.psi_s: complex = complex(par.psi_s_dq(0j))
         self.psi_f: float = par.psi_f
         # Other memory variables
         self._T_s: float = 0.0  # Length of the previous sampling period
