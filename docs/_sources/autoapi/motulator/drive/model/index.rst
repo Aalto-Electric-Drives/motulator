@@ -1293,8 +1293,8 @@ Package Contents
    :param L_ell: Leakage inductance (H).
    :type L_ell: float
    :param L_s: Stator inductance (H). If callable, it should be a function of the stator flux
-               linkage magnitude (Vs), and the magnetizing current ``psi/L_s(psi)`` should
-               increase with the flux linkage magnitude `psi`.
+               linkage magnitude (Vs), e.g., `StatorInductance`, and the magnetizing current
+               ``psi/L_s(psi)`` should increase with the flux linkage magnitude `psi`.
    :type L_s: float | Callable[[float], float]
    :param G_c: Core-loss conductance (S), connected between the stator resistance and the
                magnetic model, defaults to 0 (no core losses).

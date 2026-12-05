@@ -39,9 +39,11 @@ Classes
    motulator.drive.utils.MagneticModel
    motulator.drive.utils.NominalValues
    motulator.drive.utils.SaturationModelBase
+   motulator.drive.utils.SaturationModelPM
    motulator.drive.utils.SaturationModelPMSyRM
    motulator.drive.utils.SaturationModelSyRM
    motulator.drive.utils.SequenceGenerator
+   motulator.drive.utils.StatorInductance
 
 
 Functions
@@ -787,6 +789,44 @@ Package Contents
           !! processed by numpydoc !!
 
 
+.. py:class:: SaturationModelPM
+
+   Bases: :py:obj:`SaturationModelSyRM`
+
+
+   
+   Saturation model for synchronous machines with PMs along the d axis.
+
+   The PMs are modeled as a constant current source `i_f` in the d axis [#Awa2018]_,
+   i.e., the stator current is that of `SaturationModelSyRM` minus `i_f`. The other
+   parameters are those of `SaturationModelSyRM`.
+
+   :param i_f: Current (A) of the source.
+   :type i_f: float
+
+   .. rubric:: References
+
+   .. [#Awa2018] Awan, Song, Saarakkala, Hinkkanen, "Optimal torque control of
+      saturated synchronous motors: plug-and-play method," IEEE Trans. Ind. Appl.,
+      2018, https://doi.org/10.1109/TIA.2018.2862410
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
 .. py:class:: SaturationModelPMSyRM
 
    Bases: :py:obj:`SaturationModelSyRM`
@@ -920,6 +960,104 @@ Package Contents
 
    ..
        !! processed by numpydoc !!
+
+.. py:class:: StatorInductance
+
+   
+   Saturable stator inductance.
+
+   The stator inductance as a function of the stator flux linkage magnitude `psi` is
+   ``L_s = L_su/(1 + (psi/c)**S)`` [#Mol2021]_. An instance can be given as the
+   stator inductance `L_s` of `InductionMachinePars`.
+
+   :param L_su: Unsaturated inductance (H).
+   :type L_su: float
+   :param c: Flux linkage (Vs) at which the inductance is half of `L_su`.
+   :type c: float
+   :param S: Positive exponent.
+   :type S: float
+
+   .. rubric:: References
+
+   .. [#Mol2021] Mölsä, Tiitinen, Saarakkala, Peretti, Hinkkanen, "Standstill
+      identification of an induction motor model including deep-bar and saturation
+      characteristics," IEEE Trans. Ind. Appl., 2021,
+      https://doi.org/10.1109/TIA.2021.3089458
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: flux(i)
+
+      
+      Flux linkage at a given magnetizing current.
+
+      :param i: Magnetizing current (A).
+      :type i: float | ndarray
+
+      :returns: Flux linkage (Vs).
+      :rtype: float | ndarray
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: incremental(psi)
+
+      
+      Incremental inductance.
+
+      :param psi: Flux linkage magnitude (Vs).
+      :type psi: float | ndarray
+
+      :returns: Incremental inductance (H).
+      :rtype: float | ndarray
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
 
 .. py:function:: import_syre_data(fname, add_negative_q_axis = True)
 

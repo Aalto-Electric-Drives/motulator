@@ -30,11 +30,7 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 # The Γ model is used, with a constant leakage inductance and a stator inductance that
 # saturates as a function of the stator flux linkage magnitude.
 
-
-def L_s(psi, L_su=0.1857, c=1.4, S=6):
-    """Stator inductance (H) as a function of the flux linkage magnitude (Vs)."""
-    return L_su / (1 + (psi / c) ** S)
-
+L_s = utils.StatorInductance(L_su=0.1857, c=1.4, S=6)
 
 # %%
 # The cage impedance is a ladder circuit of the first order, whose DC resistance is

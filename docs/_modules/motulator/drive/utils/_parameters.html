@@ -1406,8 +1406,8 @@
 <span class="sd">        Leakage inductance (H).</span>
 <span class="sd">    L_s : float | Callable[[float], float]</span>
 <span class="sd">        Stator inductance (H). If callable, it should be a function of the stator flux</span>
-<span class="sd">        linkage magnitude (Vs), and the magnetizing current ``psi/L_s(psi)`` should</span>
-<span class="sd">        increase with the flux linkage magnitude `psi`.</span>
+<span class="sd">        linkage magnitude (Vs), e.g., `StatorInductance`, and the magnetizing current</span>
+<span class="sd">        ``psi/L_s(psi)`` should increase with the flux linkage magnitude `psi`.</span>
 <span class="sd">    G_c : float, optional</span>
 <span class="sd">        Core-loss conductance (S), connected between the stator resistance and the</span>
 <span class="sd">        magnetic model, defaults to 0 (no core losses).</span>

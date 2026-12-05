@@ -1538,8 +1538,8 @@ effect by providing the cage impedance as <cite>R_r</cite>.</p>
 <li><p><strong>R_r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><a class="reference internal" href="../../model/index.html#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance"><em>CageImpedance</em></a>) – Rotor resistance (Ω) or, for modeling the deep-bar effect, the cage impedance.</p></li>
 <li><p><strong>L_ell</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Leakage inductance (H).</p></li>
 <li><p><strong>L_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>) – Stator inductance (H). If callable, it should be a function of the stator flux
-linkage magnitude (Vs), and the magnetizing current <code class="docutils literal notranslate"><span class="pre">psi/L_s(psi)</span></code> should
-increase with the flux linkage magnitude <cite>psi</cite>.</p></li>
+linkage magnitude (Vs), e.g., <cite>StatorInductance</cite>, and the magnetizing current
+<code class="docutils literal notranslate"><span class="pre">psi/L_s(psi)</span></code> should increase with the flux linkage magnitude <cite>psi</cite>.</p></li>
 <li><p><strong>G_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Core-loss conductance (S), connected between the stator resistance and the
 magnetic model, defaults to 0 (no core losses).</p></li>
 </ul>

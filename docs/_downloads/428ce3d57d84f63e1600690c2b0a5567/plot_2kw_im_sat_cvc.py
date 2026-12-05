@@ -20,13 +20,9 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 
 # %%
 # The main-flux saturation in the system model is modeled based on [#Qu2012]_. The
-# default parameters correspond to the measured data of a 2.2-kW machine.
+# parameters correspond to the measured data of a 2.2-kW machine.
 
-
-def L_s(psi: float, L_su: float = 0.34, beta: float = 0.84, S: float = 7) -> float:
-    """Stator inductance saturation model."""
-    return L_su / (1 + (beta * psi) ** S)
-
+L_s = utils.StatorInductance(L_su=0.34, c=1 / 0.84, S=7)
 
 # %%
 # Configure the system model.

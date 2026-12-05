@@ -870,6 +870,38 @@
 
 
 
+<div class="viewcode-block" id="SaturationModelPM">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/utils/index.html#motulator.drive.utils.SaturationModelPM">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SaturationModelPM</span><span class="p">(</span><span class="n">SaturationModelSyRM</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Saturation model for synchronous machines with PMs along the d axis.</span>
+
+<span class="sd">    The PMs are modeled as a constant current source `i_f` in the d axis [#Awa2018]_,</span>
+<span class="sd">    i.e., the stator current is that of `SaturationModelSyRM` minus `i_f`. The other</span>
+<span class="sd">    parameters are those of `SaturationModelSyRM`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    i_f : float</span>
+<span class="sd">        Current (A) of the source.</span>
+
+<span class="sd">    References</span>
+<span class="sd">    ----------</span>
+<span class="sd">    .. [#Awa2018] Awan, Song, Saarakkala, Hinkkanen, "Optimal torque control of</span>
+<span class="sd">       saturated synchronous motors: plug-and-play method," IEEE Trans. Ind. Appl.,</span>
+<span class="sd">       2018, https://doi.org/10.1109/TIA.2018.2862410</span>
+
+<span class="sd">    """</span>
+
+    <span class="n">i_f</span><span class="p">:</span> <span class="nb">float</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">psi_s_dq</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Calculate the stator current."""</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__call__</span><span class="p">(</span><span class="n">psi_s_dq</span><span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_f</span></div>
+
+
+
 <div class="viewcode-block" id="SaturationModelPMSyRM">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/utils/index.html#motulator.drive.utils.SaturationModelPMSyRM">[docs]</a>
 <span class="nd">@dataclass</span>

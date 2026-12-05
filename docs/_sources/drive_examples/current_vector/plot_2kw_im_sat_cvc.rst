@@ -61,17 +61,14 @@ Compute base values based on the nominal values.
 .. GENERATED FROM PYTHON SOURCE LINES 22-24
 
 The main-flux saturation in the system model is modeled based on [#Qu2012]_. The
-default parameters correspond to the measured data of a 2.2-kW machine.
+parameters correspond to the measured data of a 2.2-kW machine.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-31
+.. GENERATED FROM PYTHON SOURCE LINES 24-27
 
 .. code-block:: Python
 
 
-
-    def L_s(psi: float, L_su: float = 0.34, beta: float = 0.84, S: float = 7) -> float:
-        """Stator inductance saturation model."""
-        return L_su / (1 + (beta * psi) ** S)
+    L_s = utils.StatorInductance(L_su=0.34, c=1 / 0.84, S=7)
 
 
 
@@ -80,12 +77,11 @@ default parameters correspond to the measured data of a 2.2-kW machine.
 
 
 
-
-.. GENERATED FROM PYTHON SOURCE LINES 32-33
+.. GENERATED FROM PYTHON SOURCE LINES 28-29
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-44
+.. GENERATED FROM PYTHON SOURCE LINES 29-40
 
 .. code-block:: Python
 
@@ -107,14 +103,14 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-49
+.. GENERATED FROM PYTHON SOURCE LINES 41-45
 
 Configure the control system. The speed controller is a standard PI controller with
 directly given gains. Alternatively, `SpeedController` sets the gains of a 2DOF PI
 controller based on the inertia estimate and the bandwidth, which avoids the overshoot
 in the speed reference tracking.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-62
+.. GENERATED FROM PYTHON SOURCE LINES 45-58
 
 .. code-block:: Python
 
@@ -138,11 +134,11 @@ in the speed reference tracking.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 63-64
+.. GENERATED FROM PYTHON SOURCE LINES 59-60
 
 Speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-73
+.. GENERATED FROM PYTHON SOURCE LINES 60-69
 
 .. code-block:: Python
 
@@ -162,11 +158,11 @@ Speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-75
+.. GENERATED FROM PYTHON SOURCE LINES 70-71
 
 Create the simulation object, simulate, and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 75-80
+.. GENERATED FROM PYTHON SOURCE LINES 71-76
 
 .. code-block:: Python
 
@@ -187,7 +183,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-86
+.. GENERATED FROM PYTHON SOURCE LINES 77-82
 
 .. rubric:: References
 
@@ -198,7 +194,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.801 seconds)
+   **Total running time of the script:** (0 minutes 7.980 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_sat_cvc.py:
