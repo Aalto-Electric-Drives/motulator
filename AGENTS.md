@@ -44,6 +44,10 @@ A `Model` (e.g., `drive.model.Drive`, `grid.model.GridConverterSystem`) is a dic
 
 Neural-network flux and current maps learned from measured or FEM data, used by the saturated machine models and controllers. The networks are trained with PyTorch in the related package motulator-gradnet and saved as npz files (`GradNetFunction`), which the maps evaluate with NumPy in double precision. The npz format and the activation functions are the interface between the packages. Trained models are in `examples/drive/flux_vector/trained_models/`.
 
+### Self-commissioning (`drive/commissioning/`)
+
+Standstill identification of machine models. `StandstillTestControlSystem` runs a test controller (`PulseTestController` for the bipolar voltage pulses of synchronous machines, `SingleAxisTestController` for the current steps and sinusoidal steps along one axis, e.g., of induction machines) at a fixed angle `theta`. The controllers only excite the machine, and the parameters are fitted to the logged references and feedbacks afterwards (`get_pulse_test_data`, `fit_saturation_model`, `get_flux_integration_data`, `fit_rotor_impedance`, etc.). The design note is `docs/source/control/drive/self_commissioning.md`.
+
 ## Conventions
 
 - Peak-valued complex space vectors. Suffixes mark the coordinates: `_ab` is stationary and `_dq` rotor coordinates (e.g., `i_s_ab`, `psi_s_dq`). Reference values end in `_ref`. Lowercase `m` denotes electrical and uppercase `M` mechanical quantities (e.g., `w_m = n_p*w_M`, `tau_M`). Signals inside controllers are estimates without a special suffix, while estimated parameter objects are named `est_par`.

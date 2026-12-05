@@ -24,7 +24,7 @@
 
 - **Machine models:** induction machines, synchronous reluctance machines, and permanent-magnet synchronous machines, including magnetic saturation and two-mass mechanics, fed from a converter or directly from the grid
 - **Grid converter models:** L and LCL filters, inductive-resistive grids, DC-bus dynamics, and diode bridges
-- **Drive control:** V/Hz control, current-vector and flux-vector control, sensorless observers, and signal injection
+- **Drive control:** V/Hz control, current-vector and flux-vector control, sensorless observers, signal injection, and standstill self-commissioning
 - **Grid converter control:** grid-following and grid-forming control, including disturbance-observer-based and power-synchronization methods
 - **Ready-to-run examples** as Python scripts and Jupyter notebooks, including gradient-network magnetic models learned from measured and finite-element data
 
