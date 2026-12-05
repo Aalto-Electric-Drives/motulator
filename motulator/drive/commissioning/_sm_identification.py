@@ -35,6 +35,8 @@ class PulseTestData:
         Index of the test.
     R_s : float
         Equivalent resistance (Ω) used in computing the flux linkage.
+    theta_m_end : float
+        Electrical rotor angle (rad) at the end of the time series.
 
     """
 
@@ -44,6 +46,7 @@ class PulseTestData:
     theta_m: np.ndarray
     test: np.ndarray
     R_s: float
+    theta_m_end: float
 
 
 def _flux_at_zero_current(i: np.ndarray, psi: np.ndarray) -> float:
@@ -82,7 +85,10 @@ def get_pulse_test_data(
     The rotor is assumed to stay at the angle of the tests. If the inertia is given, the
     rotor angle is instead solved from the equation of motion of a free rotor without
     friction, the torque being computed from the current and the flux linkage, and the
-    samples are transformed to rotor coordinates.
+    samples are transformed to rotor coordinates. The equation of motion is solved until
+    the end of the time series, since after the tests, the current induced by the PMs of
+    a rotating rotor produces torque. The rotor angle at the end of the time series can
+    initialize the rotor angle estimate of the control system that takes over.
 
     Parameters
     ----------
@@ -122,14 +128,15 @@ def get_pulse_test_data(
     d_psi_s = T_s * (u_s - R_s * i_mean)
     delta, w_m = 0.0, 0.0  # Rotor angle in the coordinates of the tests and its speed
     data = []
-    for k in tests:
+    # The last test extends to the end of the time series, until which the rotor moves
+    for k in [*tests[:-1], np.arange(tests[-1][0], ts.t.size)]:
         psi_s = psi_f * np.exp(1j * delta) + np.cumsum(d_psi_s[k]) - d_psi_s[k]
         theta = np.full(k.size, delta)
         if J is not None and n_p is not None:
             tau_M = 1.5 * n_p * np.imag(i_s[k] * np.conj(psi_s))
             w = w_m + cumulative_trapezoid(n_p * tau_M / J, ts.t[k], initial=0)
             theta = delta + cumulative_trapezoid(w, ts.t[k], initial=0)
-            # At the beginning of the next test, the torque being zero in the pause
+            # At the end of the last sampling period, over which the speed is held
             delta, w_m = theta[-1] + T_s[k[-1]] * w[-1], w[-1]
         c = ts.ref.cycles[k]
         i_s_dq = (np.exp(-1j * theta) * i_s[k])[c]
@@ -141,7 +148,13 @@ def get_pulse_test_data(
         data.append((ts.t[k][c], i_s_dq, psi_s_dq, theta_m, ts.ref.test[k][c]))
     t, i_s_dq, psi_s_dq, theta_m, test = map(np.concatenate, zip(*data, strict=True))
     return PulseTestData(
-        t=t, i_s_dq=i_s_dq, psi_s_dq=psi_s_dq, theta_m=theta_m, test=test, R_s=R_s
+        t=t,
+        i_s_dq=i_s_dq,
+        psi_s_dq=psi_s_dq,
+        theta_m=theta_m,
+        test=test,
+        R_s=R_s,
+        theta_m_end=float(ts.fbk.theta_c[-1] + delta),
     )
 
 
