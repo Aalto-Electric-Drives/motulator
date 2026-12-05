@@ -75,25 +75,16 @@ def simulate(
 # proportional to the square of the current, would turn the rotor of low inertia at
 # higher currents, which would leave the rotor rotating in the following tests.
 
-
-def estimate_angle() -> float:
-    """Estimate the angle of the d axis."""
-    i_max = 0.03 * base.i
-    tests = [
-        commissioning.PulseTest(u_d=200, i_d_max=i_max),
-        commissioning.PulseTest(u_q=200, i_q_max=i_max),
-    ]
-    test_ctrl = commissioning.PulseTestController(tests, T_s=100e-6)
-    theta_m = [mdl.machine.state.theta_m.real]  # Actual angle at the start and the end
-    res = simulate(commissioning.StandstillTestControlSystem(test_ctrl), 0.1)
-    theta_m.append(mdl.machine.state.theta_m.real)
-    theta_d = commissioning.estimate_d_axis(commissioning.get_pulse_test_data(res.ctrl))
-    a, b = np.degrees((np.array(theta_m) + pi / 2) % pi - pi / 2)  # Modulo π
-    print(f"d axis: {np.degrees(theta_d):.2f}° (actual from {a:.2f}° to {b:.2f}°)")
-    return theta_d
-
-
-theta_d = estimate_angle()
+i_max = 0.03 * base.i
+tests = [
+    commissioning.PulseTest(u_d=200, i_d_max=i_max),
+    commissioning.PulseTest(u_q=200, i_q_max=i_max),
+]
+test_ctrl = commissioning.PulseTestController(tests, T_s=100e-6)
+res = simulate(commissioning.StandstillTestControlSystem(test_ctrl), 0.1)
+theta_d = commissioning.estimate_d_axis(commissioning.get_pulse_test_data(res.ctrl))
+theta_m = (mdl.machine.state.theta_m.real + pi / 2) % pi - pi / 2  # Modulo π
+print(f"d axis: {np.degrees(theta_d):.2f}° (actual {np.degrees(theta_m):.2f}°)")
 
 # %%
 # Simulate the tests in the coordinates fixed to the estimated d axis.
@@ -137,14 +128,17 @@ act_flux_map = curr_map.as_magnetic_model(psi_d_range, psi_q_range).invert(
 commissioning.plot_flux_map_comparison(flux_map, act_flux_map, base)
 
 # %%
-# Estimate the direction of the d axis again, since the tests have turned the rotor.
-# The tests leave the rotor rotating slowly, since the friction is omitted, so the
-# actual angle is given at the start and the end of the estimation. Simulate sensorless
-# FVC using the fitted model and the identified resistance, starting from the state of
-# the machine and the mechanics at the end of the estimation. The rotor angle estimate
-# of the observer is initialized with the estimated angle of the d axis.
+# Simulate sensorless FVC using the fitted model and the identified resistance, starting
+# from the state of the machine and the mechanics at the end of the tests. The tests
+# leave the rotor rotating slowly, since the friction is omitted. The rotor angle
+# estimate of the observer is initialized with the rotor angle at the end of the tests,
+# solved from the equation of motion.
 
-theta_d = estimate_angle()
+theta_m = (mdl.machine.state.theta_m.real + pi) % (2 * pi) - pi
+theta_m_end = (data.theta_m_end + pi) % (2 * pi) - pi
+print(
+    f"Rotor angle: {np.degrees(theta_m_end):.2f}° (actual {np.degrees(theta_m):.2f}°)"
+)
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=data.R_s, psi_s_dq_fcn=flux_map
 )
@@ -152,7 +146,7 @@ cfg = control.FluxVectorControllerCfg(
     i_s_max=1.5 * base.i, psi_s_min=0.5 * base.psi, sensorless=True, T_s=100e-6
 )
 vector_ctrl = control.FluxVectorController(est_par, cfg)
-vector_ctrl.observer.flux_observer.initialize(theta_d, 0j)
+vector_ctrl.observer.flux_observer.initialize(data.theta_m_end, 0j)
 speed_ctrl = control.SpeedController(J=0.007, alpha_s=2 * np.pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 ctrl.set_speed_ref(lambda t: (t > 0.1) * base.w_M)

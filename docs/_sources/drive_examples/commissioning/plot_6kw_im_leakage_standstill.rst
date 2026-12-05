@@ -384,7 +384,7 @@ included in the identified stator resistance.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (2 minutes 41.323 seconds)
+   **Total running time of the script:** (1 minutes 50.967 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_6kw_im_leakage_standstill.py:

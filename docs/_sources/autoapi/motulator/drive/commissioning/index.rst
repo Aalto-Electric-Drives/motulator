@@ -360,6 +360,8 @@ Package Contents
    :type test: ndarray
    :param R_s: Equivalent resistance (Ω) used in computing the flux linkage.
    :type R_s: float
+   :param theta_m_end: Electrical rotor angle (rad) at the end of the time series.
+   :type theta_m_end: float
 
 
 
@@ -1198,7 +1200,10 @@ Package Contents
    The rotor is assumed to stay at the angle of the tests. If the inertia is given, the
    rotor angle is instead solved from the equation of motion of a free rotor without
    friction, the torque being computed from the current and the flux linkage, and the
-   samples are transformed to rotor coordinates.
+   samples are transformed to rotor coordinates. The equation of motion is solved until
+   the end of the time series, since after the tests, the current induced by the PMs of
+   a rotating rotor produces torque. The rotor angle at the end of the time series can
+   initialize the rotor angle estimate of the control system that takes over.
 
    :param ts: Time series of the control system, see `StandstillTestControlSystem`.
    :type ts: TimeSeries

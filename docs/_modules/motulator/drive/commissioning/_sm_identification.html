@@ -515,6 +515,8 @@
 <span class="sd">        Index of the test.</span>
 <span class="sd">    R_s : float</span>
 <span class="sd">        Equivalent resistance (Ω) used in computing the flux linkage.</span>
+<span class="sd">    theta_m_end : float</span>
+<span class="sd">        Electrical rotor angle (rad) at the end of the time series.</span>
 
 <span class="sd">    """</span>
 
@@ -523,7 +525,8 @@
     <span class="n">psi_s_dq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
     <span class="n">theta_m</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
     <span class="n">test</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
-    <span class="n">R_s</span><span class="p">:</span> <span class="nb">float</span></div>
+    <span class="n">R_s</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">theta_m_end</span><span class="p">:</span> <span class="nb">float</span></div>
 
 
 
@@ -565,7 +568,10 @@
 <span class="sd">    The rotor is assumed to stay at the angle of the tests. If the inertia is given, the</span>
 <span class="sd">    rotor angle is instead solved from the equation of motion of a free rotor without</span>
 <span class="sd">    friction, the torque being computed from the current and the flux linkage, and the</span>
-<span class="sd">    samples are transformed to rotor coordinates.</span>
+<span class="sd">    samples are transformed to rotor coordinates. The equation of motion is solved until</span>
+<span class="sd">    the end of the time series, since after the tests, the current induced by the PMs of</span>
+<span class="sd">    a rotating rotor produces torque. The rotor angle at the end of the time series can</span>
+<span class="sd">    initialize the rotor angle estimate of the control system that takes over.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -605,14 +611,15 @@
     <span class="n">d_psi_s</span> <span class="o">=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="p">(</span><span class="n">u_s</span> <span class="o">-</span> <span class="n">R_s</span> <span class="o">*</span> <span class="n">i_mean</span><span class="p">)</span>
     <span class="n">delta</span><span class="p">,</span> <span class="n">w_m</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>  <span class="c1"># Rotor angle in the coordinates of the tests and its speed</span>
     <span class="n">data</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">:</span>
+    <span class="c1"># The last test extends to the end of the time series, until which the rotor moves</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">[</span><span class="o">*</span><span class="n">tests</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">tests</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">ts</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">size</span><span class="p">)]:</span>
         <span class="n">psi_s</span> <span class="o">=</span> <span class="n">psi_f</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">delta</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">d_psi_s</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="o">-</span> <span class="n">d_psi_s</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
         <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">delta</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">J</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">n_p</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">tau_M</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">n_p</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">imag</span><span class="p">(</span><span class="n">i_s</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">conj</span><span class="p">(</span><span class="n">psi_s</span><span class="p">))</span>
             <span class="n">w</span> <span class="o">=</span> <span class="n">w_m</span> <span class="o">+</span> <span class="n">cumulative_trapezoid</span><span class="p">(</span><span class="n">n_p</span> <span class="o">*</span> <span class="n">tau_M</span> <span class="o">/</span> <span class="n">J</span><span class="p">,</span> <span class="n">ts</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
             <span class="n">theta</span> <span class="o">=</span> <span class="n">delta</span> <span class="o">+</span> <span class="n">cumulative_trapezoid</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">ts</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-            <span class="c1"># At the beginning of the next test, the torque being zero in the pause</span>
+            <span class="c1"># At the end of the last sampling period, over which the speed is held</span>
             <span class="n">delta</span><span class="p">,</span> <span class="n">w_m</span> <span class="o">=</span> <span class="n">theta</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">T_s</span><span class="p">[</span><span class="n">k</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">*</span> <span class="n">w</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">w</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
         <span class="n">c</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">ref</span><span class="o">.</span><span class="n">cycles</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
         <span class="n">i_s_dq</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">theta</span><span class="p">)</span> <span class="o">*</span> <span class="n">i_s</span><span class="p">[</span><span class="n">k</span><span class="p">])[</span><span class="n">c</span><span class="p">]</span>
@@ -624,7 +631,13 @@
         <span class="n">data</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">ts</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">c</span><span class="p">],</span> <span class="n">i_s_dq</span><span class="p">,</span> <span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">theta_m</span><span class="p">,</span> <span class="n">ts</span><span class="o">.</span><span class="n">ref</span><span class="o">.</span><span class="n">test</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">c</span><span class="p">]))</span>
     <span class="n">t</span><span class="p">,</span> <span class="n">i_s_dq</span><span class="p">,</span> <span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">theta_m</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">,</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">data</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">PulseTestData</span><span class="p">(</span>
-        <span class="n">t</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">i_s_dq</span><span class="o">=</span><span class="n">i_s_dq</span><span class="p">,</span> <span class="n">psi_s_dq</span><span class="o">=</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">theta_m</span><span class="o">=</span><span class="n">theta_m</span><span class="p">,</span> <span class="n">test</span><span class="o">=</span><span class="n">test</span><span class="p">,</span> <span class="n">R_s</span><span class="o">=</span><span class="n">R_s</span>
+        <span class="n">t</span><span class="o">=</span><span class="n">t</span><span class="p">,</span>
+        <span class="n">i_s_dq</span><span class="o">=</span><span class="n">i_s_dq</span><span class="p">,</span>
+        <span class="n">psi_s_dq</span><span class="o">=</span><span class="n">psi_s_dq</span><span class="p">,</span>
+        <span class="n">theta_m</span><span class="o">=</span><span class="n">theta_m</span><span class="p">,</span>
+        <span class="n">test</span><span class="o">=</span><span class="n">test</span><span class="p">,</span>
+        <span class="n">R_s</span><span class="o">=</span><span class="n">R_s</span><span class="p">,</span>
+        <span class="n">theta_m_end</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">ts</span><span class="o">.</span><span class="n">fbk</span><span class="o">.</span><span class="n">theta_c</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">delta</span><span class="p">),</span>
     <span class="p">)</span></div>
 
 
