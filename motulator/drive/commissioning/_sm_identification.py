@@ -174,11 +174,11 @@ def estimate_d_axis(data: PulseTestData, pm: bool = False) -> float:
     ``G`` of the incremental inductance matrix in the coordinates of the tests is fitted
     to the samples by means of linear least squares, ``i_s = G psi_s``. The direction of
     the minimum incremental inductance, i.e., the eigenvector of the larger eigenvalue
-    of ``G``, is at the angle ``atan2(G[0, 1] + G[1, 0], G[0, 0] - G[1, 1])/2``. The d
-    axis is the direction of the maximum inductance in a SyRM and the direction of the
-    minimum inductance in a machine with PMs along the d axis. The saliency determines
-    the direction modulo π, which suffices for a SyRM. For a machine with PMs, see
-    `resolve_pm_polarity`.
+    of ``G``, is at the angle ``atan2(G[0, 1] + G[1, 0], G[0, 0] - G[1, 1])/2``
+    [#Oga1998]_. The d axis is the direction of the maximum inductance in a SyRM and the
+    direction of the minimum inductance in a machine with PMs along the d axis. The
+    saliency determines the direction modulo π, which suffices for a SyRM. For a machine
+    with PMs, see `resolve_pm_polarity`.
 
     Parameters
     ----------
@@ -192,6 +192,12 @@ def estimate_d_axis(data: PulseTestData, pm: bool = False) -> float:
     float
         Angle (rad) of the d axis in the coordinates of the tests, in the range
         [-π/2, π/2).
+
+    References
+    ----------
+    .. [#Oga1998] Ogasawara, Akagi, "An approach to real-time position estimation at
+       zero and low speed for a PM motor based on saliency," IEEE Trans. Ind. Appl.,
+       1998, https://doi.org/10.1109/28.658742
 
     """
     psi_s = np.column_stack([np.real(data.psi_s_dq), np.imag(data.psi_s_dq)])
