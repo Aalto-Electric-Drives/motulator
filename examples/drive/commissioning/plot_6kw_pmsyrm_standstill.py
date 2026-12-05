@@ -12,7 +12,8 @@ fitted to the current and flux linkage samples. The PM-flux linkage induces no v
 at standstill, so only its rough estimate is available for the model. The estimate is
 corrected by means of the PM-flux adaptation of the observer [#Tuo2018]_ in sensorless
 flux-vector control (FVC), and the model is fitted again with the corrected estimate.
-The model is compared with the data measured using the constant-speed test.
+The model is compared with the data measured using the constant-speed test. Finally,
+sensorless FVC is simulated using the refitted model.
 
 """
 
@@ -153,17 +154,18 @@ def flux_map(fit: utils.SaturationModelPMSyRM) -> utils.MagneticModel:
 
 
 # %%
-# Simulate sensorless FVC using the flux map of the fitted model and the identified
-# resistance, starting from the state of the machine and the mechanics at the end of the
-# tests. The rotor angle estimate of the observer is initialized with the estimated
-# angle of the d axis, the tests having turned the rotor by a few degrees. Above 0.2
-# p.u. speed, the observer estimates the PM-flux linkage. With the error of the PM-flux
-# linkage, the rotor angle estimate drifts at standstill, so the rotor is accelerated
-# immediately. The adaptation gain is chosen so that the estimate converges during the
-# acceleration. With a slower adaptation, the remaining error would cause angle errors
-# and torque oscillations at light load. The errors of the fitted model would cause
-# similar oscillations, which are avoided by underestimating the unsaturated q-axis
-# inductance.
+# Estimate the PM-flux linkage in a no-load run of sensorless FVC, using the flux map of
+# the fitted model and the identified resistance, starting from the state of the machine
+# and the mechanics at the end of the tests. The rotor angle estimate of the observer is
+# initialized with the estimated angle of the d axis, the tests having turned the rotor
+# by a few degrees. Above 0.2 p.u. speed, the observer estimates the PM-flux linkage.
+# With the error of the PM-flux linkage, the rotor angle estimate drifts at standstill,
+# so the rotor is accelerated to 0.5 p.u. immediately. The speed reference is set to
+# zero at t = 0.6 s. The adaptation gain is chosen so that the estimate converges during
+# the acceleration. With a slower adaptation, the remaining error would cause angle
+# errors and torque oscillations at light load. The errors of the fitted model would
+# cause similar oscillations, which are avoided by underestimating the unsaturated
+# q-axis inductance.
 
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=data.R_s, psi_s_dq_fcn=flux_map(replace(fit, a_q0=1.1 * fit.a_q0))
@@ -181,31 +183,29 @@ vector_ctrl = control.FluxVectorController(est_par, cfg)
 vector_ctrl.observer.flux_observer.initialize(theta_d, 0j)
 speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
-ctrl.set_speed_ref(lambda t: 0.5 * base.w_M)
+ctrl.set_speed_ref(lambda t: (t < 0.6) * 0.5 * base.w_M)
 mdl = create_model(init=mdl)
-mdl.mechanics.set_external_load_torque(lambda t: (t > 1) * 0.7 * nom.tau)
-res = model.Simulation(mdl, ctrl).simulate(t_stop=1.6)
-utils.plot(res, base)
+res_pm = model.Simulation(mdl, ctrl).simulate(t_stop=1)
 
 # %%
-# Plot the PM-flux linkage estimate. The value at no load, before the load torque is
-# applied at t = 1 s, is taken as the PM-flux linkage, since under load, the errors of
-# the flux map affect the estimate.
+# Plot the PM-flux linkage estimate. The value at no load, before the deceleration at
+# t = 0.6 s, is taken as the PM-flux linkage, since at nonzero torque, the errors of the
+# flux map affect the estimate.
 
 plt.figure()
 plt.axhline(par.psi_f / base.psi, color="k", linestyle=":", label=r"$\psi_\mathrm{f}$")
 plt.plot(
-    res.ctrl.t,
-    res.ctrl.fbk.psi_f / base.psi,
+    res_pm.ctrl.t,
+    res_pm.ctrl.fbk.psi_f / base.psi,
     ds="steps-post",
     label=r"$\hat{\psi}_\mathrm{f}$",
 )
 plt.xlabel("Time (s)")
 plt.ylabel("Flux linkage (p.u.)")
 plt.legend()
-plt.xlim(0, 1.6)
+plt.xlim(0, 1)
 plt.show()
-psi_f = res.ctrl.fbk.psi_f[res.ctrl.t < 1][-1]
+psi_f = res_pm.ctrl.fbk.psi_f[res_pm.ctrl.t < 0.6][-1]
 print(f"PM-flux linkage: {psi_f:.3f} Vs (actual {par.psi_f:.3f} Vs)")
 
 # %%
@@ -220,6 +220,29 @@ meas_flux_map = utils.MagneticModel(
     meas["i_s_dq"][::2, 3:-3:2], meas["psi_s_dq"][::2, 3:-3:2]
 )
 commissioning.plot_flux_map_comparison(flux_map(fit), meas_flux_map, base)
+
+# %%
+# Simulate sensorless FVC without the PM-flux adaptation, using the flux map of the
+# refitted model with the unsaturated q-axis inductance underestimated as above. The
+# simulation continues from the state of the machine and the mechanics at the end of
+# the PM-flux run, with the time starting from zero. The observer is initialized with
+# its rotor angle estimate and the measured current at the end of the run. The rotor is
+# at standstill until the speed reference step at t = 0.2 s.
+
+est_par = control.SaturatedSynchronousMachinePars(
+    n_p=2, R_s=data.R_s, psi_s_dq_fcn=flux_map(replace(fit, a_q0=1.1 * fit.a_q0))
+)
+vector_ctrl = control.FluxVectorController(est_par, replace(cfg, k_f=None))
+fbk = res_pm.ctrl.fbk
+i_s_ab = fbk.i_s[-1] * np.exp(1j * fbk.theta_c[-1])
+vector_ctrl.observer.flux_observer.initialize(fbk.theta_m[-1], i_s_ab)
+speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * pi * 4)
+ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
+ctrl.set_speed_ref(lambda t: (t > 0.2) * 0.5 * base.w_M)
+mdl = create_model(init=mdl)
+mdl.mechanics.set_external_load_torque(lambda t: (t > 1) * 0.7 * nom.tau)
+res = model.Simulation(mdl, ctrl).simulate(t_stop=1.6)
+utils.plot(res, base)
 
 # %%
 # .. rubric:: References
