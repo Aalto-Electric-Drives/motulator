@@ -39,7 +39,6 @@ Classes
    motulator.drive.utils.MagneticModel
    motulator.drive.utils.NominalValues
    motulator.drive.utils.SaturationModelBase
-   motulator.drive.utils.SaturationModelPM
    motulator.drive.utils.SaturationModelPMSyRM
    motulator.drive.utils.SaturationModelSyRM
    motulator.drive.utils.SequenceGenerator
@@ -788,44 +787,6 @@ Package Contents
       ..
           !! processed by numpydoc !!
 
-
-.. py:class:: SaturationModelPM
-
-   Bases: :py:obj:`SaturationModelSyRM`
-
-
-   
-   Saturation model for synchronous machines with PMs along the d axis.
-
-   The PMs are modeled as a constant current source `i_f` in the d axis [#Awa2018]_,
-   i.e., the stator current is that of `SaturationModelSyRM` minus `i_f`. The other
-   parameters are those of `SaturationModelSyRM`.
-
-   :param i_f: Current (A) of the source.
-   :type i_f: float
-
-   .. rubric:: References
-
-   .. [#Awa2018] Awan, Song, Saarakkala, Hinkkanen, "Optimal torque control of
-      saturated synchronous motors: plug-and-play method," IEEE Trans. Ind. Appl.,
-      2018, https://doi.org/10.1109/TIA.2018.2862410
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
 
 .. py:class:: SaturationModelPMSyRM
 
