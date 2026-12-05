@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>motulator.drive.commissioning &#8212; motulator 0.26.2 documentation</title>
+    <title>motulator.drive.commissioning &#8212; motulator 0.27.0 documentation</title>
   
   
   
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../../_static/documentation_options.js?v=20507f52"></script>
+    <script src="../../../../_static/documentation_options.js?v=700248c5"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -186,7 +186,7 @@
   
   
   
-    <p class="title logo__title">motulator 0.26.2 documentation</p>
+    <p class="title logo__title">motulator 0.27.0 documentation</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -828,7 +828,7 @@ to 0.02.</p></li>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="hin2017" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id3">2</a>,<a role="doc-backlink" href="#id5">3</a>,<a role="doc-backlink" href="#id10">4</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id3">2</a>,<a role="doc-backlink" href="#id6">3</a>,<a role="doc-backlink" href="#id11">4</a>)</span>
 <p>Hinkkanen, Pescetto, Mölsä, Saarakkala, Pellegrino, Bojoi, “Sensorless
 self-commissioning of synchronous reluctance motors at standstill without rotor
 locking,” IEEE Trans. Ind. Appl., 2017, <a class="reference external" href="https://doi.org/10.1109/TIA.2016.2644624">https://doi.org/10.1109/TIA.2016.2644624</a></p>
@@ -923,7 +923,7 @@ leakage inductance of an induction machine.</p></li>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="mol2021" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id4">2</a>,<a role="doc-backlink" href="#id6">3</a>,<a role="doc-backlink" href="#id7">4</a>,<a role="doc-backlink" href="#id11">5</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id5">2</a>,<a role="doc-backlink" href="#id7">3</a>,<a role="doc-backlink" href="#id8">4</a>,<a role="doc-backlink" href="#id12">5</a>)</span>
 <p>Mölsä, Tiitinen, Saarakkala, Peretti, Hinkkanen, “Standstill
 identification of an induction motor model including deep-bar and saturation
 characteristics,” IEEE Trans. Ind. Appl., 2021,
@@ -1108,11 +1108,11 @@ limits of a few percent of the base current for a rotor of low inertia. The inve
 <code class="docutils literal notranslate"><span class="pre">G</span></code> of the incremental inductance matrix in the coordinates of the tests is fitted
 to the samples by means of linear least squares, <code class="docutils literal notranslate"><span class="pre">i_s</span> <span class="pre">=</span> <span class="pre">G</span> <span class="pre">psi_s</span></code>. The direction of
 the minimum incremental inductance, i.e., the eigenvector of the larger eigenvalue
-of <code class="docutils literal notranslate"><span class="pre">G</span></code>, is at the angle <code class="docutils literal notranslate"><span class="pre">atan2(G[0,</span> <span class="pre">1]</span> <span class="pre">+</span> <span class="pre">G[1,</span> <span class="pre">0],</span> <span class="pre">G[0,</span> <span class="pre">0]</span> <span class="pre">-</span> <span class="pre">G[1,</span> <span class="pre">1])/2</span></code>. The d
-axis is the direction of the maximum inductance in a SyRM and the direction of the
-minimum inductance in a machine with PMs along the d axis. The saliency determines
-the direction modulo π, which suffices for a SyRM. For a machine with PMs, see
-<cite>resolve_pm_polarity</cite>.</p>
+of <code class="docutils literal notranslate"><span class="pre">G</span></code>, is at the angle <code class="docutils literal notranslate"><span class="pre">atan2(G[0,</span> <span class="pre">1]</span> <span class="pre">+</span> <span class="pre">G[1,</span> <span class="pre">0],</span> <span class="pre">G[0,</span> <span class="pre">0]</span> <span class="pre">-</span> <span class="pre">G[1,</span> <span class="pre">1])/2</span></code>
+<a class="footnote-reference brackets" href="#oga1998" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The d axis is the direction of the maximum inductance in a SyRM and the
+direction of the minimum inductance in a machine with PMs along the d axis. The
+saliency determines the direction modulo π, which suffices for a SyRM. For a machine
+with PMs, see <cite>resolve_pm_polarity</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1128,6 +1128,15 @@ the direction modulo π, which suffices for a SyRM. For a machine with PMs, see
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
 </dd>
 </dl>
+<p class="rubric">References</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="oga1998" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">3</a><span class="fn-bracket">]</span></span>
+<p>Ogasawara, Akagi, “An approach to real-time position estimation at
+zero and low speed for a PM motor based on saliency,” IEEE Trans. Ind. Appl.,
+1998, <a class="reference external" href="https://doi.org/10.1109/28.658742">https://doi.org/10.1109/28.658742</a></p>
+</aside>
+</aside>
 </dd></dl>
 
 <dl class="py function">
@@ -1164,7 +1173,7 @@ the current of the fitted model is approximately zero at it.</p>
 <p>The cage impedance is a resistance or a ladder circuit of the first order (see
 <cite>CageImpedance</cite>), whose parameters are fitted to the resistive parts of the
 rotor-branch impedances by means of least squares, nonlinear for the ladder. The
-leakage inductance is the mean of the remaining inductive parts <a class="footnote-reference brackets" href="#mol2021" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
+leakage inductance is the mean of the remaining inductive parts <a class="footnote-reference brackets" href="#mol2021" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1193,7 +1202,7 @@ must be positive for the ladder and positive on average for the resistance.</p><
 <dd><p>Fit the saturation model of SyRMs to current and flux linkage samples.</p>
 <p>The coefficients of <cite>SaturationModelSyRM</cite> are solved from all the samples by means
 of linear least squares for each candidate set of the exponents, and the set giving
-the smallest sum of the squared residuals is selected <a class="footnote-reference brackets" href="#hin2017" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. The coefficients
+the smallest sum of the squared residuals is selected <a class="footnote-reference brackets" href="#hin2017" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. The coefficients
 are constrained to be nonnegative, so that the self-axis characteristics are
 monotonic.</p>
 <dl class="field-list simple">
@@ -1255,7 +1264,7 @@ among several candidates requires at least three.</p>
 is the voltage error of the converter. This model holds above the lowest currents.
 The resistance is the slope of the voltage, i.e., the effective stator resistance
 seen by the control system, which includes the incremental resistance of the
-converter <a class="footnote-reference brackets" href="#mol2021" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The slope requires currents of at least two magnitudes that
+converter <a class="footnote-reference brackets" href="#mol2021" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The slope requires currents of at least two magnitudes that
 differ by more than 1% of the largest one.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1277,7 +1286,7 @@ differ by more than 1% of the largest one.</p>
 <dt class="sig sig-object py" id="motulator.drive.commissioning.get_flux_integration_data">
 <span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">get_flux_integration_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_im_identification.html#get_flux_integration_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.get_flux_integration_data" title="Link to this definition">#</a></dt>
 <dd><p>Compute the results of the flux-integration tests.</p>
-<p>A flux-integration test <a class="footnote-reference brackets" href="#mol2021" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> is a current step from zero, i.e., from the
+<p>A flux-integration test <a class="footnote-reference brackets" href="#mol2021" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> is a current step from zero, i.e., from the
 beginning of the tests or from a zero-current step, to a nonzero DC current that is
 not followed by a sinusoidal step, for which it would set the DC bias. Its duration
 is <code class="docutils literal notranslate"><span class="pre">2*tau</span></code>, where the integration time <cite>tau</cite> is long enough for the flux linkage
@@ -1293,7 +1302,7 @@ the voltage drop over the first half, the voltage drop being proportional to the
 current, with the ratio of the DC voltage to the DC current. If the current reached
 the DC current immediately, the flux linkage would equal the integral of the voltage
 over the first half minus that over the second half, which is the robust
-flux-integration test <a class="footnote-reference brackets" href="#ert2019" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The voltage of each sampling period is paired
+flux-integration test <a class="footnote-reference brackets" href="#ert2019" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. The voltage of each sampling period is paired
 with the mean of the currents at its ends. The DC current of each test must be
 within 10% of its reference.</p>
 <p>For each current magnitude, the results are averaged over the tests of each
@@ -1315,7 +1324,7 @@ magnitudes.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="ert2019" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">3</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">4</a><span class="fn-bracket">]</span></span>
 <p>Erturk, Akin, “A robust method for induction motor magnetizing curve
 identification at standstill,” IEEE Access, 2019,
 <a class="reference external" href="https://doi.org/10.1109/ACCESS.2019.2912769">https://doi.org/10.1109/ACCESS.2019.2912769</a></p>
@@ -1352,7 +1361,7 @@ which is estimated from the deviations of the current from the sinusoid.</p>
 <dd><p>Compute the leakage inductances of the sinusoidal steps.</p>
 <p>The leakage inductance of each step is solved from the rotor-branch impedance by
 subtracting the cage impedance and dividing the imaginary part by the angular
-frequency <a class="footnote-reference brackets" href="#mol2020" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. A step of a small amplitude gives the incremental leakage
+frequency <a class="footnote-reference brackets" href="#mol2020" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. A step of a small amplitude gives the incremental leakage
 inductance at the DC bias, and a step of a large amplitude the equivalent inductance
 of the fundamental component at the amplitude of the rotor current. The amplitude of
 the rotor current is solved from the amplitude of the stator current by the current
@@ -1376,7 +1385,7 @@ division between the stator inductance and the rotor branch.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="mol2020" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">4</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">5</a><span class="fn-bracket">]</span></span>
 <p>Mölsä, Saarakkala, Hinkkanen, Arkkio, Routimo, “A dynamic model for
 saturated induction machines with closed rotor slots and deep bars,” IEEE Trans.
 Energy Convers., 2020, <a class="reference external" href="https://doi.org/10.1109/TEC.2019.2950810">https://doi.org/10.1109/TEC.2019.2950810</a></p>
@@ -1389,7 +1398,7 @@ Energy Convers., 2020, <a class="reference external" href="https://doi.org/10.11
 <span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">get_pulse_test_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_f</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_sm_identification.html#get_pulse_test_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.get_pulse_test_data" title="Link to this definition">#</a></dt>
 <dd><p>Compute the current and flux linkage samples of the pulse tests.</p>
 <p>The flux linkage is the integral of the induced voltage from the beginning of each
-test <a class="footnote-reference brackets" href="#hin2017" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, where the current is zero and the flux linkage equals the PM-flux
+test <a class="footnote-reference brackets" href="#hin2017" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, where the current is zero and the flux linkage equals the PM-flux
 linkage. The voltage is constant over each sampling period, and the current is
 linear between the samples. Since each test also ends at zero current, the energy
 fed to the machine is dissipated, apart from the kinetic energy of the rotor. The
@@ -1620,7 +1629,7 @@ to π/180.</p></li>
 <dd><p>Compute the impedances of the rotor branch.</p>
 <p>The stator impedance is the stator resistance in series with the incremental stator
 inductance at the DC-bias flux linkage, which is in parallel with the rotor branch
-<a class="footnote-reference brackets" href="#mol2021" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The rotor branch consists of the incremental leakage inductance in
+<a class="footnote-reference brackets" href="#mol2021" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The rotor branch consists of the incremental leakage inductance in
 series with the cage impedance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>

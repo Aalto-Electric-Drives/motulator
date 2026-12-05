@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>motulator.drive.commissioning._sm_identification &#8212; motulator 0.26.2 documentation</title>
+    <title>motulator.drive.commissioning._sm_identification &#8212; motulator 0.27.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../../_static/documentation_options.js?v=20507f52"></script>
+    <script src="../../../../_static/documentation_options.js?v=700248c5"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -181,7 +181,7 @@
   
   
   
-    <p class="title logo__title">motulator 0.26.2 documentation</p>
+    <p class="title logo__title">motulator 0.27.0 documentation</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -660,11 +660,11 @@
 <span class="sd">    ``G`` of the incremental inductance matrix in the coordinates of the tests is fitted</span>
 <span class="sd">    to the samples by means of linear least squares, ``i_s = G psi_s``. The direction of</span>
 <span class="sd">    the minimum incremental inductance, i.e., the eigenvector of the larger eigenvalue</span>
-<span class="sd">    of ``G``, is at the angle ``atan2(G[0, 1] + G[1, 0], G[0, 0] - G[1, 1])/2``. The d</span>
-<span class="sd">    axis is the direction of the maximum inductance in a SyRM and the direction of the</span>
-<span class="sd">    minimum inductance in a machine with PMs along the d axis. The saliency determines</span>
-<span class="sd">    the direction modulo π, which suffices for a SyRM. For a machine with PMs, see</span>
-<span class="sd">    `resolve_pm_polarity`.</span>
+<span class="sd">    of ``G``, is at the angle ``atan2(G[0, 1] + G[1, 0], G[0, 0] - G[1, 1])/2``</span>
+<span class="sd">    [#Oga1998]_. The d axis is the direction of the maximum inductance in a SyRM and the</span>
+<span class="sd">    direction of the minimum inductance in a machine with PMs along the d axis. The</span>
+<span class="sd">    saliency determines the direction modulo π, which suffices for a SyRM. For a machine</span>
+<span class="sd">    with PMs, see `resolve_pm_polarity`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -678,6 +678,12 @@
 <span class="sd">    float</span>
 <span class="sd">        Angle (rad) of the d axis in the coordinates of the tests, in the range</span>
 <span class="sd">        [-π/2, π/2).</span>
+
+<span class="sd">    References</span>
+<span class="sd">    ----------</span>
+<span class="sd">    .. [#Oga1998] Ogasawara, Akagi, "An approach to real-time position estimation at</span>
+<span class="sd">       zero and low speed for a PM motor based on saliency," IEEE Trans. Ind. Appl.,</span>
+<span class="sd">       1998, https://doi.org/10.1109/28.658742</span>
 
 <span class="sd">    """</span>
     <span class="n">psi_s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">imag</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">)])</span>

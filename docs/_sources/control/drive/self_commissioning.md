@@ -111,7 +111,7 @@ label: sm_saliency_angle
     2\vartheta = \arg\left\{\varGamma_{\upalpha\upalpha} - \varGamma_{\upbeta\upbeta} + \jj(\varGamma_{\upalpha\upbeta} + \varGamma_{\upbeta\upalpha})\right\}
 ```
 
-The saliency gives the direction modulo π. In a SyRM, the d axis is the direction of the maximum inductance, i.e., at $\vartheta + \pi/2$. In a machine with PMs along the d axis, the d axis is typically the direction of the minimum inductance, i.e., at $\vartheta$.
+This estimation of the rotor angle from the inductance matrix in stationary coordinates follows {cite}`Oga1998`, where the matrix is estimated from the current harmonics caused by the PWM. The saliency gives the direction modulo π. In a SyRM, the d axis is the direction of the maximum inductance, i.e., at $\vartheta + \pi/2$. In a machine with PMs along the d axis, the d axis is typically the direction of the minimum inductance, i.e., at $\vartheta$.
 
 ### Direction of the PMs
 

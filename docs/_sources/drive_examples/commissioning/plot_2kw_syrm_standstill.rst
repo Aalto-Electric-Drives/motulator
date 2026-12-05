@@ -356,7 +356,7 @@ solved from the equation of motion.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.972 seconds)
+   **Total running time of the script:** (0 minutes 12.744 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_syrm_standstill.py:
