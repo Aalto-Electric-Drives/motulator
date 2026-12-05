@@ -7,7 +7,6 @@ from motulator.drive.utils._sm_control_loci import ControlLoci, Locus
 from motulator.drive.utils._sm_flux_maps import (
     MagneticModel,
     SaturationModelBase,
-    SaturationModelPM,
     SaturationModelPMSyRM,
     SaturationModelSyRM,
     import_syre_data,
@@ -26,7 +25,6 @@ __all__ = [
     "plot",
     "plot_stator_waveforms",
     "plot_flux_vs_current",
-    "SaturationModelPM",
     "SaturationModelPMSyRM",
     "SaturationModelSyRM",
     "SaturationModelBase",
