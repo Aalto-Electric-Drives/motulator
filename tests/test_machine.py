@@ -25,7 +25,7 @@ import pytest
 from helpers import im_mutual_par, im_par, im_sat_par, mutual_saturation_map, op_par
 
 import motulator.drive.control.im as im_control
-from motulator.drive import model
+from motulator.drive import model, utils
 
 
 def set_im_operating_point(machine: model.InductionMachine, w_M: float = 50.0) -> None:
@@ -265,6 +265,22 @@ def test_im_cage_impedance() -> None:
     with pytest.raises(ValueError, match="L must be"):
         model.CageImpedance([R_0, R_0], [0.0])
     assert model.CageImpedance([0.0]).Z(0j) == 0
+
+
+def test_im_stator_inductance() -> None:
+    """The flux linkage of the saturable stator inductance inverts the magnetizing
+    current, and the incremental inductance is its derivative."""
+    L_s = im_sat_par().L_s
+    assert isinstance(L_s, utils.StatorInductance)
+    psi = np.array([-1.5, -0.2, 0.0, 0.8, 1.4, 2.0])
+    np.testing.assert_allclose(L_s.flux(psi / L_s(psi)), psi, atol=1e-12)
+    i, di = 5.0, 1e-6
+    dpsi = L_s.flux(i + di) - L_s.flux(i - di)
+    assert dpsi / (2 * di) == pytest.approx(L_s.incremental(L_s.flux(i)), rel=1e-6)
+    # The flux linkage is solved also for a steep saturation
+    L_s = utils.StatorInductance(L_su=0.34, c=1.0, S=80)
+    i = np.array([-60.0, 1e-3, 30.0, 1e3])
+    np.testing.assert_allclose(L_s.flux(i) / L_s(L_s.flux(i)), i, rtol=1e-12)
 
 
 def test_im_deep_bars() -> None:

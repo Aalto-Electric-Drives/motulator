@@ -14,7 +14,7 @@ from scipy.integrate import trapezoid
 
 from motulator.drive import model
 from motulator.drive.control import im as im_control
-from motulator.drive.utils import BaseValues, NominalValues
+from motulator.drive.utils import BaseValues, NominalValues, StatorInductance
 from motulator.drive.utils._parameters import inv_gamma_pars
 
 
@@ -40,7 +40,7 @@ def im_sat_par() -> model.InductionMachinePars:
         R_s=3.7,
         R_r=2.5,
         L_ell=0.023,
-        L_s=lambda psi: 0.34 / (1 + (0.84 * psi) ** 7),
+        L_s=StatorInductance(L_su=0.34, c=1 / 0.84, S=7),
     )
 
 
