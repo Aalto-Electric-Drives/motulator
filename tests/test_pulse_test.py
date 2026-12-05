@@ -185,6 +185,8 @@ def test_syrm_free_rotor() -> None:
     data = get_pulse_test_data(res.ctrl, n_p=2, J=0.007)
     theta_m = np.interp(data.t, res.mdl.t, res.mdl.machine.theta_m)
     assert np.max(np.abs(data.theta_m - theta_m)) < np.radians(0.5)
+    theta_m_end = res.mdl.machine.theta_m[-1]
+    assert abs(angle_error(data.theta_m_end, theta_m_end)) < np.radians(0.5)
     fit = fit_saturation_model(data.i_s_dq, data.psi_s_dq)
     for name in ("a_d0", "a_dd", "a_q0", "a_qq", "a_dq"):
         assert getattr(fit, name) == pytest.approx(getattr(curr_map, name), rel=0.02)
@@ -234,6 +236,9 @@ def test_pmsyrm_free_rotor() -> None:
     theta_m = np.interp(data.t, res.mdl.t, res.mdl.machine.theta_m)
     assert np.max(np.abs(theta_m)) < np.radians(5)
     assert np.max(np.abs(data.theta_m - theta_m)) < np.radians(0.5)
+    # After the tests, the current induced by the PMs brakes the rotor
+    theta_m_end = res.mdl.machine.theta_m[-1]
+    assert abs(angle_error(data.theta_m_end, theta_m_end)) < np.radians(0.5)
     # Currents of the samples and of the current map, the limits being 20 A
     err = np.abs(curr_map(data.psi_s_dq) - data.i_s_dq)
     assert np.sqrt(np.mean(err**2)) < 0.5
