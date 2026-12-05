@@ -249,6 +249,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/signal_inj/plot_7kw_syrm_signal_inj.html">6.7-kW saturated SyRM, signal injection</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/commissioning/index.html">Self-Commissioning</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_2kw_im_standstill.html">2.2-kW IM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_2kw_syrm_standstill.html">2.2-kW saturated SyRM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_6kw_im_leakage_standstill.html">5.6-kW IM, standstill identification with leakage saturation, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_6kw_pmsyrm_standstill.html">5.6-kW PM-SyRM, standstill identification, FVC</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/grid_connection/index.html">Grid Connection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_im_dol.html">2.2-kW IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
@@ -313,6 +320,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../drive/vhz_ctrl.html">V/Hz Control</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../drive/observers.html">Observers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../drive/reference_gen.html">Reference Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drive/self_commissioning.html">Self-Commissioning</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Grid Converters</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -333,6 +341,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/index.html">motulator.drive</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../autoapi/motulator/drive/commissioning/index.html">motulator.drive.commissioning</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/control/index.html">motulator.drive.control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/im/index.html">motulator.drive.control.im</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/sm/index.html">motulator.drive.control.sm</a></li>
@@ -536,7 +545,7 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="phase-locked-loop">
 <h1>Phase-Locked Loop<a class="headerlink" href="#phase-locked-loop" title="Link to this heading">#</a></h1>
-<p>A phase-locked loop (PLL) is commonly used in grid-following converters to synchronize the converter output with the grid <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id30" title="Kaura and Blasko. Operation of a phase locked loop system under distorted utility conditions. IEEE Trans. Ind. Appl., 1997. doi:10.1109/28.567077.">Kaura and Blasko, 1997</a>]</span>. Here, we represent the PLL using the disturbance observer structure <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../../bibliography.html#id13" title="Franklin, Powell, and Workman. Digital Control of Dynamic Systems. Addison-Wesley, Menlo Park, CA, USA, 3rd edition, 1998.">Franklin <em>et al.</em>, 1998</a>]</span>, which may be simpler to extend than the classical PLL. Furthermore, this structure shows the links to synchronization methods used in grid-forming converters, see <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../../bibliography.html#id41" title="Nurminen, Mourouvin, Hinkkanen, and Kukkola. Multifunctional grid-forming converter control based on a disturbance observer. IEEE Trans. Power Electron., 2024. doi:10.1109/TPEL.2024.3433503.">Nurminen <em>et al.</em>, 2024</a>]</span>.</p>
+<p>A phase-locked loop (PLL) is commonly used in grid-following converters to synchronize the converter output with the grid <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id31" title="Kaura and Blasko. Operation of a phase locked loop system under distorted utility conditions. IEEE Trans. Ind. Appl., 1997. doi:10.1109/28.567077.">Kaura and Blasko, 1997</a>]</span>. Here, we represent the PLL using the disturbance observer structure <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../../bibliography.html#id14" title="Franklin, Powell, and Workman. Digital Control of Dynamic Systems. Addison-Wesley, Menlo Park, CA, USA, 3rd edition, 1998.">Franklin <em>et al.</em>, 1998</a>]</span>, which may be simpler to extend than the classical PLL. Furthermore, this structure shows the links to synchronization methods used in grid-forming converters, see <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../../bibliography.html#id45" title="Nurminen, Mourouvin, Hinkkanen, and Kukkola. Multifunctional grid-forming converter control based on a disturbance observer. IEEE Trans. Power Electron., 2024. doi:10.1109/TPEL.2024.3433503.">Nurminen <em>et al.</em>, 2024</a>]</span>.</p>
 <section id="disturbance-model">
 <h2>Disturbance Model<a class="headerlink" href="#disturbance-model" title="Link to this heading">#</a></h2>
 <p>Consider the positive-sequence voltage at the point of common coupling (PCC) in general coordinates, rotating at the angular speed <span class="math notranslate nohighlight">\(\omegac\)</span>. The dynamics of the PCC voltage <span class="math notranslate nohighlight">\(\ug\)</span> can be modeled using a disturbance model as</p>
@@ -546,8 +555,8 @@
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The disturbance model in <a class="reference internal" href="#equation-disturbance">(1)</a> can be equivalently expressed in polar form as</p>
-<div class="amsmath math notranslate nohighlight" id="equation-b6889520-161f-437b-99d4-fa3681e4b9c0">
-<span class="eqno">(2)<a class="headerlink" href="#equation-b6889520-161f-437b-99d4-fa3681e4b9c0" title="Permalink to this equation">#</a></span>\[\begin{align}
+<div class="amsmath math notranslate nohighlight" id="equation-412b7e50-858c-4fe9-a557-e8f3f285e674">
+<span class="eqno">(2)<a class="headerlink" href="#equation-412b7e50-858c-4fe9-a557-e8f3f285e674" title="Permalink to this equation">#</a></span>\[\begin{align}
     \frac{\D \absug}{\D t} &amp;= 0 \\
     \frac{\D \delta_\mathrm{g}}{\D t} &amp;= \omegag - \omegac \\
     \ug &amp;= \absug \e^{\jj\delta_\mathrm{g}}
@@ -574,7 +583,7 @@
 <p>It can be seen that the first equation in <a class="reference internal" href="#equation-pll-polar">(5)</a> low-pass filters the real part of the measured PCC voltage, which equals the voltage magnitude when the PLL is locked, and the second equation is the conventional angle-tracking PLL. In these coordinates, the frequency tracking <a class="reference internal" href="#equation-frequency-tracking">(4)</a> reduces to</p>
 <div class="math notranslate nohighlight" id="equation-frequency-tracking-polar">
 <span class="eqno">(6)<a class="headerlink" href="#equation-frequency-tracking-polar" title="Link to this equation">#</a></span>\[    \frac{\D \hatomegag}{\D t} = \frac{k_\upomega}{\hatabsug } \IM\{ \ugmeas \}\]</div>
-<p>It can be noticed that the disturbance observer with the frequency tracking equals the conventional frequency-adaptive PLL <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../../bibliography.html#id30" title="Kaura and Blasko. Operation of a phase locked loop system under distorted utility conditions. IEEE Trans. Ind. Appl., 1997. doi:10.1109/28.567077.">Kaura and Blasko, 1997</a>]</span>, with the additional feature of low-pass filtering the PCC voltage. The low-pass filtered PCC voltage can be used as a feedforward term in current control <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../../bibliography.html#id19" title="Harnefors, Kukkola, Routimo, Hinkkanen, and Wang. A universal controller for grid-connected voltage-source converters. IEEE J. Emerg. Sel. Topics Power Electron., 2021. doi:10.1109/JESTPE.2020.3039407.">Harnefors <em>et al.</em>, 2021</a>]</span>.</p>
+<p>It can be noticed that the disturbance observer with the frequency tracking equals the conventional frequency-adaptive PLL <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../../bibliography.html#id31" title="Kaura and Blasko. Operation of a phase locked loop system under distorted utility conditions. IEEE Trans. Ind. Appl., 1997. doi:10.1109/28.567077.">Kaura and Blasko, 1997</a>]</span>, with the additional feature of low-pass filtering the PCC voltage. The low-pass filtered PCC voltage can be used as a feedforward term in current control <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../../bibliography.html#id20" title="Harnefors, Kukkola, Routimo, Hinkkanen, and Wang. A universal controller for grid-connected voltage-source converters. IEEE J. Emerg. Sel. Topics Power Electron., 2021. doi:10.1109/JESTPE.2020.3039407.">Harnefors <em>et al.</em>, 2021</a>]</span>.</p>
 </section>
 <section id="closed-loop-system-analysis">
 <h2>Closed-Loop System Analysis<a class="headerlink" href="#closed-loop-system-analysis" title="Link to this heading">#</a></h2>

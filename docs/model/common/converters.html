@@ -249,6 +249,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/signal_inj/plot_7kw_syrm_signal_inj.html">6.7-kW saturated SyRM, signal injection</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/commissioning/index.html">Self-Commissioning</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_2kw_im_standstill.html">2.2-kW IM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_2kw_syrm_standstill.html">2.2-kW saturated SyRM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_6kw_im_leakage_standstill.html">5.6-kW IM, standstill identification with leakage saturation, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_6kw_pmsyrm_standstill.html">5.6-kW PM-SyRM, standstill identification, FVC</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/grid_connection/index.html">Grid Connection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_im_dol.html">2.2-kW IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
@@ -313,6 +320,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/vhz_ctrl.html">V/Hz Control</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/observers.html">Observers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/reference_gen.html">Reference Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../control/drive/self_commissioning.html">Self-Commissioning</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../control/grid/index.html">Grid Converters</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -333,6 +341,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/index.html">motulator.drive</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../autoapi/motulator/drive/commissioning/index.html">motulator.drive.commissioning</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/control/index.html">motulator.drive.control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/im/index.html">motulator.drive.control.im</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/sm/index.html">motulator.drive.control.sm</a></li>
@@ -604,7 +613,7 @@
 <p>where <span class="math notranslate nohighlight">\(\qcs\)</span> is the switching-state space vector.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The carrier comparison is compatible with all standard pulse-width modulation (PWM) methods, such as space-vector PWM and discontinuous PWM <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id21" title="Hava, Kerkman, and Lipo. Simple analytical and graphical methods for carrier-based PWM-VSI drives. IEEE Trans. Power Electron., 1999. doi:10.1109/63.737592.">Hava <em>et al.</em>, 1999</a>, <a class="reference internal" href="../../bibliography.html#id26" title="Holtz. Pulsewidth modulation for electronic power conversion. Proc. IEEE, 1994. doi:10.1109/5.301684.">Holtz, 1994</a>]</span> (see <a class="reference internal" href="../../autoapi/motulator/common/control/index.html#motulator.common.control.PWM" title="motulator.common.control.PWM"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.common.control.PWM</span></code></a>).</p>
+<p>The carrier comparison is compatible with all standard pulse-width modulation (PWM) methods, such as space-vector PWM and discontinuous PWM <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id22" title="Hava, Kerkman, and Lipo. Simple analytical and graphical methods for carrier-based PWM-VSI drives. IEEE Trans. Power Electron., 1999. doi:10.1109/63.737592.">Hava <em>et al.</em>, 1999</a>, <a class="reference internal" href="../../bibliography.html#id27" title="Holtz. Pulsewidth modulation for electronic power conversion. Proc. IEEE, 1994. doi:10.1109/5.301684.">Holtz, 1994</a>]</span> (see <a class="reference internal" href="../../autoapi/motulator/common/control/index.html#motulator.common.control.PWM" title="motulator.common.control.PWM"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.common.control.PWM</span></code></a>).</p>
 </div>
 </section>
 <section id="switching-cycle-averaging">

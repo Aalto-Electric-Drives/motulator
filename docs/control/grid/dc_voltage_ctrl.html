@@ -249,6 +249,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/signal_inj/plot_7kw_syrm_signal_inj.html">6.7-kW saturated SyRM, signal injection</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/commissioning/index.html">Self-Commissioning</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_2kw_im_standstill.html">2.2-kW IM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_2kw_syrm_standstill.html">2.2-kW saturated SyRM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_6kw_im_leakage_standstill.html">5.6-kW IM, standstill identification with leakage saturation, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_6kw_pmsyrm_standstill.html">5.6-kW PM-SyRM, standstill identification, FVC</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/grid_connection/index.html">Grid Connection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_im_dol.html">2.2-kW IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
@@ -313,6 +320,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../drive/vhz_ctrl.html">V/Hz Control</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../drive/observers.html">Observers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../drive/reference_gen.html">Reference Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drive/self_commissioning.html">Self-Commissioning</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Grid Converters</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -333,6 +341,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/index.html">motulator.drive</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../autoapi/motulator/drive/commissioning/index.html">motulator.drive.commissioning</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/control/index.html">motulator.drive.control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/im/index.html">motulator.drive.control.im</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/sm/index.html">motulator.drive.control.sm</a></li>
@@ -538,7 +547,7 @@
 <p>A PI controller for the DC-bus voltage is implemented in the <a class="reference internal" href="../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DCBusVoltageController" title="motulator.grid.control.DCBusVoltageController"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.grid.control.DCBusVoltageController</span></code></a> class, whose base class is <a class="reference internal" href="../../autoapi/motulator/common/control/index.html#motulator.common.control.PIController" title="motulator.common.control.PIController"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.common.control.PIController</span></code></a>. In the following, the tuning of the DC-bus voltage controller is considered in the continuous-time domain.</p>
 <section id="controller-structure">
 <h2>Controller Structure<a class="headerlink" href="#controller-structure" title="Link to this heading">#</a></h2>
-<p>In order to have a linear closed-loop system, it is convenient to use the DC-bus energy as the controlled variable, <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id27" title="Hur, Jung, and Nam. A fast dynamic DC-link power-balancing scheme for a PWM converter-inverter system. IEEE Trans. Ind. Electron., 2001. doi:10.1109/41.937412.">Hur <em>et al.</em>, 2001</a>]</span></p>
+<p>In order to have a linear closed-loop system, it is convenient to use the DC-bus energy as the controlled variable, <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id28" title="Hur, Jung, and Nam. A fast dynamic DC-link power-balancing scheme for a PWM converter-inverter system. IEEE Trans. Ind. Electron., 2001. doi:10.1109/41.937412.">Hur <em>et al.</em>, 2001</a>]</span></p>
 <div class="math notranslate nohighlight" id="equation-dc-cap-energy">
 <span class="eqno">(1)<a class="headerlink" href="#equation-dc-cap-energy" title="Link to this equation">#</a></span>\[\hatWdc = \frac{1}{2}\hatCdc \udc^2 \qquad
 \Wdcref = \frac{1}{2}\hatCdc (\udcref)^2\]</div>

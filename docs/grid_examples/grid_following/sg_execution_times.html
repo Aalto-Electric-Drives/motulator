@@ -243,6 +243,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/signal_inj/plot_7kw_syrm_signal_inj.html">6.7-kW saturated SyRM, signal injection</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/commissioning/index.html">Self-Commissioning</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_2kw_im_standstill.html">2.2-kW IM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_2kw_syrm_standstill.html">2.2-kW saturated SyRM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_6kw_im_leakage_standstill.html">5.6-kW IM, standstill identification with leakage saturation, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_6kw_pmsyrm_standstill.html">5.6-kW PM-SyRM, standstill identification, FVC</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/grid_connection/index.html">Grid Connection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_im_dol.html">2.2-kW IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
@@ -307,6 +314,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/vhz_ctrl.html">V/Hz Control</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/observers.html">Observers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/reference_gen.html">Reference Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../control/drive/self_commissioning.html">Self-Commissioning</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../control/grid/index.html">Grid Converters</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -327,6 +335,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/index.html">motulator.drive</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../autoapi/motulator/drive/commissioning/index.html">motulator.drive.commissioning</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/control/index.html">motulator.drive.control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/im/index.html">motulator.drive.control.im</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/sm/index.html">motulator.drive.control.sm</a></li>
@@ -517,7 +526,7 @@
                   
   <section id="computation-times">
 <span id="sphx-glr-grid-examples-grid-following-sg-execution-times"></span><h1>Computation times<a class="headerlink" href="#computation-times" title="Link to this heading">#</a></h1>
-<p><strong>00:02.671</strong> total execution time for 4 files <strong>from grid_examples/grid_following</strong>:</p>
+<p><strong>00:03.077</strong> total execution time for 4 files <strong>from grid_examples/grid_following</strong>:</p>
 <div class="docutils container">
 <style scoped>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
@@ -539,19 +548,19 @@ $(document).ready( function () {
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="plot_10kva_startup_gfl.html#sphx-glr-grid-examples-grid-following-plot-10kva-startup-gfl-py"><span class="std std-ref">10-kVA, start-up, GFL</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_10kva_startup_gfl.py</span></code>)</p></td>
-<td><p>00:01.043</p></td>
+<td><p>00:01.182</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="plot_10kva_dc_bus_gfl.html#sphx-glr-grid-examples-grid-following-plot-10kva-dc-bus-gfl-py"><span class="std std-ref">10-kVA, DC bus, GFL</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_10kva_dc_bus_gfl.py</span></code>)</p></td>
-<td><p>00:00.572</p></td>
+<td><p>00:00.658</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="plot_10kva_lcl_gfl.html#sphx-glr-grid-examples-grid-following-plot-10kva-lcl-gfl-py"><span class="std std-ref">10-kVA, LCL filter, GFL</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_10kva_lcl_gfl.py</span></code>)</p></td>
-<td><p>00:00.559</p></td>
+<td><p>00:00.655</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="plot_10kva_gfl.html#sphx-glr-grid-examples-grid-following-plot-10kva-gfl-py"><span class="std std-ref">10-kVA, GFL</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_10kva_gfl.py</span></code>)</p></td>
-<td><p>00:00.496</p></td>
+<td><p>00:00.582</p></td>
 <td><p>0.0</p></td>
 </tr>
 </tbody>

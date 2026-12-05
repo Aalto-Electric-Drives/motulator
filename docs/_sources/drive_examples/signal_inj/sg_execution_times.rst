@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:20.919** total execution time for 2 files **from drive_examples/signal_inj**:
+**00:24.116** total execution time for 2 files **from drive_examples/signal_inj**:
 
 .. container::
 
@@ -33,8 +33,8 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_drive_examples_signal_inj_plot_7kw_syrm_signal_inj.py` (``plot_7kw_syrm_signal_inj.py``)
-     - 00:11.823
+     - 00:13.696
      - 0.0
    * - :ref:`sphx_glr_drive_examples_signal_inj_plot_2kw_ipmsm_signal_inj.py` (``plot_2kw_ipmsm_signal_inj.py``)
-     - 00:09.096
+     - 00:10.420
      - 0.0

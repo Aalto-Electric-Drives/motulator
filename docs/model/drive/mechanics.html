@@ -249,6 +249,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/signal_inj/plot_7kw_syrm_signal_inj.html">6.7-kW saturated SyRM, signal injection</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/commissioning/index.html">Self-Commissioning</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_2kw_im_standstill.html">2.2-kW IM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_2kw_syrm_standstill.html">2.2-kW saturated SyRM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_6kw_im_leakage_standstill.html">5.6-kW IM, standstill identification with leakage saturation, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/commissioning/plot_6kw_pmsyrm_standstill.html">5.6-kW PM-SyRM, standstill identification, FVC</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/grid_connection/index.html">Grid Connection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_im_dol.html">2.2-kW IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
@@ -313,6 +320,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/vhz_ctrl.html">V/Hz Control</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/observers.html">Observers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/reference_gen.html">Reference Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../control/drive/self_commissioning.html">Self-Commissioning</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../control/grid/index.html">Grid Converters</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -333,6 +341,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/index.html">motulator.drive</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../autoapi/motulator/drive/commissioning/index.html">motulator.drive.commissioning</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/control/index.html">motulator.drive.control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/im/index.html">motulator.drive.control.im</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/sm/index.html">motulator.drive.control.sm</a></li>
@@ -559,7 +568,7 @@
 </section>
 <section id="two-mass-mechanical-system">
 <h2>Two-Mass Mechanical System<a class="headerlink" href="#two-mass-mechanical-system" title="Link to this heading">#</a></h2>
-<p>A two-mass mechanical system is modeled in the <a class="reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.TwoMassMechanicalSystem" title="motulator.drive.model.TwoMassMechanicalSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.drive.model.TwoMassMechanicalSystem</span></code></a> class. The dynamics are governed by <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id46" title="Saarakkala and Hinkkanen. Identification of two-mass mechanical systems using torque excitation: Design and experimental evaluation. IEEE Trans. Ind. Appl., 2015. doi:10.1109/TIA.2015.2416128.">Saarakkala and Hinkkanen, 2015</a>]</span></p>
+<p>A two-mass mechanical system is modeled in the <a class="reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.TwoMassMechanicalSystem" title="motulator.drive.model.TwoMassMechanicalSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.drive.model.TwoMassMechanicalSystem</span></code></a> class. The dynamics are governed by <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id51" title="Saarakkala and Hinkkanen. Identification of two-mass mechanical systems using torque excitation: Design and experimental evaluation. IEEE Trans. Ind. Appl., 2015. doi:10.1109/TIA.2015.2416128.">Saarakkala and Hinkkanen, 2015</a>]</span></p>
 <div class="math notranslate nohighlight" id="equation-mech-two-mass">
 <span class="eqno">(4)<a class="headerlink" href="#equation-mech-two-mass" title="Link to this equation">#</a></span>\[\begin{split}    \JM\frac{\D\omegaM}{\D t} &amp;= \tauM - \tauS \\
     \JL\frac{\D\omegaL}{\D t} &amp;= \tauS - \tauLtot \\
@@ -581,7 +590,7 @@
 <h2>Externally Specified Rotor Speed<a class="headerlink" href="#externally-specified-rotor-speed" title="Link to this heading">#</a></h2>
 <p>It is also possible to omit the mechanical dynamics and directly specify the actual rotor speed <span class="math notranslate nohighlight">\(\omegaM\)</span> as a function of time, see the class <a class="reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.ExternalRotorSpeed" title="motulator.drive.model.ExternalRotorSpeed"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.drive.model.ExternalRotorSpeed</span></code></a>. This feature is typically needed when torque-control mode is studied.</p>
 <p>See the example <a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_tq.html"><span class="doc">2.2-kW IM, CVC, torque-control mode</span></a>.</p>
-<p>The externally specified rotor speed is also used for measuring the mechanical impedance <span class="math notranslate nohighlight">\(Z_\mathrm{M}(s) = -\Delta\tauM(s)/\Delta\omegaM(s)\)</span>, which describes the dynamics of the machine and its control system as seen from the shaft <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../../bibliography.html#id20" title="Hartikainen, Tiitinen, Laine, and Hinkkanen. Identification of mechanical impedance of an electric machine drive for drivetrain design. In Proc. IEEE IEMDC. 2023. doi:10.1109/IEMDC55163.2023.10238992.">Hartikainen <em>et al.</em>, 2023</a>]</span>, see the package <a class="reference external" href="https://github.com/Aalto-Electric-Drives/motulator-impedance">motulator-impedance</a>.</p>
+<p>The externally specified rotor speed is also used for measuring the mechanical impedance <span class="math notranslate nohighlight">\(Z_\mathrm{M}(s) = -\Delta\tauM(s)/\Delta\omegaM(s)\)</span>, which describes the dynamics of the machine and its control system as seen from the shaft <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../../bibliography.html#id21" title="Hartikainen, Tiitinen, Laine, and Hinkkanen. Identification of mechanical impedance of an electric machine drive for drivetrain design. In Proc. IEEE IEMDC. 2023. doi:10.1109/IEMDC55163.2023.10238992.">Hartikainen <em>et al.</em>, 2023</a>]</span>, see the package <a class="reference external" href="https://github.com/Aalto-Electric-Drives/motulator-impedance">motulator-impedance</a>.</p>
 </section>
 <section id="other-mechanical-models">
 <h2>Other Mechanical Models<a class="headerlink" href="#other-mechanical-models" title="Link to this heading">#</a></h2>

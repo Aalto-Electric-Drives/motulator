@@ -13,4 +13,5 @@ flux_vector_ctrl
 vhz_ctrl
 observers
 reference_gen
+self_commissioning
 ```

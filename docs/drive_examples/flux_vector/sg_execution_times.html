@@ -243,6 +243,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../signal_inj/plot_7kw_syrm_signal_inj.html">6.7-kW saturated SyRM, signal injection</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../commissioning/index.html">Self-Commissioning</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../commissioning/plot_2kw_im_standstill.html">2.2-kW IM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../commissioning/plot_2kw_syrm_standstill.html">2.2-kW saturated SyRM, standstill identification, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../commissioning/plot_6kw_im_leakage_standstill.html">5.6-kW IM, standstill identification with leakage saturation, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../commissioning/plot_6kw_pmsyrm_standstill.html">5.6-kW PM-SyRM, standstill identification, FVC</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../grid_connection/index.html">Grid Connection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../grid_connection/plot_2kw_im_dol.html">2.2-kW IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
@@ -307,6 +314,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/vhz_ctrl.html">V/Hz Control</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/observers.html">Observers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../control/drive/reference_gen.html">Reference Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../control/drive/self_commissioning.html">Self-Commissioning</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../control/grid/index.html">Grid Converters</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -327,6 +335,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/index.html">motulator.drive</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../autoapi/motulator/drive/commissioning/index.html">motulator.drive.commissioning</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../autoapi/motulator/drive/control/index.html">motulator.drive.control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/im/index.html">motulator.drive.control.im</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../autoapi/motulator/drive/control/sm/index.html">motulator.drive.control.sm</a></li>
@@ -517,7 +526,7 @@
                   
   <section id="computation-times">
 <span id="sphx-glr-drive-examples-flux-vector-sg-execution-times"></span><h1>Computation times<a class="headerlink" href="#computation-times" title="Link to this heading">#</a></h1>
-<p><strong>00:50.203</strong> total execution time for 9 files <strong>from drive_examples/flux_vector</strong>:</p>
+<p><strong>00:57.922</strong> total execution time for 9 files <strong>from drive_examples/flux_vector</strong>:</p>
 <div class="docutils container">
 <style scoped>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
@@ -539,39 +548,39 @@ $(document).ready( function () {
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="plot_6kw_pmsyrm_gn_fvc_fem_harm.html#sphx-glr-drive-examples-flux-vector-plot-6kw-pmsyrm-gn-fvc-fem-harm-py"><span class="std std-ref">5.6-kW PM-SyRM, GradNet from FEM data, FVC</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_6kw_pmsyrm_gn_fvc_fem_harm.py</span></code>)</p></td>
-<td><p>00:09.720</p></td>
+<td><p>00:11.484</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="plot_6kw_pmsyrm_gn_fvc_meas.html#sphx-glr-drive-examples-flux-vector-plot-6kw-pmsyrm-gn-fvc-meas-py"><span class="std std-ref">5.6-kW PM-SyRM, GradNet from measured data, FVC</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_6kw_pmsyrm_gn_fvc_meas.py</span></code>)</p></td>
-<td><p>00:08.711</p></td>
+<td><p>00:10.400</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="plot_6kw_pmsyrm_sat_fvc.html#sphx-glr-drive-examples-flux-vector-plot-6kw-pmsyrm-sat-fvc-py"><span class="std std-ref">5.6-kW saturated PM-SyRM, FVC</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_6kw_pmsyrm_sat_fvc.py</span></code>)</p></td>
-<td><p>00:07.737</p></td>
+<td><p>00:08.984</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="plot_7kw_syrm_sat_fvc.html#sphx-glr-drive-examples-flux-vector-plot-7kw-syrm-sat-fvc-py"><span class="std std-ref">6.7-kW saturated SyRM, FVC</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_7kw_syrm_sat_fvc.py</span></code>)</p></td>
-<td><p>00:06.346</p></td>
+<td><p>00:07.264</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="plot_2kw_ipmsm_sensor_errors_fvc.html#sphx-glr-drive-examples-flux-vector-plot-2kw-ipmsm-sensor-errors-fvc-py"><span class="std std-ref">2.2-kW IPMSM, current-sensor errors, FVC</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_2kw_ipmsm_sensor_errors_fvc.py</span></code>)</p></td>
-<td><p>00:04.641</p></td>
+<td><p>00:05.169</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="plot_2kw_ipmsm_fvc.html#sphx-glr-drive-examples-flux-vector-plot-2kw-ipmsm-fvc-py"><span class="std std-ref">2.2-kW IPMSM, FVC</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_2kw_ipmsm_fvc.py</span></code>)</p></td>
-<td><p>00:04.280</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="plot_2kw_im_sat_fvc.html#sphx-glr-drive-examples-flux-vector-plot-2kw-im-sat-fvc-py"><span class="std std-ref">2.2-kW saturated IM, FVC</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_2kw_im_sat_fvc.py</span></code>)</p></td>
+<td><p>00:04.727</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="plot_2kw_im_sat_fvc.html#sphx-glr-drive-examples-flux-vector-plot-2kw-im-sat-fvc-py"><span class="std std-ref">2.2-kW saturated IM, FVC</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_2kw_im_sat_fvc.py</span></code>)</p></td>
-<td><p>00:04.277</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="plot_2kw_ipmsm_fvc.html#sphx-glr-drive-examples-flux-vector-plot-2kw-ipmsm-fvc-py"><span class="std std-ref">2.2-kW IPMSM, FVC</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_2kw_ipmsm_fvc.py</span></code>)</p></td>
+<td><p>00:04.657</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="plot_2kw_ipmsm_dpwm_fvc.html#sphx-glr-drive-examples-flux-vector-plot-2kw-ipmsm-dpwm-fvc-py"><span class="std std-ref">2.2-kW IPMSM, DPWM, FVC</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_2kw_ipmsm_dpwm_fvc.py</span></code>)</p></td>
-<td><p>00:02.693</p></td>
+<td><p>00:03.187</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="plot_2kw_ipmsm_sampling_delay_fvc.html#sphx-glr-drive-examples-flux-vector-plot-2kw-ipmsm-sampling-delay-fvc-py"><span class="std std-ref">2.2-kW IPMSM, sampling delay, FVC</span></a> (<code class="docutils literal notranslate"><span class="pre">plot_2kw_ipmsm_sampling_delay_fvc.py</span></code>)</p></td>
-<td><p>00:01.797</p></td>
+<td><p>00:02.050</p></td>
 <td><p>0.0</p></td>
 </tr>
 </tbody>
