@@ -341,7 +341,7 @@ def fit_pmsyrm_saturation_model(
     # that the initial guess suits machines of any size
     i, psi = i_s_dq / i_m, psi_s_dq / psi_m
     x_0 = {"a_d0": 1, "a_dd": 1, "a_q0": 1, "a_qq": 1, "a_dq": 1, "S": 2, "T": 2}
-    x_0 |= {"U": 1, "V": 1, "psi_n": 0.5, "a_b": 1, "a_bp": 1, "W": 2, "k_q": 0.5}
+    x_0 |= {"U": 1, "V": 1, "psi_n": 1, "a_b": 1, "a_bp": 1, "W": 2, "k_q": 0.5}
     x_max = {name: 10 if name in "STUVW" else np.inf for name in x_0} | {"psi_n": 1.5}
 
     def model(x: np.ndarray) -> SaturationModelPMSyRM:
@@ -352,7 +352,15 @@ def fit_pmsyrm_saturation_model(
         return np.concatenate([np.real(e), np.imag(e)])
 
     bounds = (0, list(x_max.values()))
-    sol = least_squares(residuals, list(x_0.values()), bounds=bounds, x_scale="jac")
+    sol = least_squares(
+        residuals,
+        list(x_0.values()),
+        bounds=bounds,
+        x_scale="jac",
+        ftol=1e-10,
+        xtol=1e-10,
+        gtol=1e-10,
+    )
     if not sol.success:
         raise RuntimeError(f"The fit did not converge: {sol.message}")
     fit = model(sol.x)

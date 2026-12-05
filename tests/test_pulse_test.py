@@ -203,15 +203,23 @@ def test_pmsyrm_locked_rotor() -> None:
 def test_pmsyrm_fit() -> None:
     """The saturation model of the PM-SyRM is recovered from its samples."""
     curr_map = pmsyrm_map()
+    rng = np.random.default_rng(0)
     # On the second grid, psi_n = 0.804 Vs is above the flux linkage magnitudes
     for d_max, q_max in ((0.9, 0.9), (0.65, 0.3)):
         psi_d, psi_q = np.meshgrid(
             np.linspace(0.15 * (d_max < 0.9), d_max, 10), np.linspace(-q_max, q_max, 10)
         )
         psi_s_dq = psi_d + 1j * psi_q
-        fit = fit_pmsyrm_saturation_model(np.asarray(curr_map(psi_s_dq)), psi_s_dq)
-        for name, value in asdict(curr_map).items():
-            assert getattr(fit, name) == pytest.approx(value, rel=1e-3)
+        i_s_dq = np.asarray(curr_map(psi_s_dq))
+        # Errors at the level of rounding must not change the fit
+        errors = [
+            np.zeros(i_s_dq.shape),
+            *1e-13 * rng.standard_normal((3, *i_s_dq.shape)),
+        ]
+        for e in errors:
+            fit = fit_pmsyrm_saturation_model(i_s_dq * (1 + e), psi_s_dq)
+            for name, value in asdict(curr_map).items():
+                assert getattr(fit, name) == pytest.approx(value, rel=1e-3)
     with pytest.raises(ValueError, match="must match"):
         fit_pmsyrm_saturation_model(np.ones(1, dtype=complex), psi_s_dq)
 
