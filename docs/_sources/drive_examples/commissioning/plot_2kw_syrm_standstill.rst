@@ -363,7 +363,7 @@ of the observer is initialized with the estimated angle of the d axis.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.368 seconds)
+   **Total running time of the script:** (0 minutes 9.050 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_syrm_standstill.py:
