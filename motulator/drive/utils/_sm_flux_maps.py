@@ -384,6 +384,35 @@ class SaturationModelSyRM(SaturationModelBase):
 
 
 @dataclass
+class SaturationModelPM(SaturationModelSyRM):
+    """
+    Saturation model for synchronous machines with PMs along the d axis.
+
+    The PMs are modeled as a constant current source `i_f` in the d axis [#Awa2018]_,
+    i.e., the stator current is that of `SaturationModelSyRM` minus `i_f`. The other
+    parameters are those of `SaturationModelSyRM`.
+
+    Parameters
+    ----------
+    i_f : float
+        Current (A) of the source.
+
+    References
+    ----------
+    .. [#Awa2018] Awan, Song, Saarakkala, Hinkkanen, "Optimal torque control of
+       saturated synchronous motors: plug-and-play method," IEEE Trans. Ind. Appl.,
+       2018, https://doi.org/10.1109/TIA.2018.2862410
+
+    """
+
+    i_f: float
+
+    def __call__(self, psi_s_dq: complex | np.ndarray) -> complex | np.ndarray:
+        """Calculate the stator current."""
+        return super().__call__(psi_s_dq) - self.i_f
+
+
+@dataclass
 class SaturationModelPMSyRM(SaturationModelSyRM):
     """
     Saturation model for PM synchronous reluctance machines.
