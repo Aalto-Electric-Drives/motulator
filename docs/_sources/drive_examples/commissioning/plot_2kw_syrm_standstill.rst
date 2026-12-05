@@ -55,12 +55,11 @@ flux-vector control (FVC).
 
 Compute base values based on the nominal values. The nominal speed is 1500 r/min.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-34
+.. GENERATED FROM PYTHON SOURCE LINES 29-33
 
 .. code-block:: Python
 
 
-    # Four poles and 50 Hz are assumed based on the nominal speed
     nom = utils.NominalValues(U=400, I=5.1, f=50, P=2.2e3, tau=2.2e3 / (2 * pi * 1500 / 60))
     base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -71,12 +70,12 @@ Compute base values based on the nominal values. The nominal speed is 1500 r/min
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-37
+.. GENERATED FROM PYTHON SOURCE LINES 34-36
 
 Configure the system model. The friction is omitted. The initial rotor angle is
 unknown to the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-71
+.. GENERATED FROM PYTHON SOURCE LINES 36-70
 
 .. code-block:: Python
 
@@ -121,7 +120,7 @@ unknown to the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-77
+.. GENERATED FROM PYTHON SOURCE LINES 71-76
 
 Estimate the direction of the d axis by means of pulse tests along the α and β axes.
 The d axis is the direction of the maximum incremental inductance, and its angle is
@@ -129,7 +128,7 @@ determined modulo π. The current limits are 0.03 p.u., since the torque, which 
 proportional to the square of the current, would turn the rotor of low inertia at
 higher currents, which would leave the rotor rotating in the following tests.
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-89
+.. GENERATED FROM PYTHON SOURCE LINES 76-88
 
 .. code-block:: Python
 
@@ -158,11 +157,11 @@ higher currents, which would leave the rotor rotating in the following tests.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-91
+.. GENERATED FROM PYTHON SOURCE LINES 89-90
 
 Simulate the tests in the coordinates fixed to the estimated d axis.
 
-.. GENERATED FROM PYTHON SOURCE LINES 91-100
+.. GENERATED FROM PYTHON SOURCE LINES 90-99
 
 .. code-block:: Python
 
@@ -182,7 +181,7 @@ Simulate the tests in the coordinates fixed to the estimated d axis.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 101-106
+.. GENERATED FROM PYTHON SOURCE LINES 100-105
 
 Compute the samples of the complete cycles, the resistance being solved from the
 energy balance of the tests, and plot the tests. The torque turns the rotor, since
@@ -190,7 +189,7 @@ the q axis is an unstable equilibrium for the current along it. The rotor angle 
 therefore solved from the equation of motion, the inertia being known, and the
 samples are transformed to rotor coordinates.
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-111
+.. GENERATED FROM PYTHON SOURCE LINES 105-110
 
 .. code-block:: Python
 
@@ -217,11 +216,11 @@ samples are transformed to rotor coordinates.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 112-113
+.. GENERATED FROM PYTHON SOURCE LINES 111-112
 
 Fit the saturation model to the samples.
 
-.. GENERATED FROM PYTHON SOURCE LINES 113-118
+.. GENERATED FROM PYTHON SOURCE LINES 112-117
 
 .. code-block:: Python
 
@@ -251,12 +250,12 @@ Fit the saturation model to the samples.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 119-121
+.. GENERATED FROM PYTHON SOURCE LINES 118-120
 
 Compare the flux map of the fitted model with that of the actual model within the
 current range of the tests.
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-130
+.. GENERATED FROM PYTHON SOURCE LINES 120-129
 
 .. code-block:: Python
 
@@ -293,7 +292,7 @@ current range of the tests.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 131-136
+.. GENERATED FROM PYTHON SOURCE LINES 130-135
 
 Simulate sensorless FVC using the fitted model and the identified resistance, starting
 from the state of the machine and the mechanics at the end of the tests. The tests
@@ -301,7 +300,7 @@ leave the rotor rotating slowly, since the friction is omitted. The rotor angle
 estimate of the observer is initialized with the rotor angle at the end of the tests,
 solved from the equation of motion.
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-159
+.. GENERATED FROM PYTHON SOURCE LINES 135-158
 
 .. code-block:: Python
 
@@ -346,7 +345,7 @@ solved from the equation of motion.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 160-165
+.. GENERATED FROM PYTHON SOURCE LINES 159-164
 
 .. rubric:: References
 
@@ -357,7 +356,7 @@ solved from the equation of motion.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.677 seconds)
+   **Total running time of the script:** (0 minutes 12.972 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_syrm_standstill.py:

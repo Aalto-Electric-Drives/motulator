@@ -271,7 +271,7 @@ speed observer.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 43.937 seconds)
+   **Total running time of the script:** (1 minutes 45.529 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_im_standstill.py:
