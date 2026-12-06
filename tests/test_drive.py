@@ -27,7 +27,14 @@ from typing import Any
 
 import numpy as np
 import pytest
-from helpers import im_mutual_par, im_par, im_sat_par, ipmsm_par, op_par
+from helpers import (
+    im_deep_bar_par,
+    im_mutual_par,
+    im_par,
+    im_sat_par,
+    ipmsm_par,
+    op_par,
+)
 
 import motulator.drive.control.im as im_control
 import motulator.drive.control.sm as sm_control
@@ -753,15 +760,8 @@ def test_im_vector_control_with_mutual_saturation(controller: str) -> None:
 def test_im_current_model_with_deep_bars() -> None:
     """The current model of the observer includes the cage. Driven by the measured
     speed, it follows the rotor flux of the 5.6-kW deep-bar machine of [Mol2021] through
-    torque steps. The parameters are those of the example plot_6kw_im_deep_bars_dol.py.
-    """
-    par = model.InductionMachinePars(
-        n_p=2,
-        R_s=0.93,
-        R_r=model.CageImpedance(R=[0.64, 2.1], L=[3.6e-3]),
-        L_ell=12.4e-3,
-        L_s=lambda psi: 0.1857 / (1 + (psi / 1.4) ** 6),
-    )
+    torque steps."""
+    par = im_deep_bar_par()
     mdl = model.Drive(
         model.InductionMachine(par),
         model.ExternalRotorSpeed(lambda t: 100.0),
@@ -802,6 +802,27 @@ def test_im_cvc_magnetizes_with_overestimated_leakage() -> None:
     res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.15)
 
     assert abs(res.mdl.machine.psi_r_dq[-1]) > 0.7
+
+
+def test_im_cvc_magnetizes_with_deep_bars() -> None:
+    """Sensorless current-vector control builds up the flux of the 5.6-kW deep-bar
+    machine of [Mol2021] from zero. At the start, the stator flux is below the flux of
+    the leakage inductance of the operating point, which includes the cage."""
+    par = im_deep_bar_par()
+    mdl = model.Drive(
+        model.InductionMachine(par),
+        model.MechanicalSystem(J=0.1),
+        model.VoltageSourceConverter(u_dc=650),
+    )
+    cfg = im_control.CurrentVectorControllerCfg(psi_s_nom=1.0, i_s_max=20)
+    ctrl = im_control.VectorControlSystem(
+        im_control.CurrentVectorController(par, cfg),
+        im_control.SpeedController(J=0.1, alpha_s=2 * pi * 4),
+    )
+    ctrl.set_speed_ref(lambda t: 0.0)
+    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.2)
+
+    assert abs(res.mdl.machine.psi_r_dq[-1]) > 0.5
 
 
 def test_im_flux_observer_current_model() -> None:
