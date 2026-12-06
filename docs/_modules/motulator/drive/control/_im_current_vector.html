@@ -535,11 +535,15 @@
 
 <span class="sd">        i_s_ref = (i_sd_ref + 1j*i_sq_ref)*psi_R/abs(psi_R)</span>
 
-<span class="sd">    At ``psi_R = 0``, the reference is not rotated and `i_sq_ref` is zero. In the</span>
-<span class="sd">    coordinates of `psi_R`, the torque is ``1.5*n_p*abs(psi_R)*i_sq``, where `i_sq` is</span>
-<span class="sd">    the q component of the stator current, also with magnetic saturation. In the</span>
-<span class="sd">    base-speed region, `i_sd_ref` is the stator current at no load at the nominal stator</span>
-<span class="sd">    flux, solved from the hybrid map. In field weakening::</span>
+<span class="sd">    If the component of `psi_R` along the rotor flux estimate `psi_r` is not positive,</span>
+<span class="sd">    the reference is in the coordinates of `psi_r` and `i_sq_ref` is zero. This is the</span>
+<span class="sd">    case at the start of the magnetization of a machine with deep rotor bars, whose</span>
+<span class="sd">    `L_sgm` includes the inductance of the cage at low frequencies. At ``psi_r = 0``,</span>
+<span class="sd">    the reference is not rotated. In the coordinates of `psi_R`, the torque is</span>
+<span class="sd">    ``1.5*n_p*abs(psi_R)*i_sq``, where `i_sq` is the q component of the stator current,</span>
+<span class="sd">    also with magnetic saturation. In the base-speed region, `i_sd_ref` is the stator</span>
+<span class="sd">    current at no load at the nominal stator flux, solved from the hybrid map. In field</span>
+<span class="sd">    weakening::</span>
 
 <span class="sd">        i_sd_ref = (k_fw/s)*(u_s_max - abs(u_s_ref))</span>
 
@@ -623,8 +627,14 @@
 <span class="sd">        """</span>
         <span class="c1"># Rotor flux of the inverse-Γ model and its direction</span>
         <span class="n">psi_R_vec</span> <span class="o">=</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span> <span class="o">-</span> <span class="n">op_par</span><span class="o">.</span><span class="n">L_sgm</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_s</span>
-        <span class="n">psi_R</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_R_vec</span><span class="p">)</span>
-        <span class="n">e_R</span> <span class="o">=</span> <span class="n">psi_R_vec</span> <span class="o">/</span> <span class="n">psi_R</span> <span class="k">if</span> <span class="n">psi_R</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">1.0</span>
+        <span class="n">psi_r</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_r</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">psi_R_vec</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_r</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">real</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">psi_R</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_R_vec</span><span class="p">)</span>
+            <span class="n">e_R</span> <span class="o">=</span> <span class="n">psi_R_vec</span> <span class="o">/</span> <span class="n">psi_R</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># The stator flux is still below the flux of the leakage inductance</span>
+            <span class="n">psi_R</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="n">e_R</span> <span class="o">=</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_r</span> <span class="o">/</span> <span class="n">psi_r</span> <span class="k">if</span> <span class="n">psi_r</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">1.0</span>
         <span class="n">k_fw</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">op_par</span><span class="o">.</span><span class="n">R_R</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">w_s_nom</span> <span class="o">*</span> <span class="n">op_par</span><span class="o">.</span><span class="n">L_sgm</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_k_fw</span> <span class="o">=</span> <span class="n">k_fw</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_fw</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_fw</span>
 

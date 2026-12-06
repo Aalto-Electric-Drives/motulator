@@ -865,11 +865,15 @@ and the reference is returned in the coordinates of the feedback signals:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="p">(</span><span class="n">i_sd_ref</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">i_sq_ref</span><span class="p">)</span><span class="o">*</span><span class="n">psi_R</span><span class="o">/</span><span class="nb">abs</span><span class="p">(</span><span class="n">psi_R</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>At <code class="docutils literal notranslate"><span class="pre">psi_R</span> <span class="pre">=</span> <span class="pre">0</span></code>, the reference is not rotated and <cite>i_sq_ref</cite> is zero. In the
-coordinates of <cite>psi_R</cite>, the torque is <code class="docutils literal notranslate"><span class="pre">1.5*n_p*abs(psi_R)*i_sq</span></code>, where <cite>i_sq</cite> is
-the q component of the stator current, also with magnetic saturation. In the
-base-speed region, <cite>i_sd_ref</cite> is the stator current at no load at the nominal stator
-flux, solved from the hybrid map. In field weakening:</p>
+<p>If the component of <cite>psi_R</cite> along the rotor flux estimate <cite>psi_r</cite> is not positive,
+the reference is in the coordinates of <cite>psi_r</cite> and <cite>i_sq_ref</cite> is zero. This is the
+case at the start of the magnetization of a machine with deep rotor bars, whose
+<cite>L_sgm</cite> includes the inductance of the cage at low frequencies. At <code class="docutils literal notranslate"><span class="pre">psi_r</span> <span class="pre">=</span> <span class="pre">0</span></code>,
+the reference is not rotated. In the coordinates of <cite>psi_R</cite>, the torque is
+<code class="docutils literal notranslate"><span class="pre">1.5*n_p*abs(psi_R)*i_sq</span></code>, where <cite>i_sq</cite> is the q component of the stator current,
+also with magnetic saturation. In the base-speed region, <cite>i_sd_ref</cite> is the stator
+current at no load at the nominal stator flux, solved from the hybrid map. In field
+weakening:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">i_sd_ref</span> <span class="o">=</span> <span class="p">(</span><span class="n">k_fw</span><span class="o">/</span><span class="n">s</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">u_s_max</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">u_s_ref</span><span class="p">))</span>
 </pre></div>
 </div>

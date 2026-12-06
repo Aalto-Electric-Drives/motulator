@@ -186,11 +186,15 @@ Module Contents
 
        i_s_ref = (i_sd_ref + 1j*i_sq_ref)*psi_R/abs(psi_R)
 
-   At ``psi_R = 0``, the reference is not rotated and `i_sq_ref` is zero. In the
-   coordinates of `psi_R`, the torque is ``1.5*n_p*abs(psi_R)*i_sq``, where `i_sq` is
-   the q component of the stator current, also with magnetic saturation. In the
-   base-speed region, `i_sd_ref` is the stator current at no load at the nominal stator
-   flux, solved from the hybrid map. In field weakening::
+   If the component of `psi_R` along the rotor flux estimate `psi_r` is not positive,
+   the reference is in the coordinates of `psi_r` and `i_sq_ref` is zero. This is the
+   case at the start of the magnetization of a machine with deep rotor bars, whose
+   `L_sgm` includes the inductance of the cage at low frequencies. At ``psi_r = 0``,
+   the reference is not rotated. In the coordinates of `psi_R`, the torque is
+   ``1.5*n_p*abs(psi_R)*i_sq``, where `i_sq` is the q component of the stator current,
+   also with magnetic saturation. In the base-speed region, `i_sd_ref` is the stator
+   current at no load at the nominal stator flux, solved from the hybrid map. In field
+   weakening::
 
        i_sd_ref = (k_fw/s)*(u_s_max - abs(u_s_ref))
 
