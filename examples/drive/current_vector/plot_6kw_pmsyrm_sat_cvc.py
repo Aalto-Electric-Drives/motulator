@@ -49,14 +49,16 @@ converter = model.VoltageSourceConverter(u_dc=540)
 mdl = model.Drive(machine, mechanics, converter)
 
 # %%
-# Configure the control system.
+# Configure the control system. The factor `c_q = 0.95` scales the q-axis flux linkage
+# of the saturation model in the angle estimation, which gives a margin against an
+# overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
 # Create a saturation model for the controller
 est_current_map = utils.SaturationModelPMSyRM(
     a_d0=3.96,
     a_dd=28.5,
     S=4,
-    a_q0=1.1 * 5.89,  # Unsaturated q-axis inductance is underestimated for robustness
+    a_q0=5.89,
     a_qq=2.67,
     T=6,
     a_dq=41.5,
@@ -79,7 +81,7 @@ est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
 )
 cfg = control.CurrentVectorControllerCfg(
-    i_s_max=2 * base.i, J=0.05, sensorless=True, online_ref=True
+    i_s_max=2 * base.i, J=0.05, c_q=0.95, sensorless=True, online_ref=True
 )
 vector_ctrl = control.CurrentVectorController(est_par, cfg)
 speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * np.pi * 4)

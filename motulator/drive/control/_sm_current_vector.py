@@ -48,6 +48,11 @@ class CurrentVectorControllerCfg:
     k_f : Callable[[float], float] | None, optional
         PM-flux estimation gain (V) as a function of the electrical rotor angular speed.
         If None, the gain is zero, i.e., the PM-flux linkage is not estimated.
+    c_q : float, optional
+        Scaling factor of the q-axis flux linkage of the model in the position error
+        signal of sensorless operation, in the range 0 < c_q <= 1, defaults to 1. A
+        value slightly below 1 gives a margin against an overestimated q-axis
+        inductance, see `FluxObserver`.
     psi_s_min : float | None, optional
         Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for
         machines without PMs.
@@ -79,6 +84,7 @@ class CurrentVectorControllerCfg:
     alpha_ref: float = 2 * pi * 100
     k_o: Callable[[float], float] | None = None
     k_f: Callable[[float], float] | None = None
+    c_q: float = 1.0
     psi_s_min: float | None = None
     psi_s_max: float = inf
     k_u: float = 0.9
@@ -140,7 +146,7 @@ class CurrentVectorController:
                 k_p=cfg.alpha_c + alpha_i, k_i=cfg.alpha_c * alpha_i, k_t=cfg.alpha_c
             )
         self.observer = create_speed_flux_observer(
-            par, cfg.alpha_o, cfg.T_s, cfg.k_o, cfg.k_f, cfg.sensorless, cfg.J
+            par, cfg.alpha_o, cfg.T_s, cfg.k_o, cfg.k_f, cfg.sensorless, cfg.J, cfg.c_q
         )
         self.par = par
         self.cfg = cfg
