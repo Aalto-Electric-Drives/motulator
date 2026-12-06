@@ -482,6 +482,23 @@ label: sm_speed_obs_ro_lin
 
 The critically damped design is obtained by setting $\kotheta = 2\alphao$ and $\koomega = \alphao^2$, where $\alphao$ is the desired pole location. The inertia estimate is avoided, but the lag limits achievable speed-control bandwidth {cite}`Tii2025a`.
 
+(sm_obs_margin)=
+
+#### Margin Against an Overestimated q-Axis Inductance
+
+In sensorless drives, the errors of the flux map shift the rotor angle estimate. If the flux map overestimates the q-axis inductance, the angle estimate lags the rotor in proportion to the torque. A torque change then appears in the speed estimate as a speed change in the opposite direction, which the speed controller amplifies. The speed may oscillate at light load, particularly if the auxiliary flux is small and the inertia and the bandwidths of the speed estimation and the speed control are large. An underestimated q-axis inductance does not cause this oscillation, but a large underestimate reduces the damping of the speed control.
+
+A margin is obtained by scaling the q-axis flux linkage of the flux map by the factor $c_\mathrm{q}$ in the model-based error signal of {eq}`sm_obs_eps`, which becomes
+
+```{math}
+---
+label: sm_obs_eps_margin
+---
+    \varepsilon = h \varepsilon_\mathrm{ext} - \frac{1 - h}{\np}\IM\left\{ \frac{\eo - \jj (1 - c_\mathrm{q}) \IM\{\hatpsisfcn(\is')\}}{\hatpsiaux} \right\}
+```
+
+The factor $c_\mathrm{q} = 1$ gives {eq}`sm_obs_eps`. A factor slightly below one, e.g., $c_\mathrm{q} = 0.95$, reduces the q-axis flux linkage of the model by 5% in the error signal, while the flux estimate, the auxiliary flux, and the PM-flux estimation use the model as such. The resulting margin against an overestimated q-axis inductance depends on the operating point and on the bandwidths, so it should be checked by simulation, see the example {doc}`/drive_examples/flux_vector/plot_6kw_pmsyrm_sat_fvc`. A larger margin increases the angle estimation error under load and, if too large, reduces the damping of the speed control. The factor, $0 < c_\mathrm{q} \leq 1$, is given as `c_q` in the configuration of the current-vector or flux-vector controller.
+
 ### Signal Injection
 
 At low speeds, the back-EMF-based error signal in {eq}`sm_obs_eps` becomes unreliable. In salient machines, the error signal can be obtained by high-frequency signal injection instead. The {class}`motulator.drive.control.sm.SignalInjectionController` class injects a square-wave voltage of the amplitude $U_\mathrm{inj}$ in the direction of the estimated d-axis, alternating its sign every $N_\mathrm{inj}$ sampling periods {cite}`Kim2012`. Due to the magnetic saliency, a position error causes a q-component in the resulting current ripple in the estimated rotor coordinates. To compensate for the cross-saturation errors, the measured current is mapped to the flux linkage $\hatpsisfcn(\is')$ by the flux map, and the error signal $\varepsilon$ is demodulated from the second difference of its q-component over two injection half-periods {cite}`You2018`. The error signal drives the position estimate as in {eq}`sm_obs` and the speed observer {eq}`speed_obs`, which uses the mechanical model if the inertia estimate is given {cite}`Kim2003` and reduces to {eq}`speed_obs_ro` otherwise. The gains are selected for the critically damped dynamics as above. See the examples {doc}`/drive_examples/signal_inj/plot_2kw_ipmsm_signal_inj` and {doc}`/drive_examples/signal_inj/plot_7kw_syrm_signal_inj`.

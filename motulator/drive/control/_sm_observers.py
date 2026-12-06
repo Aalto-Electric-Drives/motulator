@@ -61,6 +61,13 @@ class FluxObserver:
     from the flux map at zero current and is corrected and predicted using a
     hold-equivalent discrete-time model, cf. [#Hin2018]_.
 
+    In the internally computed error signal, the q-axis flux linkage of the model is
+    scaled by the factor `c_q`. If the model overestimates the q-axis inductance, the
+    angle estimate lags the rotor in proportion to the torque. The speed controller
+    amplifies the resulting error of the speed estimate, which may cause the speed to
+    oscillate at light load. A factor slightly below 1 gives a margin against such an
+    error of the model, at the cost of a small angle error under load.
+
     Parameters
     ----------
     par : BaseSynchronousMachineControlPars
@@ -71,6 +78,9 @@ class FluxObserver:
         Observer gain (1/s) as a function of the electrical rotor angular speed (rad/s).
     k_f : Callable[[float], float]
         PM-flux estimation gain (V) as a function of the electrical rotor angular speed.
+    c_q : float, optional
+        Scaling factor of the q-axis flux linkage of the model in the internally
+        computed position error signal, in the range 0 < c_q <= 1, defaults to 1.
 
     References
     ----------
@@ -90,11 +100,15 @@ class FluxObserver:
         k_theta: float,
         k_o: Callable[[float], float],
         k_f: Callable[[float], float],
+        c_q: float = 1.0,
     ) -> None:
+        if not 0 < c_q <= 1:
+            raise ValueError("c_q must be in the range 0 < c_q <= 1")
         self.par = par
         self.k_theta = k_theta
         self.k_o = k_o
         self.k_f = k_f
+        self.c_q = c_q
         # States, the flux estimate starting from the flux map at zero current
         self.theta_m: float = 0.0
         self.psi_s: complex = complex(par.psi_s_dq(0j))
@@ -139,7 +153,7 @@ class FluxObserver:
             Stator voltage (V) in stator coordinates, averaged over the ongoing sampling
             period, i.e., from this sampling instant to the next one. If None (unknown
             voltage, e.g., with blocked gates), the flux estimate follows the current
-            model alone.
+            model alone, and the internally computed error signals are zero.
         i_s_ab : complex
             Stator current (A) in stator coordinates.
         w_M : float
@@ -180,11 +194,14 @@ class FluxObserver:
         # Auxiliary flux
         out.psi_a = aux_flux(out.i_s, psi_s_dq, par.incr_ind_mat(out.i_s))
 
-        # Error signals for the rotor angle and PM-flux estimation. The model-based part
-        # is faded out as the external error signal takes over.
-        ratio = out.e_o / out.psi_a if out.psi_a != 0.0 else 0j
-        out.eps = h * eps_ext - (1 - h) * ratio.imag / par.n_p
-        out.eps_f = -(1 - h) * ratio.real
+        # Error signals for the rotor angle and PM-flux estimation, which require the
+        # voltage. In the former, the q-axis flux linkage of the model is scaled by c_q.
+        # The model-based part is faded out as the external error signal takes over.
+        if u_s_ab is not None and out.psi_a != 0:
+            e_theta = out.e_o - 1j * (1 - self.c_q) * psi_s_dq.imag
+            out.eps = -(1 - h) * (e_theta / out.psi_a).imag / par.n_p
+            out.eps_f = -(1 - h) * (out.e_o / out.psi_a).real
+        out.eps += h * eps_ext
 
         # Angular speed of the coordinate system
         out.w_c = out.w_m + self.k_theta * par.n_p * out.eps
@@ -255,6 +272,9 @@ class SpeedFluxObserver:
     J : float | None, optional
         Inertia of the mechanical system (kgm²). Defaults to None, which means the
         mechanical system model is not used.
+    c_q : float, optional
+        Scaling factor of the q-axis flux linkage of the model in the internally
+        computed position error signal, defaults to 1, see :class:`FluxObserver`.
 
     """
 
@@ -266,6 +286,7 @@ class SpeedFluxObserver:
         k_o: Callable[[float], float],
         k_f: Callable[[float], float],
         J: float | None = None,
+        c_q: float = 1.0,
     ) -> None:
         # Configure observer gains for critically damped dynamics
         alpha_o = matched_pole(alpha_o, T_s)
@@ -280,7 +301,7 @@ class SpeedFluxObserver:
 
         # Create component observers
         self.speed_observer = SpeedObserver(k_w, k_tau, J)
-        self.flux_observer = FluxObserver(par, k_theta, k_o, k_f)
+        self.flux_observer = FluxObserver(par, k_theta, k_o, k_f, c_q)
         # Current at the start of the latest sampling period with an unknown voltage
         self._i_s_ab: complex | None = None
         self._T_s: float = 0.0  # Length of the previous sampling period
@@ -462,6 +483,7 @@ def create_speed_flux_observer(
     k_f: Callable[[float], float] | None,
     sensorless: bool,
     J: float | None,
+    c_q: float,
 ) -> SpeedFluxObserver:
     """Create the observer, with the defaults of the controller configurations."""
     if alpha_o is None:
@@ -469,4 +491,4 @@ def create_speed_flux_observer(
     if k_o is None:
         k_o = default_sensorless_k_o(par) if sensorless else _sensored_k_o
     k_f = zero_k_f if k_f is None else k_f
-    return SpeedFluxObserver(par, alpha_o, T_s, k_o, k_f, J)
+    return SpeedFluxObserver(par, alpha_o, T_s, k_o, k_f, J, c_q)

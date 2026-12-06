@@ -663,6 +663,29 @@ def test_sm_flux_observer_update(w_M: float) -> None:
         psi_s_ab += T_s * u_s_ab
 
 
+def test_sm_flux_observer_q_axis_factor() -> None:
+    """The factor c_q compensates for an overestimated q-axis inductance in the position
+    error signal, which otherwise drives the angle estimate behind the rotor. Without
+    the voltage, the error signals are zero."""
+    c_q, i_s = 0.9, 2 + 5j
+    par = sm_control.SynchronousMachinePars(n_p=2, R_s=0, L_d=0.03, L_q=0.05, psi_f=0.5)
+    est_par = sm_control.SynchronousMachinePars(
+        n_p=2, R_s=0, L_d=0.03, L_q=0.05 / c_q, psi_f=0.5
+    )
+    out = []
+    for factor in (1.0, c_q):
+        observer = sm_control.FluxObserver(
+            est_par, 0, lambda w_m: 0, lambda w_m: 0, factor
+        )
+        observer.psi_s = complex(par.psi_s_dq(i_s))  # Flux linkage of the machine
+        out.append(observer.compute_output(0j, i_s, 0.0))
+    assert out[0].eps < 0
+    assert out[1].eps == pytest.approx(0, abs=1e-12)
+    assert (out[1].e_o, out[1].eps_f) == (out[0].e_o, out[0].eps_f)
+    out_unknown = observer.compute_output(None, i_s, 0.0)
+    assert (out_unknown.eps, out_unknown.eps_f) == (0, 0)
+
+
 def test_im_flux_observer_at_low_sampling_rate() -> None:
     """The flux estimate is accurate even if w_s*T_s = 0.3 (50 Hz at 1 kHz)."""
     w_M = 150.0
