@@ -122,7 +122,7 @@ Create a saturation model, which will be used in the control system.
         a_d0=3.96,
         a_dd=28.5,
         S=4,
-        a_q0=1.1 * 5.89,  # Unsaturated q-axis inductance is underestimated for robustness
+        a_q0=5.89,
         a_qq=2.67,
         T=6,
         a_dq=41.5,
@@ -227,14 +227,16 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-120
+.. GENERATED FROM PYTHON SOURCE LINES 116-122
 
 Configure the control system. Since the inertia estimate `J` is provided in
 `FluxVectorControllerCfg`, the mechanical-model-based speed observer is used. Integral
 action in flux-vector control is not needed (`alpha_i = 0`) since the speed observer's
-load-torque disturbance estimation provides integral action.
+load-torque disturbance estimation provides integral action. The factor `c_q = 0.95`
+scales the q-axis flux linkage of the saturation model in the angle estimation, which
+gives a margin against an overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-131
+.. GENERATED FROM PYTHON SOURCE LINES 122-138
 
 .. code-block:: Python
 
@@ -243,7 +245,12 @@ load-torque disturbance estimation provides integral action.
         n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
     )
     cfg = control.FluxVectorControllerCfg(
-        i_s_max=2 * base.i, J=0.05, alpha_i=0, alpha_o=2 * np.pi * 8, sensorless=True
+        i_s_max=2 * base.i,
+        J=0.05,
+        alpha_i=0,
+        alpha_o=2 * np.pi * 8,
+        c_q=0.95,
+        sensorless=True,
     )
     vector_ctrl = control.FluxVectorController(est_par, cfg)
     speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * np.pi * 4)
@@ -256,11 +263,11 @@ load-torque disturbance estimation provides integral action.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-133
+.. GENERATED FROM PYTHON SOURCE LINES 139-140
 
 Plot the control loci.
 
-.. GENERATED FROM PYTHON SOURCE LINES 133-141
+.. GENERATED FROM PYTHON SOURCE LINES 140-148
 
 .. code-block:: Python
 
@@ -310,11 +317,11 @@ Plot the control loci.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-143
+.. GENERATED FROM PYTHON SOURCE LINES 149-150
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 143-147
+.. GENERATED FROM PYTHON SOURCE LINES 150-154
 
 .. code-block:: Python
 
@@ -329,11 +336,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 148-149
+.. GENERATED FROM PYTHON SOURCE LINES 155-156
 
 Create the simulation object, simulate, and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 149-154
+.. GENERATED FROM PYTHON SOURCE LINES 156-161
 
 .. code-block:: Python
 
@@ -354,7 +361,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 155-164
+.. GENERATED FROM PYTHON SOURCE LINES 162-171
 
 .. rubric:: References
 
@@ -369,7 +376,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 17.119 seconds)
+   **Total running time of the script:** (0 minutes 10.971 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_6kw_pmsyrm_sat_fvc.py:

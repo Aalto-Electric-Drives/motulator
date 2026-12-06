@@ -102,11 +102,13 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-53
+.. GENERATED FROM PYTHON SOURCE LINES 52-55
 
-Configure the control system.
+Configure the control system. The factor `c_q = 0.95` scales the q-axis flux linkage
+of the saturation model in the angle estimation, which gives a margin against an
+overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-88
+.. GENERATED FROM PYTHON SOURCE LINES 55-90
 
 .. code-block:: Python
 
@@ -116,7 +118,7 @@ Configure the control system.
         a_d0=3.96,
         a_dd=28.5,
         S=4,
-        a_q0=1.1 * 5.89,  # Unsaturated q-axis inductance is underestimated for robustness
+        a_q0=5.89,
         a_qq=2.67,
         T=6,
         a_dq=41.5,
@@ -139,7 +141,7 @@ Configure the control system.
         n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
     )
     cfg = control.CurrentVectorControllerCfg(
-        i_s_max=2 * base.i, J=0.05, sensorless=True, online_ref=True
+        i_s_max=2 * base.i, J=0.05, c_q=0.95, sensorless=True, online_ref=True
     )
     vector_ctrl = control.CurrentVectorController(est_par, cfg)
     speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * np.pi * 4)
@@ -152,11 +154,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-90
+.. GENERATED FROM PYTHON SOURCE LINES 91-92
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-94
+.. GENERATED FROM PYTHON SOURCE LINES 92-96
 
 .. code-block:: Python
 
@@ -171,11 +173,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 95-96
+.. GENERATED FROM PYTHON SOURCE LINES 97-98
 
 Create the simulation object, simulate, and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 96-101
+.. GENERATED FROM PYTHON SOURCE LINES 98-103
 
 .. code-block:: Python
 
@@ -196,7 +198,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-107
+.. GENERATED FROM PYTHON SOURCE LINES 104-109
 
 .. rubric:: References
 
@@ -207,7 +209,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 19.264 seconds)
+   **Total running time of the script:** (0 minutes 11.891 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_6kw_pmsyrm_sat_cvc.py:

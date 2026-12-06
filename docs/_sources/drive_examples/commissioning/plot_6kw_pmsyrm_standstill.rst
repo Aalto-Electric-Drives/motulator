@@ -467,7 +467,7 @@ at standstill until the speed reference step at t = 0.2 s.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 33.366 seconds)
+   **Total running time of the script:** (0 minutes 20.929 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_6kw_pmsyrm_standstill.py:

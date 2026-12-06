@@ -309,6 +309,11 @@ Module Contents
    :param k_f: PM-flux estimation gain (V) as a function of the electrical rotor angular speed.
                If None, the gain is zero, i.e., the PM-flux linkage is not estimated.
    :type k_f: Callable[[float], float] | None, optional
+   :param c_q: Scaling factor of the q-axis flux linkage of the model in the position error
+               signal of sensorless operation, in the range 0 < c_q <= 1, defaults to 1. A
+               value slightly below 1 gives a margin against an overestimated q-axis
+               inductance, see `FluxObserver`.
+   :type c_q: float, optional
    :param psi_s_min: Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for
                      machines without PMs.
    :type psi_s_min: float | None, optional
@@ -535,7 +540,7 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: FluxObserver(par, k_theta, k_o, k_f)
+.. py:class:: FluxObserver(par, k_theta, k_o, k_f, c_q = 1.0)
 
    
    Observer for synchronous machines in estimated rotor coordinates.
@@ -555,6 +560,13 @@ Module Contents
    from the flux map at zero current and is corrected and predicted using a
    hold-equivalent discrete-time model, cf. [#Hin2018]_.
 
+   In the internally computed error signal, the q-axis flux linkage of the model is
+   scaled by the factor `c_q`. If the model overestimates the q-axis inductance, the
+   angle estimate lags the rotor in proportion to the torque. The speed controller
+   amplifies the resulting error of the speed estimate, which may cause the speed to
+   oscillate at light load. A factor slightly below 1 gives a margin against such an
+   error of the model, at the cost of a small angle error under load.
+
    :param par: Machine model parameters.
    :type par: BaseSynchronousMachineControlPars
    :param k_theta: Rotor angle estimation gain (rad/s).
@@ -563,6 +575,9 @@ Module Contents
    :type k_o: Callable[[float], float]
    :param k_f: PM-flux estimation gain (V) as a function of the electrical rotor angular speed.
    :type k_f: Callable[[float], float]
+   :param c_q: Scaling factor of the q-axis flux linkage of the model in the internally
+               computed position error signal, in the range 0 < c_q <= 1, defaults to 1.
+   :type c_q: float, optional
 
    .. rubric:: References
 
@@ -599,7 +614,7 @@ Module Contents
       :param u_s_ab: Stator voltage (V) in stator coordinates, averaged over the ongoing sampling
                      period, i.e., from this sampling instant to the next one. If None (unknown
                      voltage, e.g., with blocked gates), the flux estimate follows the current
-                     model alone.
+                     model alone, and the internally computed error signals are zero.
       :type u_s_ab: complex | None
       :param i_s_ab: Stator current (A) in stator coordinates.
       :type i_s_ab: complex
@@ -881,6 +896,11 @@ Module Contents
    :param k_f: PM-flux estimation gain (V) as a function of the electrical rotor angular speed.
                If None, the gain is zero, i.e., the PM-flux linkage is not estimated.
    :type k_f: Callable[[float], float] | None, optional
+   :param c_q: Scaling factor of the q-axis flux linkage of the model in the position error
+               signal of sensorless operation, in the range 0 < c_q <= 1, defaults to 1. A
+               value slightly below 1 gives a margin against an overestimated q-axis
+               inductance, see `FluxObserver`.
+   :type c_q: float, optional
    :param psi_s_min: Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for
                      machines without PMs.
    :type psi_s_min: float | None, optional
@@ -2180,7 +2200,7 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: SpeedFluxObserver(par, alpha_o, T_s, k_o, k_f, J = None)
+.. py:class:: SpeedFluxObserver(par, alpha_o, T_s, k_o, k_f, J = None, c_q = 1.0)
 
    
    Flux observer with speed estimation.
@@ -2205,6 +2225,9 @@ Module Contents
    :param J: Inertia of the mechanical system (kgm²). Defaults to None, which means the
              mechanical system model is not used.
    :type J: float | None, optional
+   :param c_q: Scaling factor of the q-axis flux linkage of the model in the internally
+               computed position error signal, defaults to 1, see :class:`FluxObserver`.
+   :type c_q: float, optional
 
 
 
