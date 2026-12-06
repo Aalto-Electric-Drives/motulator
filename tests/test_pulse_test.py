@@ -227,7 +227,7 @@ def test_pmsyrm_fit() -> None:
 
 
 def test_pmsyrm_free_rotor() -> None:
-    """The samples of a PM machine with a free rotor agree with its current map."""
+    """The samples and the fit of a PM machine with a free rotor are accurate."""
     curr_map = baldor_map()
     psi_f = model.SaturatedSynchronousMachinePars(2, 0.63, curr_map).psi_f
     res, data = run_tests(curr_map, 0.63, 0.05, pmsyrm_tests(), psi_f=psi_f, J_est=0.05)
@@ -242,6 +242,12 @@ def test_pmsyrm_free_rotor() -> None:
     # Currents of the samples and of the current map, the limits being 20 A
     err = np.abs(curr_map(data.psi_s_dq) - data.i_s_dq)
     assert np.sqrt(np.mean(err**2)) < 0.5
+    # The weighted fit is accurate at low currents, where the q-axis current divided
+    # by a small q-axis flux linkage is the inverse incremental inductance
+    fit = fit_pmsyrm_saturation_model(data.i_s_dq, data.psi_s_dq)
+    psi_s_dq = 0.5 + 1e-4j
+    i_q, i_q_act = np.imag(fit(psi_s_dq)), np.imag(curr_map(psi_s_dq))
+    assert i_q == pytest.approx(i_q_act, rel=0.03)
 
 
 # %%

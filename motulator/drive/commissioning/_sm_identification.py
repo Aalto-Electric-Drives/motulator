@@ -330,12 +330,18 @@ def fit_pmsyrm_saturation_model(
     Fit the saturation model of PM-SyRMs to current and flux linkage samples.
 
     All the parameters of `SaturationModelPMSyRM`, including the exponents, are fitted
-    to the samples by means of nonlinear least squares. The parameters are constrained
-    to be nonnegative. Furthermore, the exponents are at most 10, and `psi_n` is at most
-    1.5 times the maximum magnitude of the flux linkage samples. These upper bounds keep
-    the fit away from steep bridge saturation far outside the range of the samples. The
-    flux linkage samples include the PM-flux linkage (see `get_pulse_test_data`), and
-    the current of the fitted model is approximately zero at it.
+    to the samples by means of nonlinear least squares. The current errors are weighted
+    by ``1/(abs(i_s_dq) + 0.1*i_max)``, where `i_max` is the largest current magnitude
+    of the samples. The weighting emphasizes the samples at low currents, since
+    sensorless control at light load is sensitive to the errors of the model at low
+    currents.
+
+    The parameters are constrained to be nonnegative. Furthermore, the exponents are at
+    most 10, and `psi_n` is at most 1.5 times the maximum magnitude of the flux linkage
+    samples. These upper bounds keep the fit away from steep bridge saturation far
+    outside the range of the samples. The flux linkage samples include the PM-flux
+    linkage (see `get_pulse_test_data`), and the current of the fitted model is
+    approximately zero at it.
 
     Parameters
     ----------
@@ -359,6 +365,7 @@ def fit_pmsyrm_saturation_model(
     # The model is fitted to the samples normalized by their maximum magnitudes, so
     # that the initial guess suits machines of any size
     i, psi = i_s_dq / i_m, psi_s_dq / psi_m
+    w = 1 / (np.abs(i) + 0.1)
     x_0 = {"a_d0": 1, "a_dd": 1, "a_q0": 1, "a_qq": 1, "a_dq": 1, "S": 2, "T": 2}
     x_0 |= {"U": 1, "V": 1, "psi_n": 1, "a_b": 1, "a_bp": 1, "W": 2, "k_q": 0.5}
     x_max = {name: 10 if name in "STUVW" else np.inf for name in x_0} | {"psi_n": 1.5}
@@ -367,7 +374,7 @@ def fit_pmsyrm_saturation_model(
         return SaturationModelPMSyRM(**dict(zip(x_0, map(float, x), strict=True)))
 
     def residuals(x: np.ndarray) -> np.ndarray:
-        e = model(x)(psi) - i
+        e = w * (model(x)(psi) - i)
         return np.concatenate([np.real(e), np.imag(e)])
 
     bounds = (0, list(x_max.values()))
