@@ -517,7 +517,8 @@ class CageImpedance:
 
         i.e., the DC resistance in series with the parallel connections of the
         resistances `R_f` and the inductances `L_f`, one branch for each inductance of
-        the ladder. The inductances `L_f` sum up to the DC inductance ``L[0]``.
+        the ladder. A branch whose elements round to zero is left out. The inductances
+        `L_f` sum up to the DC inductance ``L[0]``.
 
         Returns
         -------
@@ -528,18 +529,19 @@ class CageImpedance:
 
         """
         # The ladder states psi_c of `rhs` follow d(psi_c)/dt = -B @ (psi_c/L) + b*i_r,
-        # where B = T.T @ diag(R[1:]) @ T is symmetric, T being the lower triangular
-        # matrix of ones. The branches are the modes of this system, and their
-        # resistances are the residues of the flux linkage of the first inductance.
-        if not self.L.size:
+        # where B = M.T @ M and b = B[:, 0] with M = sqrt(R[1:, None])*T, T being the
+        # lower triangular matrix of ones. The branches are the modes of this system.
+        # The singular values of M/sqrt(L) give their inverse time constants and the
+        # right singular vectors their shares of L[0], both as squares, so that an
+        # ill-conditioned ladder cannot give negative branches.
+        N = self.L.size
+        if not N:
             return np.zeros(0), np.zeros(0)
-        T = np.tril(np.ones((self.L.size, self.L.size)))
-        B = T.T @ (self.R[1:, None] * T)
-        b = T.T @ self.R[1:]
-        sqrt_L = np.sqrt(self.L)
-        mu, Q = np.linalg.eigh(B / np.outer(sqrt_L, sqrt_L))
-        R_f = sqrt_L[0] * Q[0] * (Q.T @ (b / sqrt_L))
-        return R_f, R_f / mu
+        M = np.sqrt(self.R[1:, None]) * np.tril(np.ones((N, N))) / np.sqrt(self.L)
+        _, s, Vh = np.linalg.svd(M)
+        L_f = self.L[0] * Vh[:, 0] ** 2
+        R_f = s**2 * L_f
+        return R_f[R_f > 0], L_f[R_f > 0]
 
     def rhs(
         self, psi_c: np.ndarray, i_r: complex

@@ -848,6 +848,54 @@ def test_im_cvc_magnetizes_with_deep_bars() -> None:
     assert abs(res.mdl.machine.psi_r_dq[-1]) > 0.5
 
 
+def test_im_slip_frequency_with_deep_bars() -> None:
+    """The observer computes the slip angular frequency from the DC resistance of the
+    cage, so the high-frequency resistance of the ladder of rectangular bars does not
+    amplify the noise of the measured current in the stator angular frequency. The
+    parameters are those of the 5.6-kW machine of [Mol2020] (Table I), with the
+    unsaturated stator inductance and the fully saturated inductance of the slot
+    bridges."""
+    cage = model.CageImpedance.from_rectangular_bars(R_0=0.16, L_0=6e-3, N=6)
+    par = model.InductionMachinePars(n_p=2, R_s=1.0, R_r=cage, L_ell=15e-3, L_s=0.18)
+    sensors = model.DriveSensors(
+        i_c=model.Sensor(std=0.05, rng=np.random.default_rng(0)), w_M=model.Sensor()
+    )
+    mdl = model.Drive(
+        model.InductionMachine(par),
+        model.MechanicalSystem(J=0.1),
+        model.VoltageSourceConverter(u_dc=650),
+        sensors=sensors,
+    )
+    cfg = im_control.CurrentVectorControllerCfg(
+        psi_s_nom=1.0, i_s_max=20, sensorless=False
+    )
+    ctrl = im_control.VectorControlSystem(
+        im_control.CurrentVectorController(par, cfg),
+        im_control.SpeedController(J=0.1, alpha_s=2 * pi * 4),
+    )
+    ctrl.set_speed_ref(lambda t: 0.0)
+    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.2)
+
+    assert np.std(res.ctrl.fbk.w_s[res.ctrl.t > 0.05]) < 0.5
+
+
+def test_im_flux_observer_unknown_voltage_with_deep_bars() -> None:
+    """With an unknown voltage, the observer gives the stator voltage of its current
+    model at a constant stator current, including the transients of the cage branches.
+    The parameters are those of the 5.6-kW machine of [Mol2020] (Table I), with the
+    unsaturated stator inductance and the fully saturated inductance of the slot
+    bridges."""
+    cage = model.CageImpedance.from_rectangular_bars(R_0=0.16, L_0=6e-3, N=6)
+    par = model.InductionMachinePars(n_p=2, R_s=1.0, R_r=cage, L_ell=15e-3, L_s=0.18)
+    observer = im_control.FluxObserver(par, lambda w_m, alpha: 0)
+    out = observer.compute_output(None, 1.0, 0.0)
+    T_s = 1e-9
+    observer.update(T_s, out)
+    psi_s = par.hybrid_map(out.i_s, observer._psi_r_pred)[0]
+    u_s = par.R_s * out.i_s + (psi_s - out.psi_s) / T_s
+    assert out.u_s_zoh == pytest.approx(u_s, rel=1e-3)
+
+
 def test_im_flux_observer_current_model() -> None:
     """The gain k_o = 1 with h = 1 gives the current model, also if T_s varies."""
     par = im_control.InductionMachineInvGammaPars(
