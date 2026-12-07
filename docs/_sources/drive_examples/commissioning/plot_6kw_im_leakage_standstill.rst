@@ -442,7 +442,7 @@ in the tests.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (3 minutes 14.711 seconds)
+   **Total running time of the script:** (3 minutes 14.042 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_6kw_im_leakage_standstill.py:
