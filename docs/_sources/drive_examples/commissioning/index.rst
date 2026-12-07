@@ -44,7 +44,7 @@ These examples demonstrate self-commissioning at standstill, with a free shaft a
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates the standstill identification of the saturation characteristics of a 2.2-kW synchronous reluctance machine (SyRM) [#Hin2017]_. The machine data, the test voltages, and the current limits are taken from the same paper. The shaft is free, and no motion sensor is used. First, the direction of the d axis is estimated from the saliency at low currents. Then, the machine is fed with bipolar voltage pulses, first along the d axis, then along the q axis, and finally along both axes. The stator flux linkage is computed by integrating the induced voltage, and an algebraic saturation model is fitted to the current and flux linkage samples by means of linear least squares. The fitted model and the identified resistance are then used in sensorless flux-vector control (FVC).">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates the standstill identification of a 2.2-kW synchronous reluctance machine (SyRM) with a free shaft [#Hin2017]_, whose data, test voltages, and current limits are taken from the same paper. After the d axis is located from the saliency, the stator resistance and the voltage error of the converter are identified [#Bed2015]_, and a saturation model is fitted to the flux linkages of bipolar voltage pulse tests. The identified model is used in sensorless flux-vector control (FVC).">
 
 .. only:: html
 
@@ -61,7 +61,7 @@ These examples demonstrate self-commissioning at standstill, with a free shaft a
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates the standstill identification [#Mol2021]_ of a 5.6-kW induction machine (IM), whose model includes the deep-bar effect, the saturation of the main flux and of the leakage flux, and their cross-saturation. After the flux-integration tests [#Ert2019]_, two sweeps of sinusoidal steps are run on a DC bias. A frequency sweep with a small amplitude identifies the cage impedance, and an amplitude sweep at a constant frequency shows how the leakage inductance decreases as the current increases. The identified model is used in sensorless flux-vector control (FVC).">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates the standstill identification [#Mol2021]_ of a 5.6-kW induction machine (IM), whose model includes the deep-bar effect, the saturation of the main flux and of the leakage flux, and their cross-saturation. The voltage error of the converter is identified first and compensated for in the other tests and in the control. After the flux-integration tests [#Ert2019]_, a frequency sweep of sinusoidal steps on a DC bias identifies the cage impedance, and an amplitude sweep shows how the leakage inductance decreases as the current increases. The identified model is used in sensorless flux-vector control (FVC).">
 
 .. only:: html
 
@@ -78,7 +78,7 @@ These examples demonstrate self-commissioning at standstill, with a free shaft a
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates the self-commissioning of a 5.6-kW permanent-magnet synchronous reluctance machine (PM-SyRM, Baldor ECS101M0H7EF4). The shaft is free, and no motion sensor is used. First, the direction of the d axis is estimated from the saliency at low currents, and the direction of the PMs is resolved from the rotation caused by the PM torque. Then, the saturation characteristics are identified at standstill by means of bipolar voltage pulses [#Hin2017]_, and an algebraic saturation model [#Lel2024]_ is fitted to the current and flux linkage samples. The PM-flux linkage induces no voltage at standstill, so only its rough estimate is available for the model. The estimate is corrected by means of the PM-flux adaptation of the observer [#Tuo2018]_ in sensorless flux-vector control (FVC), and the model is fitted again with the corrected estimate. The model is compared with the data measured using the constant-speed test. Finally, sensorless FVC is simulated using the refitted model.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates the self-commissioning of a 5.6-kW permanent-magnet synchronous reluctance machine (PM-SyRM, Baldor ECS101M0H7EF4) with a free shaft. After the d axis and the direction of the PMs are located, the stator resistance and the voltage error of the converter are identified [#Bed2015]_, and a saturation model [#Lel2024]_ is fitted to the flux linkages of bipolar voltage pulse tests [#Hin2017]_. The PM-flux linkage, which induces no voltage at standstill, is estimated in a run of sensorless flux-vector control (FVC) with the PM-flux adaptation [#Tuo2018]_. The model is then refitted, compared with measured data, and used in sensorless FVC.">
 
 .. only:: html
 

@@ -1046,8 +1046,8 @@ Package Contents
    :type t_d: float, optional
    :param u_th: Threshold voltage (V) of the power semiconductor devices, defaults to 0.
    :type u_th: float, optional
-   :param sign: Current-direction function, defaults to `np.sign`. A smooth approximation may be
-                used, matching the converter model.
+   :param sign: Current-direction function, defaults to `np.sign`. A smooth function may be
+                used, matching the converter model, see `motulator.common.utils.SmoothSign`.
    :type sign: Callable[[np.ndarray], np.ndarray], optional
 
    .. rubric:: Notes

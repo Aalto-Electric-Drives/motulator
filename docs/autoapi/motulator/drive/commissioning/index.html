@@ -225,9 +225,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
@@ -529,7 +529,12 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classes">Classes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#package-contents">Package Contents</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.ConverterVoltageError"><code class="docutils literal notranslate"><span class="pre">ConverterVoltageError</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.ConverterVoltageError.voltage"><code class="docutils literal notranslate"><span class="pre">ConverterVoltageError.voltage()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.CurrentStep"><code class="docutils literal notranslate"><span class="pre">CurrentStep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.DCStepData"><code class="docutils literal notranslate"><span class="pre">DCStepData</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.FluxIntegrationData"><code class="docutils literal notranslate"><span class="pre">FluxIntegrationData</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.ImpedanceData"><code class="docutils literal notranslate"><span class="pre">ImpedanceData</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.LeakageData"><code class="docutils literal notranslate"><span class="pre">LeakageData</span></code></a></li>
@@ -559,15 +564,18 @@
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.StandstillTestFeedbacks"><code class="docutils literal notranslate"><span class="pre">StandstillTestFeedbacks</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.estimate_d_axis"><code class="docutils literal notranslate"><span class="pre">estimate_d_axis()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_converter_voltage_error"><code class="docutils literal notranslate"><span class="pre">fit_converter_voltage_error()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_pmsyrm_saturation_model"><code class="docutils literal notranslate"><span class="pre">fit_pmsyrm_saturation_model()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_rotor_impedance"><code class="docutils literal notranslate"><span class="pre">fit_rotor_impedance()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_saturation_model"><code class="docutils literal notranslate"><span class="pre">fit_saturation_model()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_stator_inductance"><code class="docutils literal notranslate"><span class="pre">fit_stator_inductance()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_stator_resistance"><code class="docutils literal notranslate"><span class="pre">fit_stator_resistance()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.get_dc_step_data"><code class="docutils literal notranslate"><span class="pre">get_dc_step_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.get_flux_integration_data"><code class="docutils literal notranslate"><span class="pre">get_flux_integration_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.get_impedance_data"><code class="docutils literal notranslate"><span class="pre">get_impedance_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.get_leakage_data"><code class="docutils literal notranslate"><span class="pre">get_leakage_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.get_pulse_test_data"><code class="docutils literal notranslate"><span class="pre">get_pulse_test_data()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.plot_converter_voltage_error"><code class="docutils literal notranslate"><span class="pre">plot_converter_voltage_error()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.plot_flux_map_comparison"><code class="docutils literal notranslate"><span class="pre">plot_flux_map_comparison()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.plot_leakage_inductance"><code class="docutils literal notranslate"><span class="pre">plot_leakage_inductance()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.plot_pulse_tests"><code class="docutils literal notranslate"><span class="pre">plot_pulse_tests()</span></code></a></li>
@@ -602,8 +610,14 @@ afterwards.</p>
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.CurrentStep" title="motulator.drive.commissioning.CurrentStep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentStep</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.ConverterVoltageError" title="motulator.drive.commissioning.ConverterVoltageError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConverterVoltageError</span></code></a></p></td>
+<td><p>Voltage error of the converter as a function of the phase currents.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.CurrentStep" title="motulator.drive.commissioning.CurrentStep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentStep</span></code></a></p></td>
 <td><p>Step of the controlled DC current.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.DCStepData" title="motulator.drive.commissioning.DCStepData"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DCStepData</span></code></a></p></td>
+<td><p>DC values of the current steps, one for each current magnitude.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.FluxIntegrationData" title="motulator.drive.commissioning.FluxIntegrationData"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FluxIntegrationData</span></code></a></p></td>
 <td><p>Results of the flux-integration tests, one for each current magnitude.</p></td>
@@ -655,20 +669,26 @@ afterwards.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.estimate_d_axis" title="motulator.drive.commissioning.estimate_d_axis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_d_axis</span></code></a>(data[, pm])</p></td>
 <td><p>Estimate the direction of the d axis from the saliency.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.fit_pmsyrm_saturation_model" title="motulator.drive.commissioning.fit_pmsyrm_saturation_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_pmsyrm_saturation_model</span></code></a>(i_s_dq, psi_s_dq)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.fit_converter_voltage_error" title="motulator.drive.commissioning.fit_converter_voltage_error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_converter_voltage_error</span></code></a>(i_s, u_s[, shape])</p></td>
+<td><p>Fit the stator resistance and the voltage error of the converter to the DC values.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.fit_pmsyrm_saturation_model" title="motulator.drive.commissioning.fit_pmsyrm_saturation_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_pmsyrm_saturation_model</span></code></a>(i_s_dq, psi_s_dq)</p></td>
 <td><p>Fit the saturation model of PM-SyRMs to current and flux linkage samples.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.fit_rotor_impedance" title="motulator.drive.commissioning.fit_rotor_impedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_rotor_impedance</span></code></a>(f, Z_0[, order])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.fit_rotor_impedance" title="motulator.drive.commissioning.fit_rotor_impedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_rotor_impedance</span></code></a>(f, Z_0[, order])</p></td>
 <td><p>Fit the cage impedance and the leakage inductance to the rotor-branch impedances.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.fit_saturation_model" title="motulator.drive.commissioning.fit_saturation_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_saturation_model</span></code></a>(i_s_dq, psi_s_dq[, S, T, U, V])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.fit_saturation_model" title="motulator.drive.commissioning.fit_saturation_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_saturation_model</span></code></a>(i_s_dq, psi_s_dq[, S, T, U, V])</p></td>
 <td><p>Fit the saturation model of SyRMs to current and flux linkage samples.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.fit_stator_inductance" title="motulator.drive.commissioning.fit_stator_inductance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_stator_inductance</span></code></a>(i_s, psi_s[, S])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.fit_stator_inductance" title="motulator.drive.commissioning.fit_stator_inductance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_stator_inductance</span></code></a>(i_s, psi_s[, S])</p></td>
 <td><p>Fit the saturable stator inductance to the flux linkages.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.fit_stator_resistance" title="motulator.drive.commissioning.fit_stator_resistance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_stator_resistance</span></code></a>(i_s, u_s)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.fit_stator_resistance" title="motulator.drive.commissioning.fit_stator_resistance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_stator_resistance</span></code></a>(i_s, u_s)</p></td>
 <td><p>Fit the stator resistance to the DC voltages.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.get_dc_step_data" title="motulator.drive.commissioning.get_dc_step_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_dc_step_data</span></code></a>(ts)</p></td>
+<td><p>Compute the DC values of the current steps.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.get_flux_integration_data" title="motulator.drive.commissioning.get_flux_integration_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_flux_integration_data</span></code></a>(ts)</p></td>
 <td><p>Compute the results of the flux-integration tests.</p></td>
@@ -679,31 +699,34 @@ afterwards.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.get_leakage_data" title="motulator.drive.commissioning.get_leakage_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_leakage_data</span></code></a>(data, R_s, L_s, cage)</p></td>
 <td><p>Compute the leakage inductances of the sinusoidal steps.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.get_pulse_test_data" title="motulator.drive.commissioning.get_pulse_test_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_pulse_test_data</span></code></a>(ts[, psi_f, n_p, J])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.get_pulse_test_data" title="motulator.drive.commissioning.get_pulse_test_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_pulse_test_data</span></code></a>(ts, R_s[, psi_f, n_p, J])</p></td>
 <td><p>Compute the current and flux linkage samples of the pulse tests.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_flux_map_comparison" title="motulator.drive.commissioning.plot_flux_map_comparison"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_flux_map_comparison</span></code></a>(flux_map, ref[, base, latex])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_converter_voltage_error" title="motulator.drive.commissioning.plot_converter_voltage_error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_converter_voltage_error</span></code></a>(data, R_s, err[, base, ...])</p></td>
+<td><p>Plot the voltage error of the converter as a function of the DC current.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_flux_map_comparison" title="motulator.drive.commissioning.plot_flux_map_comparison"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_flux_map_comparison</span></code></a>(flux_map, ref[, base, latex])</p></td>
 <td><p>Compare a flux map with reference data.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_leakage_inductance" title="motulator.drive.commissioning.plot_leakage_inductance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_leakage_inductance</span></code></a>(leak[, base, L_ell_act, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_leakage_inductance" title="motulator.drive.commissioning.plot_leakage_inductance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_leakage_inductance</span></code></a>(leak[, base, L_ell_act, ...])</p></td>
 <td><p>Plot the leakage inductance as a function of the rotor current amplitude.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_pulse_tests" title="motulator.drive.commissioning.plot_pulse_tests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_pulse_tests</span></code></a>(res, data[, base, latex, save_path])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_pulse_tests" title="motulator.drive.commissioning.plot_pulse_tests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_pulse_tests</span></code></a>(res, data[, base, latex, save_path])</p></td>
 <td><p>Plot the waveforms of the pulse tests.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_rotor_impedance" title="motulator.drive.commissioning.plot_rotor_impedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_rotor_impedance</span></code></a>(f, Z_0, cage, L_ell[, base, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_rotor_impedance" title="motulator.drive.commissioning.plot_rotor_impedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_rotor_impedance</span></code></a>(f, Z_0, cage, L_ell[, base, ...])</p></td>
 <td><p>Plot the rotor-branch impedance as a function of the frequency.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_single_axis_tests" title="motulator.drive.commissioning.plot_single_axis_tests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_single_axis_tests</span></code></a>(res[, base, latex, save_path])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_single_axis_tests" title="motulator.drive.commissioning.plot_single_axis_tests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_single_axis_tests</span></code></a>(res[, base, latex, save_path])</p></td>
 <td><p>Plot the voltage reference and the current along the axis of the single-axis tests.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_stator_inductance" title="motulator.drive.commissioning.plot_stator_inductance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_stator_inductance</span></code></a>(data, L_s[, base, L_s_act, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_stator_inductance" title="motulator.drive.commissioning.plot_stator_inductance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_stator_inductance</span></code></a>(data, L_s[, base, L_s_act, ...])</p></td>
 <td><p>Plot the flux linkage as a function of the magnetizing current.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.resolve_pm_polarity" title="motulator.drive.commissioning.resolve_pm_polarity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_pm_polarity</span></code></a>(theta_1, theta_2[, min_rotation])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.resolve_pm_polarity" title="motulator.drive.commissioning.resolve_pm_polarity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_pm_polarity</span></code></a>(theta_1, theta_2[, min_rotation])</p></td>
 <td><p>Resolve the direction of the PMs from the rotation of a free rotor.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.rotor_branch_impedance" title="motulator.drive.commissioning.rotor_branch_impedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotor_branch_impedance</span></code></a>(data, R_s, L_s)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.rotor_branch_impedance" title="motulator.drive.commissioning.rotor_branch_impedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotor_branch_impedance</span></code></a>(data, R_s, L_s)</p></td>
 <td><p>Compute the impedances of the rotor branch.</p></td>
 </tr>
 </tbody>
@@ -713,6 +736,45 @@ afterwards.</p>
 <section id="package-contents">
 <h2>Package Contents<a class="headerlink" href="#package-contents" title="Link to this heading">#</a></h2>
 <dl class="py class">
+<dt class="sig sig-object py" id="motulator.drive.commissioning.ConverterVoltageError">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">ConverterVoltageError</span></span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_converter_identification.html#ConverterVoltageError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.ConverterVoltageError" title="Link to this definition">#</a></dt>
+<dd><p>Voltage error of the converter as a function of the phase currents.</p>
+<p>The dead time, the switching delays, and the threshold voltage of the power
+semiconductor devices reduce the voltage of a phase by <code class="docutils literal notranslate"><span class="pre">u_delta*sign(i)</span></code>, where
+<cite>i</cite> is the phase current and <cite>sign</cite> is the current-direction function, see
+<cite>SmoothSign</cite>. The voltage error holds at the switching frequency and the DC-bus
+voltage at which it is identified. This model is a duty-ratio error, which can be
+given to <cite>PWM</cite> for the compensation. The compensation is too large in a leg that is
+clamped to a DC rail, as in discontinuous PWM and in overmodulation, since the dead
+time causes no voltage error in such a leg.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>u_delta</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Voltage error (V) of a phase that is approached at high currents.</p></li>
+<li><p><strong>sign</strong> (<a class="reference internal" href="../../common/utils/index.html#motulator.common.utils.SmoothSign" title="motulator.common.utils.SmoothSign"><em>SmoothSign</em></a>) – Current-direction function.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="motulator.drive.commissioning.ConverterVoltageError.voltage">
+<span class="sig-name descname"><span class="pre">voltage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_converter_identification.html#ConverterVoltageError.voltage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.ConverterVoltageError.voltage" title="Link to this definition">#</a></dt>
+<dd><p>Compute the space vector of the voltage error.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>i_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>ndarray</em>) – Stator current (A) in stationary coordinates.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Voltage error (V) in stationary coordinates.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a> | ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="motulator.drive.commissioning.CurrentStep">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">CurrentStep</span></span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_single_axis_test.html#CurrentStep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.CurrentStep" title="Link to this definition">#</a></dt>
 <dd><p>Step of the controlled DC current.</p>
@@ -721,6 +783,21 @@ afterwards.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>i_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Current reference (A) along the axis of the tests.</p></li>
 <li><p><strong>t</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Duration (s).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="motulator.drive.commissioning.DCStepData">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">DCStepData</span></span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_converter_identification.html#DCStepData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.DCStepData" title="Link to this definition">#</a></dt>
+<dd><p>DC values of the current steps, one for each current magnitude.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i_s</strong> (<em>ndarray</em>) – DC stator current (A) in stationary coordinates, in the positive direction of
+the axis of the tests.</p></li>
+<li><p><strong>u_s</strong> (<em>ndarray</em>) – DC stator voltage (V) in stationary coordinates at the DC current.</p></li>
 </ul>
 </dd>
 </dl>
@@ -828,7 +905,7 @@ to 0.02.</p></li>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="hin2017" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id3">2</a>,<a role="doc-backlink" href="#id6">3</a>,<a role="doc-backlink" href="#id11">4</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id3">2</a>,<a role="doc-backlink" href="#id7">3</a>,<a role="doc-backlink" href="#id12">4</a>)</span>
 <p>Hinkkanen, Pescetto, Mölsä, Saarakkala, Pellegrino, Bojoi, “Sensorless
 self-commissioning of synchronous reluctance motors at standstill without rotor
 locking,” IEEE Trans. Ind. Appl., 2017, <a class="reference external" href="https://doi.org/10.1109/TIA.2016.2644624">https://doi.org/10.1109/TIA.2016.2644624</a></p>
@@ -873,7 +950,6 @@ locking,” IEEE Trans. Ind. Appl., 2017, <a class="reference external" href="ht
 <li><p><strong>psi_s_dq</strong> (<em>ndarray</em>) – Stator flux linkage (Vs).</p></li>
 <li><p><strong>theta_m</strong> (<em>ndarray</em>) – Electrical rotor angle (rad), see <cite>get_pulse_test_data</cite>.</p></li>
 <li><p><strong>test</strong> (<em>ndarray</em>) – Index of the test.</p></li>
-<li><p><strong>R_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Equivalent resistance (Ω) used in computing the flux linkage.</p></li>
 <li><p><strong>theta_m_end</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Electrical rotor angle (rad) at the end of the time series.</p></li>
 </ul>
 </dd>
@@ -923,7 +999,7 @@ leakage inductance of an induction machine.</p></li>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="mol2021" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id5">2</a>,<a role="doc-backlink" href="#id7">3</a>,<a role="doc-backlink" href="#id8">4</a>,<a role="doc-backlink" href="#id12">5</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id6">2</a>,<a role="doc-backlink" href="#id8">3</a>,<a role="doc-backlink" href="#id9">4</a>,<a role="doc-backlink" href="#id13">5</a>)</span>
 <p>Mölsä, Tiitinen, Saarakkala, Peretti, Hinkkanen, “Standstill
 identification of an induction motor model including deep-bar and saturation
 characteristics,” IEEE Trans. Ind. Appl., 2021,
@@ -1140,6 +1216,55 @@ zero and low speed for a PM motor based on saliency,” IEEE Trans. Ind. Appl.,
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="motulator.drive.commissioning.fit_converter_voltage_error">
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">fit_converter_voltage_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shape</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_converter_identification.html#fit_converter_voltage_error"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.fit_converter_voltage_error" title="Link to this definition">#</a></dt>
+<dd><p>Fit the stator resistance and the voltage error of the converter to the DC values.</p>
+<p>The DC voltage is modeled as the resistive voltage drop <code class="docutils literal notranslate"><span class="pre">R_s*i_s</span></code> plus the voltage
+error of the converter, see <cite>ConverterVoltageError</cite> and <a class="footnote-reference brackets" href="#bed2015" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. For a given
+threshold current of the current-direction function, the resistance <cite>R_s</cite> and the
+voltage error <cite>u_delta</cite> are solved by means of nonnegative least squares, and the
+threshold current giving the smallest residual is selected. The resistance includes
+the on-state resistance of the power semiconductor devices.</p>
+<p>The currents should span from below the threshold current, where only the sum of the
+resistance and of the slope of the voltage error is observable, to high currents,
+where the voltage error approaches <cite>u_delta</cite>. An error is raised if the measurements
+do not identify the threshold current, i.e., if a range of threshold currents fits
+them equally well. This is the case, e.g., if the DC voltages are proportional to
+the currents, or if the current direction is constant at all the phase currents,
+as with a saturating <cite>shape</cite> above the threshold current.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i_s</strong> (<em>ndarray</em>) – DC stator currents (A) in stationary coordinates, see <cite>get_dc_step_data</cite>.</p></li>
+<li><p><strong>u_s</strong> (<em>ndarray</em>) – DC stator voltages (V) in stationary coordinates, computed from the duty ratios
+without the compensation for the voltage error.</p></li>
+<li><p><strong>shape</strong> (<em>Callable</em><em>[</em><em>[</em><em>ndarray</em><em>]</em><em>, </em><em>ndarray</em><em>]</em><em>, </em><em>optional</em>) – Current direction as a function of the phase current divided by the threshold
+current, see <cite>SmoothSign</cite>. If not given, its default is used.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>R_s</strong> (<em>float</em>) – Stator resistance (Ω).</p></li>
+<li><p><strong>err</strong> (<em>ConverterVoltageError</em>) – Voltage error of the converter.</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference internal" href="#motulator.drive.commissioning.ConverterVoltageError" title="motulator.drive.commissioning.ConverterVoltageError">ConverterVoltageError</a>]</p>
+</dd>
+</dl>
+<p class="rubric">References</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="bed2015" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">4</a><span class="fn-bracket">]</span></span>
+<p>Bedetti, Calligaro, Petrella, “Self-commissioning of inverter
+dead-time compensation by multiple linear regression based on a physical model,”
+IEEE Trans. Ind. Appl., 2015, <a class="reference external" href="https://doi.org/10.1109/TIA.2015.2436882">https://doi.org/10.1109/TIA.2015.2436882</a></p>
+</aside>
+</aside>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="motulator.drive.commissioning.fit_pmsyrm_saturation_model">
 <span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">fit_pmsyrm_saturation_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s_dq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_s_dq</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_sm_identification.html#fit_pmsyrm_saturation_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.fit_pmsyrm_saturation_model" title="Link to this definition">#</a></dt>
 <dd><p>Fit the saturation model of PM-SyRMs to current and flux linkage samples.</p>
@@ -1178,7 +1303,7 @@ approximately zero at it.</p>
 <p>The cage impedance is a resistance or a ladder circuit of the first order (see
 <cite>CageImpedance</cite>), whose parameters are fitted to the resistive parts of the
 rotor-branch impedances by means of least squares, nonlinear for the ladder. The
-leakage inductance is the mean of the remaining inductive parts <a class="footnote-reference brackets" href="#mol2021" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
+leakage inductance is the mean of the remaining inductive parts <a class="footnote-reference brackets" href="#mol2021" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1207,7 +1332,7 @@ must be positive for the ladder and positive on average for the resistance.</p><
 <dd><p>Fit the saturation model of SyRMs to current and flux linkage samples.</p>
 <p>The coefficients of <cite>SaturationModelSyRM</cite> are solved from all the samples by means
 of linear least squares for each candidate set of the exponents, and the set giving
-the smallest sum of the squared residuals is selected <a class="footnote-reference brackets" href="#hin2017" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. The coefficients
+the smallest sum of the squared residuals is selected <a class="footnote-reference brackets" href="#hin2017" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. The coefficients
 are constrained to be nonnegative, so that the self-axis characteristics are
 monotonic.</p>
 <dl class="field-list simple">
@@ -1269,7 +1394,7 @@ among several candidates requires at least three.</p>
 is the voltage error of the converter. This model holds above the lowest currents.
 The resistance is the slope of the voltage, i.e., the effective stator resistance
 seen by the control system, which includes the incremental resistance of the
-converter <a class="footnote-reference brackets" href="#mol2021" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The slope requires currents of at least two magnitudes that
+converter <a class="footnote-reference brackets" href="#mol2021" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The slope requires currents of at least two magnitudes that
 differ by more than 1% of the largest one.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1288,10 +1413,34 @@ differ by more than 1% of the largest one.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="motulator.drive.commissioning.get_dc_step_data">
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">get_dc_step_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_converter_identification.html#get_dc_step_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.get_dc_step_data" title="Link to this definition">#</a></dt>
+<dd><p>Compute the DC values of the current steps.</p>
+<p>The DC current and the DC voltage of a current step with a nonzero reference are the
+means over the second half of the step. The step must be long enough for the voltage
+to settle before its second half, e.g., about seven rotor time constants in the case
+of an induction machine, and the DC current must be within 10% of its reference. For
+each current magnitude, the results are averaged over the steps of each direction
+and then over the directions, the signs of the negative results being reversed,
+which mitigates the effect of an offset of the current measurement.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ts</strong> (<a class="reference internal" href="../../common/control/index.html#motulator.common.control.TimeSeries" title="motulator.common.control.TimeSeries"><em>TimeSeries</em></a>) – Time series of the control system, see <cite>StandstillTestControlSystem</cite>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>DC currents and DC voltages in the order of the current magnitudes.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.commissioning.DCStepData" title="motulator.drive.commissioning.DCStepData">DCStepData</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="motulator.drive.commissioning.get_flux_integration_data">
 <span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">get_flux_integration_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_im_identification.html#get_flux_integration_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.get_flux_integration_data" title="Link to this definition">#</a></dt>
 <dd><p>Compute the results of the flux-integration tests.</p>
-<p>A flux-integration test <a class="footnote-reference brackets" href="#mol2021" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> is a current step from zero, i.e., from the
+<p>A flux-integration test <a class="footnote-reference brackets" href="#mol2021" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> is a current step from zero, i.e., from the
 beginning of the tests or from a zero-current step, to a nonzero DC current that is
 not followed by a sinusoidal step, for which it would set the DC bias. Its duration
 is <code class="docutils literal notranslate"><span class="pre">2*tau</span></code>, where the integration time <cite>tau</cite> is long enough for the flux linkage
@@ -1307,7 +1456,7 @@ the voltage drop over the first half, the voltage drop being proportional to the
 current, with the ratio of the DC voltage to the DC current. If the current reached
 the DC current immediately, the flux linkage would equal the integral of the voltage
 over the first half minus that over the second half, which is the robust
-flux-integration test <a class="footnote-reference brackets" href="#ert2019" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. The voltage of each sampling period is paired
+flux-integration test <a class="footnote-reference brackets" href="#ert2019" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. The voltage of each sampling period is paired
 with the mean of the currents at its ends. The DC current of each test must be
 within 10% of its reference.</p>
 <p>For each current magnitude, the results are averaged over the tests of each
@@ -1329,7 +1478,7 @@ magnitudes.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="ert2019" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">4</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">5</a><span class="fn-bracket">]</span></span>
 <p>Erturk, Akin, “A robust method for induction motor magnetizing curve
 identification at standstill,” IEEE Access, 2019,
 <a class="reference external" href="https://doi.org/10.1109/ACCESS.2019.2912769">https://doi.org/10.1109/ACCESS.2019.2912769</a></p>
@@ -1366,7 +1515,7 @@ which is estimated from the deviations of the current from the sinusoid.</p>
 <dd><p>Compute the leakage inductances of the sinusoidal steps.</p>
 <p>The leakage inductance of each step is solved from the rotor-branch impedance by
 subtracting the cage impedance and dividing the imaginary part by the angular
-frequency <a class="footnote-reference brackets" href="#mol2020" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. A step of a small amplitude gives the incremental leakage
+frequency <a class="footnote-reference brackets" href="#mol2020" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. A step of a small amplitude gives the incremental leakage
 inductance at the DC bias, and a step of a large amplitude the equivalent inductance
 of the fundamental component at the amplitude of the rotor current. The amplitude of
 the rotor current is solved from the amplitude of the stator current by the current
@@ -1390,7 +1539,7 @@ division between the stator inductance and the rotor branch.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="mol2020" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">5</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">6</a><span class="fn-bracket">]</span></span>
 <p>Mölsä, Saarakkala, Hinkkanen, Arkkio, Routimo, “A dynamic model for
 saturated induction machines with closed rotor slots and deep bars,” IEEE Trans.
 Energy Convers., 2020, <a class="reference external" href="https://doi.org/10.1109/TEC.2019.2950810">https://doi.org/10.1109/TEC.2019.2950810</a></p>
@@ -1400,17 +1549,14 @@ Energy Convers., 2020, <a class="reference external" href="https://doi.org/10.11
 
 <dl class="py function">
 <dt class="sig sig-object py" id="motulator.drive.commissioning.get_pulse_test_data">
-<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">get_pulse_test_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_f</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_sm_identification.html#get_pulse_test_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.get_pulse_test_data" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">get_pulse_test_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_f</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_sm_identification.html#get_pulse_test_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.get_pulse_test_data" title="Link to this definition">#</a></dt>
 <dd><p>Compute the current and flux linkage samples of the pulse tests.</p>
 <p>The flux linkage is the integral of the induced voltage from the beginning of each
-test <a class="footnote-reference brackets" href="#hin2017" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, where the current is zero and the flux linkage equals the PM-flux
-linkage. The voltage is constant over each sampling period, and the current is
-linear between the samples. Since each test also ends at zero current, the energy
-fed to the machine is dissipated, apart from the kinetic energy of the rotor. The
-resistance is solved from this energy balance. This equivalent resistance also
-covers the other losses, e.g., the core losses and the voltage errors of the
-converter, which the realized voltage does not include. It can be used in the
-control system, whose observer likewise uses the realized voltage.</p>
+test <a class="footnote-reference brackets" href="#hin2017" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, where the current is zero and the flux linkage equals the PM-flux
+linkage. The induced voltage is the voltage minus the resistive voltage drop. The
+voltage is constant over each sampling period, and the current is linear between the
+samples. The voltage error of the converter should be compensated for in the tests,
+see <cite>fit_converter_voltage_error</cite>, which also gives the resistance.</p>
 <p>The integration offset of the q axis, and of the d axis if <cite>psi_f</cite> is zero, is
 removed such that the flux linkage is zero at the zero crossings of the current,
 since the characteristics of these axes are symmetric about the origin.</p>
@@ -1425,6 +1571,8 @@ initialize the rotor angle estimate of the control system that takes over.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ts</strong> (<a class="reference internal" href="../../common/control/index.html#motulator.common.control.TimeSeries" title="motulator.common.control.TimeSeries"><em>TimeSeries</em></a>) – Time series of the control system, see <cite>StandstillTestControlSystem</cite>.</p></li>
+<li><p><strong>R_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Stator resistance (Ω). It can be zero in tests at low currents, where the
+resistive voltage drop is negligible, e.g., in the tests for <cite>estimate_d_axis</cite>.</p></li>
 <li><p><strong>psi_f</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – PM-flux linkage (Vs), defaults to 0 (no PMs). It induces no voltage at
 standstill, so it has to be known.</p></li>
 <li><p><strong>n_p</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Number of pole pairs, needed with the inertia.</p></li>
@@ -1437,6 +1585,35 @@ the angle of the tests.</p></li>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.commissioning.PulseTestData" title="motulator.drive.commissioning.PulseTestData">PulseTestData</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="motulator.drive.commissioning.plot_converter_voltage_error">
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_converter_voltage_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">err</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">err_act</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latex</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">savefig_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_converter_plot_identification.html#plot_converter_voltage_error"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_converter_voltage_error" title="Link to this definition">#</a></dt>
+<dd><p>Plot the voltage error of the converter as a function of the DC current.</p>
+<p>The components of the DC voltages along the current minus the resistive voltage
+drops are plotted as points and the same component of the fitted voltage error as a
+line. This component differs from the voltage error of a phase. E.g., along an axis
+perpendicular to the axis of a phase, it approaches <code class="docutils literal notranslate"><span class="pre">2/sqrt(3)*u_delta</span></code> at high
+currents.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<a class="reference internal" href="#motulator.drive.commissioning.DCStepData" title="motulator.drive.commissioning.DCStepData"><em>DCStepData</em></a>) – DC values of the current steps.</p></li>
+<li><p><strong>R_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Fitted stator resistance (Ω).</p></li>
+<li><p><strong>err</strong> (<a class="reference internal" href="#motulator.drive.commissioning.ConverterVoltageError" title="motulator.drive.commissioning.ConverterVoltageError"><em>ConverterVoltageError</em></a>) – Fitted voltage error of the converter.</p></li>
+<li><p><strong>base</strong> (<a class="reference internal" href="../utils/index.html#motulator.drive.utils.BaseValues" title="motulator.drive.utils.BaseValues"><em>BaseValues</em></a><em>, </em><em>optional</em>) – Base values for scaling. If not given, SI units are used.</p></li>
+<li><p><strong>err_act</strong> (<a class="reference internal" href="#motulator.drive.commissioning.ConverterVoltageError" title="motulator.drive.commissioning.ConverterVoltageError"><em>ConverterVoltageError</em></a><em>, </em><em>optional</em>) – Actual voltage error of the converter, plotted for comparison if given.</p></li>
+<li><p><strong>latex</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
+installation, defaults to False.</p></li>
+<li><p><strong>save_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>Path</em><em>, </em><em>optional</em>) – Path to save the figure. If None, the figure is not saved.</p></li>
+<li><p><strong>**savefig_kwargs</strong> – Additional keyword arguments passed to plt.savefig().</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1634,7 +1811,7 @@ to π/180.</p></li>
 <dd><p>Compute the impedances of the rotor branch.</p>
 <p>The stator impedance is the stator resistance in series with the incremental stator
 inductance at the DC-bias flux linkage, which is in parallel with the rotor branch
-<a class="footnote-reference brackets" href="#mol2021" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The rotor branch consists of the incremental leakage inductance in
+<a class="footnote-reference brackets" href="#mol2021" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The rotor branch consists of the incremental leakage inductance in
 series with the cage impedance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1706,7 +1883,12 @@ series with the cage impedance.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classes">Classes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#package-contents">Package Contents</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.ConverterVoltageError"><code class="docutils literal notranslate"><span class="pre">ConverterVoltageError</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.ConverterVoltageError.voltage"><code class="docutils literal notranslate"><span class="pre">ConverterVoltageError.voltage()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.CurrentStep"><code class="docutils literal notranslate"><span class="pre">CurrentStep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.DCStepData"><code class="docutils literal notranslate"><span class="pre">DCStepData</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.FluxIntegrationData"><code class="docutils literal notranslate"><span class="pre">FluxIntegrationData</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.ImpedanceData"><code class="docutils literal notranslate"><span class="pre">ImpedanceData</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.LeakageData"><code class="docutils literal notranslate"><span class="pre">LeakageData</span></code></a></li>
@@ -1736,15 +1918,18 @@ series with the cage impedance.</p>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.StandstillTestFeedbacks"><code class="docutils literal notranslate"><span class="pre">StandstillTestFeedbacks</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.estimate_d_axis"><code class="docutils literal notranslate"><span class="pre">estimate_d_axis()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_converter_voltage_error"><code class="docutils literal notranslate"><span class="pre">fit_converter_voltage_error()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_pmsyrm_saturation_model"><code class="docutils literal notranslate"><span class="pre">fit_pmsyrm_saturation_model()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_rotor_impedance"><code class="docutils literal notranslate"><span class="pre">fit_rotor_impedance()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_saturation_model"><code class="docutils literal notranslate"><span class="pre">fit_saturation_model()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_stator_inductance"><code class="docutils literal notranslate"><span class="pre">fit_stator_inductance()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.fit_stator_resistance"><code class="docutils literal notranslate"><span class="pre">fit_stator_resistance()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.get_dc_step_data"><code class="docutils literal notranslate"><span class="pre">get_dc_step_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.get_flux_integration_data"><code class="docutils literal notranslate"><span class="pre">get_flux_integration_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.get_impedance_data"><code class="docutils literal notranslate"><span class="pre">get_impedance_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.get_leakage_data"><code class="docutils literal notranslate"><span class="pre">get_leakage_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.get_pulse_test_data"><code class="docutils literal notranslate"><span class="pre">get_pulse_test_data()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.plot_converter_voltage_error"><code class="docutils literal notranslate"><span class="pre">plot_converter_voltage_error()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.plot_flux_map_comparison"><code class="docutils literal notranslate"><span class="pre">plot_flux_map_comparison()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.plot_leakage_inductance"><code class="docutils literal notranslate"><span class="pre">plot_leakage_inductance()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.commissioning.plot_pulse_tests"><code class="docutils literal notranslate"><span class="pre">plot_pulse_tests()</span></code></a></li>

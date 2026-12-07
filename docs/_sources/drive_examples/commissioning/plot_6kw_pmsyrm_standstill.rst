@@ -22,19 +22,15 @@
 ==============================================
 
 This example simulates the self-commissioning of a 5.6-kW permanent-magnet synchronous
-reluctance machine (PM-SyRM, Baldor ECS101M0H7EF4). The shaft is free, and no motion
-sensor is used. First, the direction of the d axis is estimated from the saliency at
-low currents, and the direction of the PMs is resolved from the rotation caused by the
-PM torque. Then, the saturation characteristics are identified at standstill by means
-of bipolar voltage pulses [#Hin2017]_, and an algebraic saturation model [#Lel2024]_ is
-fitted to the current and flux linkage samples. The PM-flux linkage induces no voltage
-at standstill, so only its rough estimate is available for the model. The estimate is
-corrected by means of the PM-flux adaptation of the observer [#Tuo2018]_ in sensorless
-flux-vector control (FVC), and the model is fitted again with the corrected estimate.
-The model is compared with the data measured using the constant-speed test. Finally,
-sensorless FVC is simulated using the refitted model.
+reluctance machine (PM-SyRM, Baldor ECS101M0H7EF4) with a free shaft. After the d axis
+and the direction of the PMs are located, the stator resistance and the voltage error
+of the converter are identified [#Bed2015]_, and a saturation model [#Lel2024]_ is
+fitted to the flux linkages of bipolar voltage pulse tests [#Hin2017]_. The PM-flux
+linkage, which induces no voltage at standstill, is estimated in a run of sensorless
+flux-vector control (FVC) with the PM-flux adaptation [#Tuo2018]_. The model is then
+refitted, compared with measured data, and used in sensorless FVC.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-32
+.. GENERATED FROM PYTHON SOURCE LINES 17-28
 
 .. code-block:: Python
 
@@ -56,11 +52,11 @@ sensorless FVC is simulated using the refitted model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-34
+.. GENERATED FROM PYTHON SOURCE LINES 29-30
 
 Compute base values based on the nominal values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-38
+.. GENERATED FROM PYTHON SOURCE LINES 30-34
 
 .. code-block:: Python
 
@@ -75,13 +71,16 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-42
+.. GENERATED FROM PYTHON SOURCE LINES 35-41
 
 Configure the system model using the GradNet current map [#Li2026]_ trained on the
-measured data. The friction is omitted. The initial rotor angle is unknown to the
-control system.
+measured data. The friction is omitted, and the initial rotor angle is unknown to the
+control system. The converter has a dead time and a threshold voltage, whose voltage
+error is reduced at low currents by the output capacitance of the legs, see
+:doc:`/drive_examples/commissioning/plot_6kw_im_leakage_standstill`. The tests and the
+control use the same sampling period.
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-91
+.. GENERATED FROM PYTHON SOURCE LINES 41-98
 
 .. code-block:: Python
 
@@ -92,6 +91,7 @@ control system.
         gn.load_gradnet(path / "baldor_meas_curr_map_squareplus_d12_sub10.npz")
     )
     par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0.63, i_s_dq_fcn=curr_map)
+    T_s = 125e-6  # Sampling period (s) of the control system
 
 
     def create_model(init: model.Drive | None = None) -> model.Drive:
@@ -99,14 +99,17 @@ control system.
         mdl = model.Drive(
             model.SynchronousMachine(par),
             model.MechanicalSystem(J=0.05),
-            model.VoltageSourceConverter(u_dc=540),
+            model.VoltageSourceConverter(
+                u_dc=540,
+                modulator=model.ZOH(t_d=2e-6),
+                u_th=1.0,
+                sign=utils.SmoothSign(0.03 * base.i),
+            ),
         )
         if init is None:
             mdl.machine.state.theta_m = 2.0  # Electrical rotor angle (rad)
         else:
-            mdl.machine.state.theta_m = init.machine.state.theta_m
-            mdl.machine.state.psi_s_dq = init.machine.state.psi_s_dq
-            mdl.mechanics.state.w_M = init.mechanics.state.w_M
+            mdl.set_states(init.get_states())
         return mdl
 
 
@@ -114,9 +117,13 @@ control system.
 
 
     def simulate(
-        ctrl: control.DriveControlSystem, duration: float
+        test_ctrl: commissioning.StandstillTestController,
+        duration: float,
+        d_err: commissioning.ConverterVoltageError | None = None,
     ) -> model.SimulationResults:
-        """Continue the simulation of the tests with the given control system."""
+        """Continue the simulation with the test controller and the voltage error model."""
+        pwm = control.PWM(d_err=d_err)
+        ctrl = commissioning.StandstillTestControlSystem(test_ctrl, pwm)
         sim = model.Simulation(mdl, ctrl, show_progress=False, t_start=mdl.t0)
         return sim.simulate(t_stop=mdl.t0 + duration)
 
@@ -128,9 +135,9 @@ control system.
             commissioning.PulseTest(u_d=200, i_d_max=i_max),
             commissioning.PulseTest(u_q=200, i_q_max=i_max),
         ]
-        test_ctrl = commissioning.PulseTestController(tests)
-        res = simulate(commissioning.StandstillTestControlSystem(test_ctrl), 0.1)
-        data = commissioning.get_pulse_test_data(res.ctrl)
+        test_ctrl = commissioning.PulseTestController(tests, T_s=T_s)
+        res = simulate(test_ctrl, 0.1)
+        data = commissioning.get_pulse_test_data(res.ctrl, R_s=0)
         return commissioning.estimate_d_axis(data, pm=True)
 
 
@@ -141,16 +148,17 @@ control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-98
+.. GENERATED FROM PYTHON SOURCE LINES 99-106
 
 Estimate the direction of the d axis modulo π, where the d axis is the direction of
-the minimum incremental inductance. Then, feed a positive and a negative current step
-of 0.05 p.u. along the axis perpendicular to the estimated d axis. The PM torque turns
-the rotor by a few degrees, in the positive direction if the estimated d axis points
-to the PMs. The direction of the PMs is resolved from the rotation, which is
-estimated by repeating the estimation of the d axis.
+the minimum incremental inductance. The resistive voltage drop is negligible at the
+low currents of these tests. Then, feed a positive and a negative current step of 0.05
+p.u. along the axis perpendicular to the estimated d axis. The PM torque turns the
+rotor by a few degrees, in the positive direction if the estimated d axis points to
+the PMs. The direction of the PMs is resolved from the rotation, which is estimated by
+repeating the estimation of the d axis.
 
-.. GENERATED FROM PYTHON SOURCE LINES 98-114
+.. GENERATED FROM PYTHON SOURCE LINES 106-122
 
 .. code-block:: Python
 
@@ -163,9 +171,9 @@ estimated by repeating the estimation of the d axis.
         commissioning.CurrentStep(0, 0.01),
     ]
     test_ctrl = commissioning.SingleAxisTestController(
-        steps, L=0.5 * base.L, theta=theta_1 + pi / 2
+        steps, L=0.5 * base.L, T_s=T_s, theta=theta_1 + pi / 2
     )
-    simulate(commissioning.StandstillTestControlSystem(test_ctrl), test_ctrl.duration)
+    simulate(test_ctrl, test_ctrl.duration)
     theta_d = commissioning.resolve_pm_polarity(theta_1, estimate_angle())
     theta_m = (mdl.machine.state.theta_m.real + pi) % (2 * pi) - pi
     print(f"d axis: {np.degrees(theta_d):.2f}° (actual {np.degrees(theta_m):.2f}°)")
@@ -178,19 +186,56 @@ estimated by repeating the estimation of the d axis.
 
  .. code-block:: none
 
-    d axis: 110.55° (actual 110.04°)
+    d axis: 110.32° (actual 109.81°)
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-119
+.. GENERATED FROM PYTHON SOURCE LINES 123-127
 
-Simulate the tests in the coordinates fixed to the estimated d axis. Due to the PMs,
-the q-axis current produces torque, which accelerates the free rotor. Therefore, the
-tests exciting the q axis begin and end with a lower q-axis pulse in the negative
-direction.
+Identify the stator resistance and the voltage error of the converter from the DC
+voltages of a current staircase along the estimated d axis. The current is limited to
+0.2 p.u., since the d axis is a stable equilibrium of the free rotor only at low
+currents, where the PM torque exceeds the reluctance torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 119-130
+.. GENERATED FROM PYTHON SOURCE LINES 127-140
+
+.. code-block:: Python
+
+
+    steps = [
+        commissioning.CurrentStep(i_s * base.i, 0.1)
+        for i_s in (0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0)
+    ]
+    test_ctrl = commissioning.SingleAxisTestController(
+        steps, L=0.5 * base.L, T_s=T_s, theta=theta_d
+    )
+    res = simulate(test_ctrl, test_ctrl.duration)
+    dc = commissioning.get_dc_step_data(res.ctrl)
+    R_s, err = commissioning.fit_converter_voltage_error(dc.i_s, dc.u_s)
+    print(f"R_s: {R_s:.3f} Ω (actual {par.R_s}), u_delta: {err.u_delta:.2f} V")
+
+
+
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    R_s: 0.629 Ω (actual 0.63), u_delta: 5.31 V
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 141-145
+
+Simulate the tests in the coordinates fixed to the estimated d axis. The voltage error
+of the converter is compensated for. Due to the PMs, the q-axis current produces
+torque, which accelerates the free rotor. Therefore, the tests exciting the q axis
+begin and end with a lower q-axis pulse in the negative direction.
+
+.. GENERATED FROM PYTHON SOURCE LINES 145-156
 
 .. code-block:: Python
 
@@ -202,8 +247,8 @@ direction.
             u_d=200, u_q=200, i_d_max=1.6 * base.i, i_q_max=base.i, k_pre=0.6
         ),
     ]
-    test_ctrl = commissioning.PulseTestController(tests, theta=theta_d)
-    res_tests = simulate(commissioning.StandstillTestControlSystem(test_ctrl), 0.24)
+    test_ctrl = commissioning.PulseTestController(tests, T_s=T_s, theta=theta_d)
+    res_tests = simulate(test_ctrl, 0.24, err)
 
 
 
@@ -212,21 +257,20 @@ direction.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 131-137
+.. GENERATED FROM PYTHON SOURCE LINES 157-162
 
-Compute the samples of the complete cycles, the resistance being solved from the
-energy balance of the tests. The inertia is known (see the speed controller below),
-but it is not used in computing the samples, so that the example shows the effect of
-the initial and final q-axis pulses alone. The PM-flux linkage, which is the flux
-linkage at zero current, induces no voltage at standstill. Therefore, its rough
-estimate, here half of the actual value, is used.
+Compute the samples of the complete cycles. The inertia is known (see the speed
+controller below), but it is not used in computing the samples, so that the example
+shows the effect of the initial and final q-axis pulses alone. The PM-flux linkage,
+which is the flux linkage at zero current, induces no voltage at standstill.
+Therefore, its rough estimate, here half of the actual value, is used.
 
-.. GENERATED FROM PYTHON SOURCE LINES 137-141
+.. GENERATED FROM PYTHON SOURCE LINES 162-166
 
 .. code-block:: Python
 
 
-    data = commissioning.get_pulse_test_data(res_tests.ctrl, psi_f=0.5 * par.psi_f)
+    data = commissioning.get_pulse_test_data(res_tests.ctrl, R_s, psi_f=0.5 * par.psi_f)
     commissioning.plot_pulse_tests(res_tests, data, base)
 
 
@@ -241,13 +285,14 @@ estimate, here half of the actual value, is used.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-145
+.. GENERATED FROM PYTHON SOURCE LINES 167-171
 
-Fit the saturation model to the samples. In addition to the self- and
-cross-saturation of the d and q axes, the model includes the saturation of the rotor
-bridges.
+Fit the saturation model to the samples. In addition to the self- and cross-saturation
+of the d and q axes, the model includes the saturation of the rotor bridges. The fit
+emphasizes the samples at low currents, since sensorless control at light load is
+sensitive to the errors of the model at low currents.
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-156
+.. GENERATED FROM PYTHON SOURCE LINES 171-182
 
 .. code-block:: Python
 
@@ -269,30 +314,45 @@ bridges.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 157-170
+.. GENERATED FROM PYTHON SOURCE LINES 183-197
 
 Estimate the PM-flux linkage in a no-load run of sensorless FVC, using the flux map of
-the fitted model and the identified resistance, starting from the state of the machine
-and the mechanics at the end of the tests. The rotor angle estimate of the observer is
-initialized with the estimated angle of the d axis, the tests having turned the rotor
-by a few degrees. Above 0.2 p.u. speed, the observer estimates the PM-flux linkage.
-Since the PM-flux linkage is not yet known, the minimum flux is set to 0.5 p.u. With
-the error of the PM-flux linkage, the rotor angle estimate drifts at standstill, so
-the rotor is accelerated to 0.5 p.u. immediately. The speed reference is set to zero
-at t = 0.6 s. The adaptation gain is chosen so that the estimate converges during the
-acceleration. With a slower adaptation, the remaining error would cause angle errors
-and torque oscillations at light load. The factor `c_q = 0.95` scales the q-axis flux
-linkage of the fitted model in the angle estimation, which gives a margin against an
+the fitted model, the identified resistance, and the compensation for the voltage
+error of the converter, starting from the state of the machine and the mechanics at
+the end of the tests. The rotor angle estimate of the observer is initialized with the
+estimated angle of the d axis, the tests having turned the rotor by a few degrees.
+Above 0.2 p.u. speed, the observer estimates the PM-flux linkage. Since the PM-flux
+linkage is not yet known, the minimum flux is set to 0.5 p.u. With the error of the
+PM-flux linkage, the rotor angle estimate drifts at standstill, so the rotor is
+accelerated to 0.5 p.u. immediately. The speed reference is set to zero at t = 0.6 s.
+The adaptation gain is chosen so that the estimate converges during the acceleration.
+With a slower adaptation, the remaining error would cause angle errors and torque
+oscillations at light load. The factor `c_q = 0.95` scales the q-axis flux linkage of
+the fitted model in the angle estimation, which gives a margin against an
 overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 170-192
+.. GENERATED FROM PYTHON SOURCE LINES 197-231
 
 .. code-block:: Python
 
 
-    est_par = control.SaturatedSynchronousMachinePars(
-        n_p=2, R_s=data.R_s, psi_s_dq_fcn=flux_map(fit)
-    )
+
+    def create_ctrl(
+        fit: utils.SaturationModelPMSyRM,
+        cfg: control.FluxVectorControllerCfg,
+        theta_m: float,
+        i_s_ab: complex,
+    ) -> control.VectorControlSystem:
+        """Create FVC, its observer initialized with the angle and the current."""
+        est_par = control.SaturatedSynchronousMachinePars(
+            n_p=2, R_s=R_s, psi_s_dq_fcn=flux_map(fit)
+        )
+        vector_ctrl = control.FluxVectorController(est_par, cfg)
+        vector_ctrl.observer.flux_observer.initialize(theta_m, i_s_ab)
+        speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * pi * 4)
+        return control.VectorControlSystem(vector_ctrl, speed_ctrl, control.PWM(d_err=err))
+
+
     cfg = control.FluxVectorControllerCfg(
         i_s_max=1.5 * base.i,
         psi_s_min=0.5 * base.psi,
@@ -302,11 +362,9 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
         k_f=lambda w_m: max(0.2 * (abs(w_m) - 0.2 * base.w), 0),
         c_q=0.95,
         sensorless=True,
+        T_s=T_s,
     )
-    vector_ctrl = control.FluxVectorController(est_par, cfg)
-    vector_ctrl.observer.flux_observer.initialize(theta_d, 0j)
-    speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * pi * 4)
-    ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
+    ctrl = create_ctrl(fit, cfg, theta_d, 0j)
     ctrl.set_speed_ref(lambda t: (t < 0.6) * 0.5 * base.w_M)
     mdl = create_model(init=mdl)
     res_pm = model.Simulation(mdl, ctrl).simulate(t_stop=1)
@@ -318,13 +376,13 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 193-196
+.. GENERATED FROM PYTHON SOURCE LINES 232-235
 
 Plot the PM-flux linkage estimate. The value at no load, before the deceleration at
 t = 0.6 s, is taken as the PM-flux linkage, since at nonzero torque, the errors of the
 flux map affect the estimate.
 
-.. GENERATED FROM PYTHON SOURCE LINES 196-213
+.. GENERATED FROM PYTHON SOURCE LINES 235-252
 
 .. code-block:: Python
 
@@ -358,23 +416,23 @@ flux map affect the estimate.
 
  .. code-block:: none
 
-    PM-flux linkage: 0.456 Vs (actual 0.454 Vs)
+    PM-flux linkage: 0.455 Vs (actual 0.454 Vs)
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 214-217
+.. GENERATED FROM PYTHON SOURCE LINES 253-256
 
 Compute the samples with the estimated PM-flux linkage, and fit the model again.
 Compare its flux map with the measured data, which were not used in the fit, within
 the current range of the tests (every 4 A within 20 A).
 
-.. GENERATED FROM PYTHON SOURCE LINES 217-226
+.. GENERATED FROM PYTHON SOURCE LINES 256-265
 
 .. code-block:: Python
 
 
-    data = commissioning.get_pulse_test_data(res_tests.ctrl, psi_f=psi_f)
+    data = commissioning.get_pulse_test_data(res_tests.ctrl, R_s, psi_f=psi_f)
     fit = commissioning.fit_pmsyrm_saturation_model(data.i_s_dq, data.psi_s_dq)
     meas = np.load(p.parent / "data/baldor_400rpm_map.npz")
     meas_flux_map = utils.MagneticModel(
@@ -406,7 +464,7 @@ the current range of the tests (every 4 A within 20 A).
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 227-233
+.. GENERATED FROM PYTHON SOURCE LINES 266-272
 
 Simulate sensorless FVC without the PM-flux adaptation and without the minimum flux,
 using the refitted model, which includes the estimated PM-flux linkage. The simulation
@@ -415,22 +473,15 @@ run, with the time starting from zero. The observer is initialized with its roto
 angle estimate and the measured current at the end of the run. The rotor is at
 standstill until the speed reference step at t = 0.2 s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 233-251
+.. GENERATED FROM PYTHON SOURCE LINES 272-283
 
 .. code-block:: Python
 
 
-    est_par = control.SaturatedSynchronousMachinePars(
-        n_p=2, R_s=data.R_s, psi_s_dq_fcn=flux_map(fit)
-    )
-    vector_ctrl = control.FluxVectorController(
-        est_par, replace(cfg, k_f=None, psi_s_min=None)
-    )
     fbk = res_pm.ctrl.fbk
     i_s_ab = fbk.i_s[-1] * np.exp(1j * fbk.theta_c[-1])
-    vector_ctrl.observer.flux_observer.initialize(fbk.theta_m[-1], i_s_ab)
-    speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * pi * 4)
-    ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
+    cfg = replace(cfg, k_f=None, psi_s_min=None)
+    ctrl = create_ctrl(fit, cfg, fbk.theta_m[-1], i_s_ab)
     ctrl.set_speed_ref(lambda t: (t > 0.2) * 0.5 * base.w_M)
     mdl = create_model(init=mdl)
     mdl.mechanics.set_external_load_torque(lambda t: (t > 1) * 0.7 * nom.tau)
@@ -449,9 +500,13 @@ standstill until the speed reference step at t = 0.2 s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 252-268
+.. GENERATED FROM PYTHON SOURCE LINES 284-304
 
 .. rubric:: References
+
+.. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter dead-time
+   compensation by multiple linear regression based on a physical model," IEEE Trans.
+   Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
 
 .. [#Hin2017] Hinkkanen, Pescetto, Mölsä, Saarakkala, Pellegrino, Bojoi, "Sensorless
    self-commissioning of synchronous reluctance motors at standstill without rotor
@@ -471,7 +526,7 @@ standstill until the speed reference step at t = 0.2 s.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 20.723 seconds)
+   **Total running time of the script:** (0 minutes 24.864 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_6kw_pmsyrm_standstill.py:

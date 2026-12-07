@@ -38,7 +38,9 @@ Classes
 
 .. autoapisummary::
 
+   motulator.drive.commissioning.ConverterVoltageError
    motulator.drive.commissioning.CurrentStep
+   motulator.drive.commissioning.DCStepData
    motulator.drive.commissioning.FluxIntegrationData
    motulator.drive.commissioning.ImpedanceData
    motulator.drive.commissioning.LeakageData
@@ -60,15 +62,18 @@ Functions
 .. autoapisummary::
 
    motulator.drive.commissioning.estimate_d_axis
+   motulator.drive.commissioning.fit_converter_voltage_error
    motulator.drive.commissioning.fit_pmsyrm_saturation_model
    motulator.drive.commissioning.fit_rotor_impedance
    motulator.drive.commissioning.fit_saturation_model
    motulator.drive.commissioning.fit_stator_inductance
    motulator.drive.commissioning.fit_stator_resistance
+   motulator.drive.commissioning.get_dc_step_data
    motulator.drive.commissioning.get_flux_integration_data
    motulator.drive.commissioning.get_impedance_data
    motulator.drive.commissioning.get_leakage_data
    motulator.drive.commissioning.get_pulse_test_data
+   motulator.drive.commissioning.plot_converter_voltage_error
    motulator.drive.commissioning.plot_flux_map_comparison
    motulator.drive.commissioning.plot_leakage_inductance
    motulator.drive.commissioning.plot_pulse_tests
@@ -82,6 +87,71 @@ Functions
 Package Contents
 ----------------
 
+.. py:class:: ConverterVoltageError
+
+   
+   Voltage error of the converter as a function of the phase currents.
+
+   The dead time, the switching delays, and the threshold voltage of the power
+   semiconductor devices reduce the voltage of a phase by ``u_delta*sign(i)``, where
+   `i` is the phase current and `sign` is the current-direction function, see
+   `SmoothSign`. The voltage error holds at the switching frequency and the DC-bus
+   voltage at which it is identified. This model is a duty-ratio error, which can be
+   given to `PWM` for the compensation. The compensation is too large in a leg that is
+   clamped to a DC rail, as in discontinuous PWM and in overmodulation, since the dead
+   time causes no voltage error in such a leg.
+
+   :param u_delta: Voltage error (V) of a phase that is approached at high currents.
+   :type u_delta: float
+   :param sign: Current-direction function.
+   :type sign: ~motulator.common.utils.SmoothSign
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: voltage(i_s)
+
+      
+      Compute the space vector of the voltage error.
+
+      :param i_s: Stator current (A) in stationary coordinates.
+      :type i_s: complex | ndarray
+
+      :returns: Voltage error (V) in stationary coordinates.
+      :rtype: complex | ndarray
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
 .. py:class:: CurrentStep
 
    
@@ -91,6 +161,34 @@ Package Contents
    :type i_s: float
    :param t: Duration (s).
    :type t: float
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:class:: DCStepData
+
+   
+   DC values of the current steps, one for each current magnitude.
+
+   :param i_s: DC stator current (A) in stationary coordinates, in the positive direction of
+               the axis of the tests.
+   :type i_s: ndarray
+   :param u_s: DC stator voltage (V) in stationary coordinates at the DC current.
+   :type u_s: ndarray
 
 
 
@@ -358,8 +456,6 @@ Package Contents
    :type theta_m: ndarray
    :param test: Index of the test.
    :type test: ndarray
-   :param R_s: Equivalent resistance (Ω) used in computing the flux linkage.
-   :type R_s: float
    :param theta_m_end: Electrical rotor angle (rad) at the end of the time series.
    :type theta_m_end: float
 
@@ -840,6 +936,61 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
+.. py:function:: fit_converter_voltage_error(i_s, u_s, shape = None)
+
+   
+   Fit the stator resistance and the voltage error of the converter to the DC values.
+
+   The DC voltage is modeled as the resistive voltage drop ``R_s*i_s`` plus the voltage
+   error of the converter, see `ConverterVoltageError` and [#Bed2015]_. For a given
+   threshold current of the current-direction function, the resistance `R_s` and the
+   voltage error `u_delta` are solved by means of nonnegative least squares, and the
+   threshold current giving the smallest residual is selected. The resistance includes
+   the on-state resistance of the power semiconductor devices.
+
+   The currents should span from below the threshold current, where only the sum of the
+   resistance and of the slope of the voltage error is observable, to high currents,
+   where the voltage error approaches `u_delta`. An error is raised if the measurements
+   do not identify the threshold current, i.e., if a range of threshold currents fits
+   them equally well. This is the case, e.g., if the DC voltages are proportional to
+   the currents, or if the current direction is constant at all the phase currents,
+   as with a saturating `shape` above the threshold current.
+
+   :param i_s: DC stator currents (A) in stationary coordinates, see `get_dc_step_data`.
+   :type i_s: ndarray
+   :param u_s: DC stator voltages (V) in stationary coordinates, computed from the duty ratios
+               without the compensation for the voltage error.
+   :type u_s: ndarray
+   :param shape: Current direction as a function of the phase current divided by the threshold
+                 current, see `SmoothSign`. If not given, its default is used.
+   :type shape: Callable[[ndarray], ndarray], optional
+
+   :returns: * **R_s** (*float*) -- Stator resistance (Ω).
+             * **err** (*ConverterVoltageError*) -- Voltage error of the converter.
+
+   .. rubric:: References
+
+   .. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter
+      dead-time compensation by multiple linear regression based on a physical model,"
+      IEEE Trans. Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
 .. py:function:: fit_pmsyrm_saturation_model(i_s_dq, psi_s_dq)
 
    
@@ -1046,6 +1197,42 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
+.. py:function:: get_dc_step_data(ts)
+
+   
+   Compute the DC values of the current steps.
+
+   The DC current and the DC voltage of a current step with a nonzero reference are the
+   means over the second half of the step. The step must be long enough for the voltage
+   to settle before its second half, e.g., about seven rotor time constants in the case
+   of an induction machine, and the DC current must be within 10% of its reference. For
+   each current magnitude, the results are averaged over the steps of each direction
+   and then over the directions, the signs of the negative results being reversed,
+   which mitigates the effect of an offset of the current measurement.
+
+   :param ts: Time series of the control system, see `StandstillTestControlSystem`.
+   :type ts: TimeSeries
+
+   :returns: DC currents and DC voltages in the order of the current magnitudes.
+   :rtype: DCStepData
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
 .. py:function:: get_flux_integration_data(ts)
 
    
@@ -1190,20 +1377,17 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: get_pulse_test_data(ts, psi_f = 0.0, n_p = None, J = None)
+.. py:function:: get_pulse_test_data(ts, R_s, psi_f = 0.0, n_p = None, J = None)
 
    
    Compute the current and flux linkage samples of the pulse tests.
 
    The flux linkage is the integral of the induced voltage from the beginning of each
    test [#Hin2017]_, where the current is zero and the flux linkage equals the PM-flux
-   linkage. The voltage is constant over each sampling period, and the current is
-   linear between the samples. Since each test also ends at zero current, the energy
-   fed to the machine is dissipated, apart from the kinetic energy of the rotor. The
-   resistance is solved from this energy balance. This equivalent resistance also
-   covers the other losses, e.g., the core losses and the voltage errors of the
-   converter, which the realized voltage does not include. It can be used in the
-   control system, whose observer likewise uses the realized voltage.
+   linkage. The induced voltage is the voltage minus the resistive voltage drop. The
+   voltage is constant over each sampling period, and the current is linear between the
+   samples. The voltage error of the converter should be compensated for in the tests,
+   see `fit_converter_voltage_error`, which also gives the resistance.
 
    The integration offset of the q axis, and of the d axis if `psi_f` is zero, is
    removed such that the flux linkage is zero at the zero crossings of the current,
@@ -1219,6 +1403,9 @@ Package Contents
 
    :param ts: Time series of the control system, see `StandstillTestControlSystem`.
    :type ts: TimeSeries
+   :param R_s: Stator resistance (Ω). It can be zero in tests at low currents, where the
+               resistive voltage drop is negligible, e.g., in the tests for `estimate_d_axis`.
+   :type R_s: float
    :param psi_f: PM-flux linkage (Vs), defaults to 0 (no PMs). It induces no voltage at
                  standstill, so it has to be known.
    :type psi_f: float, optional
@@ -1230,6 +1417,51 @@ Package Contents
 
    :returns: Samples of the complete cycles of the tests.
    :rtype: PulseTestData
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: plot_converter_voltage_error(data, R_s, err, base = None, err_act = None, latex = False, save_path = None, **savefig_kwargs)
+
+   
+   Plot the voltage error of the converter as a function of the DC current.
+
+   The components of the DC voltages along the current minus the resistive voltage
+   drops are plotted as points and the same component of the fitted voltage error as a
+   line. This component differs from the voltage error of a phase. E.g., along an axis
+   perpendicular to the axis of a phase, it approaches ``2/sqrt(3)*u_delta`` at high
+   currents.
+
+   :param data: DC values of the current steps.
+   :type data: DCStepData
+   :param R_s: Fitted stator resistance (Ω).
+   :type R_s: float
+   :param err: Fitted voltage error of the converter.
+   :type err: ConverterVoltageError
+   :param base: Base values for scaling. If not given, SI units are used.
+   :type base: ~motulator.drive.utils.BaseValues, optional
+   :param err_act: Actual voltage error of the converter, plotted for comparison if given.
+   :type err_act: ConverterVoltageError, optional
+   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
+                 installation, defaults to False.
+   :type latex: bool, optional
+   :param save_path: Path to save the figure. If None, the figure is not saved.
+   :type save_path: str | Path, optional
+   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
 
 
 

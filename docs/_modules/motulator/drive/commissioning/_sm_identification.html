@@ -220,9 +220,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
@@ -513,8 +513,6 @@
 <span class="sd">        Electrical rotor angle (rad), see `get_pulse_test_data`.</span>
 <span class="sd">    test : ndarray</span>
 <span class="sd">        Index of the test.</span>
-<span class="sd">    R_s : float</span>
-<span class="sd">        Equivalent resistance (Ω) used in computing the flux linkage.</span>
 <span class="sd">    theta_m_end : float</span>
 <span class="sd">        Electrical rotor angle (rad) at the end of the time series.</span>
 
@@ -525,7 +523,6 @@
     <span class="n">psi_s_dq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
     <span class="n">theta_m</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
     <span class="n">test</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
-    <span class="n">R_s</span><span class="p">:</span> <span class="nb">float</span>
     <span class="n">theta_m_end</span><span class="p">:</span> <span class="nb">float</span></div>
 
 
@@ -546,20 +543,21 @@
 <div class="viewcode-block" id="get_pulse_test_data">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.get_pulse_test_data">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_pulse_test_data</span><span class="p">(</span>
-    <span class="n">ts</span><span class="p">:</span> <span class="n">TimeSeries</span><span class="p">,</span> <span class="n">psi_f</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">n_p</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">J</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">ts</span><span class="p">:</span> <span class="n">TimeSeries</span><span class="p">,</span>
+    <span class="n">R_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">psi_f</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">n_p</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">J</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PulseTestData</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Compute the current and flux linkage samples of the pulse tests.</span>
 
 <span class="sd">    The flux linkage is the integral of the induced voltage from the beginning of each</span>
 <span class="sd">    test [#Hin2017]_, where the current is zero and the flux linkage equals the PM-flux</span>
-<span class="sd">    linkage. The voltage is constant over each sampling period, and the current is</span>
-<span class="sd">    linear between the samples. Since each test also ends at zero current, the energy</span>
-<span class="sd">    fed to the machine is dissipated, apart from the kinetic energy of the rotor. The</span>
-<span class="sd">    resistance is solved from this energy balance. This equivalent resistance also</span>
-<span class="sd">    covers the other losses, e.g., the core losses and the voltage errors of the</span>
-<span class="sd">    converter, which the realized voltage does not include. It can be used in the</span>
-<span class="sd">    control system, whose observer likewise uses the realized voltage.</span>
+<span class="sd">    linkage. The induced voltage is the voltage minus the resistive voltage drop. The</span>
+<span class="sd">    voltage is constant over each sampling period, and the current is linear between the</span>
+<span class="sd">    samples. The voltage error of the converter should be compensated for in the tests,</span>
+<span class="sd">    see `fit_converter_voltage_error`, which also gives the resistance.</span>
 
 <span class="sd">    The integration offset of the q axis, and of the d axis if `psi_f` is zero, is</span>
 <span class="sd">    removed such that the flux linkage is zero at the zero crossings of the current,</span>
@@ -577,6 +575,9 @@
 <span class="sd">    ----------</span>
 <span class="sd">    ts : TimeSeries</span>
 <span class="sd">        Time series of the control system, see `StandstillTestControlSystem`.</span>
+<span class="sd">    R_s : float</span>
+<span class="sd">        Stator resistance (Ω). It can be zero in tests at low currents, where the</span>
+<span class="sd">        resistive voltage drop is negligible, e.g., in the tests for `estimate_d_axis`.</span>
 <span class="sd">    psi_f : float, optional</span>
 <span class="sd">        PM-flux linkage (Vs), defaults to 0 (no PMs). It induces no voltage at</span>
 <span class="sd">        standstill, so it has to be known.</span>
@@ -603,11 +604,6 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Test </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> was not completed"</span><span class="p">)</span>
     <span class="n">T_s</span><span class="p">,</span> <span class="n">u_s</span><span class="p">,</span> <span class="n">i_s</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">ts</span><span class="o">.</span><span class="n">fbk</span><span class="o">.</span><span class="n">u_s_zoh</span><span class="p">,</span> <span class="n">ts</span><span class="o">.</span><span class="n">fbk</span><span class="o">.</span><span class="n">i_s</span>
     <span class="n">i_mean</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">i_s</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">i_s</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>  <span class="c1"># Mean current of each sampling period</span>
-    <span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">tests</span><span class="p">)</span>
-    <span class="n">R_s</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">T_s</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">u_s</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">conj</span><span class="p">(</span><span class="n">i_mean</span><span class="p">[</span><span class="n">k</span><span class="p">])))</span>
-        <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">T_s</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">i_mean</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
-    <span class="p">)</span>
     <span class="n">d_psi_s</span> <span class="o">=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="p">(</span><span class="n">u_s</span> <span class="o">-</span> <span class="n">R_s</span> <span class="o">*</span> <span class="n">i_mean</span><span class="p">)</span>
     <span class="n">delta</span><span class="p">,</span> <span class="n">w_m</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>  <span class="c1"># Rotor angle in the coordinates of the tests and its speed</span>
     <span class="n">data</span> <span class="o">=</span> <span class="p">[]</span>
@@ -636,7 +632,6 @@
         <span class="n">psi_s_dq</span><span class="o">=</span><span class="n">psi_s_dq</span><span class="p">,</span>
         <span class="n">theta_m</span><span class="o">=</span><span class="n">theta_m</span><span class="p">,</span>
         <span class="n">test</span><span class="o">=</span><span class="n">test</span><span class="p">,</span>
-        <span class="n">R_s</span><span class="o">=</span><span class="n">R_s</span><span class="p">,</span>
         <span class="n">theta_m_end</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">ts</span><span class="o">.</span><span class="n">fbk</span><span class="o">.</span><span class="n">theta_c</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">delta</span><span class="p">),</span>
     <span class="p">)</span></div>
 

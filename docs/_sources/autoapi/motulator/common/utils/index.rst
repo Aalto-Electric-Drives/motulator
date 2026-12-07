@@ -35,6 +35,7 @@ Classes
    motulator.common.utils.BaseValues
    motulator.common.utils.NominalValues
    motulator.common.utils.SequenceGenerator
+   motulator.common.utils.SmoothSign
 
 
 Functions
@@ -210,6 +211,51 @@ Package Contents
    :type values: ndarray
    :param periodic: Repeat the sequence with the period ``times[-1] - times[0]``, defaults to False.
    :type periodic: bool, optional
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:class:: SmoothSign
+
+   
+   Smooth current-direction function of a converter leg.
+
+   The direction is ``shape(i/i_th)``, where `i` is the phase current and `i_th` is the
+   threshold current. By default, the phase current charges the output capacitance of
+   the leg during the dead time, which reduces the effect of the dead time at low
+   currents [#Bed2015]_. Then, ``shape(x)`` is ``x/2`` if ``abs(x) < 1`` and
+   ``np.sign(x)*(1 - 1/(2*abs(x)))`` otherwise. The threshold current charges the
+   capacitance just within the dead time, i.e., ``i_th = 2*C*u_dc/t_d``, where `C` is
+   the output capacitance of the leg, `u_dc` is the DC-bus voltage, and `t_d` is the
+   dead time. This function can be given to `VoltageSourceConverter` and to
+   `InverterNonlinearity`.
+
+   :param i_th: Positive threshold current (A).
+   :type i_th: float
+   :param shape: Direction as a function of the phase current divided by `i_th`, an odd function
+                 that approaches 1 at high currents, e.g., ``lambda x: 2/np.pi*np.arctan(x)``.
+                 Defaults to the function given above.
+   :type shape: Callable[[ndarray], ndarray], optional
+
+   .. rubric:: References
+
+   .. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter
+      dead-time compensation by multiple linear regression based on a physical model,"
+      IEEE Trans. Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
 
 
 

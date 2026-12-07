@@ -1601,8 +1601,8 @@ Package Contents
    :param u_th: Threshold voltage (V) of the power semiconductor devices, defaults to 0.
    :type u_th: float, optional
    :param sign: Function of the phase currents (A) determining the leg states during blanking,
-                defaults to `np.sign`. A smooth function, such as `2/pi*arctan(i/i_d)`, can be
-                used to model the effect of parasitic capacitances, for example.
+                defaults to `np.sign`. A smooth function models the effect of the output
+                capacitances of the legs, see `motulator.common.utils.SmoothSign`.
    :type sign: Callable[[np.ndarray], np.ndarray], optional
 
 

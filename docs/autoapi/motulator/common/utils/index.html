@@ -225,9 +225,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
@@ -536,6 +536,7 @@
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.NominalValues"><code class="docutils literal notranslate"><span class="pre">NominalValues</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.SequenceGenerator"><code class="docutils literal notranslate"><span class="pre">SequenceGenerator</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.SmoothSign"><code class="docutils literal notranslate"><span class="pre">SmoothSign</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.abc2complex"><code class="docutils literal notranslate"><span class="pre">abc2complex()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.complex2abc"><code class="docutils literal notranslate"><span class="pre">complex2abc()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.complex2line"><code class="docutils literal notranslate"><span class="pre">complex2line()</span></code></a></li>
@@ -569,6 +570,9 @@
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.common.utils.SequenceGenerator" title="motulator.common.utils.SequenceGenerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceGenerator</span></code></a></p></td>
 <td><p>Sequence generator.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.common.utils.SmoothSign" title="motulator.common.utils.SmoothSign"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SmoothSign</span></code></a></p></td>
+<td><p>Smooth current-direction function of a converter leg.</p></td>
 </tr>
 </tbody>
 </table>
@@ -690,6 +694,40 @@ data points.</p>
 </ul>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="motulator.common.utils.SmoothSign">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.common.utils.</span></span><span class="sig-name descname"><span class="pre">SmoothSign</span></span><a class="reference internal" href="../../../../_modules/motulator/common/utils/_dead_time.html#SmoothSign"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.common.utils.SmoothSign" title="Link to this definition">#</a></dt>
+<dd><p>Smooth current-direction function of a converter leg.</p>
+<p>The direction is <code class="docutils literal notranslate"><span class="pre">shape(i/i_th)</span></code>, where <cite>i</cite> is the phase current and <cite>i_th</cite> is the
+threshold current. By default, the phase current charges the output capacitance of
+the leg during the dead time, which reduces the effect of the dead time at low
+currents <a class="footnote-reference brackets" href="#bed2015" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Then, <code class="docutils literal notranslate"><span class="pre">shape(x)</span></code> is <code class="docutils literal notranslate"><span class="pre">x/2</span></code> if <code class="docutils literal notranslate"><span class="pre">abs(x)</span> <span class="pre">&lt;</span> <span class="pre">1</span></code> and
+<code class="docutils literal notranslate"><span class="pre">np.sign(x)*(1</span> <span class="pre">-</span> <span class="pre">1/(2*abs(x)))</span></code> otherwise. The threshold current charges the
+capacitance just within the dead time, i.e., <code class="docutils literal notranslate"><span class="pre">i_th</span> <span class="pre">=</span> <span class="pre">2*C*u_dc/t_d</span></code>, where <cite>C</cite> is
+the output capacitance of the leg, <cite>u_dc</cite> is the DC-bus voltage, and <cite>t_d</cite> is the
+dead time. This function can be given to <cite>VoltageSourceConverter</cite> and to
+<cite>InverterNonlinearity</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i_th</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Positive threshold current (A).</p></li>
+<li><p><strong>shape</strong> (<em>Callable</em><em>[</em><em>[</em><em>ndarray</em><em>]</em><em>, </em><em>ndarray</em><em>]</em><em>, </em><em>optional</em>) – Direction as a function of the phase current divided by <cite>i_th</cite>, an odd function
+that approaches 1 at high currents, e.g., <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">x:</span> <span class="pre">2/np.pi*np.arctan(x)</span></code>.
+Defaults to the function given above.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">References</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="bed2015" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>Bedetti, Calligaro, Petrella, “Self-commissioning of inverter
+dead-time compensation by multiple linear regression based on a physical model,”
+IEEE Trans. Ind. Appl., 2015, <a class="reference external" href="https://doi.org/10.1109/TIA.2015.2436882">https://doi.org/10.1109/TIA.2015.2436882</a></p>
+</aside>
+</aside>
 </dd></dl>
 
 <dl class="py function">
@@ -865,6 +903,7 @@ defaults to False.</p>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.NominalValues"><code class="docutils literal notranslate"><span class="pre">NominalValues</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.SequenceGenerator"><code class="docutils literal notranslate"><span class="pre">SequenceGenerator</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.SmoothSign"><code class="docutils literal notranslate"><span class="pre">SmoothSign</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.abc2complex"><code class="docutils literal notranslate"><span class="pre">abc2complex()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.complex2abc"><code class="docutils literal notranslate"><span class="pre">complex2abc()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.common.utils.complex2line"><code class="docutils literal notranslate"><span class="pre">complex2line()</span></code></a></li>

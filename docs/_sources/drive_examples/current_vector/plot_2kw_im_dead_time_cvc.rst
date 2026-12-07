@@ -28,13 +28,11 @@ magnetic saturation is included in the machine model and taken into account in t
 control system. The sensorless observer and the compensation method are similar to
 [#Hin2010]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-22
+.. GENERATED FROM PYTHON SOURCE LINES 15-20
 
 .. code-block:: Python
 
     from math import pi
-
-    import numpy as np
 
     import motulator.drive.control.im as control
     from motulator.drive import model, utils
@@ -46,11 +44,11 @@ control system. The sensorless observer and the compensation method are similar 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 23-24
+.. GENERATED FROM PYTHON SOURCE LINES 21-22
 
 Compute base values based on the nominal values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-28
+.. GENERATED FROM PYTHON SOURCE LINES 22-26
 
 .. code-block:: Python
 
@@ -65,14 +63,16 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-33
+.. GENERATED FROM PYTHON SOURCE LINES 27-33
 
 The dead time and the threshold voltage of the power semiconductor devices cause a
-duty-ratio error that depends on the sign of the phase current. As in [#Hin2010]_, the
-signum function is replaced with a smooth arctangent function, which approximates the
-effect of the parasitic capacitances at low currents.
+duty-ratio error that depends on the direction of the phase current. The phase current
+charges the output capacitance of the converter leg during the dead time, which
+reduces the error at low currents [#Bed2015]_. This effect is modeled by a smooth
+current-direction function, whose threshold current is chosen as 0.03 p.u. for this
+simulation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-44
+.. GENERATED FROM PYTHON SOURCE LINES 33-40
 
 .. code-block:: Python
 
@@ -80,11 +80,7 @@ effect of the parasitic capacitances at low currents.
     t_d = 2e-6  # Dead time (s)
     u_th = 1.0  # Threshold voltage (V)
     T_s = 125e-6  # Sampling period (s)
-
-
-    def smooth_sign(i):
-        """Smooth approximation of the signum function."""
-        return 2 / pi * np.arctan(i / (0.03 * base.i))
+    sign = utils.SmoothSign(0.03 * base.i)
 
 
 
@@ -94,7 +90,7 @@ effect of the parasitic capacitances at low currents.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-52
+.. GENERATED FROM PYTHON SOURCE LINES 41-48
 
 Configure the system model. The Γ model with main-flux saturation is used. The
 parameters are based on the measured data of a 2.2-kW machine [#Qu2012]_. The dead
@@ -104,7 +100,7 @@ which is common in practice. The sampling period then equals the carrier period,
 the switching frequency is 8 kHz, and the computational delay of one sampling period
 (the default) is two half carrier periods.
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-70
+.. GENERATED FROM PYTHON SOURCE LINES 48-66
 
 .. code-block:: Python
 
@@ -119,7 +115,7 @@ the switching frequency is 8 kHz, and the computational delay of one sampling pe
         mechanics = model.MechanicalSystem(J=0.015)
         modulator = model.ZOH(t_d=t_d, single_update=True)
         converter = model.VoltageSourceConverter(
-            u_dc=540, modulator=modulator, u_th=u_th, sign=smooth_sign
+            u_dc=540, modulator=modulator, u_th=u_th, sign=sign
         )
         mdl = model.Drive(machine, mechanics, converter)
         mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.7 * nom.tau)
@@ -133,13 +129,13 @@ the switching frequency is 8 kHz, and the computational delay of one sampling pe
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-74
+.. GENERATED FROM PYTHON SOURCE LINES 67-70
 
 Configure the control system. If the duty-ratio error is given, the PWM compensates
 for it, and the realized voltage fed to the observer includes it. The speed reference
 is reversed under the load torque, leading to the regenerating mode.
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-88
+.. GENERATED FROM PYTHON SOURCE LINES 70-84
 
 .. code-block:: Python
 
@@ -164,13 +160,13 @@ is reversed under the load torque, leading to the regenerating mode.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-92
+.. GENERATED FROM PYTHON SOURCE LINES 85-88
 
 Simulate without the compensation. The voltage error caused by the inverter
 nonlinearities corrupts the flux and speed estimates. After the speed reversal, the
 drive fails in the regenerating mode.
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-97
+.. GENERATED FROM PYTHON SOURCE LINES 88-93
 
 .. code-block:: Python
 
@@ -191,18 +187,18 @@ drive fails in the regenerating mode.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 98-101
+.. GENERATED FROM PYTHON SOURCE LINES 94-97
 
 Simulate with the compensation, using the same duty-ratio error model as in the system
 model. The PWM of the control system is also configured for single update, so that the
 dead-time error is evaluated per half carrier period, `T_s/2`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 101-110
+.. GENERATED FROM PYTHON SOURCE LINES 97-106
 
 .. code-block:: Python
 
 
-    d_err = control.InverterNonlinearity(t_d, u_th, sign=smooth_sign)
+    d_err = control.InverterNonlinearity(t_d, u_th, sign=sign)
     pwm = control.PWM(d_err=d_err, single_update=True)
     sim = model.Simulation(create_model(), create_control_system(pwm))
     res = sim.simulate(t_stop=2.4)
@@ -222,9 +218,13 @@ dead-time error is evaluated per half carrier period, `T_s/2`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 111-120
+.. GENERATED FROM PYTHON SOURCE LINES 107-120
 
 .. rubric:: References
+
+.. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter dead-time
+   compensation by multiple linear regression based on a physical model," IEEE Trans.
+   Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
 
 .. [#Hin2010] Hinkkanen, Harnefors, Luomi, "Reduced-order flux observers with
    stator-resistance adaptation for speed-sensorless induction motor drives," IEEE
@@ -237,7 +237,7 @@ dead-time error is evaluated per half carrier period, `T_s/2`.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 30.109 seconds)
+   **Total running time of the script:** (0 minutes 30.423 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_dead_time_cvc.py:

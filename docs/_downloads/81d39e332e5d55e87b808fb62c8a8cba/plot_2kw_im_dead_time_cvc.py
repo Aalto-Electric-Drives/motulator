@@ -14,8 +14,6 @@ control system. The sensorless observer and the compensation method are similar 
 # %%
 from math import pi
 
-import numpy as np
-
 import motulator.drive.control.im as control
 from motulator.drive import model, utils
 
@@ -27,18 +25,16 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 
 # %%
 # The dead time and the threshold voltage of the power semiconductor devices cause a
-# duty-ratio error that depends on the sign of the phase current. As in [#Hin2010]_, the
-# signum function is replaced with a smooth arctangent function, which approximates the
-# effect of the parasitic capacitances at low currents.
+# duty-ratio error that depends on the direction of the phase current. The phase current
+# charges the output capacitance of the converter leg during the dead time, which
+# reduces the error at low currents [#Bed2015]_. This effect is modeled by a smooth
+# current-direction function, whose threshold current is chosen as 0.03 p.u. for this
+# simulation.
 
 t_d = 2e-6  # Dead time (s)
 u_th = 1.0  # Threshold voltage (V)
 T_s = 125e-6  # Sampling period (s)
-
-
-def smooth_sign(i):
-    """Smooth approximation of the signum function."""
-    return 2 / pi * np.arctan(i / (0.03 * base.i))
+sign = utils.SmoothSign(0.03 * base.i)
 
 
 # %%
@@ -60,7 +56,7 @@ def create_model():
     mechanics = model.MechanicalSystem(J=0.015)
     modulator = model.ZOH(t_d=t_d, single_update=True)
     converter = model.VoltageSourceConverter(
-        u_dc=540, modulator=modulator, u_th=u_th, sign=smooth_sign
+        u_dc=540, modulator=modulator, u_th=u_th, sign=sign
     )
     mdl = model.Drive(machine, mechanics, converter)
     mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.7 * nom.tau)
@@ -99,7 +95,7 @@ utils.plot(res, base)
 # model. The PWM of the control system is also configured for single update, so that the
 # dead-time error is evaluated per half carrier period, `T_s/2`.
 
-d_err = control.InverterNonlinearity(t_d, u_th, sign=smooth_sign)
+d_err = control.InverterNonlinearity(t_d, u_th, sign=sign)
 pwm = control.PWM(d_err=d_err, single_update=True)
 sim = model.Simulation(create_model(), create_control_system(pwm))
 res = sim.simulate(t_stop=2.4)
@@ -109,6 +105,10 @@ utils.plot(res, base)
 
 # %%
 # .. rubric:: References
+#
+# .. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter dead-time
+#    compensation by multiple linear regression based on a physical model," IEEE Trans.
+#    Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
 #
 # .. [#Hin2010] Hinkkanen, Harnefors, Luomi, "Reduced-order flux observers with
 #    stator-resistance adaptation for speed-sensorless induction motor drives," IEEE

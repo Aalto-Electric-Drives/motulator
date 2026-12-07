@@ -220,9 +220,9 @@
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
@@ -816,6 +816,8 @@
 </li>
       <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.ConverterReferences">ConverterReferences (class in motulator.common.control)</a>
 </li>
+      <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.ConverterVoltageError">ConverterVoltageError (class in motulator.drive.commissioning)</a>
+</li>
       <li><a href="autoapi/motulator/drive/utils/index.html#motulator.drive.utils.MagneticModel.create_interpolated_model">create_interpolated_model() (motulator.drive.utils.MagneticModel method)</a>
 </li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.DCBus.create_time_series">create_time_series() (motulator.common.model.DCBus method)</a>
@@ -922,6 +924,8 @@
 </li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.DCPort">DCPort (class in motulator.common.model)</a>
 </li>
+      <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.DCStepData">DCStepData (class in motulator.drive.commissioning)</a>
+</li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.diode_margin">diode_margin() (in module motulator.common.model)</a>
 </li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.DiodeBridge">DiodeBridge (class in motulator.common.model)</a>
@@ -930,10 +934,10 @@
         <li><a href="autoapi/motulator/grid/model/index.html#motulator.grid.model.DiodeBridge">(class in motulator.grid.model)</a>
 </li>
       </ul></li>
-      <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.DiscreteComplexController">DiscreteComplexController (class in motulator.common.control)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.DiscreteComplexController">DiscreteComplexController (class in motulator.common.control)</a>
+</li>
       <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.PulseTestController.done">done (motulator.drive.commissioning.PulseTestController property)</a>
 
       <ul>
@@ -1000,6 +1004,8 @@
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.Feedbacks">(class in motulator.grid.control)</a>
 </li>
       </ul></li>
+      <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.fit_converter_voltage_error">fit_converter_voltage_error() (in module motulator.drive.commissioning)</a>
+</li>
       <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.fit_pmsyrm_saturation_model">fit_pmsyrm_saturation_model() (in module motulator.drive.commissioning)</a>
 </li>
       <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.fit_rotor_impedance">fit_rotor_impedance() (in module motulator.drive.commissioning)</a>
@@ -1074,6 +1080,8 @@
         <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.ConverterControlSystem.get_command">(motulator.common.control.ConverterControlSystem method)</a>
 </li>
       </ul></li>
+      <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.get_dc_step_data">get_dc_step_data() (in module motulator.drive.commissioning)</a>
+</li>
       <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.ControlSystem.get_enable">get_enable() (motulator.common.control.ControlSystem method)</a>
 </li>
       <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.ControlSystem.get_feedback">get_feedback() (motulator.common.control.ControlSystem method)</a>
@@ -1660,6 +1668,8 @@
 </li>
       <li><a href="autoapi/motulator/grid/utils/index.html#motulator.grid.utils.plot_control_signals">plot_control_signals() (in module motulator.grid.utils)</a>
 </li>
+      <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.plot_converter_voltage_error">plot_converter_voltage_error() (in module motulator.drive.commissioning)</a>
+</li>
       <li><a href="autoapi/motulator/drive/utils/index.html#motulator.drive.utils.MachineCharacteristics.plot_current_loci">plot_current_loci() (motulator.drive.utils.MachineCharacteristics method)</a>
 </li>
       <li><a href="autoapi/motulator/drive/utils/index.html#motulator.drive.utils.MachineCharacteristics.plot_current_vs_torque">plot_current_vs_torque() (motulator.drive.utils.MachineCharacteristics method)</a>
@@ -2104,6 +2114,14 @@
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.PWM.six_step_overmodulation">(motulator.grid.control.PWM static method)</a>
 </li>
       </ul></li>
+      <li><a href="autoapi/motulator/common/utils/index.html#motulator.common.utils.SmoothSign">SmoothSign (class in motulator.common.utils)</a>
+
+      <ul>
+        <li><a href="autoapi/motulator/drive/utils/index.html#motulator.drive.utils.SmoothSign">(class in motulator.drive.utils)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/utils/index.html#motulator.grid.utils.SmoothSign">(class in motulator.grid.utils)</a>
+</li>
+      </ul></li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.SolverCfg">SolverCfg (class in motulator.common.model)</a>
 
       <ul>
@@ -2330,6 +2348,8 @@
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.VHzControlSystem">(class in motulator.drive.control.sm)</a>
 </li>
       </ul></li>
+      <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.ConverterVoltageError.voltage">voltage() (motulator.drive.commissioning.ConverterVoltageError method)</a>
+</li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.VoltageSourceConverter">VoltageSourceConverter (class in motulator.common.model)</a>
 
       <ul>
