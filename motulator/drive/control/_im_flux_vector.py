@@ -220,7 +220,8 @@ class FluxVectorControllerCfg:
         Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
         used in speed estimation.
     R_s_adaptation : StatorResistanceAdaptation | None, optional
-        Stator resistance adaptation in sensorless control. Defaults to None, i.e., the
+        Stator resistance adaptation in sensorless control, held while the rotor flux is
+        below half of its value at no load at `psi_s_nom`. Defaults to None, i.e., the
         stator resistance estimate is `par.R_s`.
     sensorless : bool, optional
         If True, sensorless control is used, defaults to True.
@@ -292,6 +293,7 @@ class FluxVectorController:
             cfg.sensorless,
             cfg.J,
             cfg.R_s_adaptation,
+            cfg.psi_s_nom,
         )
         self.sensorless = cfg.sensorless
         self.T_s = cfg.T_s

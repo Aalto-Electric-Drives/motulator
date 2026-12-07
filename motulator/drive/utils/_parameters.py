@@ -1171,3 +1171,26 @@ def inv_gamma_pars(
         L_sgm=L_sgm + c * L_0 * k**2,
         L_M=c * k**2 / G,
     )
+
+
+def no_load_point(
+    par: BaseInductionMachineControlPars, psi_s: float
+) -> tuple[float, float]:
+    """
+    Stator current (A) and rotor flux linkage (Vs) at no load in the steady state at the
+    stator flux magnitude `psi_s` (Vs), solved from the hybrid map.
+    """
+
+    # At no load, the rotor current is zero, and the stator current, the stator flux,
+    # and the rotor flux are parallel
+    def error(x: list[float]) -> list[float]:
+        psi_s_x, i_r = par.hybrid_map(complex(x[0]), complex(x[1]))
+        return [psi_s_x.real - psi_s, i_r.real]
+
+    # Initial values from the hybrid map linearized at zero flux
+    _, _, L_t, S, G_r = par.linearize_hybrid_map(0j, 0j)
+    i_s = psi_s / (L_t[0, 0] + S[0, 0] ** 2 / G_r[0, 0])
+    sol = root(error, [i_s, S[0, 0] * i_s / G_r[0, 0]], options={"xtol": 1e-12})
+    if not (abs(sol.fun[0]) <= 1e-6 * psi_s and abs(sol.fun[1]) <= 1e-6 * sol.x[0]):
+        raise ValueError(f"No-load point not solved at {psi_s} Vs: {sol.message}")
+    return float(sol.x[0]), float(sol.x[1])

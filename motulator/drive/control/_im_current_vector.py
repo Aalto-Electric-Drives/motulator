@@ -4,8 +4,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from math import pi, sqrt
 
-from scipy.optimize import root
-
 from motulator.common.control import ComplexPIController, DiscreteComplexController
 from motulator.common.control._base import TimeSeries
 from motulator.common.utils._utils import clip
@@ -21,26 +19,8 @@ from motulator.drive.utils._parameters import (
     BaseInductionMachineControlPars,
     InductionMachineInvGammaPars,
     inv_gamma_pars,
+    no_load_point,
 )
-
-
-# %%
-def _no_load_current(par: BaseInductionMachineControlPars, psi_s: float) -> float:
-    """Stator current (A) at no load at the stator flux magnitude `psi_s` (Vs)."""
-
-    # At no load, the rotor current is zero, and the stator current, the stator flux,
-    # and the rotor flux are parallel
-    def error(x: list[float]) -> list[float]:
-        psi_s_x, i_r = par.hybrid_map(complex(x[0]), complex(x[1]))
-        return [psi_s_x.real - psi_s, i_r.real]
-
-    # Initial values from the hybrid map linearized at zero flux
-    _, _, L_t, S, G_r = par.linearize_hybrid_map(0j, 0j)
-    i_s = psi_s / (L_t[0, 0] + S[0, 0] ** 2 / G_r[0, 0])
-    sol = root(error, [i_s, S[0, 0] * i_s / G_r[0, 0]], options={"xtol": 1e-12})
-    if not (abs(sol.fun[0]) <= 1e-6 * psi_s and abs(sol.fun[1]) <= 1e-6 * sol.x[0]):
-        raise ValueError(f"No-load current not solved at {psi_s} Vs: {sol.message}")
-    return float(sol.x[0])
 
 
 # %%
@@ -110,7 +90,7 @@ class CurrentReferenceGenerator:
         self.w_s_nom = w_s_nom
         self.k_u = k_u
         self.k_fw = k_fw
-        self.i_sd_nom = _no_load_current(par, psi_s_nom)
+        self.i_sd_nom, _ = no_load_point(par, psi_s_nom)
         if i_s_max < self.i_sd_nom:
             raise ValueError(
                 "i_s_max is less than the magnetizing current at psi_s_nom"
@@ -226,7 +206,8 @@ class CurrentVectorControllerCfg:
         Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
         used in speed estimation.
     R_s_adaptation : StatorResistanceAdaptation | None, optional
-        Stator resistance adaptation in sensorless control. Defaults to None, i.e., the
+        Stator resistance adaptation in sensorless control, held while the rotor flux is
+        below half of its value at no load at `psi_s_nom`. Defaults to None, i.e., the
         stator resistance estimate is `par.R_s`.
     sensorless : bool, optional
         If True, sensorless control is used, defaults to True.
@@ -308,6 +289,7 @@ class CurrentVectorController:
             cfg.sensorless,
             cfg.J,
             cfg.R_s_adaptation,
+            cfg.psi_s_nom,
         )
         # The discrete-time current controller compensates for the delays itself
         self.k_comp = 0.0 if cfg.discrete else 1.5
