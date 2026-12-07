@@ -70,6 +70,10 @@ class _RotorCage:
             for (R, L), psi in zip(self._branches, self._psi, strict=True)
         )
 
+    def flux(self, psi_r: complex) -> complex:
+        """Cage flux, i.e., the rotor flux plus the branch fluxes."""
+        return psi_r + sum(self._psi)
+
     def predict_flux(
         self, T_s: float, w: float, psi_r: complex, i_r: complex
     ) -> complex:
@@ -78,8 +82,8 @@ class _RotorCage:
         if not self._branches:
             return Phi * psi_r - Gamma * self.R_0 * i_r
 
-        # The DC resistance drives the rotor flux plus the branch fluxes.
-        psi_c = Phi * (psi_r + sum(self._psi)) - Gamma * self.R_0 * i_r
+        # The DC resistance alone drives the cage flux.
+        psi_c = Phi * self.flux(psi_r) - Gamma * self.R_0 * i_r
         for n, (R, L) in enumerate(self._branches):
             p = -R / L - 1j * w
             Phi_f = exp(p * T_s)
@@ -339,14 +343,19 @@ class FluxObserver:
         out.psi_s = lin.psi_s - mat_vec(lin.S, d_psi_r)
         self._i_r = lin.i_r - mat_vec(lin.G_r, d_psi_r)
 
-        u_c = self._cage.voltage(self._i_r)
-        out.w_r = _slip_frequency(lin, out.psi_s, out.psi_r, u_c)
+        # The cage flux changes at the rate -(R_0*i_r + 1j*w_r*psi_c) in these
+        # coordinates. It gives the slip angular frequency without the transients of
+        # the branches.
+        out.w_r = _slip_frequency(
+            lin, out.psi_s, self._cage.flux(out.psi_r), self._cage.R_0 * self._i_r
+        )
         out.w_c = out.w_s = out.w_m + out.w_r
 
         if u_s_ab is not None:
             out.u_s_zoh = rotation * u_s_ab
         else:
             # Voltage of the current model at a constant stator current
+            u_c = self._cage.voltage(self._i_r)
             d_psi_s = mat_vec(lin.S, u_c + 1j * out.w_r * out.psi_r)
             out.u_s_zoh = out.R_s * out.i_s + 1j * out.w_c * out.psi_s - d_psi_s
 

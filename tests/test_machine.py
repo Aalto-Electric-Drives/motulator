@@ -26,6 +26,7 @@ from helpers import im_mutual_par, im_par, im_sat_par, mutual_saturation_map, op
 
 import motulator.drive.control.im as im_control
 from motulator.drive import model, utils
+from motulator.drive.control._im_observers import _RotorCage
 
 
 def set_im_operating_point(machine: model.InductionMachine, w_M: float = 50.0) -> None:
@@ -247,14 +248,19 @@ def test_im_cage_impedance() -> None:
     assert cage.Z(s) == pytest.approx(R_0 * Z_2)
     assert [x.size for x in model.CageImpedance([R_0]).foster_form()] == [0, 0]
     x = np.sqrt(3 * L_0 / R_0 * s)
-    cage = model.CageImpedance.from_rectangular_bars(R_0, L_0, 20)
+    cage = model.CageImpedance.from_rectangular_bars(R_0, L_0, 100)
     assert cage.Z(s) == pytest.approx(R_0 * x / np.tanh(x))
-    # The Foster form has the same impedance, and its inductances sum up to L_0
-    R_f, L_f = cage.foster_form()
-    Z_f = R_0 + np.sum(s[:, None] * L_f * R_f / (R_f + s[:, None] * L_f), axis=1)
-    assert Z_f == pytest.approx(cage.Z(s), rel=1e-12)
-    assert np.sum(L_f) == pytest.approx(L_0, rel=1e-12)
-    assert np.all(R_f > 0)
+    # The Foster form has the same impedance, and its inductances sum up to L_0, also
+    # for an ill-conditioned ladder, one branch of which rounds to zero and is left out
+    for par in (cage, model.CageImpedance([1, 1e-3, 1e3, 1e-3], [1e-2, 1e-3, 1e3])):
+        R_f, L_f = par.foster_form()
+        Z_f = par.R[0] + np.sum(
+            s[:, None] * L_f * R_f / (R_f + s[:, None] * L_f), axis=1
+        )
+        assert Z_f == pytest.approx(par.Z(s), rel=1e-12)
+        assert np.sum(L_f) == pytest.approx(par.L[0], rel=1e-12)
+        assert np.all(R_f > 0)
+    assert R_f.size == 2
     with pytest.raises(ValueError, match="one more"):
         model.CageImpedance([R_0], [L_0])
     with pytest.raises(ValueError, match="R must be"):
@@ -265,6 +271,22 @@ def test_im_cage_impedance() -> None:
     with pytest.raises(ValueError, match="L must be"):
         model.CageImpedance([R_0, R_0], [0.0])
     assert model.CageImpedance([0.0]).Z(0j) == 0
+
+
+def test_im_cage_flux() -> None:
+    """In the cage of the observer, the DC resistance alone drives the cage flux, i.e.,
+    the rotor flux plus the branch fluxes. In the steady state, the cage flux and the
+    rotor flux are constant in coordinates rotating at the slip angular frequency, also
+    if the fastest branches of the ladder of rectangular bars decay within the sampling
+    period. The parameters are those of the 5.6-kW machine of [Mol2020] (Table I)."""
+    par = model.CageImpedance.from_rectangular_bars(0.16, 6e-3, 6)
+    T_s, w, i_r = 250e-6, 10.0, 5 - 10j
+    cage = _RotorCage(par)
+    psi_r = 1j * complex(par.Z(1j * w)) * i_r / w
+    for _ in range(2000):
+        cage.predict_flux(T_s, w, psi_r, i_r)
+    assert par.R[0] * i_r + 1j * w * cage.flux(psi_r) == pytest.approx(0, abs=1e-9)
+    assert cage.predict_flux(T_s, w, psi_r, i_r) == pytest.approx(psi_r)
 
 
 def test_im_stator_inductance() -> None:
