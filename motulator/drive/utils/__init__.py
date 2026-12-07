@@ -1,5 +1,6 @@
 """Utility functions for machine drives."""
 
+from motulator.common.utils._dead_time import SmoothSign
 from motulator.common.utils._utils import BaseValues, NominalValues, SequenceGenerator
 from motulator.drive.utils._im_saturation import StatorInductance
 from motulator.drive.utils._plots import plot, plot_stator_waveforms
@@ -29,6 +30,7 @@ __all__ = [
     "SaturationModelSyRM",
     "SaturationModelBase",
     "SequenceGenerator",
+    "SmoothSign",
     "StatorInductance",
     "plot_map",
 ]

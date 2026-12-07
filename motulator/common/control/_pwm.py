@@ -42,8 +42,8 @@ class InverterNonlinearity:
     u_th : float, optional
         Threshold voltage (V) of the power semiconductor devices, defaults to 0.
     sign : Callable[[np.ndarray], np.ndarray], optional
-        Current-direction function, defaults to `np.sign`. A smooth approximation may be
-        used, matching the converter model.
+        Current-direction function, defaults to `np.sign`. A smooth function may be
+        used, matching the converter model, see `motulator.common.utils.SmoothSign`.
 
     Notes
     -----

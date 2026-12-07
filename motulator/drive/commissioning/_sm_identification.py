@@ -33,8 +33,6 @@ class PulseTestData:
         Electrical rotor angle (rad), see `get_pulse_test_data`.
     test : ndarray
         Index of the test.
-    R_s : float
-        Equivalent resistance (Ω) used in computing the flux linkage.
     theta_m_end : float
         Electrical rotor angle (rad) at the end of the time series.
 
@@ -45,7 +43,6 @@ class PulseTestData:
     psi_s_dq: np.ndarray
     theta_m: np.ndarray
     test: np.ndarray
-    R_s: float
     theta_m_end: float
 
 
@@ -63,20 +60,21 @@ def _flux_at_zero_current(i: np.ndarray, psi: np.ndarray) -> float:
 
 
 def get_pulse_test_data(
-    ts: TimeSeries, psi_f: float = 0.0, n_p: int | None = None, J: float | None = None
+    ts: TimeSeries,
+    R_s: float,
+    psi_f: float = 0.0,
+    n_p: int | None = None,
+    J: float | None = None,
 ) -> PulseTestData:
     """
     Compute the current and flux linkage samples of the pulse tests.
 
     The flux linkage is the integral of the induced voltage from the beginning of each
     test [#Hin2017]_, where the current is zero and the flux linkage equals the PM-flux
-    linkage. The voltage is constant over each sampling period, and the current is
-    linear between the samples. Since each test also ends at zero current, the energy
-    fed to the machine is dissipated, apart from the kinetic energy of the rotor. The
-    resistance is solved from this energy balance. This equivalent resistance also
-    covers the other losses, e.g., the core losses and the voltage errors of the
-    converter, which the realized voltage does not include. It can be used in the
-    control system, whose observer likewise uses the realized voltage.
+    linkage. The induced voltage is the voltage minus the resistive voltage drop. The
+    voltage is constant over each sampling period, and the current is linear between the
+    samples. The voltage error of the converter should be compensated for in the tests,
+    see `fit_converter_voltage_error`, which also gives the resistance.
 
     The integration offset of the q axis, and of the d axis if `psi_f` is zero, is
     removed such that the flux linkage is zero at the zero crossings of the current,
@@ -94,6 +92,9 @@ def get_pulse_test_data(
     ----------
     ts : TimeSeries
         Time series of the control system, see `StandstillTestControlSystem`.
+    R_s : float
+        Stator resistance (Ω). It can be zero in tests at low currents, where the
+        resistive voltage drop is negligible, e.g., in the tests for `estimate_d_axis`.
     psi_f : float, optional
         PM-flux linkage (Vs), defaults to 0 (no PMs). It induces no voltage at
         standstill, so it has to be known.
@@ -120,11 +121,6 @@ def get_pulse_test_data(
             raise ValueError(f"Test {n} was not completed")
     T_s, u_s, i_s = ts.ref.T_s, ts.fbk.u_s_zoh, ts.fbk.i_s
     i_mean = 0.5 * (i_s + np.roll(i_s, -1))  # Mean current of each sampling period
-    k = np.concatenate(tests)
-    R_s = float(
-        np.sum(T_s[k] * np.real(u_s[k] * np.conj(i_mean[k])))
-        / np.sum(T_s[k] * np.abs(i_mean[k]) ** 2)
-    )
     d_psi_s = T_s * (u_s - R_s * i_mean)
     delta, w_m = 0.0, 0.0  # Rotor angle in the coordinates of the tests and its speed
     data = []
@@ -153,7 +149,6 @@ def get_pulse_test_data(
         psi_s_dq=psi_s_dq,
         theta_m=theta_m,
         test=test,
-        R_s=R_s,
         theta_m_end=float(ts.fbk.theta_c[-1] + delta),
     )
 

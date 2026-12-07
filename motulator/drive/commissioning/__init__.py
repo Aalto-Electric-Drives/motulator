@@ -10,6 +10,15 @@ afterwards.
 
 """
 
+from motulator.drive.commissioning._converter_identification import (
+    ConverterVoltageError,
+    DCStepData,
+    fit_converter_voltage_error,
+    get_dc_step_data,
+)
+from motulator.drive.commissioning._converter_plot_identification import (
+    plot_converter_voltage_error,
+)
 from motulator.drive.commissioning._im_identification import (
     FluxIntegrationData,
     ImpedanceData,
@@ -58,7 +67,9 @@ from motulator.drive.commissioning._standstill_test import (
 )
 
 __all__ = [
+    "ConverterVoltageError",
     "CurrentStep",
+    "DCStepData",
     "FluxIntegrationData",
     "ImpedanceData",
     "LeakageData",
@@ -73,15 +84,18 @@ __all__ = [
     "StandstillTestController",
     "StandstillTestFeedbacks",
     "estimate_d_axis",
+    "fit_converter_voltage_error",
     "fit_pmsyrm_saturation_model",
     "fit_rotor_impedance",
     "fit_saturation_model",
     "fit_stator_inductance",
     "fit_stator_resistance",
+    "get_dc_step_data",
     "get_flux_integration_data",
     "get_impedance_data",
     "get_leakage_data",
     "get_pulse_test_data",
+    "plot_converter_voltage_error",
     "plot_flux_map_comparison",
     "plot_leakage_inductance",
     "plot_pulse_tests",

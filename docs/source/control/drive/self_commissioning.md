@@ -2,6 +2,42 @@
 
 Self-commissioning identifies the machine model with the drive itself before the drive is put into operation. The methods described here run at standstill, with a free shaft and without a motion sensor. A test control system, see {class}`motulator.drive.commissioning.StandstillTestControlSystem`, excites the machine and logs the voltages and the currents, and the parameters are fitted to the logged data afterwards by the functions of the {mod}`motulator.drive.commissioning` package. The stator voltages are computed from the duty ratios and the measured DC-bus voltage, so they need not be measured directly.
 
+(converter_identification)=
+
+## Voltage Error of the Converter
+
+The dead time and the threshold voltage of the power semiconductor devices cause a voltage error that depends on the directions of the phase currents. Since the stator voltage is computed from the duty ratios, this error should be compensated for in sensorless control, see {class}`motulator.common.control.InverterNonlinearity`. The voltage error is identified first, so that it can be compensated for in the other tests and in the control. The identification follows {cite}`Bed2015`. During the dead time, the phase current charges the output capacitance of the converter leg, which reduces the voltage error at low currents. Using phase a as an example, the voltage of a phase is reduced by
+
+```{math}
+---
+label: converter_voltage_error
+---
+    u_\mathrm{err}(\iA) =
+    \begin{cases}
+        \dfrac{u_\delta}{2}\dfrac{\iA}{i_\mathrm{th}}, & |\iA| < i_\mathrm{th} \\[2ex]
+        u_\delta\left(1 - \dfrac{i_\mathrm{th}}{2|\iA|}\right)\mathrm{sign}(\iA), & |\iA| \geq i_\mathrm{th}
+    \end{cases}
+```
+
+where $\iA$ is the phase current, $u_\delta$ is the voltage error approached at high currents, and $i_\mathrm{th}$ is the threshold current, which charges the capacitance just within the dead time. This model is the default of the current-direction function {class}`motulator.common.utils.SmoothSign`, to which another function of the phase current divided by the threshold current can be given instead.
+
+The tests are DC current steps along one axis, run by the {class}`motulator.drive.commissioning.SingleAxisTestController` class. Without the compensation, the DC voltage is
+
+```{math}
+---
+label: converter_dc_voltage
+---
+    \mathbf{U}_0 = \Rs\mathbf{I}_0 + \frac{2}{3}\left[u_\mathrm{err}(I_\mathrm{a}) + u_\mathrm{err}(I_\mathrm{b})\e^{\jj 2\pi/3} + u_\mathrm{err}(I_\mathrm{c})\e^{\jj 4\pi/3}\right]
+```
+
+where $\mathbf{U}_0$ and $\mathbf{I}_0$ are the space vectors of the DC voltage and the DC current in stationary coordinates, and $I_\mathrm{a}$, $I_\mathrm{b}$, and $I_\mathrm{c}$ are the DC phase currents. If the axis is perpendicular to the axis of a phase, e.g., the β axis, this phase carries no current, and the other two phases carry the same current in opposite directions. Their voltage errors then cancel in the neutral-point voltage, and each test gives the voltage error of a phase at one phase current {cite}`Bia2021`. Along other axes, the phases carry different currents, and their voltage errors are separated by means of the model {eq}`converter_voltage_error`. The rotor of an induction machine stays at standstill along any axis. In a synchronous machine with a free rotor, the tests are run along the d axis, see {ref}`sm_converter_voltage_error`.
+
+The DC current is increased in steps, each long enough for the voltage to settle, which takes several rotor time constants in an induction machine. The DC values are the means over the second half of each step. Steps in both directions mitigate the effect of an offset of the current measurement, which changes the results of both directions equally. The DC values are computed by {func}`motulator.drive.commissioning.get_dc_step_data`. For a given $i_\mathrm{th}$, the DC voltage {eq}`converter_dc_voltage` is linear in $\Rs$ and $u_\delta$, which are solved by means of nonnegative least squares. The threshold current giving the smallest residual is selected, similarly to {cite}`Bia2021`, see {func}`motulator.drive.commissioning.fit_converter_voltage_error`. Currents below the threshold current only give the sum of the resistance and of the slope of the voltage error. Therefore, the DC currents should span from below the threshold current to high currents, at which the voltage error approaches $u_\delta$. Since the voltage error approaches $u_\delta$ slowly, fitting a constant voltage error instead would give too high a resistance. The fitted resistance includes the on-state resistance of the power semiconductor devices.
+
+The identified voltage error $u_\delta$ includes the effects of the dead time, the switching delays, and the threshold voltage, which need not be known separately. The dead time $t_\mathrm{d}$ causes the voltage error $\udc t_\mathrm{d}/\Tsw$ at high currents, where $\udc$ is the DC-bus voltage and $\Tsw$ is the carrier period. Therefore, the tests are run at the switching frequency and the DC-bus voltage of the normal operation. The identified model {class}`motulator.drive.commissioning.ConverterVoltageError` is a duty-ratio error, which is given to {class}`motulator.common.control.PWM` for the compensation. The compensation is too large in a leg that is clamped to a DC rail, as in discontinuous PWM and in overmodulation, since the dead time causes no voltage error in such a leg.
+
+See the examples {doc}`/drive_examples/commissioning/plot_6kw_im_leakage_standstill`, {doc}`/drive_examples/commissioning/plot_2kw_syrm_standstill`, and {doc}`/drive_examples/commissioning/plot_6kw_pmsyrm_standstill`.
+
 ## For Induction Machines
 
 The identification of induction machines follows {cite}`Mol2021`. It gives the parameters of the Γ model with the main-flux saturation and the cage impedance, see {doc}`/model/drive/induction_machine`. The stator is fed along one axis, and the current of the perpendicular axis is controlled to zero. The stator current and the stator flux linkage are then parallel, so no torque is produced, and the rotor stays at standstill. In the following, $u$, $i$, and $\psi$ are the components of the stator voltage, the stator current, and the stator flux linkage along the axis of the tests.
@@ -52,9 +88,9 @@ label: im_stator_inductance
 
 where $L_\mathrm{su}$ is the unsaturated inductance and $c$ and $S$ are positive constants, see {class}`motulator.drive.utils.StatorInductance`, is fitted to the averaged results such that $I_0 \approx \hat{\psi}_0/\Ls(\hat{\psi}_0)$. For a given exponent $S$, this current is linear in the coefficients $1/L_\mathrm{su}$ and $1/(L_\mathrm{su}c^S)$, which are solved by means of nonnegative least squares. The exponent giving the smallest residual is selected, as in the fit of the saturation model of synchronous machines {cite}`Hin2017`. The fit is implemented in {func}`motulator.drive.commissioning.fit_stator_inductance`.
 
-The stator resistance is the slope of the DC voltage $U_0$ as a function of the DC current $I_0$, which is fitted by least squares together with a constant voltage error of the converter, see {func}`motulator.drive.commissioning.fit_stator_resistance`. The resistance includes the incremental resistance of the converter, which the control system also sees if the voltage errors of the converter are not compensated for. Since the incremental resistance of the converter varies at low currents, the DC currents should be in the linear region of the converter voltage error.
+The tests can also be run without identifying the voltage error of the converter, see {ref}`converter_identification`. The stator resistance is then the slope of the DC voltage $U_0$ as a function of the DC current $I_0$, which is fitted by least squares together with a constant voltage error of the converter, see {func}`motulator.drive.commissioning.fit_stator_resistance`. This resistance includes the incremental resistance of the converter, which the control system also sees if the voltage error of the converter is not compensated for. Since the incremental resistance of the converter varies at low currents, the DC currents should be in the linear region of the converter voltage error.
 
-In the example {doc}`/drive_examples/commissioning/plot_6kw_im_leakage_standstill`, the identification works with the modeled dead time and threshold voltage of the converter without compensation. This does not imply that the compensation can be omitted in sensorless control. If the control system compensates for the voltage errors, the stator resistance should be fitted to the voltages reconstructed with the same model of the voltage errors as in the observer. For the compensation, see the example {doc}`/drive_examples/current_vector/plot_2kw_im_dead_time_cvc`.
+The example {doc}`/drive_examples/commissioning/plot_2kw_im_standstill`, whose converter is ideal, uses this resistance. In the example {doc}`/drive_examples/commissioning/plot_6kw_im_leakage_standstill`, the voltage error of the converter is identified and compensated for in the other tests and in the control. For the effect of the compensation in sensorless control, see the example {doc}`/drive_examples/current_vector/plot_2kw_im_dead_time_cvc`.
 
 ### Cage Impedance and Leakage Inductance
 
@@ -88,7 +124,7 @@ The identification of the magnetic model of a synchronous reluctance machine (Sy
 
 ### Direction of the d Axis
 
-The direction of the d axis is estimated from the saliency with pulse tests (described below) along the α and β axes of stationary coordinates. The current limits should be low, e.g., a few percent of the base current for a rotor of low inertia, since the reluctance torque could turn the rotor and leave it rotating in the following tests. At low currents, the magnetic model is linear,
+The direction of the d axis is estimated from the saliency with pulse tests (described below) along the α and β axes of stationary coordinates. The resistive voltage drop is negligible in these tests. The current limits should be low, e.g., a few percent of the base current for a rotor of low inertia, since the reluctance torque could turn the rotor and leave it rotating in the following tests. At low currents, the magnetic model is linear,
 
 ```{math}
 ---
@@ -117,6 +153,12 @@ This estimation of the rotor angle from the inductance matrix in stationary coor
 
 The direction of the PMs is typically detected from the magnetic saturation caused by them, e.g., {cite}`Kim2004`. Here, it is detected from the rotation of the free rotor instead, which does not depend on the saturation characteristics. A positive and an equally long negative current step are fed along the axis at $\hat{\vartheta}_1 + \pi/2$, where $\hat{\vartheta}_1$ is the estimated direction of the d axis. Since the current is perpendicular to the estimated d axis, the reluctance torque is zero at the start. If the estimated d axis points to the PMs, the PM torque accelerates the rotor in the positive direction during the positive step, and the negative step brings it approximately to rest. Otherwise, the rotor turns in the negative direction. The direction of the d axis is then estimated again, which gives $\hat{\vartheta}_2$. The sign of the rotation $\hat{\vartheta}_2 - \hat{\vartheta}_1$, wrapped into the range $[-\pi/2, \pi/2)$, resolves the direction of the PMs, see {func}`motulator.drive.commissioning.resolve_pm_polarity`. The rotation should be small compared with π/2, e.g., a few degrees, but larger than the errors of the estimates.
 
+(sm_converter_voltage_error)=
+
+### Stator Resistance and Voltage Error of the Converter
+
+The stator resistance and the voltage error of the converter are identified from the DC voltages of current steps, see {ref}`converter_identification`. The steps are fed along the estimated d axis, where the current produces no torque. In a SyRM, the d axis is a stable equilibrium of the free rotor at any current. In a machine with PMs whose d axis is the direction of the minimum inductance, the reluctance torque turns the rotor away from the d axis at high currents. The currents of the steps then have to be low enough for the PM torque to exceed the reluctance torque. The voltage error is compensated for in the pulse tests and in the control.
+
 ### Pulse Tests
 
 The pulse tests are run by the {class}`motulator.drive.commissioning.PulseTestController` class in the coordinates of the estimated d axis. The voltage of an excited axis is reversed whenever its current exceeds the current limit, which gives bipolar voltage pulses. The tests along the d and q axes give the self-axis saturation characteristics, and the test along both axes gives the cross-saturation characteristics. The flux linkage is integrated from the beginning of each test as
@@ -128,16 +170,7 @@ label: sm_pulse_flux
     \psis(k+1) = \psis(k) + \Ts\left[\us(k) - \hat{R}_\mathrm{s}\bar{\mathbf{i}}_\mathrm{s}(k)\right]
 ```
 
-where $\bar{\mathbf{i}}_\mathrm{s}(k)$ is the mean of the currents at the ends of the sampling period $k$. Each test starts at zero current, where the flux linkage equals the PM-flux linkage $\psif$, which is zero in a SyRM. Since each test also ends at zero current, the energy fed to the machine is dissipated, apart from the small kinetic energy of the rotor. The resistance estimate is solved from this energy balance,
-
-```{math}
----
-label: sm_pulse_resistance
----
-    \hat{R}_\mathrm{s} = \frac{\int \RE\{\us\is^*\}\,\D t}{\int |\is|^2\,\D t}
-```
-
-where the integrals are taken over the tests. This equivalent resistance also covers the other losses, e.g., the core losses and the voltage errors of the converter. The flux linkage samples and the resistance estimate are computed by {func}`motulator.drive.commissioning.get_pulse_test_data`.
+where $\bar{\mathbf{i}}_\mathrm{s}(k)$ is the mean of the currents at the ends of the sampling period $k$ and $\hat{R}_\mathrm{s}$ is the stator resistance estimate. Each test starts at zero current, where the flux linkage equals the PM-flux linkage $\psif$, which is zero in a SyRM. The voltage error of the converter is compensated for in the tests. The flux linkage samples are computed by {func}`motulator.drive.commissioning.get_pulse_test_data`.
 
 Since the reluctance torque turns the d axis of a free rotor toward the current, an error of the estimated d axis grows during the q-axis test. Therefore, the current limit of the q axis should be low enough to avoid the rotor movement. If the inertia is known, the rotor angle can be solved from the equation of motion, the torque being computed from the current and the flux linkage, and the samples are transformed to rotor coordinates. The rotor angle at the end of the recorded time series can then initialize the rotor angle estimate of the observer in sensorless control. If the inertia is unknown, the rotor movement can be reduced by sequencing the voltage pulses such that the integral and the double integral of the torque vanish, so that the rotor returns to rest at its initial angle after each test {cite}`Lee2023`.
 

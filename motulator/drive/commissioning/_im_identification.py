@@ -7,6 +7,7 @@ import numpy as np
 from scipy.optimize import least_squares, nnls
 
 from motulator.common.control._base import TimeSeries
+from motulator.drive.commissioning._single_axis_test import _average_directions, _steps
 from motulator.drive.utils._im_saturation import StatorInductance
 from motulator.drive.utils._parameters import CageImpedance
 
@@ -75,15 +76,6 @@ class LeakageData:
     L_ell: np.ndarray
 
 
-def _steps(ts: TimeSeries) -> list[np.ndarray]:
-    """Samples of each completed step."""
-    steps = [np.flatnonzero(ts.ref.step == n) for n in np.unique(ts.ref.step) if n >= 0]
-    for n, k in enumerate(steps):
-        if k[-1] + 1 == ts.ref.step.size:
-            raise ValueError(f"Step {n} was not completed")
-    return steps
-
-
 def get_flux_integration_data(ts: TimeSeries) -> FluxIntegrationData:
     """
     Compute the results of the flux-integration tests.
@@ -135,8 +127,7 @@ def get_flux_integration_data(ts: TimeSeries) -> FluxIntegrationData:
     i_ref, f = np.real(ts.ref.i_s), ts.ref.f
     u_s, i_s = np.real(ts.fbk.u_s_zoh), np.real(ts.fbk.i_s)
     i_mean = 0.5 * (i_s + np.roll(i_s, -1))  # Mean current of each sampling period
-    # Results of the positive and the negative tests for each current magnitude
-    results: dict[float, tuple[list, list]] = {}
+    results = []
     steps = _steps(ts)
     for n, k in enumerate(steps):
         # The previous step, or the beginning of the tests, is at zero current
@@ -149,17 +140,10 @@ def get_flux_integration_data(ts: TimeSeries) -> FluxIntegrationData:
         if not abs(i_dc - i_ref[k[0]]) <= 0.1 * abs(i_ref[k[0]]):
             raise ValueError(f"The current of step {n} did not reach its reference")
         psi = np.sum(ts.ref.T_s[k_1] * (u_s[k_1] - u_dc / i_dc * i_mean[k_1]))
-        sign = np.sign(i_ref[k[0]])
-        results.setdefault(abs(i_ref[k[0]]), ([], []))[int(sign < 0)].append(
-            (sign * i_dc, sign * psi, sign * u_dc)
-        )
+        results.append((i_ref[k[0]], (i_dc, psi, u_dc)))
     if not results:
         raise ValueError("No flux-integration tests were run")
-    data = [
-        np.mean([np.mean(tests, axis=0) for tests in directions if tests], axis=0)
-        for _, directions in sorted(results.items())
-    ]
-    return FluxIntegrationData(*np.array(data).T)
+    return FluxIntegrationData(*_average_directions(results).T)
 
 
 def get_impedance_data(ts: TimeSeries) -> ImpedanceData:
