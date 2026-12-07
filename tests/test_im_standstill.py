@@ -84,11 +84,11 @@ def test_flux_integration() -> None:
     base = BASE_2KW
     par = model.InductionMachinePars(n_p=2, R_s=3.7, R_r=2.5, L_ell=0.023, L_s=L_S_2KW)
 
-    def smooth_sign(i):
-        return 2 / pi * np.arctan(i / (0.03 * base.i))
-
     converter = model.VoltageSourceConverter(
-        u_dc=540, modulator=model.ZOH(t_d=2e-6), u_th=1.0, sign=smooth_sign
+        u_dc=540,
+        modulator=model.ZOH(t_d=2e-6),
+        u_th=1.0,
+        sign=utils.SmoothSign(0.03 * base.i),
     )
     # The first test begins at the beginning of the tests
     steps = [CurrentStep(i * base.i, t) for i, t in ((0.5, 2), (0, 1), (1, 2), (0, 1))]

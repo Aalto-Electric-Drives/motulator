@@ -105,7 +105,7 @@ def run_tests(
     )
     ctrl = StandstillTestControlSystem(PulseTestController(tests, T_s=100e-6))
     res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=t_stop)
-    return res, get_pulse_test_data(res.ctrl, psi_f=psi_f, n_p=2, J=J_est)
+    return res, get_pulse_test_data(res.ctrl, R_s, psi_f=psi_f, n_p=2, J=J_est)
 
 
 def baldor_map() -> gn.CurrentMap:
@@ -139,7 +139,8 @@ def d_axis(mdl: model.Drive, i_max: float, pm: bool) -> tuple[float, float]:
     tests = [PulseTest(u_d=200, i_d_max=i_max), PulseTest(u_q=200, i_q_max=i_max)]
     ctrl = StandstillTestControlSystem(PulseTestController(tests, T_s=100e-6))
     res = continue_simulation(mdl, ctrl, 0.1)
-    data = get_pulse_test_data(res.ctrl)
+    # The resistive voltage drop is negligible at these low currents
+    data = get_pulse_test_data(res.ctrl, R_s=0)
     theta_m = np.interp(data.t[-1], res.mdl.t, res.mdl.machine.theta_m)
     return estimate_d_axis(data, pm=pm), float(theta_m)
 
@@ -156,10 +157,9 @@ def rms_error(fit, curr_map, psi_s_dq: np.ndarray) -> float:
 
 # %%
 def test_syrm_locked_rotor() -> None:
-    """With a locked rotor, the resistance and the model are recovered."""
+    """With a locked rotor, the model is recovered."""
     curr_map = syrm_map()
     _, data = run_tests(curr_map, R_s=3.6, J=J_LOCKED, tests=syrm_tests())
-    assert data.R_s == pytest.approx(3.6, rel=0.01)
     # About 300 samples per cycle of the d-axis test, as in [#Hin2017]_
     assert 500 < np.sum(data.test == 0) < 700
     fit = fit_saturation_model(data.i_s_dq, data.psi_s_dq)
@@ -182,7 +182,7 @@ def test_syrm_free_rotor() -> None:
     assert rms_error(fit, curr_map, psi_d + 1j * psi_q) < 1.0
     # With the inertia given, the rotor angle is computed from the samples, and the
     # rotor movement does not affect the fitted model
-    data = get_pulse_test_data(res.ctrl, n_p=2, J=0.007)
+    data = get_pulse_test_data(res.ctrl, 3.6, n_p=2, J=0.007)
     theta_m = np.interp(data.t, res.mdl.t, res.mdl.machine.theta_m)
     assert np.max(np.abs(data.theta_m - theta_m)) < np.radians(0.5)
     theta_m_end = res.mdl.machine.theta_m[-1]
@@ -231,7 +231,6 @@ def test_pmsyrm_free_rotor() -> None:
     curr_map = baldor_map()
     psi_f = model.SaturatedSynchronousMachinePars(2, 0.63, curr_map).psi_f
     res, data = run_tests(curr_map, 0.63, 0.05, pmsyrm_tests(), psi_f=psi_f, J_est=0.05)
-    assert data.R_s == pytest.approx(0.63, rel=0.02)
     # The torque due to the PMs moves the rotor only slightly
     theta_m = np.interp(data.t, res.mdl.t, res.mdl.machine.theta_m)
     assert np.max(np.abs(theta_m)) < np.radians(5)

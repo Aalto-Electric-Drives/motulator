@@ -4,11 +4,12 @@
 
 This example simulates the standstill identification [#Mol2021]_ of a 5.6-kW induction
 machine (IM), whose model includes the deep-bar effect, the saturation of the main flux
-and of the leakage flux, and their cross-saturation. After the flux-integration tests
-[#Ert2019]_, two sweeps of sinusoidal steps are run on a DC bias. A frequency sweep
-with a small amplitude identifies the cage impedance, and an amplitude sweep at a
-constant frequency shows how the leakage inductance decreases as the current increases.
-The identified model is used in sensorless flux-vector control (FVC).
+and of the leakage flux, and their cross-saturation. The voltage error of the converter
+is identified first and compensated for in the other tests and in the control. After
+the flux-integration tests [#Ert2019]_, a frequency sweep of sinusoidal steps on a DC
+bias identifies the cage impedance, and an amplitude sweep shows how the leakage
+inductance decreases as the current increases. The identified model is used in
+sensorless flux-vector control (FVC).
 
 """
 
@@ -34,9 +35,13 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 # inductances identified in Fig. 11(a) of [#Mol2021]_, and the other machine parameters
 # are taken from the same paper. The cage impedance is a ladder circuit of the first
 # order. The converter has a dead time, and its power semiconductor devices have a
-# threshold voltage. The signum function of their voltage errors is replaced with a
-# smooth arctangent function, which approximates the effect of the parasitic
-# capacitances at low currents.
+# threshold voltage. The phase current charges the output capacitance of the converter
+# leg during the dead time, which reduces the voltage error at low currents [#Bed2015]_.
+# The threshold current of this effect is chosen as 0.03 p.u. for this simulation. The
+# voltage error caused by the dead time is proportional to the switching frequency, so
+# the tests and the control use the same sampling period. At high currents, the actual
+# voltage error is the threshold voltage plus the DC-bus voltage times the ratio of the
+# dead time to the carrier period, which is two sampling periods.
 
 L_s = utils.StatorInductance(L_su=0.1857, c=1.4, S=6)
 L_ell_u, L_ell_inf, psi_ell_c, psi_s_c = 98.4e-3, 9.03e-3, 24.8e-3, 0.628
@@ -75,17 +80,19 @@ cage = model.CageImpedance(R=[0.64, 2.1], L=[3.6e-3])
 par = model.SaturatedInductionMachinePars(
     n_p=2, R_s=0.93, R_r=cage, current_map_fcn=current_map
 )
-
-
-def smooth_sign(i):
-    """Smooth approximation of the signum function."""
-    return 2 / pi * np.arctan(i / (0.03 * base.i))
+u_dc = 540  # DC-bus voltage (V)
+t_d = 2e-6  # Dead time (s)
+u_th = 1.0  # Threshold voltage (V)
+T_s = 250e-6  # Sampling period (s) of the control system
+err_act = commissioning.ConverterVoltageError(
+    u_delta=u_th + u_dc * t_d / (2 * T_s), sign=utils.SmoothSign(0.03 * base.i)
+)
 
 
 def create_model() -> model.Drive:
     """Create the system model."""
     converter = model.VoltageSourceConverter(
-        u_dc=540, modulator=model.ZOH(t_d=2e-6), u_th=1.0, sign=smooth_sign
+        u_dc=u_dc, modulator=model.ZOH(t_d=t_d), u_th=u_th, sign=err_act.sign
     )
     return model.Drive(
         model.InductionMachine(par), model.MechanicalSystem(J=0.1), converter
@@ -93,14 +100,40 @@ def create_model() -> model.Drive:
 
 
 # %%
-# Simulate the tests. Each flux-integration test is a current step from zero, lasting
-# twice the integration time of 2 s, which is about seven rotor time constants. The
-# tests are run with both current directions. The current controller is tuned using a
-# rough estimate of the leakage inductance. Then, sinusoidal voltages are superimposed
-# on the DC bias of 0.4 p.u. In the frequency sweep, their amplitude is proportional to
-# the frequency, so that the current amplitude is small and approximately constant. In
-# the amplitude sweep at 50 Hz, the amplitude increases until the amplitude of the rotor
-# current is close to the nominal current.
+# Identify the voltage error of the converter. The tests are run along the β axis, so
+# that two phases carry the same current in opposite directions and the third phase
+# carries no current [#Bia2021]_. The DC current is increased in steps of 2 s, which is
+# about seven rotor time constants, so that the voltage of a phase settles to the
+# resistive voltage drop plus the voltage error. The stator resistance and the voltage
+# error are fitted to these DC voltages [#Bed2015]_. The current controller is tuned
+# using a rough estimate of the leakage inductance. The figure shows the component of
+# the voltage error along the axis of the tests, which approaches 2/√3 times the voltage
+# error of a phase at high currents.
+
+steps = [
+    commissioning.CurrentStep(i_s * base.i, 2)
+    for i_s in (0.02, 0.05, 0.1, 0.2, 0.5, 1.0)
+]
+test_ctrl = commissioning.SingleAxisTestController(
+    steps, L=0.2 * base.L, T_s=T_s, theta=pi / 2
+)
+ctrl = commissioning.StandstillTestControlSystem(test_ctrl)
+res = model.Simulation(create_model(), ctrl).simulate(t_stop=test_ctrl.duration)
+dc = commissioning.get_dc_step_data(res.ctrl)
+R_s, err = commissioning.fit_converter_voltage_error(dc.i_s, dc.u_s)
+print(f"R_s: {R_s:.3f} Ω (actual {par.R_s})")
+print(f"u_delta: {err.u_delta:.2f} V (actual {err_act.u_delta:.2f} V)")
+print(f"i_th: {err.sign.i_th / base.i:.3f} p.u. (actual 0.03 p.u.)")
+commissioning.plot_converter_voltage_error(dc, R_s, err, base, err_act=err_act)
+
+# %%
+# Simulate the other tests, in which the voltage error of the converter is compensated
+# for. Each flux-integration test is a current step from zero, lasting twice the
+# integration time of 2 s. The tests are run with both current directions. Then,
+# sinusoidal voltages are superimposed on the DC bias of 0.4 p.u. In the frequency
+# sweep, their amplitude is proportional to the frequency, so that the current amplitude
+# is small and approximately constant. In the amplitude sweep at 50 Hz, the amplitude
+# increases until the amplitude of the rotor current is close to the nominal current.
 
 tau = 2.0
 steps = [
@@ -118,23 +151,16 @@ amplitude_sweep = [
     for k in (0.05, 0.1, 0.2)
 ]
 steps += frequency_sweep + amplitude_sweep
-test_ctrl = commissioning.SingleAxisTestController(steps, L=0.2 * base.L)
-ctrl = commissioning.StandstillTestControlSystem(test_ctrl)
-sim = model.Simulation(create_model(), ctrl)
-res = sim.simulate(t_stop=test_ctrl.duration)
+test_ctrl = commissioning.SingleAxisTestController(steps, L=0.2 * base.L, T_s=T_s)
+ctrl = commissioning.StandstillTestControlSystem(test_ctrl, control.PWM(d_err=err))
+res = model.Simulation(create_model(), ctrl).simulate(t_stop=test_ctrl.duration)
 commissioning.plot_single_axis_tests(res, base)
 
 # %%
-# Fit the saturable stator inductance to the results of the flux-integration tests. The
-# incremental resistance of the converter depends on the current at low currents.
-# Therefore, the stator resistance is fitted to the DC voltages at the currents around
-# the DC bias of the sinusoidal voltages, i.e., at 0.3 and 0.5 p.u.
+# Fit the saturable stator inductance to the results of the flux-integration tests.
 
 data = commissioning.get_flux_integration_data(res.ctrl)
 L_s_fit = commissioning.fit_stator_inductance(data.i_s, data.psi_s)
-k = (np.abs(data.i_s) > 0.25 * base.i) & (np.abs(data.i_s) < 0.55 * base.i)
-R_s = commissioning.fit_stator_resistance(data.i_s[k], data.u_s[k])
-print(f"R_s: {R_s:.3f} Ω (actual {par.R_s})")
 print(f"L_su: {1e3 * L_s_fit.L_su:.1f} mH (actual {1e3 * L_s.L_su:.1f} mH)")
 print(f"c: {L_s_fit.c:.3f} Vs (actual {L_s.c}), S: {L_s_fit.S} (actual {L_s.S})")
 commissioning.plot_stator_inductance(data, L_s_fit, base, L_s_act=L_s)
@@ -180,26 +206,33 @@ commissioning.plot_leakage_inductance(
 # %%
 # Simulate sensorless FVC using the identified model with the leakage inductance close
 # to the nominal current. With the higher incremental leakage inductance, the speed
-# estimate would oscillate. Since the converter nonlinearities are not compensated for,
-# the control system sees the incremental resistance of the converter, which is
-# included in the identified stator resistance.
+# estimate would oscillate. The voltage error of the converter is compensated for as
+# in the tests.
 
 est_par = model.InductionMachinePars(
     n_p=2, R_s=R_s, R_r=cage_fit, L_ell=L_ell, L_s=L_s_fit
 )
-cfg = control.FluxVectorControllerCfg(psi_s_nom=base.psi, i_s_max=1.5 * base.i)
+cfg = control.FluxVectorControllerCfg(psi_s_nom=base.psi, i_s_max=1.5 * base.i, T_s=T_s)
 vector_ctrl = control.FluxVectorController(est_par, cfg)
 speed_ctrl = control.SpeedController(J=0.1, alpha_s=2 * pi * 4)
-ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
+ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl, control.PWM(d_err=err))
 ctrl.set_speed_ref(lambda t: (t > 0.2) * 0.5 * base.w_M)
 mdl = create_model()
 mdl.mechanics.set_external_load_torque(lambda t: (t > 1) * nom.tau)
-sim = model.Simulation(mdl, ctrl)
-res = sim.simulate(t_stop=1.6)
+res = model.Simulation(mdl, ctrl).simulate(t_stop=1.6)
 utils.plot(res, base)
 
 # %%
 # .. rubric:: References
+#
+# .. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter dead-time
+#    compensation by multiple linear regression based on a physical model," IEEE Trans.
+#    Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
+#
+# .. [#Bia2021] Biason, Calligaro, Iurich, Petrella, Shahdadi, "Advances on analysis,
+#    modeling and accurate self-commissioning compensation of inverter dead-time
+#    distortion based on a physical model," Proc. IEEE ECCE, 2021,
+#    https://doi.org/10.1109/ECCE47101.2021.9594922
 #
 # .. [#Mol2021] Mölsä, Tiitinen, Saarakkala, Peretti, Hinkkanen, "Standstill
 #    identification of an induction motor model including deep-bar and saturation

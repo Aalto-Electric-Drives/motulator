@@ -4,6 +4,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from math import cos, pi
 
+import numpy as np
+
+from motulator.common.control._base import TimeSeries
 from motulator.common.control._controllers import ComplexPIController
 from motulator.drive.commissioning._standstill_test import (
     StandstillTestController,
@@ -184,3 +187,37 @@ class SingleAxisTestController(StandstillTestController):
         self._k += 1
         if self._k == self._samples(step)[1]:
             self._n, self._k = self._n + 1, 0
+
+
+def _steps(ts: TimeSeries) -> list[np.ndarray]:
+    """Samples of each completed step."""
+    steps = [np.flatnonzero(ts.ref.step == n) for n in np.unique(ts.ref.step) if n >= 0]
+    for n, k in enumerate(steps):
+        if k[-1] + 1 == ts.ref.step.size:
+            raise ValueError(f"Step {n} was not completed")
+    return steps
+
+
+def _average_directions(results: list[tuple[float, Sequence[complex]]]) -> np.ndarray:
+    """
+    Average the results of the steps for each current magnitude.
+
+    Each item is the current reference of a step and its results, which change their
+    signs with the current. The results are averaged over the steps of each direction
+    and then over the directions, the signs of the negative results being reversed.
+    Since an offset of the current measurement changes the results of both directions
+    equally, steps in both directions mitigate its effect. The rows of the returned
+    array are in the order of the current magnitudes.
+
+    """
+    groups: dict[float, tuple[list, list]] = {}
+    for i_ref, values in results:
+        groups.setdefault(abs(i_ref), ([], []))[int(i_ref < 0)].append(
+            np.sign(i_ref) * np.asarray(values)
+        )
+    return np.array(
+        [
+            np.mean([np.mean(steps, axis=0) for steps in directions if steps], axis=0)
+            for _, directions in sorted(groups.items())
+        ]
+    )
