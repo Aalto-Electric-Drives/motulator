@@ -825,12 +825,18 @@
 <span class="sd">    Fit the saturation model of PM-SyRMs to current and flux linkage samples.</span>
 
 <span class="sd">    All the parameters of `SaturationModelPMSyRM`, including the exponents, are fitted</span>
-<span class="sd">    to the samples by means of nonlinear least squares. The parameters are constrained</span>
-<span class="sd">    to be nonnegative. Furthermore, the exponents are at most 10, and `psi_n` is at most</span>
-<span class="sd">    1.5 times the maximum magnitude of the flux linkage samples. These upper bounds keep</span>
-<span class="sd">    the fit away from steep bridge saturation far outside the range of the samples. The</span>
-<span class="sd">    flux linkage samples include the PM-flux linkage (see `get_pulse_test_data`), and</span>
-<span class="sd">    the current of the fitted model is approximately zero at it.</span>
+<span class="sd">    to the samples by means of nonlinear least squares. The current errors are weighted</span>
+<span class="sd">    by ``1/(abs(i_s_dq) + 0.1*i_max)``, where `i_max` is the largest current magnitude</span>
+<span class="sd">    of the samples. The weighting emphasizes the samples at low currents, since</span>
+<span class="sd">    sensorless control at light load is sensitive to the errors of the model at low</span>
+<span class="sd">    currents.</span>
+
+<span class="sd">    The parameters are constrained to be nonnegative. Furthermore, the exponents are at</span>
+<span class="sd">    most 10, and `psi_n` is at most 1.5 times the maximum magnitude of the flux linkage</span>
+<span class="sd">    samples. These upper bounds keep the fit away from steep bridge saturation far</span>
+<span class="sd">    outside the range of the samples. The flux linkage samples include the PM-flux</span>
+<span class="sd">    linkage (see `get_pulse_test_data`), and the current of the fitted model is</span>
+<span class="sd">    approximately zero at it.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -854,6 +860,7 @@
     <span class="c1"># The model is fitted to the samples normalized by their maximum magnitudes, so</span>
     <span class="c1"># that the initial guess suits machines of any size</span>
     <span class="n">i</span><span class="p">,</span> <span class="n">psi</span> <span class="o">=</span> <span class="n">i_s_dq</span> <span class="o">/</span> <span class="n">i_m</span><span class="p">,</span> <span class="n">psi_s_dq</span> <span class="o">/</span> <span class="n">psi_m</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.1</span><span class="p">)</span>
     <span class="n">x_0</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"a_d0"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"a_dd"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"a_q0"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"a_qq"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"a_dq"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"S"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"T"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>
     <span class="n">x_0</span> <span class="o">|=</span> <span class="p">{</span><span class="s2">"U"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"V"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"psi_n"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"a_b"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"a_bp"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"W"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"k_q"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
     <span class="n">x_max</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="mi">10</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="s2">"STUVW"</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">x_0</span><span class="p">}</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"psi_n"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">}</span>
@@ -862,7 +869,7 @@
         <span class="k">return</span> <span class="n">SaturationModelPMSyRM</span><span class="p">(</span><span class="o">**</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">x_0</span><span class="p">,</span> <span class="nb">map</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">x</span><span class="p">),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">residuals</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-        <span class="n">e</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)(</span><span class="n">psi</span><span class="p">)</span> <span class="o">-</span> <span class="n">i</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)(</span><span class="n">psi</span><span class="p">)</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">imag</span><span class="p">(</span><span class="n">e</span><span class="p">)])</span>
 
     <span class="n">bounds</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">x_max</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>

@@ -846,12 +846,18 @@ Package Contents
    Fit the saturation model of PM-SyRMs to current and flux linkage samples.
 
    All the parameters of `SaturationModelPMSyRM`, including the exponents, are fitted
-   to the samples by means of nonlinear least squares. The parameters are constrained
-   to be nonnegative. Furthermore, the exponents are at most 10, and `psi_n` is at most
-   1.5 times the maximum magnitude of the flux linkage samples. These upper bounds keep
-   the fit away from steep bridge saturation far outside the range of the samples. The
-   flux linkage samples include the PM-flux linkage (see `get_pulse_test_data`), and
-   the current of the fitted model is approximately zero at it.
+   to the samples by means of nonlinear least squares. The current errors are weighted
+   by ``1/(abs(i_s_dq) + 0.1*i_max)``, where `i_max` is the largest current magnitude
+   of the samples. The weighting emphasizes the samples at low currents, since
+   sensorless control at light load is sensitive to the errors of the model at low
+   currents.
+
+   The parameters are constrained to be nonnegative. Furthermore, the exponents are at
+   most 10, and `psi_n` is at most 1.5 times the maximum magnitude of the flux linkage
+   samples. These upper bounds keep the fit away from steep bridge saturation far
+   outside the range of the samples. The flux linkage samples include the PM-flux
+   linkage (see `get_pulse_test_data`), and the current of the fitted model is
+   approximately zero at it.
 
    :param i_s_dq: Stator current samples (A).
    :type i_s_dq: ndarray

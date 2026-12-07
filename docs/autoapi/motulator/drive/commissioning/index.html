@@ -1144,12 +1144,17 @@ zero and low speed for a PM motor based on saliency,” IEEE Trans. Ind. Appl.,
 <span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">fit_pmsyrm_saturation_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_s_dq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_s_dq</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_sm_identification.html#fit_pmsyrm_saturation_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.fit_pmsyrm_saturation_model" title="Link to this definition">#</a></dt>
 <dd><p>Fit the saturation model of PM-SyRMs to current and flux linkage samples.</p>
 <p>All the parameters of <cite>SaturationModelPMSyRM</cite>, including the exponents, are fitted
-to the samples by means of nonlinear least squares. The parameters are constrained
-to be nonnegative. Furthermore, the exponents are at most 10, and <cite>psi_n</cite> is at most
-1.5 times the maximum magnitude of the flux linkage samples. These upper bounds keep
-the fit away from steep bridge saturation far outside the range of the samples. The
-flux linkage samples include the PM-flux linkage (see <cite>get_pulse_test_data</cite>), and
-the current of the fitted model is approximately zero at it.</p>
+to the samples by means of nonlinear least squares. The current errors are weighted
+by <code class="docutils literal notranslate"><span class="pre">1/(abs(i_s_dq)</span> <span class="pre">+</span> <span class="pre">0.1*i_max)</span></code>, where <cite>i_max</cite> is the largest current magnitude
+of the samples. The weighting emphasizes the samples at low currents, since
+sensorless control at light load is sensitive to the errors of the model at low
+currents.</p>
+<p>The parameters are constrained to be nonnegative. Furthermore, the exponents are at
+most 10, and <cite>psi_n</cite> is at most 1.5 times the maximum magnitude of the flux linkage
+samples. These upper bounds keep the fit away from steep bridge saturation far
+outside the range of the samples. The flux linkage samples include the PM-flux
+linkage (see <cite>get_pulse_test_data</cite>), and the current of the fitted model is
+approximately zero at it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
