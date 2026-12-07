@@ -303,7 +303,8 @@ Package Contents
 
       i.e., the DC resistance in series with the parallel connections of the
       resistances `R_f` and the inductances `L_f`, one branch for each inductance of
-      the ladder. The inductances `L_f` sum up to the DC inductance ``L[0]``.
+      the ladder. A branch whose elements round to zero is left out. The inductances
+      `L_f` sum up to the DC inductance ``L[0]``.
 
       :returns: * **R_f** (*ndarray*) -- Resistances (Ω) of the branches.
                 * **L_f** (*ndarray*) -- Inductances (H) of the branches.

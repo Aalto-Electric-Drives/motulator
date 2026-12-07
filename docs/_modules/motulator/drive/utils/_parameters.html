@@ -1065,7 +1065,8 @@
 
 <span class="sd">        i.e., the DC resistance in series with the parallel connections of the</span>
 <span class="sd">        resistances `R_f` and the inductances `L_f`, one branch for each inductance of</span>
-<span class="sd">        the ladder. The inductances `L_f` sum up to the DC inductance ``L[0]``.</span>
+<span class="sd">        the ladder. A branch whose elements round to zero is left out. The inductances</span>
+<span class="sd">        `L_f` sum up to the DC inductance ``L[0]``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1076,18 +1077,19 @@
 
 <span class="sd">        """</span>
         <span class="c1"># The ladder states psi_c of `rhs` follow d(psi_c)/dt = -B @ (psi_c/L) + b*i_r,</span>
-        <span class="c1"># where B = T.T @ diag(R[1:]) @ T is symmetric, T being the lower triangular</span>
-        <span class="c1"># matrix of ones. The branches are the modes of this system, and their</span>
-        <span class="c1"># resistances are the residues of the flux linkage of the first inductance.</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+        <span class="c1"># where B = M.T @ M and b = B[:, 0] with M = sqrt(R[1:, None])*T, T being the</span>
+        <span class="c1"># lower triangular matrix of ones. The branches are the modes of this system.</span>
+        <span class="c1"># The singular values of M/sqrt(L) give their inverse time constants and the</span>
+        <span class="c1"># right singular vectors their shares of L[0], both as squares, so that an</span>
+        <span class="c1"># ill-conditioned ladder cannot give negative branches.</span>
+        <span class="n">N</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="o">.</span><span class="n">size</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">N</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-        <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tril</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="o">.</span><span class="n">size</span><span class="p">)))</span>
-        <span class="n">B</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">T</span><span class="p">)</span>
-        <span class="n">b</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
-        <span class="n">sqrt_L</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="p">)</span>
-        <span class="n">mu</span><span class="p">,</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">B</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">sqrt_L</span><span class="p">,</span> <span class="n">sqrt_L</span><span class="p">))</span>
-        <span class="n">R_f</span> <span class="o">=</span> <span class="n">sqrt_L</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">b</span> <span class="o">/</span> <span class="n">sqrt_L</span><span class="p">))</span>
-        <span class="k">return</span> <span class="n">R_f</span><span class="p">,</span> <span class="n">R_f</span> <span class="o">/</span> <span class="n">mu</span></div>
+        <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">tril</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">N</span><span class="p">,</span> <span class="n">N</span><span class="p">)))</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="p">)</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">Vh</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">M</span><span class="p">)</span>
+        <span class="n">L_f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">Vh</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span>
+        <span class="n">R_f</span> <span class="o">=</span> <span class="n">s</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">L_f</span>
+        <span class="k">return</span> <span class="n">R_f</span><span class="p">[</span><span class="n">R_f</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">],</span> <span class="n">L_f</span><span class="p">[</span><span class="n">R_f</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span></div>
 
 
 <div class="viewcode-block" id="CageImpedance.rhs">
