@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -525,33 +525,10 @@
 
 <span class="k">class</span><span class="w"> </span><span class="nc">Observer</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Disturbance observer.</span>
+<span class="sd">    Disturbance observer of the grid voltage, designed in discrete time.</span>
 
-<span class="sd">    This observer estimates the grid voltage and the quasi-static converter voltage. It</span>
-<span class="sd">    is designed directly in discrete time, using the hold-equivalent model in</span>
-<span class="sd">    coordinates rotating at the nominal grid angular frequency. Over the sampling</span>
-<span class="sd">    period, the converter voltage is constant in stationary coordinates, while the grid</span>
-<span class="sd">    voltage and the resistive voltage drop are constant in the observer coordinates. At</span>
-<span class="sd">    each sampling instant, the grid-voltage estimate is corrected using the prediction</span>
-<span class="sd">    error of the measured current, after which the current is predicted for the next</span>
-<span class="sd">    sampling instant, using the realized converter voltage of the ongoing sampling</span>
-<span class="sd">    period. The observer gain places the pole of the estimation-error dynamics at</span>
-<span class="sd">    `exp(-alpha_o*T_s)`.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    u_nom : float</span>
-<span class="sd">        Nominal grid voltage (V), line-to-neutral peak value.</span>
-<span class="sd">    w_nom : float</span>
-<span class="sd">        Nominal grid angular frequency (rad/s).</span>
-<span class="sd">    L : float</span>
-<span class="sd">        Total inductance (H).</span>
-<span class="sd">    alpha_o : float</span>
-<span class="sd">        Observer bandwidth (rad/s).</span>
-<span class="sd">    T_s : float</span>
-<span class="sd">        Sampling period (s).</span>
-<span class="sd">    R : float, optional</span>
-<span class="sd">        Total series resistance estimate (Ω), defaults to 0.</span>
+<span class="sd">    The observer operates in coordinates rotating at the nominal grid angular frequency,</span>
+<span class="sd">    and its estimation-error pole is `exp(-alpha_o*T_s)`.</span>
 
 <span class="sd">    """</span>
 
@@ -637,8 +614,7 @@
 <span class="sd">        Sampling period (s), defaults to 125e-6.</span>
 <span class="sd">    i_d_max : float | None, optional</span>
 <span class="sd">        Maximum active current (A), peak value, for the active-power reference</span>
-<span class="sd">        limitation. If not given, the active-power reference is not limited. A value</span>
-<span class="sd">        somewhat below `i_max` is recommended, e.g., `i_d_max = 0.85*i_max`.</span>
+<span class="sd">        limitation. If not given, the active-power reference is not limited.</span>
 <span class="sd">    alpha_l : float, optional</span>
 <span class="sd">        Power-limitation bandwidth (rad/s), defaults to 2*pi*50.</span>
 
@@ -677,12 +653,6 @@
 <span class="sd">    ----------</span>
 <span class="sd">    cfg : ObserverBasedGridFormingControllerCfg</span>
 <span class="sd">        Grid-forming control configuration.</span>
-
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    In this implementation, the controller operates in synchronous coordinates rotating</span>
-<span class="sd">    at the nominal grid angular frequency, and the disturbance observer is designed</span>
-<span class="sd">    directly in discrete time. For other implementation options, see [#Nur2024]_.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>

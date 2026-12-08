@@ -12,7 +12,7 @@ width: 100%
 align: center
 alt: Flux-vector control
 ---
-*Figure 1:* Flux-vector control. For induction machines, the reference generation uses the estimates $\hatomegas$ and $\hatabspsiR$ instead of $\hatomegam$. The flux and torque controller uses the stator flux linkage and torque estimates shown in the figure as well as other estimates from the observer, such as the stator current and the angular speed of the coordinate system. The PWM realizes the limited voltage reference $\ussreflim$ in stationary coordinates, which the observer gets with the computational delay of one sampling period.
+*Figure 1:* Flux-vector control. For induction machines, the reference generation uses the estimates $\hatomegas$ and $\hatabspsiR$ instead of $\hatomegam$. The PWM realizes the limited voltage reference $\ussreflim$ in stationary coordinates, which the observer gets with the computational delay of one sampling period.
 ```
 
 ## For Induction Machines
@@ -29,16 +29,7 @@ label: im_flux_torque_fvc
     \frac{\D\tauM}{\D t} &= \frac{3 \np}{2} \IM \{\left[\us - \Rs \is - \jj\omegas\psis\right] \iaux^*\}
 ```
 
-where $\abspsis = |\psis|$ is the flux magnitude, $\iaux$ is the auxiliary current, and $\omegas = \omegam + \omegar$ is the stator angular frequency with the slip angular frequency $\omegar$ defined in {ref}`im_flux_torque_dynamics`. For the inverse-Γ model, the auxiliary current is $\iaux = \psiR/\Lsgm$, and the slip angular frequency is
-
-```{math}
----
-label: omegar_fvc
----
-    \omegar = \frac{\omegarb \IM\{\psis\psiR^*\}}{\RE\{\psis\psiR^*\}}
-```
-
-where $\omegarb = [(\LM + \Lsgm)/(\LM\Lsgm)]\RR$ is the breakdown angular slip frequency. Note that the above expressions are independent of the coordinate system. The dynamics {eq}`im_flux_torque_fvc` hold also for saturated machines and with the deep-bar effect.
+where $\abspsis = |\psis|$ is the flux magnitude, $\iaux$ is the auxiliary current, and $\omegas = \omegam + \omegar$ is the stator angular frequency with the slip angular frequency $\omegar$ defined in {ref}`im_flux_torque_dynamics`. For the inverse-Γ model, the auxiliary current is $\iaux = \psiR/\Lsgm$. The dynamics {eq}`im_flux_torque_fvc` hold also for saturated machines and with the deep-bar effect.
 
 ### Proportional Control Law
 
@@ -83,17 +74,7 @@ The flux-vector control for synchronous machines is analogous to the induction m
 
 ### Flux and Torque Dynamics
 
-Using the machine model \[see {eq}`sm_mtpv_aux` and {eq}`sm_flux_torque` in {ref}`synchronous_machine`\], the flux and torque dynamics can be expressed as
-
-```{math}
----
-label: flux_torque
----
-    \frac{\D \abspsis}{\D t} &= \frac{1}{\abspsis} \RE \{\left(\us - \Rs \is - \jj\omegam\psis\right) \psis^* \} \\
-    \frac{\D\tauM}{\D t} &= \frac{3 \np}{2} \IM \{ \left(\us - \Rs \is - \jj\omegam\psis \right) \iaux^*\}
-```
-
-These expressions are valid also for saturated machines.
+The flux and torque dynamics {eq}`sm_flux_torque` in {ref}`synchronous_machine` have the same form as {eq}`im_flux_torque_fvc`, with the rotor angular speed $\omegam$ in place of $\omegas$. They hold also for saturated machines.
 
 ### Proportional Control Law
 
@@ -106,21 +87,13 @@ label: sm_flux_vector_control_usref
     \usref = \hatRs \is + \jj\hatomegam \hatpsis + e_\uppsi \mathbf{t}_\uppsi + e_\uptau \mathbf{t}_\uptau
 ```
 
-where $e_\uppsi = \alpha_\uppsi(\abspsisref - \hatabspsis)$ and $e_\uptau = \alpha_\uptau(\tauMref - \hattauM)$, and the estimates are marked with the hat. The complex direction vectors are
+where the control errors $e_\uppsi$ and $e_\uptau$ and the direction vectors {eq}`im_flux_vector_control_dir` are as for induction machines, with the auxiliary current {eq}`sm_mtpv_aux`.
 
-```{math}
----
-label: sm_flux_vector_control_dir
----
-    \mathbf{t}_\uppsi = \frac{ \hatabspsis}{ \RE\{\hatiaux\hatpsis^*\}}\hatiaux \qquad
-    \mathbf{t}_\uptau = \frac{2}{3 \np \RE\{\hatiaux\hatpsis^*\}}\jj\hatpsis
-```
-
-Note that $\RE\{\hatiaux\hatpsis^*\} > 0$ holds within the MTPV limit, except at a high flux and a small load angle in PM machines with weak PMs, where the controller reduces the flux until the torque becomes controllable. The closed-loop small-signal dynamics in {eq}`im_flux_vector_control_closed_lin` are valid also for synchronous machines (including saturated machines, if the flux observer takes the magnetic saturation into account). Furthermore, the dynamics hold also for sensorless drives, if the decoupling observer gains are used, see the {ref}`sm_obs_sensorless` document and {cite}`Tii2025a`.
+Within the MTPV limit, $\RE\{\hatiaux\hatpsis^*\} > 0$ holds, except at a high flux and a small load angle in PM machines with weak PMs, where the controller reduces the flux until the torque becomes controllable. The closed-loop dynamics {eq}`im_flux_vector_control_closed_lin` hold also for synchronous machines under the same conditions as for induction machines, see {ref}`sm_obs_sensorless` and {cite}`Tii2025a`.
 
 ## Inclusion of Integral Action
 
-Optionally, the above control laws {eq}`im_flux_vector_control_usref` and {eq}`im_flux_vector_control_dir` as well as {eq}`sm_flux_vector_control_usref` and {eq}`sm_flux_vector_control_dir` can be extended with integral action. 2DOF PI control is achieved using the following integral states and control error terms,
+The above control laws can be extended with integral action, which gives 2DOF PI control with the integral states and control errors
 
 ```{math}
 ---
@@ -132,6 +105,6 @@ label: flux_vector_control_2dof
     e_\uptau &= \alpha_\uptau(\tauMref - \hattauM) + x_\uptau - \alphai \hattauM
 ```
 
-where $x_\uppsi$ and $x_\uptau$ are the integral states, $\alpha_\uppsi$ and $\alpha_\uptau$ are the reference-tracking bandwidths, and $\alphai$ is the integral-action bandwidth. It can be shown that the resulting linearized closed-loop reference-following dynamics remain the same as with the proportional control law. However, in this case, both the flux and torque dynamics have an additional pole at $s = -\alphai$ resulting from the integral action. The integral action pole is canceled from the reference-tracking dynamics (see the {ref}`2dof-pi-controller` document).
+where $x_\uppsi$ and $x_\uptau$ are the integral states, $\alpha_\uppsi$ and $\alpha_\uptau$ are the reference-tracking bandwidths, and $\alphai$ is the integral-action bandwidth. The integral action adds a pole at $s = -\alphai$ to the flux and torque dynamics, but it is canceled from the reference-tracking dynamics, which remain the same as with the proportional control law, see {ref}`2dof-pi-controller`.
 
-This 2DOF PI control law is a variant of {cite}`Awa2019b`, having channel-specific reference-tracking bandwidths. It has been implemented in the {class}`motulator.drive.control.im.FluxVectorController` and {class}`motulator.drive.control.sm.FluxVectorController` classes for induction and synchronous machines, respectively. The disturbance observer structure is used in the implementation to avoid the need for an anti-windup mechanism (see the {ref}`disturbance-observer-structure` document).
+This 2DOF PI control law is a variant of {cite}`Awa2019b`, having channel-specific reference-tracking bandwidths. It is implemented in the {class}`motulator.drive.control.im.FluxVectorController` and {class}`motulator.drive.control.sm.FluxVectorController` classes for induction and synchronous machines, respectively. The disturbance observer structure is used in the implementation to avoid the need for an anti-windup mechanism (see the {ref}`disturbance-observer-structure` document).

@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -512,12 +512,6 @@
 <span class="sd">    u_max : float, optional</span>
 <span class="sd">        Maximum controller output, defaults to `inf`.</span>
 
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    This controller can be used, e.g., as a speed controller. In this case, `y`</span>
-<span class="sd">    corresponds to the rotor angular speed `w_M` and `u` to the torque reference</span>
-<span class="sd">    `tau_M_ref`.</span>
-
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -603,11 +597,6 @@
 <span class="sd">        Integral gain.</span>
 <span class="sd">    k_t : float, optional</span>
 <span class="sd">        Reference-feedforward gain, defaults to `k_p`.</span>
-
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    This controller can be used, e.g., as a current controller. In this case, `i`</span>
-<span class="sd">    corresponds to the stator current and `u` to the stator voltage.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -803,10 +792,7 @@
 <span class="sd">        Preset the integral state to the steady state of the output.</span>
 
 <span class="sd">        In the steady state, the reference and feedback signals are zero, and the output</span>
-<span class="sd">        is `u`, e.g., the back-EMF of a machine at zero current. The limited output of</span>
-<span class="sd">        the previous sampling period is kept, since it has been realized. Hence, the</span>
-<span class="sd">        next output equals `u` only if the previous one did, and otherwise it also</span>
-<span class="sd">        compensates for their difference.</span>
+<span class="sd">        is `u`, e.g., the back-EMF of a machine at zero current.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

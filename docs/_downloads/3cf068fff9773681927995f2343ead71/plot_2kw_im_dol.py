@@ -11,9 +11,6 @@ torque is proportional to the square of the speed.
 # %%
 from motulator.drive import model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
 base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -31,8 +28,8 @@ ac_source = model.ThreePhaseSource(w_g=base.w, e_g=base.u)
 mdl = model.GridConnectedMachine(machine, mechanics, ac_source)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values. The
-# currents and voltages are plotted as the magnitudes of their space vectors.
+# Simulate and plot the results in per-unit values. The currents and voltages are
+# plotted as the magnitudes of their space vectors.
 
 sim = model.Simulation(mdl)
 res = sim.simulate(t_stop=0.5)

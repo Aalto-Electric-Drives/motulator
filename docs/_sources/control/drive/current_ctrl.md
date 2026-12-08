@@ -1,6 +1,6 @@
 # Current Control
 
-Synchronous-frame two-degrees-of-freedom (2DOF) proportional-integral (PI) current control is commonly used in three-phase AC machine drives {cite}`Har1998,Bri1999,Awa2019a`. This control structure allows compensating for the cross-coupling originating from rotating coordinates as well as improving disturbance rejection.
+Synchronous-frame two-degrees-of-freedom (2DOF) proportional-integral (PI) current control is commonly used in three-phase AC machine drives {cite}`Har1998,Bri2000,Awa2019a`. This control structure allows compensating for the cross-coupling originating from rotating coordinates as well as improving disturbance rejection.
 
 [Figure 1](fig:current_vector_ctrl) shows current-vector control, implemented in the {class}`motulator.drive.control.im.CurrentVectorController` and {class}`motulator.drive.control.sm.CurrentVectorController` classes. The reference generation, see {doc}`/control/drive/reference_gen`, computes the current reference from the torque reference. The observer, see {doc}`/control/drive/observers`, provides the feedback signals for the current controller.
 
@@ -14,8 +14,6 @@ alt: Current-vector control
 ---
 *Figure 1:* Current-vector control. The observer transforms the measured current $\iss$ into the controller coordinates and estimates their angle $\thetac$ and angular speed $\omegac$. For synchronous machines, estimated rotor coordinates are used, $\thetac = \hatthetam$, while for induction machines the coordinates rotate at the estimated stator angular frequency, $\omegac = \hatomegas$. For induction machines, the reference generation uses the rotor flux magnitude estimate $\hatabspsiR$ and the unlimited voltage reference $\usref$ instead of $\hatomegam$. The PWM realizes the limited voltage reference $\ussreflim$ in stationary coordinates, which the observer gets with the computational delay of one sampling period.
 ```
-
-The 2DOF PI current controllers of machine drives are based on the {class}`motulator.common.control.ComplexPIController` class, which the {class}`motulator.drive.control.im.CurrentVectorController` class uses for induction machines and the {class}`motulator.drive.control.sm.CurrentVectorController` class for synchronous machines. In the following, current control of induction machines is first considered in detail. Then, the same principles are applied to synchronous machines.
 
 ## For Induction Machines
 
@@ -34,7 +32,7 @@ where $\Rsgm = \Rs + \RR$ is the total resistance. The back-EMF $\es$ is conside
 
 ### 2DOF PI Controller
 
-The design of synchronous-frame 2DOF PI current control is considered in the continuous-time domain, even though the actual implementation is discrete. Two typical gain selections for this control type are known as the internal-model-control (IMC) design {cite}`Har1998` and the complex-vector design {cite}`Bri1999`. Here, only the complex-vector design is considered, see {ref}`complex-vector-2dof-pi-controller`, which is implemented in the {class}`motulator.common.control.ComplexPIController` class. The controller can be expressed in a state-space form as
+The design is considered in the continuous-time domain, although the implementation is discrete. The complex-vector design {cite}`Bri2000` is used, see {ref}`complex-vector-2dof-pi-controller`. The controller can be expressed in a state-space form as
 
 ```{math}
 ---
@@ -46,16 +44,7 @@ label: cc
 
 where $\usref$ is the stator voltage reference, $\isref$ is the stator current reference, and $\uI$ is the integral state. Furthermore, $\kT$ is the reference-feedforward gain, $\kP$ is the proportional gain, and $\kI$ is the integral gain.
 
-The converter voltage is limited due to the limited DC-bus voltage. The realized voltage (limited voltage reference) is obtained from the pulse-width modulation (PWM) algorithm,
-
-```{math}
----
-label: limited_voltage
----
-    \usreflim = \mathrm{sat}(\usref)
-```
-
-where $\mathrm{sat}(\cdot)$ is the voltage limitation of the PWM. The angle advance compensating for the delays {cite}`Bae2003` is applied in the modulation, see {class}`motulator.common.control.ConverterControlSystem`, so $\usreflim$ is in the controller coordinates like $\usref$. The {class}`motulator.common.control.ComplexPIController` class implements the anti-windup of the integrator based on the realized voltage.
+The pulse-width modulation (PWM) limits the voltage reference, since the DC-bus voltage is limited, and the limited voltage reference $\usreflim$ is the realized voltage. The angle advance compensating for the delays {cite}`Bae2003` is applied in the modulation, see {class}`motulator.common.control.ConverterControlSystem`. The {class}`motulator.common.control.ComplexPIController` class implements the anti-windup of the integrator based on the realized voltage.
 
 ### Closed-Loop System Analysis
 
@@ -109,7 +98,7 @@ label: Gc_Yc
     \mathbf{Y}_\mathrm{c}(s) = \frac{s}{\Lsgm (s + \alphac)(s + \alphai + \jj\omegaso)}
 ```
 
-It can be seen that this design results in the first-order reference-tracking dynamics. Furthermore, one pole is placed at the real axis at $s = -\alphac$, while another pole moves with the angular frequency of the coordinate system, $s= -\alphai - \jj\omegaso$. The complex-vector design tends to be slightly more robust to parameter errors than the IMC design since the other closed-loop pole approximately corresponds to the open-loop pole. Notice that $\hatRsgm = 0$ can be used in practice in {eq}`complex_vector_gains`. This gain selection, with $\hatRsgm = 0$, is used in the {class}`motulator.drive.control.im.CurrentVectorController` class. The controller operates on the stator flux linkage produced by the stator current: the current reference and the current are mapped by the hybrid map at the rotor flux estimate (see {ref}`im_hybrid_map`), relative to the stator flux linkage at zero current, which gives $\hatLsgm\is$ for the inverse-Γ model, and the gains are divided by $\hatLsgm$. The magnetic saturation is thus taken into account in the same way as in the flux-linkage-based current control of synchronous machines below.
+This design results in the first-order reference-tracking dynamics, and the closed-loop admittance $\mathbf{Y}_\mathrm{c}(s)$ has the poles $s = -\alphac$ and $s = -\alphai - \jj\omegaso$. The {class}`motulator.drive.control.im.CurrentVectorController` class uses these gains with $\hatRsgm = 0$. It maps the current reference and the current by the hybrid map at the rotor flux estimate, see {ref}`im_hybrid_map`, to the stator flux linkage relative to its value at zero current, which is $\hatLsgm\is$ for the inverse-Γ model, and divides the gains by $\hatLsgm$. The magnetic saturation is thus taken into account as in the flux-linkage-based current control of synchronous machines below.
 
 ## For Synchronous Machines
 
@@ -143,10 +132,6 @@ label: sm_cc
 
 where both reference and actual currents are transformed using the same flux map $\hatpsisfcn$. Hence, $\isref = \is$ holds in the steady state even with flux map inaccuracies. If the magnetic saturation is omitted, this flux-linkage-based current controller becomes equivalent to a regular 2DOF PI current controller (even if inductance estimates are inaccurate).
 
-```{note}
-The control law {eq}`sm_cc` omits the effect of the stator resistance for simplicity, i.e., $\hatRs = 0$ is assumed. This is a common and practical assumption. However, if needed, the resistive voltage drop term $\hatRs\is$ could be simply added to $\usref$ in {eq}`sm_cc`.
-```
-
 ### Gain Selection and Closed-Loop System Analysis
 
 Ideal voltage production $\us = \usref$, accurate flux maps $\hatpsisfcn = \psisfcn$, and $\hatRs = \Rs = 0$ are assumed for simplicity. Consider the gains
@@ -171,8 +156,6 @@ label: sm_closed_loop
 ```
 
 where $\omegamo$ is the operating-point rotor angular speed. Assuming linear magnetics, the above dynamics are valid for the current as well, i.e., $\Delta\is(s)/\Delta \isref(s) = \Delta\psis(s)/\Delta \psisref(s)$.
-
-This control design corresponds to the implementation in the {class}`motulator.drive.control.sm.CurrentVectorController` class.
 
 ### Direct Discrete-Time Design
 
@@ -219,4 +202,4 @@ label: sm_discrete_closed_loop
 
 where $z$ is the forward-shift operator. A constant rotor speed, an accurate flux map, and no voltage limitation are assumed.
 
-This design is implemented in the {class}`motulator.common.control.DiscreteComplexController` class, which the {class}`motulator.drive.control.sm.CurrentVectorController` class uses with the flux map. It is selected by `discrete=True` in {class}`motulator.drive.control.sm.CurrentVectorControllerCfg`. Since the design includes the delays, the control system does not advance the angle of the voltage reference: the controller sets $k_\mathrm{comp} = 0$. The same design is used for induction machines in the {class}`motulator.drive.control.im.CurrentVectorController` class, where the hybrid map at the rotor flux estimate replaces the flux map. See the examples {doc}`/drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete` and {doc}`/drive_examples/current_vector/plot_2kw_im_cvc_discrete`.
+This design is implemented in the {class}`motulator.common.control.DiscreteComplexController` class and selected by `discrete=True` in {class}`motulator.drive.control.sm.CurrentVectorControllerCfg`. Since the design includes the delays, the angle of the voltage reference is not advanced. The same design is used for induction machines in the {class}`motulator.drive.control.im.CurrentVectorController` class, where the hybrid map at the rotor flux estimate replaces the flux map. See the examples {doc}`/drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete` and {doc}`/drive_examples/current_vector/plot_2kw_im_cvc_discrete`.

@@ -27,7 +27,7 @@ machine (IM) drive at low speeds. The stator resistance adaptation is enabled
 value. Under the rated load torque, the speed is slowly reversed. Without the
 adaptation, the drive would lose stability during the speed reversal.
 
-.. GENERATED FROM PYTHON SOURCE LINES 14-22
+.. GENERATED FROM PYTHON SOURCE LINES 14-25
 
 .. code-block:: Python
 
@@ -39,22 +39,6 @@ adaptation, the drive would lose stability during the speed reversal.
     import motulator.drive.control.im as control
     from motulator.drive import model, utils
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 23-24
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 24-28
-
-.. code-block:: Python
-
-
     nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -65,11 +49,11 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-30
+.. GENERATED FROM PYTHON SOURCE LINES 26-27
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-39
+.. GENERATED FROM PYTHON SOURCE LINES 27-36
 
 .. code-block:: Python
 
@@ -89,16 +73,15 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-41
+.. GENERATED FROM PYTHON SOURCE LINES 37-38
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-55
+.. GENERATED FROM PYTHON SOURCE LINES 38-51
 
 .. code-block:: Python
 
 
-    # Stator resistance estimate is 90% of the actual value
     est_par = model.InductionMachineInvGammaPars(
         n_p=2, R_s=0.9 * 3.7, R_R=2.1, L_sgm=0.021, L_M=0.224
     )
@@ -118,12 +101,12 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-58
+.. GENERATED FROM PYTHON SOURCE LINES 52-54
 
 Set the speed reference and the external load torque. The speed reference is reversed
 from 0.05 p.u. to -0.05 p.u. at 2-3 s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-64
+.. GENERATED FROM PYTHON SOURCE LINES 54-60
 
 .. code-block:: Python
 
@@ -140,11 +123,11 @@ from 0.05 p.u. to -0.05 p.u. at 2-3 s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-66
+.. GENERATED FROM PYTHON SOURCE LINES 61-62
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-71
+.. GENERATED FROM PYTHON SOURCE LINES 62-67
 
 .. code-block:: Python
 
@@ -165,11 +148,11 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-73
+.. GENERATED FROM PYTHON SOURCE LINES 68-69
 
 Plot the actual and estimated stator resistances.
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-84
+.. GENERATED FROM PYTHON SOURCE LINES 69-80
 
 .. code-block:: Python
 
@@ -196,7 +179,7 @@ Plot the actual and estimated stator resistances.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 85-90
+.. GENERATED FROM PYTHON SOURCE LINES 81-86
 
 .. rubric:: References
 
@@ -207,7 +190,7 @@ Plot the actual and estimated stator resistances.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 20.662 seconds)
+   **Total running time of the script:** (0 minutes 12.998 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_cvc_adapt.py:

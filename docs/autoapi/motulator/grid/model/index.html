@@ -226,11 +226,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -696,11 +696,8 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.model.</span></span><span class="sig-name descname"><span class="pre">CarrierComparison</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t_d</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">single_update</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_delay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2**12</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/model/_pwm.html#CarrierComparison"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.model.CarrierComparison" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../../common/model/index.html#motulator.common.model.TwoLevelModulator" title="motulator.common.model.TwoLevelModulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TwoLevelModulator</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">collections.abc.Sequence</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float</span></code></a>]]</p>
 <p>Carrier comparison of a voltage-source converter.</p>
-<p>This computes the gate signals and their durations based on the duty ratios. Instead
-of searching for zero crossings, the switching instants are explicitly computed in
-the beginning of each half carrier period, allowing faster simulations. The dead
-time delays the turn-on of the switches, i.e., each leg is blanked for <cite>t_d</cite> after
-its switching instant.</p>
+<p>The dead time delays the turn-on of the switches, i.e., each leg is blanked for
+<cite>t_d</cite> after its switching instant.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -769,7 +766,7 @@ see <cite>Modulator</cite>.</p></li>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
-<li><p><strong>t_steps</strong> (<em>SwitchingTimes, shape (N,)</em>) – Durations of the intervals (s).</p></li>
+<li><p><strong>t_steps</strong> (<em>SwitchingTimes, shape (N,)</em>) – Durations of the intervals (s), whose number varies.</p></li>
 <li><p><strong>gates</strong> (<em>GateStates, shape (N, 2, n_legs)</em>) – Gate signals of the upper switches and blanking signals in each interval.</p></li>
 </ul>
 </p>
@@ -778,12 +775,6 @@ see <cite>Modulator</cite>.</p></li>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference internal" href="../../common/model/index.html#motulator.common.model.SwitchingTimes" title="motulator.common.model.SwitchingTimes">SwitchingTimes</a>, <a class="reference internal" href="../../common/model/index.html#motulator.common.model.GateStates" title="motulator.common.model.GateStates">GateStates</a>]</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Simultaneous switching instants are merged, so the number of intervals varies.
-Blanking continues across half carrier periods, including changes in their
-length. A reversed command cancels a pending turn-on and starts a new blanking
-interval. On the first call, the initial commanded state is assumed to already
-conduct.</p>
 </dd></dl>
 
 </dd></dl>
@@ -794,12 +785,8 @@ conduct.</p>
 <dd><p>Bases: <a class="reference internal" href="../../common/model/index.html#motulator.common.model.Model" title="motulator.common.model.Model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.model.Model</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>]</p>
 <p>Composite of models sharing subsystems.</p>
 <p>The models are coupled through shared subsystem objects, e.g., a DC bus given to the
-models of a grid converter and a drive. Each model keeps its converter, whose
-modulator includes the PWM model and the computational delay, and the model of a
-controlled converter is driven by its own control system in the simulation, see
-<cite>Simulation</cite>. A shared subsystem is evaluated once, whatever its names in the models
-(the composite names the subsystems <cite>model.subsystem</cite> after their first occurrence),
-in the order derived from the direct dependencies, see <cite>Model</cite>.</p>
+models of a grid converter and a drive. The model of each controlled converter is
+driven by its own control system, see <cite>Simulation</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>models</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference internal" href="../../common/model/index.html#motulator.common.model.Model" title="motulator.common.model.Model"><em>Model</em></a><em>]</em>) – Models by name. The names are used for the control systems and the results, so
@@ -829,9 +816,9 @@ they must be valid attribute names (not starting with an underscore, and not
 <dd><p>Bases: <a class="reference internal" href="../../common/model/index.html#motulator.common.model.Subsystem" title="motulator.common.model.Subsystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.model.Subsystem</span></code></a></p>
 <p>Capacitive DC bus feeding converters.</p>
 <p>The DC bus feeds the converters of the models it is given to, see <cite>Model</cite>, and draws
-their DC currents, computed from their switching states and AC currents. The DC bus
-can be shared by the converters of several models, see <cite>CompositeModel</cite>. An external
-current, e.g., from a battery or a braking chopper, can also be fed to the DC bus.</p>
+their DC currents. The DC bus can be shared by the converters of several models, see
+<cite>CompositeModel</cite>. An external current, e.g., from a battery or a braking chopper,
+can also be fed to the DC bus.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -920,20 +907,13 @@ current, e.g., from a battery or a braking chopper, can also be fed to the DC bu
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.model.</span></span><span class="sig-name descname"><span class="pre">DiodeBridge</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u_dc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_th</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/model/_converter.html#DiodeBridge"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.model.DiodeBridge" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../../common/model/index.html#motulator.common.model.Converter" title="motulator.common.model.Converter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.model.Converter</span></code></a></p>
 <p>Three-phase six-pulse diode bridge.</p>
-<p>The diodes conduct according to the currents of the load <cite>ac_load</cite>: a leg carrying
-current is clamped to a rail, and a leg without current floats at the voltage
-keeping its current at zero. The voltage is computed from the AC port of the load,
-see <cite>ACPort</cite>. The diode states are updated at their transitions, which the
-simulation locates as events, see <cite>Simulation</cite>. Hence, the commutation of the
-current between the legs follows from the inductance of the load, e.g., an AC filter
-and the grid. Each conducting diode has the voltage drop <cite>u_th</cite>. The DC-bus voltage
-is the input <cite>u_dc</cite>, which is constant unless a DC-bus model is connected to it (see
-<cite>DCBus</cite> and <cite>Model</cite>). Alternatively, the bridge feeds a DC load <cite>dc_load</cite> (e.g., an
-EMF through a DC choke), whose DC port gives the relation between the DC current and
-the voltage, see <cite>DCPort</cite>. The bridge then solves its DC voltage together with the
-leg voltages, and the DC current is its output <cite>i_dc</cite>. The devices of the legs can
-be gated through <cite>gated</cite>, which models thyristors: a floating leg is clamped to a
-rail only by a gated device.</p>
+<p>The diodes conduct according to the currents of the load <cite>ac_load</cite>. A leg without
+current floats, and its voltage follows from the AC port of the load, see <cite>ACPort</cite>.
+The DC-bus voltage is the input <cite>u_dc</cite>, which is constant unless a DC-bus model is
+connected to it, see <cite>DCBus</cite>. Alternatively, the bridge feeds the DC current <cite>i_dc</cite>
+to a DC load <cite>dc_load</cite>, e.g., an EMF through a DC choke, see <cite>DCPort</cite>. Setting the
+gate signals <cite>gated</cite> of the upper and lower devices, shape (2, 3), models a
+thyristor bridge.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1096,8 +1076,8 @@ a drive), see <cite>CompositeModel</cite>. Defaults to None, in which case the c
 has a constant DC-bus voltage.</p></li>
 <li><p><strong>dc_bus_load</strong> (<a class="reference internal" href="../../common/model/index.html#motulator.common.model.Subsystem" title="motulator.common.model.Subsystem"><em>Subsystem</em></a><em>, </em><em>optional</em>) – Load connected to the DC bus, e.g., a battery or an electrolyzer, named
 <cite>dc_bus_load</cite> in the results. Its input <cite>u_dc</cite> is the DC-bus voltage and its
-output <cite>i_dc</cite> the current fed to the DC bus (negative when drawn), which
-replaces the external current of the DC bus. Defaults to None.</p></li>
+output <cite>i_dc</cite> the current fed to the DC bus (negative when drawn). Defaults to
+None.</p></li>
 <li><p><strong>sensors</strong> (<a class="reference internal" href="#motulator.grid.model.GridConverterSensors" title="motulator.grid.model.GridConverterSensors"><em>GridConverterSensors</em></a><em>, </em><em>optional</em>) – Sensors, which the control system samples, defaults to ideal sensors. They are
 the subsystems <cite>i_c_sensor</cite>, <cite>u_g_sensor</cite>, <cite>u_dc_sensor</cite>, and, if given,
 <cite>i_dc_sensor</cite> of the model, connected to the signals they measure.</p></li>
@@ -1364,9 +1344,7 @@ a model default to the conversion of their measurement, see <cite>DriveSensors</
 <dd><p>Simulation environment.</p>
 <p>Each control system is called at its own sampling instants, which gives the sampling
 period of its next control cycle. The control systems of a composite model can have
-different sampling periods, and their sampling instants need not coincide. The
-switching states of the converters are held constant between the sampling and
-switching instants of all the converters.</p>
+different sampling periods, and their sampling instants need not coincide.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1377,10 +1355,8 @@ the model names. Defaults to None, i.e., no control systems.</p></li>
 <li><p><strong>show_progress</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Show progress during simulation, defaults to True.</p></li>
 <li><p><strong>cfg</strong> (<a class="reference internal" href="#motulator.grid.model.SolverCfg" title="motulator.grid.model.SolverCfg"><em>SolverCfg</em></a><em>, </em><em>optional</em>) – Solver configuration parameters, defaults to <cite>SolverCfg()</cite>.</p></li>
 <li><p><strong>t_start</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>Mapping</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><em>optional</em>) – First sampling instant (s) of the control system or, for a composite model, of
-the control systems by the model names. The time <cite>ctrl.t</cite> of the control system
-is set to this value. Defaults to None, in which case the control systems, also
-those not included in the mapping, start at the initial time of the model, and
-their time <cite>ctrl.t</cite> is not changed.</p></li>
+the control systems by the model names, also set as the time <cite>ctrl.t</cite>. Defaults
+to the initial time of the model, without changing <cite>ctrl.t</cite>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1462,11 +1438,9 @@ in which case the results cover the time until the failure.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>max_step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Maximum step size (s) for the integrator. Defaults to None, i.e., 1e-4 s while
-the gates of a converter are blocked, so that the solver locates the transitions
-of the diodes driven by the AC voltages, and without control systems, so that
-the solver resolves the waveforms. Otherwise, the step size is not limited,
-since the sampling and switching instants limit the integration intervals.</p></li>
+<li><p><strong>max_step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Maximum step size (s) of the solver. Defaults to None, i.e., 1e-4 s while the
+gates of a converter are blocked or without control systems, and unlimited
+otherwise.</p></li>
 <li><p><strong>method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Integration method, defaults to “RK45”.</p></li>
 <li><p><strong>rtol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Relative tolerance, defaults to 1e-3.</p></li>
 <li><p><strong>atol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Absolute tolerance, defaults to 1e-6.</p></li>
@@ -1482,8 +1456,7 @@ since the sampling and switching instants limit the integration intervals.</p></
 <p>Three-phase source model.</p>
 <p>The frequency, phase shift, and magnitude can be given either as constants or
 functions of time. An unbalanced source can be modeled by specifying a
-negative-sequence component. The zero-sequence component is not included in this
-model.</p>
+negative-sequence component.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1496,9 +1469,6 @@ sqrt(2/3)*400.</p></li>
 </ul>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>This model is typically used to represent a voltage source, but it can be configured
-to represent, e.g., a current source as well.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.grid.model.ThreePhaseSource.create_time_series">
 <span class="sig-name descname"><span class="pre">create_time_series</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/model/_ac_source.html#ThreePhaseSource.create_time_series"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.model.ThreePhaseSource.create_time_series" title="Link to this definition">#</a></dt>
@@ -1598,21 +1568,13 @@ output admittance measurement.</p>
 <dd><p>Bases: <a class="reference internal" href="#motulator.grid.model.DiodeBridge" title="motulator.grid.model.DiodeBridge"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DiodeBridge</span></code></a>, <a class="reference internal" href="../../common/model/index.html#motulator.common.model.ControlledConverter" title="motulator.common.model.ControlledConverter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.model.ControlledConverter</span></code></a></p>
 <p>Three-phase voltage-source converter.</p>
 <p>The modulator converts the duty ratios of the control system into the gate states of
-the legs, i.e., the gate signals of the upper switches and the blanking signals,
-including the computational delay and the dead time, see <cite>ZOH</cite> and
-<cite>CarrierComparison</cite>. The switches are ideal, except for the dead time and the
-threshold voltage. When a leg is blanked, i.e., neither of its switches conducts,
-the current direction determines which diode conducts. The leg state is then
-<cite>(1 - sign(i))/2</cite>, where <cite>i</cite> is the phase current in the beginning of the blanking
-interval. The threshold voltage of the conducting device, assumed equal for the
-switches and the diodes, reduces each phase voltage by <cite>u_th*sign(i)</cite>, where the
-current direction is also determined at the latest switching instant. A current
-within the tolerance of the diode-state transitions has no direction, see
-<cite>current_direction</cite>. The DC-bus voltage is the input <cite>u_dc</cite>, which is constant
-unless a DC-bus model is connected to it (see <cite>DCBus</cite> and <cite>Model</cite>).</p>
-<p>When the gates are blocked (<cite>inp.enabled</cite> is False), all the switches are open, and
-the converter operates as a diode bridge, see <cite>DiodeBridge</cite>. The diode states are
-latched from the current directions when the gates are blocked.</p>
+the legs, see <cite>ZOH</cite> and <cite>CarrierComparison</cite>. The switches are ideal, except for the
+dead time and the threshold voltage. While a leg is blanked, i.e., neither of its
+switches conducts, the leg state is <cite>(1 - sign(i))/2</cite>. The threshold voltage,
+assumed equal for the switches and the diodes, reduces each phase voltage by
+<cite>u_th*sign(i)</cite>. Here, <cite>i</cite> is the phase current at the latest switching instant. When
+the gates are blocked (<cite>inp.enabled</cite> is False), all the switches are open, and the
+converter operates as a diode bridge, see <cite>DiodeBridge</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1777,8 +1739,7 @@ the gate states are then zero for the whole sampling period.</p>
 <cite>t_d/(2*T_half)</cite>, leaving the leg blanked for the fraction <cite>t_d/T_half</cite> of the half
 carrier period <cite>T_half</cite>, unless the leg does not switch. Short pulses are
 suppressed, and the blanking fraction is computed from the remaining on-times of
-both switches. This is a switching-cycle averaged model, not a model of switching
-transients.</p>
+both switches.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

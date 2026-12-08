@@ -22,9 +22,6 @@ import motulator.drive.control.sm as control
 import motulator.drive.gradnet as gn
 from motulator.drive import model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=460, I=8.8, f=60, P=5.6e3, tau=29.7)
 base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -53,11 +50,9 @@ mdl = model.Drive(machine, mechanics, converter, sensors=sensors)
 # %%
 # Configure the control system.
 
-# Load the GradNet flux map trained on the FEM data for the estimated machine model
 path = "trained_models/baldor_fem_flux_map_pnorm_d12_sub20.npz"
 est_flux_map = gn.FluxMap(gn.load_gradnet(p / path))
 
-# Parametrize the estimated machine model and the control system
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
 )
@@ -75,7 +70,7 @@ ctrl.set_speed_ref(lambda t: (t > 0.25) * 2 * base.w_M)
 mdl.mechanics.set_external_load_torque(lambda t: (t > 1.25) * 0.5 * base.tau)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.75)

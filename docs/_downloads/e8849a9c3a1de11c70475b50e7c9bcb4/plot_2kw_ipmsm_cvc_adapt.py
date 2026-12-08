@@ -17,9 +17,6 @@ import matplotlib.pyplot as plt
 import motulator.drive.control.sm as control
 from motulator.drive import model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
 base = utils.BaseValues.from_nominal(nom, n_p=3)
 
@@ -35,7 +32,6 @@ mdl = model.Drive(machine, mechanics, converter)
 # %%
 # Configure the control system.
 
-# PM-flux estimate is about 73% of the actual value
 est_par = model.SynchronousMachinePars(n_p=3, R_s=3.6, L_d=0.036, L_q=0.051, psi_f=0.4)
 # Gain `k_f` enables the PM-flux estimation at speeds above 0.2 p.u.
 cfg = control.CurrentVectorControllerCfg(
@@ -55,7 +51,7 @@ ctrl.set_speed_ref(lambda t: (t > 0.2) * 1 * base.w_M)
 mdl.mechanics.set_external_load_torque(lambda t: (t > 0.6) * nom.tau)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.2)

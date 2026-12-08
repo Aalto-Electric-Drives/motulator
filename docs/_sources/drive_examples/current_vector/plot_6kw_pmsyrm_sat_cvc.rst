@@ -29,7 +29,7 @@ flux-map data, and saturation-model description. This example demonstrates onlin
 reference generation in current-vector control, which allows the optimal current
 references to be generated in real time [#Sar2026]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-23
+.. GENERATED FROM PYTHON SOURCE LINES 15-26
 
 .. code-block:: Python
 
@@ -41,22 +41,6 @@ references to be generated in real time [#Sar2026]_.
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 24-25
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 25-29
-
-.. code-block:: Python
-
-
     nom = utils.NominalValues(U=460, I=8.8, f=60, P=5.6e3, tau=29.7)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -67,28 +51,25 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-31
+.. GENERATED FROM PYTHON SOURCE LINES 27-28
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-51
+.. GENERATED FROM PYTHON SOURCE LINES 28-45
 
 .. code-block:: Python
 
 
-    # Load the measured flux map data used to parametrize the machine model
     p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
     meas_data = np.load(p.parent / "data" / "baldor_400rpm_map.npz")
     i_s_dq_map = meas_data["i_s_dq"]
     psi_s_dq_map = meas_data["psi_s_dq"]
 
-    # Create the flux map from the measured data and invert it to get the current map
     meas_flux_map = utils.MagneticModel(
         i_s_dq=i_s_dq_map, psi_s_dq=psi_s_dq_map, type="flux_map"
     )
     meas_curr_map = meas_flux_map.invert()
 
-    # Create the drive model
     par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0.63, i_s_dq_fcn=meas_curr_map)
     machine = model.SynchronousMachine(par)
     mechanics = model.MechanicalSystem(J=0.05)
@@ -102,18 +83,16 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-55
+.. GENERATED FROM PYTHON SOURCE LINES 46-48
 
-Configure the control system. The factor `c_q = 0.95` scales the q-axis flux linkage
-of the saturation model in the angle estimation, which gives a margin against an
+Configure the control system. The factor `c_q = 0.95` gives a margin against an
 overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-90
+.. GENERATED FROM PYTHON SOURCE LINES 48-81
 
 .. code-block:: Python
 
 
-    # Create a saturation model for the controller
     est_current_map = utils.SaturationModelPMSyRM(
         a_d0=3.96,
         a_dd=28.5,
@@ -131,7 +110,6 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
         W=2,
     )
 
-    # Generate the estimated flux map
     est_current_map = est_current_map.as_magnetic_model(
         d_range=np.linspace(-0.1 * base.psi, base.psi, 256),
         q_range=np.linspace(-1.4 * base.psi, 1.4 * base.psi, 256),
@@ -154,11 +132,11 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 91-92
+.. GENERATED FROM PYTHON SOURCE LINES 82-83
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-96
+.. GENERATED FROM PYTHON SOURCE LINES 83-87
 
 .. code-block:: Python
 
@@ -173,11 +151,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-98
+.. GENERATED FROM PYTHON SOURCE LINES 88-89
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 98-103
+.. GENERATED FROM PYTHON SOURCE LINES 89-94
 
 .. code-block:: Python
 
@@ -198,7 +176,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 104-109
+.. GENERATED FROM PYTHON SOURCE LINES 95-100
 
 .. rubric:: References
 
@@ -209,7 +187,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 18.933 seconds)
+   **Total running time of the script:** (0 minutes 11.880 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_6kw_pmsyrm_sat_cvc.py:

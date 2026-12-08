@@ -226,11 +226,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -565,16 +565,16 @@ motulator-gradnet, <a class="github reference external" href="https://github.com
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.gradnet.CurrentMap" title="motulator.drive.gradnet.CurrentMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentMap</span></code></a></p></td>
-<td><p>Callable wrapper for GradNet current map models.</p></td>
+<td><p>GradNet current map.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.gradnet.CurrentMapWithHarmonics" title="motulator.drive.gradnet.CurrentMapWithHarmonics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentMapWithHarmonics</span></code></a></p></td>
-<td><p>Callable wrapper for GradNet current maps with spatial harmonics.</p></td>
+<td><p>GradNet current map with spatial harmonics.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.gradnet.FluxMap" title="motulator.drive.gradnet.FluxMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FluxMap</span></code></a></p></td>
-<td><p>Callable wrapper for GradNet flux map models.</p></td>
+<td><p>GradNet flux map.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.gradnet.FluxMapWithHarmonics" title="motulator.drive.gradnet.FluxMapWithHarmonics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FluxMapWithHarmonics</span></code></a></p></td>
-<td><p>Callable wrapper for GradNet flux maps with spatial harmonics.</p></td>
+<td><p>GradNet flux map with spatial harmonics.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.gradnet.GradNetFunction" title="motulator.drive.gradnet.GradNetFunction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GradNetFunction</span></code></a></p></td>
 <td><p>Trained GradNet as a NumPy function in double precision.</p></td>
@@ -600,7 +600,7 @@ motulator-gradnet, <a class="github reference external" href="https://github.com
 <dt class="sig sig-object py" id="motulator.drive.gradnet.CurrentMap">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.gradnet.</span></span><span class="sig-name descname"><span class="pre">CurrentMap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/gradnet/_maps.html#CurrentMap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.gradnet.CurrentMap" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../utils/index.html#motulator.drive.utils.SaturationModelBase" title="motulator.drive.utils.SaturationModelBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.drive.utils.SaturationModelBase</span></code></a></p>
-<p>Callable wrapper for GradNet current map models.</p>
+<p>GradNet current map.</p>
 <p>The map returns the stator current (A) at the given stator flux linkage (Vs). It is
 symmetrized about the d axis. The map can be sampled on a grid by
 <cite>as_magnetic_model()</cite>, e.g., for plotting.</p>
@@ -632,7 +632,7 @@ the output of the map, in SI units.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="motulator.drive.gradnet.CurrentMapWithHarmonics">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.gradnet.</span></span><span class="sig-name descname"><span class="pre">CurrentMapWithHarmonics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/gradnet/_maps.html#CurrentMapWithHarmonics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.gradnet.CurrentMapWithHarmonics" title="Link to this definition">#</a></dt>
-<dd><p>Callable wrapper for GradNet current maps with spatial harmonics.</p>
+<dd><p>GradNet current map with spatial harmonics.</p>
 <p>The map returns the stator current (A) and the electromagnetic torque (Nm) per pole
 pair at the given stator flux linkage (Vs) and electrical rotor angle, as needed by
 <cite>SpatialSaturatedSynchronousMachinePars</cite>. It is symmetrized about the d axis.</p>
@@ -650,7 +650,7 @@ pair at the given stator flux linkage (Vs) and electrical rotor angle, as needed
 <dt class="sig sig-object py" id="motulator.drive.gradnet.FluxMap">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.gradnet.</span></span><span class="sig-name descname"><span class="pre">FluxMap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/gradnet/_maps.html#FluxMap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.gradnet.FluxMap" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#motulator.drive.gradnet.CurrentMap" title="motulator.drive.gradnet.CurrentMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentMap</span></code></a></p>
-<p>Callable wrapper for GradNet flux map models.</p>
+<p>GradNet flux map.</p>
 <p>The map returns the stator flux linkage (Vs) at the given stator current (A). It is
 symmetrized about the d axis.</p>
 <dl class="field-list simple">
@@ -664,7 +664,7 @@ symmetrized about the d axis.</p>
 <dt class="sig sig-object py" id="motulator.drive.gradnet.FluxMapWithHarmonics">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.gradnet.</span></span><span class="sig-name descname"><span class="pre">FluxMapWithHarmonics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/gradnet/_maps.html#FluxMapWithHarmonics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.gradnet.FluxMapWithHarmonics" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#motulator.drive.gradnet.CurrentMapWithHarmonics" title="motulator.drive.gradnet.CurrentMapWithHarmonics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentMapWithHarmonics</span></code></a></p>
-<p>Callable wrapper for GradNet flux maps with spatial harmonics.</p>
+<p>GradNet flux map with spatial harmonics.</p>
 <p>The map returns the stator flux linkage (Vs) and the electromagnetic torque (Nm) per
 pole pair at the given stator current (A) and electrical rotor angle. It is
 symmetrized about the d axis.</p>

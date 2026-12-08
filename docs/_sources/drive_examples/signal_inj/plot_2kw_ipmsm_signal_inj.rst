@@ -25,7 +25,7 @@ This example simulates sensorless vector control of a 2.2-kW interior permanent-
 synchronous machine (IPMSM) drive. Square-wave signal injection with a simple
 phase-locked loop is used.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-18
+.. GENERATED FROM PYTHON SOURCE LINES 12-21
 
 .. code-block:: Python
 
@@ -34,22 +34,6 @@ phase-locked loop is used.
 
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 19-20
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 20-24
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
     base = utils.BaseValues.from_nominal(nom, n_p=3)
@@ -61,11 +45,11 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-26
+.. GENERATED FROM PYTHON SOURCE LINES 22-23
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-33
+.. GENERATED FROM PYTHON SOURCE LINES 23-30
 
 .. code-block:: Python
 
@@ -83,11 +67,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-35
+.. GENERATED FROM PYTHON SOURCE LINES 31-32
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-43
+.. GENERATED FROM PYTHON SOURCE LINES 32-40
 
 .. code-block:: Python
 
@@ -106,11 +90,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-45
+.. GENERATED FROM PYTHON SOURCE LINES 41-42
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-55
+.. GENERATED FROM PYTHON SOURCE LINES 42-52
 
 .. code-block:: Python
 
@@ -131,11 +115,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-57
+.. GENERATED FROM PYTHON SOURCE LINES 53-54
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-62
+.. GENERATED FROM PYTHON SOURCE LINES 54-59
 
 .. code-block:: Python
 
@@ -156,11 +140,11 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 63-64
+.. GENERATED FROM PYTHON SOURCE LINES 60-61
 
 Plot also the angles.
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-78
+.. GENERATED FROM PYTHON SOURCE LINES 61-75
 
 .. code-block:: Python
 
@@ -193,7 +177,7 @@ Plot also the angles.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 20.295 seconds)
+   **Total running time of the script:** (0 minutes 12.507 seconds)
 
 
 .. _sphx_glr_download_drive_examples_signal_inj_plot_2kw_ipmsm_signal_inj.py:

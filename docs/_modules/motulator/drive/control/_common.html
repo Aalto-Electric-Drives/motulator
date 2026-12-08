@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -515,7 +515,7 @@
 
 <span class="c1"># %%</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">FluxTorqueFeedbacks</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Protocol defining the feedback signals of the flux and torque controller."""</span>
+<span class="w">    </span><span class="sd">"""Feedback signals of the flux and torque controller."""</span>
 
     <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span>  <span class="c1"># Stator current</span>
     <span class="n">u_s</span><span class="p">:</span> <span class="nb">complex</span>  <span class="c1"># Stator voltage</span>
@@ -558,7 +558,7 @@
         <span class="c1"># Integral states</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">x_psi</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">x_tau</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="c1"># Workspace variables for the update method</span>
+        <span class="c1"># Saved for `update`</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_i_a</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_u_ff</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>
 
@@ -586,7 +586,6 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">t_psi</span><span class="p">,</span> <span class="n">t_tau</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">0</span><span class="n">j</span>
 
-        <span class="c1"># Error signals</span>
         <span class="n">e_psi</span> <span class="o">=</span> <span class="n">psi_s_ref</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span><span class="p">)</span>
         <span class="n">e_tau</span> <span class="o">=</span> <span class="n">tau_M_ref</span> <span class="o">-</span> <span class="n">fbk</span><span class="o">.</span><span class="n">tau_M</span>
         <span class="n">e_u</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_psi</span> <span class="o">*</span> <span class="n">e_psi</span> <span class="o">*</span> <span class="n">t_psi</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_tau</span> <span class="o">*</span> <span class="n">e_tau</span> <span class="o">*</span> <span class="n">t_tau</span>
@@ -601,11 +600,9 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">FluxTorqueFeedbacks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update the integral states."""</span>
-        <span class="c1"># Error signal and gains</span>
         <span class="n">u_err</span> <span class="o">=</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_s</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_u_ff</span>
         <span class="n">k_psi</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_i</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span><span class="p">)</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
         <span class="n">k_tau</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_i</span>
-        <span class="c1"># Update the integral states</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">x_psi</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="n">k_psi</span> <span class="o">*</span> <span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span> <span class="o">*</span> <span class="n">u_err</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">real</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">x_tau</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="n">k_tau</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_i_a</span> <span class="o">*</span> <span class="n">u_err</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">real</span>
 
@@ -729,28 +726,12 @@
 <span class="c1"># %%</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">hold_equivalent</span><span class="p">(</span><span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_c</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">complex</span><span class="p">,</span> <span class="nb">complex</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Hold-equivalent discretization of a vector integrator in rotating coordinates.</span>
+<span class="sd">    Hold-equivalent coefficients of ``d(psi)/dt = u + v - 1j*w_c*psi``.</span>
 
-<span class="sd">    The coefficients discretize ``d(psi)/dt = u + v - 1j*w_c*psi``, where `psi` is in</span>
-<span class="sd">    coordinates rotating at `w_c`, assuming that `u` is constant in stator coordinates</span>
-<span class="sd">    and `v` is constant in the rotating coordinates over the sampling period. Then,</span>
-<span class="sd">    ``psi(k+1) = Phi*(psi(k) + T_s*u(k)) + Gamma*v(k)``, where `u(k)` and `v(k)` are in</span>
-<span class="sd">    the coordinates at the instant `k`.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    T_s : float</span>
-<span class="sd">        Sampling period (s).</span>
-<span class="sd">    w_c : float</span>
-<span class="sd">        Angular speed of the coordinate system (rad/s).</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    Phi : complex</span>
-<span class="sd">        Rotation over the sampling period, ``exp(-1j*w_c*T_s)``.</span>
-<span class="sd">    Gamma : complex</span>
-<span class="sd">        Input gain of the rotating-coordinate input, ``(1 - Phi)/(1j*w_c)``, whose</span>
-<span class="sd">        limit is `T_s` as `w_c` approaches zero.</span>
+<span class="sd">    With `u` constant in stator coordinates and `v` in the coordinates rotating at</span>
+<span class="sd">    `w_c`, ``psi(k+1) = Phi*(psi(k) + T_s*u(k)) + Gamma*v(k)``. The coefficients are</span>
+<span class="sd">    ``Phi = exp(-1j*w_c*T_s)`` and ``Gamma = (1 - Phi)/(1j*w_c)``, whose limit is `T_s`</span>
+<span class="sd">    at ``w_c = 0``.</span>
 
 <span class="sd">    """</span>
     <span class="c1"># Half-angle form, requiring a single sine-cosine pair</span>
@@ -760,27 +741,9 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">matched_pole</span><span class="p">(</span><span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Pole for the gain formulas of estimators updated by the forward Euler method.</span>
-
-<span class="sd">    The forward Euler method maps the continuous-time pole `s` to the discrete-time pole</span>
-<span class="sd">    ``1 + s*T_s``. Using the returned value instead of `alpha` in the gain formulas of a</span>
-<span class="sd">    design with the poles at ``s = -alpha`` places the discrete-time poles at</span>
-<span class="sd">    ``exp(-alpha*T_s)``. This holds for the constant sampling period `T_s`.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    alpha : float</span>
-<span class="sd">        Bandwidth (rad/s) of the continuous-time design with the pole at ``s = -alpha``.</span>
-<span class="sd">    T_s : float</span>
-<span class="sd">        Sampling period (s).</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    float</span>
-<span class="sd">        Matched pole (rad/s), ``(1 - exp(-alpha*T_s))/T_s``.</span>
-
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""Pole ``(1 - exp(-alpha*T_s))/T_s`` for the gain formulas of a forward Euler</span>
+<span class="sd">    update, which places the discrete-time poles of a design with the poles at</span>
+<span class="sd">    ``s = -alpha`` at ``exp(-alpha*T_s)``."""</span>
     <span class="k">return</span> <span class="o">-</span><span class="n">expm1</span><span class="p">(</span><span class="o">-</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">T_s</span><span class="p">)</span> <span class="o">/</span> <span class="n">T_s</span>
 </pre></div>
 

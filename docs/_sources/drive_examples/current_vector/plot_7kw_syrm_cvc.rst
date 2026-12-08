@@ -24,7 +24,7 @@
 This example simulates sensorless current-vector control (CVC) of a 6.7-kW synchronous
 reluctance machine (SyRM) drive.
 
-.. GENERATED FROM PYTHON SOURCE LINES 10-16
+.. GENERATED FROM PYTHON SOURCE LINES 10-19
 
 .. code-block:: Python
 
@@ -33,22 +33,6 @@ reluctance machine (SyRM) drive.
 
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 17-18
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 18-22
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=370, I=15.5, f=105.8, P=6.7e3, tau=20.1)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -60,11 +44,11 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 23-24
+.. GENERATED FROM PYTHON SOURCE LINES 20-21
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-31
+.. GENERATED FROM PYTHON SOURCE LINES 21-28
 
 .. code-block:: Python
 
@@ -82,11 +66,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-33
+.. GENERATED FROM PYTHON SOURCE LINES 29-30
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-45
+.. GENERATED FROM PYTHON SOURCE LINES 30-42
 
 .. code-block:: Python
 
@@ -109,11 +93,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-47
+.. GENERATED FROM PYTHON SOURCE LINES 43-44
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-51
+.. GENERATED FROM PYTHON SOURCE LINES 44-48
 
 .. code-block:: Python
 
@@ -128,11 +112,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-53
+.. GENERATED FROM PYTHON SOURCE LINES 49-50
 
-Create the simulation object, simulate, and plot results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-57
+.. GENERATED FROM PYTHON SOURCE LINES 50-54
 
 .. code-block:: Python
 
@@ -155,7 +139,7 @@ Create the simulation object, simulate, and plot results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.213 seconds)
+   **Total running time of the script:** (0 minutes 3.233 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_7kw_syrm_cvc.py:

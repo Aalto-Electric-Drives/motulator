@@ -1,7 +1,5 @@
 # AC Filter and Grid Impedance
 
-This document describes continuous-time models of an AC filter and grid impedance.
-
 ## L Filter
 
 [Figure 1](fig:l_filter) shows a space-vector equivalent circuit of an L filter and inductive-resistive grid impedance in stationary coordinates. This model is implemented in the {class}`motulator.grid.model.LFilter` class.

@@ -1,6 +1,6 @@
 # Speed Control
 
-A speed controller is implemented in the {class}`motulator.drive.control.im.SpeedController` class, whose base class is {class}`motulator.common.control.PIController`. In the following, the tuning of the speed controller is discussed. The presented approach can be extended to many other control tasks as well.
+The {class}`motulator.drive.control.im.SpeedController` class, based on {class}`motulator.common.control.PIController`, implements the speed controller described below.
 
 (2dof-pi-controller)=
 

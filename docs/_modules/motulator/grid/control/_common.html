@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -595,17 +595,8 @@
 
 <span class="sd">    The maximum active power is computed from the voltage reference and the currents,</span>
 <span class="sd">    prioritizing the reactive current and the negative-sequence current, and it is</span>
-<span class="sd">    low-pass filtered.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    i_d_max : float</span>
-<span class="sd">        Maximum active current (A), peak value.</span>
-<span class="sd">    alpha_l : float</span>
-<span class="sd">        Bandwidth of the low-pass filter (rad/s).</span>
-<span class="sd">    u_nom : float</span>
-<span class="sd">        Nominal grid voltage (V), line-to-neutral peak value, which gives the initial</span>
-<span class="sd">        maximum active power.</span>
+<span class="sd">    low-pass filtered with the bandwidth `alpha_l`. The nominal voltage `u_nom` gives</span>
+<span class="sd">    the initial limit.</span>
 
 <span class="sd">    """</span>
 
@@ -623,18 +614,8 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Update the maximum active power.</span>
 
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        T_s : float</span>
-<span class="sd">            Sampling period (s).</span>
-<span class="sd">        u_c : complex</span>
-<span class="sd">            Converter voltage reference (V), its positive-sequence component in</span>
-<span class="sd">            unbalanced conditions.</span>
-<span class="sd">        i_c : complex</span>
-<span class="sd">            Converter current (A), its positive-sequence component in unbalanced</span>
-<span class="sd">            conditions.</span>
-<span class="sd">        i_cn : complex, optional</span>
-<span class="sd">            Negative-sequence converter current (A), defaults to 0.</span>
+<span class="sd">        In unbalanced conditions, the voltage reference `u_c` and the current `i_c` are</span>
+<span class="sd">        the positive-sequence components, and `i_cn` is the negative-sequence current.</span>
 
 <span class="sd">        """</span>
         <span class="c1"># Of the current left by the negative sequence, the reactive current q/abs(u_c)</span>

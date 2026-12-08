@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -476,14 +476,7 @@
                 <article class="bd-article">
                   
   <h1>Source code for motulator.drive.gradnet._maps</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""</span>
-<span class="sd">Trained GradNets as NumPy functions and the magnetic maps based on them.</span>
-
-<span class="sd">A trained network is evaluated in double precision with NumPy. The class</span>
-<span class="sd">`GradNetFunction` holds the parameters of the network, and it is saved to and loaded</span>
-<span class="sd">from an npz file. The networks are trained with the related package motulator-gradnet.</span>
-
-<span class="sd">"""</span>
+<span></span><span class="sd">"""GradNet magnetic maps evaluated with NumPy."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">fields</span>
@@ -554,7 +547,7 @@
     <span class="k">return</span> <span class="n">z</span> <span class="o">/</span> <span class="n">r</span><span class="p">,</span> <span class="n">_diag</span><span class="p">(</span><span class="n">beta</span> <span class="o">/</span> <span class="n">r</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span> <span class="k">if</span> <span class="n">jacobian</span> <span class="k">else</span> <span class="kc">None</span>
 
 
-<span class="c1"># Activations by name, the contract with the related package motulator-gradnet</span>
+<span class="c1"># Activations by name, the interface with the related package motulator-gradnet</span>
 <span class="n">ACTIVATIONS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Activation</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"Softmax"</span><span class="p">:</span> <span class="n">softmax</span><span class="p">,</span>
     <span class="s2">"PNormGradient"</span><span class="p">:</span> <span class="n">pnorm_gradient</span><span class="p">,</span>
@@ -685,7 +678,7 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/gradnet/index.html#motulator.drive.gradnet.CurrentMap">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CurrentMap</span><span class="p">(</span><span class="n">SaturationModelBase</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Callable wrapper for GradNet current map models.</span>
+<span class="sd">    GradNet current map.</span>
 
 <span class="sd">    The map returns the stator current (A) at the given stator flux linkage (Vs). It is</span>
 <span class="sd">    symmetrized about the d axis. The map can be sampled on a grid by</span>
@@ -762,7 +755,7 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/gradnet/index.html#motulator.drive.gradnet.FluxMap">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FluxMap</span><span class="p">(</span><span class="n">CurrentMap</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Callable wrapper for GradNet flux map models.</span>
+<span class="sd">    GradNet flux map.</span>
 
 <span class="sd">    The map returns the stator flux linkage (Vs) at the given stator current (A). It is</span>
 <span class="sd">    symmetrized about the d axis.</span>
@@ -787,7 +780,7 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/gradnet/index.html#motulator.drive.gradnet.CurrentMapWithHarmonics">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CurrentMapWithHarmonics</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Callable wrapper for GradNet current maps with spatial harmonics.</span>
+<span class="sd">    GradNet current map with spatial harmonics.</span>
 
 <span class="sd">    The map returns the stator current (A) and the electromagnetic torque (Nm) per pole</span>
 <span class="sd">    pair at the given stator flux linkage (Vs) and electrical rotor angle, as needed by</span>
@@ -807,7 +800,6 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">i_base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_base</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fcn</span><span class="o">.</span><span class="n">i_base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fcn</span><span class="o">.</span><span class="n">psi_base</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">tau_base</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_base</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_base</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">in_base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">out_base</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_base</span>
-        <span class="c1"># Harmonic order</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">=</span> <span class="n">k</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_torque</span><span class="p">(</span>
@@ -836,7 +828,7 @@
 <span class="sd">            torque (Nm) per pole pair.</span>
 
 <span class="sd">        """</span>
-        <span class="c1"># Per-unit input and the rotor-position input exp(j*k*theta_m) as (d, q, cos,</span>
+        <span class="c1"># Normalized input and the rotor-position input exp(j*k*theta_m) as (d, q, cos,</span>
         <span class="c1"># sin), evaluated together with their conjugates</span>
         <span class="n">x</span><span class="p">,</span> <span class="n">exp_j_k_theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_arrays</span><span class="p">(</span>
             <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x_dq</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">in_base</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">exp_j_theta_m</span><span class="p">)</span> <span class="o">**</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span>
@@ -867,7 +859,7 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/gradnet/index.html#motulator.drive.gradnet.FluxMapWithHarmonics">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FluxMapWithHarmonics</span><span class="p">(</span><span class="n">CurrentMapWithHarmonics</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Callable wrapper for GradNet flux maps with spatial harmonics.</span>
+<span class="sd">    GradNet flux map with spatial harmonics.</span>
 
 <span class="sd">    The map returns the stator flux linkage (Vs) and the electromagnetic torque (Nm) per</span>
 <span class="sd">    pole pair at the given stator current (A) and electrical rotor angle. It is</span>

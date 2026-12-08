@@ -84,16 +84,16 @@ Package Contents
    
    Relation between the terminal current and voltage of a load.
 
-   The current derivative of the load at the converter terminals is ``di/dt = Y @ (u
-   - e)`` in stationary coordinates, where `u` is the converter voltage. The matrix
-   `Y` acts on the real and imaginary parts of the space vectors. The converter uses
-   the port to compute its voltage when its gates are blocked.
+   The current derivative of the load at the converter terminals is
+   ``di/dt = Y @ (u - e)`` in stationary coordinates, where `u` is the converter
+   voltage. The matrix `Y` acts on the real and imaginary parts of the space vectors.
+   The converter uses the port to compute its voltage when its gates are blocked.
 
    :param i: Current (A).
    :type i: complex
    :param e: Voltage (V) at which the current derivative is zero.
    :type e: complex
-   :param Y: Inverse differential inductance matrix (1/H).
+   :param Y: Inverse incremental inductance matrix (1/H).
    :type Y: ndarray, shape (2, 2)
 
 
@@ -121,11 +121,8 @@ Package Contents
    
    Carrier comparison of a voltage-source converter.
 
-   This computes the gate signals and their durations based on the duty ratios. Instead
-   of searching for zero crossings, the switching instants are explicitly computed in
-   the beginning of each half carrier period, allowing faster simulations. The dead
-   time delays the turn-on of the switches, i.e., each leg is blanked for `t_d` after
-   its switching instant.
+   The dead time delays the turn-on of the switches, i.e., each leg is blanked for
+   `t_d` after its switching instant.
 
    :param t_d: Dead time (s), defaults to 0.
    :type t_d: float, optional
@@ -209,16 +206,8 @@ Package Contents
       :param command: Duty ratios in the range [0, 1].
       :type command: Sequence[float], shape (n_legs,)
 
-      :returns: * **t_steps** (*SwitchingTimes, shape (N,)*) -- Durations of the intervals (s).
+      :returns: * **t_steps** (*SwitchingTimes, shape (N,)*) -- Durations of the intervals (s), whose number varies.
                 * **gates** (*GateStates, shape (N, 2, n_legs)*) -- Gate signals of the upper switches and blanking signals in each interval.
-
-      .. rubric:: Notes
-
-      Simultaneous switching instants are merged, so the number of intervals varies.
-      Blanking continues across half carrier periods, including changes in their
-      length. A reversed command cancels a pending turn-on and starts a new blanking
-      interval. On the first call, the initial commanded state is assumed to already
-      conduct.
 
 
 
@@ -247,12 +236,8 @@ Package Contents
    Composite of models sharing subsystems.
 
    The models are coupled through shared subsystem objects, e.g., a DC bus given to the
-   models of a grid converter and a drive. Each model keeps its converter, whose
-   modulator includes the PWM model and the computational delay, and the model of a
-   controlled converter is driven by its own control system in the simulation, see
-   `Simulation`. A shared subsystem is evaluated once, whatever its names in the models
-   (the composite names the subsystems `model.subsystem` after their first occurrence),
-   in the order derived from the direct dependencies, see `Model`.
+   models of a grid converter and a drive. The model of each controlled converter is
+   driven by its own control system, see `Simulation`.
 
    :param models: Models by name. The names are used for the control systems and the results, so
                   they must be valid attribute names (not starting with an underscore, and not
@@ -336,18 +321,15 @@ Package Contents
 
 
    
-   Protocol defining the gate control of converters.
+   Interface of the gate control of the converters.
 
    A controlled converter is a converter (see `Converter`) whose switches are driven by
-   a control system. Its modulator converts the command of the control system (e.g.,
-   the duty ratios) into the gate states and their durations within the sampling
-   period, see `Modulator`. The simulation sets the gate states at the switching
-   instants, from which the converter resolves its switching state (e.g., from the gate
-   signals and the phase currents during the blanking). The format of the command and
-   the gate states is up to the converter and its modulator. The simulation applies the
-   gate enable of the control system through `set_enable` at its sampling instants (see
-   `ControlSystem.set_enable`), and only the diodes conduct while the gates are blocked
-   (see `Converter.blocked`). By default, blocking the gates is not supported.
+   a control system. Its modulator converts the command (e.g., the duty ratios) into
+   the gate states and their durations, see `Modulator`. The format of the command and
+   the gate states is up to the converter and its modulator. The simulation sets the
+   gate states at the switching instants and applies the gate enable of the control
+   system through `set_enable`, see `ControlSystem.set_enable`. By default, blocking
+   the gates is not supported.
 
 
 
@@ -444,25 +426,15 @@ Package Contents
 
 
    
-   Protocol defining the interface for converters.
+   Interface of the converters.
 
    In addition to the subsystem interface, a converter provides its internal DC
    current, which a DC bus draws (see `DCBus`), and the states of its diodes. While
-   only the diodes conduct (`blocked` is True), the converter voltage `out.u_c_ab` is
-   determined by the AC port of the load `ac_load` and the states of the diodes, see
-   `ACPort`. A current-fed converter (e.g., a diode bridge with a DC choke) also solves
-   its DC voltage from the DC port of its DC load `dc_load`, see `DCPort`, and the
-   model evaluates the DC load after the converter. The simulation locates the
-   transitions of the diode states as events, using the margin of the states, and
-   updates the states at the transitions. Since the voltage varies within the
-   integration interval, the model evaluates the signals given by `sample` (the voltage
-   by default) at the solution points and passes them to `extend_history`, which also
-   saves the other signals of the converter that are not states.
-
-   The diodes and the DC bus are optional capabilities: by default, the gates are never
-   blocked, so there are no diode-state transitions, and the converter cannot be fed
-   from a DC bus. A converter subclassing this protocol implements only the
-   capabilities it has.
+   only the diodes conduct (`blocked`), the converter voltage follows from the AC port
+   of the load `ac_load`, see `ACPort`. A current-fed converter (e.g., a diode bridge
+   with a DC choke) solves its DC voltage from the DC port of its DC load `dc_load`,
+   see `DCPort`. The diodes and the DC bus are optional capabilities: by default, the
+   gates are never blocked, and the converter cannot be fed from a DC bus.
 
 
 
@@ -638,9 +610,9 @@ Package Contents
    Capacitive DC bus feeding converters.
 
    The DC bus feeds the converters of the models it is given to, see `Model`, and draws
-   their DC currents, computed from their switching states and AC currents. The DC bus
-   can be shared by the converters of several models, see `CompositeModel`. An external
-   current, e.g., from a battery or a braking chopper, can also be fed to the DC bus.
+   their DC currents. The DC bus can be shared by the converters of several models, see
+   `CompositeModel`. An external current, e.g., from a battery or a braking chopper,
+   can also be fed to the DC bus.
 
    :param C_dc: DC-bus capacitance (F).
    :type C_dc: float
@@ -831,20 +803,13 @@ Package Contents
    
    Three-phase six-pulse diode bridge.
 
-   The diodes conduct according to the currents of the load `ac_load`: a leg carrying
-   current is clamped to a rail, and a leg without current floats at the voltage
-   keeping its current at zero. The voltage is computed from the AC port of the load,
-   see `ACPort`. The diode states are updated at their transitions, which the
-   simulation locates as events, see `Simulation`. Hence, the commutation of the
-   current between the legs follows from the inductance of the load, e.g., an AC filter
-   and the grid. Each conducting diode has the voltage drop `u_th`. The DC-bus voltage
-   is the input `u_dc`, which is constant unless a DC-bus model is connected to it (see
-   `DCBus` and `Model`). Alternatively, the bridge feeds a DC load `dc_load` (e.g., an
-   EMF through a DC choke), whose DC port gives the relation between the DC current and
-   the voltage, see `DCPort`. The bridge then solves its DC voltage together with the
-   leg voltages, and the DC current is its output `i_dc`. The devices of the legs can
-   be gated through `gated`, which models thyristors: a floating leg is clamped to a
-   rail only by a gated device.
+   The diodes conduct according to the currents of the load `ac_load`. A leg without
+   current floats, and its voltage follows from the AC port of the load, see `ACPort`.
+   The DC-bus voltage is the input `u_dc`, which is constant unless a DC-bus model is
+   connected to it, see `DCBus`. Alternatively, the bridge feeds the DC current `i_dc`
+   to a DC load `dc_load`, e.g., an EMF through a DC choke, see `DCPort`. Setting the
+   gate signals `gated` of the upper and lower devices, shape (2, 3), models a
+   thyristor bridge.
 
    :param u_dc: Constant DC-bus voltage (V). Defaults to None, in which case the bridge must be
                 fed from a DC-bus model or feed a DC load.
@@ -1124,25 +1089,13 @@ Package Contents
    
    Base class for continuous-time system models.
 
-   A model consists of named subsystems and connections between them. The outputs are
-   computed in an order that respects the direct dependencies of the subsystems (see
-   `Subsystem.feedthrough`) and passed to the connected inputs immediately, so that the
-   outputs are consistent with the inputs of the same evaluation. The order follows the
-   order of the subsystems where the dependencies allow, and a loop of direct
-   dependencies is rejected. The voltage of a blocked converter depends on the port of
-   its load, which depends on the inputs of the load, so the converter is evaluated
-   after the sources of these inputs. A subsystem without states whose outputs are not
-   connected to other subsystems, such as a sensor without dynamics, does not affect
-   the integration, so its outputs are computed only when all the outputs are requested
-   (`set_outputs`), e.g., at the sampling instants, and not at every evaluation of the
-   state derivatives (`rhs`). The names of the subsystems name their time series in the
-   results, see `ModelTimeSeries`.
-
-   A model can have a converter, either a passive one (e.g., `DiodeBridge`) or a
-   controlled one (see `ControlledConverter`), which is driven by a control system, see
-   `Simulation`. The modulator of the controlled converter includes the computational
-   delay and the PWM model, see `Modulator`. The control system can also block the
-   gates of the converter, see `ControlSystem.set_enable`.
+   A model consists of named subsystems and the connections between them. The outputs
+   are evaluated in the order of the direct dependencies of the subsystems (see
+   `Subsystem.feedthrough`), otherwise in the given order, and a loop of direct
+   dependencies is rejected. The names of the subsystems name their time series in the
+   results, see `ModelTimeSeries`. A model can have a converter, either a passive one
+   (e.g., `DiodeBridge`) or a controlled one (see `ControlledConverter`), which is
+   driven by a control system, see `Simulation`.
 
    :param converter: Converter, or None if the model has no converter.
    :type converter: Converter | None
@@ -1152,10 +1105,9 @@ Package Contents
    :param connections: Connections as `{(target, input_name): (source, output_name)}`, where `target`
                        and `source` are the names of the subsystems.
    :type connections: dict[tuple[str, str], tuple[str, str]]
-   :param dc_bus: DC bus feeding the converter. The DC bus is added to the subsystems under the
-                  name `dc_bus`, and the converter is connected to it, see `DCBus.connect`. The DC
-                  bus can be shared with other models, see `CompositeModel`. Defaults to None, in
-                  which case the converter has a constant DC-bus voltage.
+   :param dc_bus: DC bus feeding the converter, added to the subsystems as `dc_bus`. It can be
+                  shared with other models, see `CompositeModel`. Defaults to None, i.e., a
+                  constant DC-bus voltage.
    :type dc_bus: DCBus, optional
 
 
@@ -1375,14 +1327,12 @@ Package Contents
                          of the control system equals the carrier period, defaults to False (double
                          update, the sampling period is half the carrier period).
    :type single_update: bool, optional
-   :param sampling_delay: Delay (s) of the sampling instant from the carrier extremum, defaults to 0. The
-                          command is loaded at the carrier extrema as without the delay, so the gate
-                          states returned at a sampling instant consist of the rest of the half carrier
-                          period started at the preceding extremum and the beginning of the next one. This
-                          models, e.g., sampling after the anti-aliasing filters of the current
-                          measurement have settled, while the control systems assume sampling at the
-                          extrema. The delay must be shorter than a half carrier period and requires a
-                          computational delay, and the sampling period must be constant.
+   :param sampling_delay: Delay (s) of the sampling instant from the carrier extremum, e.g., to sample
+                          after the anti-aliasing filters of the current measurement have settled,
+                          defaults to 0. The command is loaded at the carrier extrema, which the control
+                          systems assume as the sampling instants. The delay must be shorter than a half
+                          carrier period, and it requires a computational delay and a constant sampling
+                          period.
    :type sampling_delay: float, optional
 
 
@@ -1405,17 +1355,9 @@ Package Contents
    .. py:method:: initial_command(command)
 
       
-      Command assumed before the first command is loaded.
+      Command assumed before the first command is loaded, zeros by default.
 
-      The computational delay starts with this command, zeros of the shape of the
-      command by default. A subclass whose command is not an array overrides this
-      method.
-
-      :param command: First command given to the modulator.
-      :type command: Cmd
-
-      :returns: Initial command.
-      :rtype: Any
+      A subclass whose command is not an array overrides this method.
 
 
 
@@ -1640,9 +1582,7 @@ Package Contents
 
    Each control system is called at its own sampling instants, which gives the sampling
    period of its next control cycle. The control systems of a composite model can have
-   different sampling periods, and their sampling instants need not coincide. The
-   switching states of the converters are held constant between the sampling and
-   switching instants of all the converters.
+   different sampling periods, and their sampling instants need not coincide.
 
    :param mdl: Continuous-time system model.
    :type mdl: Model
@@ -1655,10 +1595,8 @@ Package Contents
    :param cfg: Solver configuration parameters, defaults to `SolverCfg()`.
    :type cfg: SolverCfg, optional
    :param t_start: First sampling instant (s) of the control system or, for a composite model, of
-                   the control systems by the model names. The time `ctrl.t` of the control system
-                   is set to this value. Defaults to None, in which case the control systems, also
-                   those not included in the mapping, start at the initial time of the model, and
-                   their time `ctrl.t` is not changed.
+                   the control systems by the model names, also set as the time `ctrl.t`. Defaults
+                   to the initial time of the model, without changing `ctrl.t`.
    :type t_start: float | Mapping[str, float], optional
 
 
@@ -1765,11 +1703,9 @@ Package Contents
    
    Solver configuration parameters.
 
-   :param max_step: Maximum step size (s) for the integrator. Defaults to None, i.e., 1e-4 s while
-                    the gates of a converter are blocked, so that the solver locates the transitions
-                    of the diodes driven by the AC voltages, and without control systems, so that
-                    the solver resolves the waveforms. Otherwise, the step size is not limited,
-                    since the sampling and switching instants limit the integration intervals.
+   :param max_step: Maximum step size (s) of the solver. Defaults to None, i.e., 1e-4 s while the
+                    gates of a converter are blocked or without control systems, and unlimited
+                    otherwise.
    :type max_step: float, optional
    :param method: Integration method, defaults to "RK45".
    :type method: str, optional
@@ -1801,25 +1737,15 @@ Package Contents
 
 
    
-   Protocol defining the interface for all subsystems.
+   Interface of the subsystems.
 
    A subsystem has the inputs `inp`, the outputs `out`, and the states `state`,
-   typically dataclasses, whose attributes the model reads by name: the connections
-   pass the outputs to the inputs (see `Model`), and the states are gathered into the
-   state vector of the solver in their declaration order. A state is a complex number
-   or, for a variable number of states (e.g., a ladder circuit), a one-dimensional
-   complex array. The class provides methods for getting and setting states, setting
-   outputs, and computing state derivatives. It also provides methods for extending the
-   state history and creating the time-series representation of the subsystem, which
-   the model names in the results (see `ModelTimeSeries`). A subsystem whose outputs
-   depend directly on some of its inputs lists these inputs in `feedthrough`, from
-   which the model derives the evaluation order of the outputs. The angle states listed
-   in `angles` are kept within [-pi, pi) in the subsystem, but not in the state vector
-   of the solver, which therefore sees no discontinuity. The state history is a dict of
-   lists, keyed by the names of the state fields, with one item (a number or a nonempty
-   array) per solution point. The model initializes it by `init_state_history` and
-   extends it by `extend_state_history`. A subclass can keep its other signals in the
-   history as well, under other keys, as a converter does (see `Converter`).
+   typically dataclasses. The model connects the outputs to the inputs by their field
+   names, see `Model`, and gathers the states into the state vector of the solver in
+   their declaration order. A state is a complex number or, for a variable number of
+   states (e.g., a ladder circuit), a one-dimensional complex array. A subsystem lists
+   in `feedthrough` the inputs its outputs depend on directly and in `angles` the angle
+   states, which are kept within [-pi, pi).
 
 
 
@@ -2164,8 +2090,7 @@ Package Contents
 
    The frequency, phase shift, and magnitude can be given either as constants or
    functions of time. An unbalanced source can be modeled by specifying a
-   negative-sequence component. The zero-sequence component is not included in this
-   model.
+   negative-sequence component.
 
    :param w_g: Angular frequency (rad/s), defaults to 2*pi*50.
    :type w_g: float | Callable[[float], float], optional
@@ -2178,11 +2103,6 @@ Package Contents
    :type e_g_neg: float | Callable[[float], float], optional
    :param phi_neg: Phase shift (rad) of negative-sequence component, defaults to 0.
    :type phi_neg: float | Callable[[float], float], optional
-
-   .. rubric:: Notes
-
-   This model is typically used to represent a voltage source, but it can be configured
-   to represent, e.g., a current source as well.
 
 
 
@@ -2337,22 +2257,13 @@ Package Contents
    Three-phase voltage-source converter.
 
    The modulator converts the duty ratios of the control system into the gate states of
-   the legs, i.e., the gate signals of the upper switches and the blanking signals,
-   including the computational delay and the dead time, see `ZOH` and
-   `CarrierComparison`. The switches are ideal, except for the dead time and the
-   threshold voltage. When a leg is blanked, i.e., neither of its switches conducts,
-   the current direction determines which diode conducts. The leg state is then
-   `(1 - sign(i))/2`, where `i` is the phase current in the beginning of the blanking
-   interval. The threshold voltage of the conducting device, assumed equal for the
-   switches and the diodes, reduces each phase voltage by `u_th*sign(i)`, where the
-   current direction is also determined at the latest switching instant. A current
-   within the tolerance of the diode-state transitions has no direction, see
-   `current_direction`. The DC-bus voltage is the input `u_dc`, which is constant
-   unless a DC-bus model is connected to it (see `DCBus` and `Model`).
-
-   When the gates are blocked (`inp.enabled` is False), all the switches are open, and
-   the converter operates as a diode bridge, see `DiodeBridge`. The diode states are
-   latched from the current directions when the gates are blocked.
+   the legs, see `ZOH` and `CarrierComparison`. The switches are ideal, except for the
+   dead time and the threshold voltage. While a leg is blanked, i.e., neither of its
+   switches conducts, the leg state is `(1 - sign(i))/2`. The threshold voltage,
+   assumed equal for the switches and the diodes, reduces each phase voltage by
+   `u_th*sign(i)`. Here, `i` is the phase current at the latest switching instant. When
+   the gates are blocked (`inp.enabled` is False), all the switches are open, and the
+   converter operates as a diode bridge, see `DiodeBridge`.
 
    :param u_dc: Constant DC-bus voltage (V). Defaults to None, in which case the converter must
                 be fed from a DC-bus model.
@@ -2630,8 +2541,7 @@ Package Contents
    `t_d/(2*T_half)`, leaving the leg blanked for the fraction `t_d/T_half` of the half
    carrier period `T_half`, unless the leg does not switch. Short pulses are
    suppressed, and the blanking fraction is computed from the remaining on-times of
-   both switches. This is a switching-cycle averaged model, not a model of switching
-   transients.
+   both switches.
 
    :param t_d: Dead time (s), defaults to 0.
    :type t_d: float, optional
@@ -2698,12 +2608,9 @@ Package Contents
    
    Solve the voltage between the rails of a current-fed bridge.
 
-   The DC current of the bridge is the sum of the phase currents of the legs clamped to
-   the negative rail, which equals the negative of the sum of the phase currents of the
-   legs clamped to the positive rail. Its derivative follows from the AC port and the
-   leg voltages, which depend on the rail voltage, see `leg_voltages`. The rail voltage
-   satisfying the DC port ``u_dc = e + R*i_dc + L*di_dc/dt`` is solved from this linear
-   relation.
+   The rail voltage satisfies the DC port ``u_dc = e + R*i_dc + L*di_dc/dt``, where the
+   derivative of the DC current follows from the AC port and the leg voltages, see
+   `leg_voltages`.
 
    :param port: Relation between the terminal current and voltage of the AC-side load.
    :type port: ACPort

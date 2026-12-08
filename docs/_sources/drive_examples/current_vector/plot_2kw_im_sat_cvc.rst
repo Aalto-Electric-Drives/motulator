@@ -25,28 +25,12 @@ This example simulates sensorless current-vector control (CVC) of a 2.2-kW induc
 machine (IM) drive. The magnetic saturation is included in the machine model, while the
 control system uses constant parameters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-15
+.. GENERATED FROM PYTHON SOURCE LINES 12-18
 
 .. code-block:: Python
 
     import motulator.drive.control.im as control
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 16-17
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 17-21
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -58,12 +42,12 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-24
+.. GENERATED FROM PYTHON SOURCE LINES 19-21
 
 The main-flux saturation in the system model is modeled based on [#Qu2012]_. The
 parameters correspond to the measured data of a 2.2-kW machine.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-27
+.. GENERATED FROM PYTHON SOURCE LINES 21-24
 
 .. code-block:: Python
 
@@ -77,16 +61,15 @@ parameters correspond to the measured data of a 2.2-kW machine.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-29
+.. GENERATED FROM PYTHON SOURCE LINES 25-26
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-40
+.. GENERATED FROM PYTHON SOURCE LINES 26-36
 
 .. code-block:: Python
 
 
-    # Γ model with main-flux saturation included
     par = model.InductionMachinePars(n_p=2, R_s=3.7, R_r=2.5, L_ell=0.023, L_s=L_s)
     # Unsaturated machine model, using its inverse-Γ parameters (uncomment to try)
     # par = model.InductionMachineInvGammaPars(
@@ -103,19 +86,17 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-45
+.. GENERATED FROM PYTHON SOURCE LINES 37-40
 
 Configure the control system. The speed controller is a standard PI controller with
-directly given gains. Alternatively, `SpeedController` sets the gains of a 2DOF PI
-controller based on the inertia estimate and the bandwidth, which avoids the overshoot
-in the speed reference tracking.
+directly given gains, which, unlike `SpeedController`, causes an overshoot in the
+speed reference tracking.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-58
+.. GENERATED FROM PYTHON SOURCE LINES 40-52
 
 .. code-block:: Python
 
 
-    # Machine model parameter estimates
     est_par = control.InductionMachineInvGammaPars(
         n_p=2, R_s=3.7, R_R=2.1, L_sgm=0.021, L_M=0.224
     )
@@ -134,11 +115,11 @@ in the speed reference tracking.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-60
+.. GENERATED FROM PYTHON SOURCE LINES 53-54
 
-Speed reference and the external load torque.
+Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-69
+.. GENERATED FROM PYTHON SOURCE LINES 54-63
 
 .. code-block:: Python
 
@@ -158,11 +139,11 @@ Speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-71
+.. GENERATED FROM PYTHON SOURCE LINES 64-65
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-76
+.. GENERATED FROM PYTHON SOURCE LINES 65-70
 
 .. code-block:: Python
 
@@ -183,7 +164,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-82
+.. GENERATED FROM PYTHON SOURCE LINES 71-76
 
 .. rubric:: References
 
@@ -194,7 +175,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.907 seconds)
+   **Total running time of the script:** (0 minutes 4.996 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_sat_cvc.py:

@@ -25,7 +25,7 @@ This example simulates sensorless current-vector control (CVC) of a 2.2-kW inter
 permanent-magnet synchronous machine (IPMSM) drive, fed from a six-pulse diode bridge.
 The diode bridge is supplied from a stiff grid through an AC choke.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-21
+.. GENERATED FROM PYTHON SOURCE LINES 12-24
 
 .. code-block:: Python
 
@@ -38,22 +38,6 @@ The diode bridge is supplied from a stiff grid through an AC choke.
     from motulator.grid import model as grid_model
     from motulator.grid import utils as grid_utils
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 22-23
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 23-27
-
-.. code-block:: Python
-
-
     nom = drive_utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
     base = drive_utils.BaseValues.from_nominal(nom, n_p=3)
 
@@ -64,12 +48,12 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-30
+.. GENERATED FROM PYTHON SOURCE LINES 25-27
 
 Configure the system model. The diode bridge and the inverter share the DC bus, and
 their models are combined into a composite model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-51
+.. GENERATED FROM PYTHON SOURCE LINES 27-48
 
 .. code-block:: Python
 
@@ -101,11 +85,11 @@ their models are combined into a composite model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-53
+.. GENERATED FROM PYTHON SOURCE LINES 49-50
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-62
+.. GENERATED FROM PYTHON SOURCE LINES 50-59
 
 .. code-block:: Python
 
@@ -125,11 +109,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 63-64
+.. GENERATED FROM PYTHON SOURCE LINES 60-61
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-68
+.. GENERATED FROM PYTHON SOURCE LINES 61-65
 
 .. code-block:: Python
 
@@ -144,12 +128,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-71
+.. GENERATED FROM PYTHON SOURCE LINES 66-67
 
-Create the simulation object, passing the control system of the drive under its model
-name, and simulate. Plot the drive results in per-unit values.
+Simulate and plot the drive results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-80
+.. GENERATED FROM PYTHON SOURCE LINES 67-76
 
 .. code-block:: Python
 
@@ -186,12 +169,12 @@ name, and simulate. Plot the drive results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-83
+.. GENERATED FROM PYTHON SOURCE LINES 77-79
 
 Plot the grid voltages and currents. The diode bridge conducts in pulses, as the
 DC-bus voltage is close to the peak of the line-to-line grid voltage.
 
-.. GENERATED FROM PYTHON SOURCE LINES 83-85
+.. GENERATED FROM PYTHON SOURCE LINES 79-81
 
 .. code-block:: Python
 
@@ -212,7 +195,7 @@ DC-bus voltage is close to the peak of the line-to-line grid voltage.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 31.862 seconds)
+   **Total running time of the script:** (0 minutes 19.004 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_ipmsm_diode_cvc.py:

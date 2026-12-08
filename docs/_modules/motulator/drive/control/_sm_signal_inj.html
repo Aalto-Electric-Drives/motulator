@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -493,26 +493,8 @@
 
 <span class="c1"># %%</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SquareWaveInjection</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Square-wave signal injection with demodulation.</span>
-
-<span class="sd">    This injects a square-wave voltage in the estimated d-axis direction and computes</span>
-<span class="sd">    the mechanical position error signal by demodulating the current response.</span>
-<span class="sd">    Cross-saturation errors are compensated for using flux maps. The computational delay</span>
-<span class="sd">    of one sampling period is taken into account in the demodulation.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    par : BaseSynchronousMachineControlPars</span>
-<span class="sd">        Machine model parameters.</span>
-<span class="sd">    U_inj : float</span>
-<span class="sd">        Injected voltage amplitude (V).</span>
-<span class="sd">    T_s : float</span>
-<span class="sd">        Sampling period (s).</span>
-<span class="sd">    N_inj : int, optional</span>
-<span class="sd">        Number of sampling periods per injection voltage half-period, defaults to 1.</span>
-
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""Square-wave injection in the estimated d axis and demodulation of the position</span>
+<span class="sd">    error signal, with the computational delay taken into account."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -581,29 +563,8 @@
 
 <span class="c1"># %%</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SignalInjectionObserver</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Signal injection observer for synchronous machine drives.</span>
-
-<span class="sd">    While the voltage is unknown (blocked gates), no voltage is injected and the error</span>
-<span class="sd">    signal is zero, so that the angle estimate follows the speed estimate.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    par : BaseSynchronousMachineControlPars</span>
-<span class="sd">        Machine model parameters.</span>
-<span class="sd">    alpha_o : float</span>
-<span class="sd">        Speed estimation pole (rad/s).</span>
-<span class="sd">    U_inj : float</span>
-<span class="sd">        Injected voltage amplitude (V).</span>
-<span class="sd">    T_s : float</span>
-<span class="sd">        Sampling period (s).</span>
-<span class="sd">    J : float | None, optional</span>
-<span class="sd">        Inertia (kgm²). If given, the speed observer uses the mechanical model,</span>
-<span class="sd">        otherwise the phase-locked loop is used. Defaults to None.</span>
-<span class="sd">    N_inj : int, optional</span>
-<span class="sd">        Number of sampling periods per injection voltage half-period, defaults to 1.</span>
-
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""Signal-injection observer. While the voltage is unknown, no voltage is injected,</span>
+<span class="sd">    and the angle estimate follows the speed estimate."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -694,9 +655,8 @@
 <span class="sd">    This class implements a square-wave signal injection for low-speed operation</span>
 <span class="sd">    according to [#Kim2012]_. Cross-saturation errors are compensated for using flux</span>
 <span class="sd">    maps [#You2018]_. A related adjustable-frequency method is presented in [#Yu2022]_.</span>
-<span class="sd">    If the inertia of the mechanical system is provided, the speed is estimated using</span>
-<span class="sd">    the speed observer based on the mechanical model [#Kim2003]_, otherwise the</span>
-<span class="sd">    phase-locked loop is used.</span>
+<span class="sd">    The speed is estimated by a phase-locked loop or, if the inertia `cfg.J` is given,</span>
+<span class="sd">    by the speed observer based on the mechanical model [#Kim2003]_.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

@@ -226,11 +226,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -733,9 +733,8 @@ the machine characteristics.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The MTPA and MTPV conditions are expressed in terms of the auxiliary flux and the
-auxiliary current, respectively <a class="footnote-reference brackets" href="#var2022" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, allowing a compact representation of
-the conditions. The auxiliary vectors are rotated by 90° compared to <a class="footnote-reference brackets" href="#var2022" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
+<p>The MTPA and MTPV conditions are expressed by the auxiliary flux and the auxiliary
+current, respectively, which are rotated by 90° compared to <a class="footnote-reference brackets" href="#var2022" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
 <p>The d axis is assumed to be aligned with the PM flux, in which case <cite>L_q &gt;= L_d</cite>,
 or, in machines without PMs, with the maximum inductance, i.e., <cite>L_d &gt; L_q</cite>.</p>
 <p class="rubric">References</p>
@@ -747,8 +746,7 @@ magnet synchronous motors with high-performance current regulator,” IEEE Trans
 Ind. Appl., 1994, <a class="reference external" href="https://doi.org/10.1109/28.297908">https://doi.org/10.1109/28.297908</a></p>
 </aside>
 <aside class="footnote brackets" id="var2022" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id3">2</a>)</span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
 <p>Varatharajan, Pellegrino, Armando, “Direct flux vector control of
 synchronous motor drives: Accurate decoupled control with online adaptive maximum
 torque per ampere and maximum torque per volts evaluation,” IEEE Trans. Ind.
@@ -987,10 +985,10 @@ LaTeX installation, defaults to False.</p></li>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>i_s_dq</strong> (<em>np.ndarray</em>) – Complex array of stator current (A).</p></li>
 <li><p><strong>psi_s_dq</strong> (<em>np.ndarray</em>) – Complex array of stator flux linkage (Vs).</p></li>
-<li><p><strong>lookup_fcn</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>np.ndarray</em><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>np.ndarray</em><em>]</em><em>, </em><em>optional</em>) – Function that evaluates the map at arbitrary points. Takes complex inputs (d +
-j*q) and returns the output values. For flux maps, maps i_s_dq → psi_s_dq; for
-current maps, maps psi_s_dq → i_s_dq. If not given, a linear interpolation
-function, which extrapolates outside the map range, is created from the data.</p></li>
+<li><p><strong>lookup_fcn</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>np.ndarray</em><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>np.ndarray</em><em>]</em><em>, </em><em>optional</em>) – Function that evaluates the map at arbitrary complex inputs (d + j*q), i_s_dq →
+psi_s_dq for flux maps and psi_s_dq → i_s_dq for current maps. If not given, a
+linear interpolation function, which extrapolates outside the map range, is
+created from the data.</p></li>
 <li><p><strong>tau_M</strong> (<em>np.ndarray</em><em>, </em><em>optional</em>) – Array of electromagnetic torque (Nm).</p></li>
 <li><p><strong>type</strong> (<em>Literal</em><em>[</em><em>&quot;current_map&quot;</em><em>, </em><em>&quot;flux_map&quot;</em><em>]</em><em>, </em><em>optional</em>) – Type of the map, defaults to “flux_map”.</p></li>
 </ul>
@@ -1003,12 +1001,10 @@ function, which extrapolates outside the map range, is created from the data.</p
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>d_range</strong> (<em>np.ndarray</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Range for the d axis. If None, the range is determined from the data,
-defaults to None.</p></li>
-<li><p><strong>q_range</strong> (<em>np.ndarray</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Range for the q axis. If None, the range is determined from the data,
-defaults to None.</p></li>
+<li><p><strong>d_range</strong> (<em>np.ndarray</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Range for the d axis. If None, the range is determined from the data.</p></li>
+<li><p><strong>q_range</strong> (<em>np.ndarray</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Range for the q axis. If None, the range is determined from the data.</p></li>
 <li><p><strong>num</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Number of points in each axis. If None, uses the maximum dimension from the
-original map to preserve resolution, defaults to None.</p></li>
+original map to preserve resolution.</p></li>
 <li><p><strong>invert</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Invert the map (swap input and output), defaults to False.</p></li>
 </ul>
 </dd>
@@ -1028,12 +1024,10 @@ original map to preserve resolution, defaults to None.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>d_range</strong> (<em>np.ndarray</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Range for the d axis. If None, the range is determined from the data,
-defaults to None.</p></li>
-<li><p><strong>q_range</strong> (<em>np.ndarray</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Range for the q axis. If None, the range is determined from the data,
-defaults to None.</p></li>
+<li><p><strong>d_range</strong> (<em>np.ndarray</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Range for the d axis. If None, the range is determined from the data.</p></li>
+<li><p><strong>q_range</strong> (<em>np.ndarray</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Range for the q axis. If None, the range is determined from the data.</p></li>
 <li><p><strong>num</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Number of points in each axis. If None, uses the maximum dimension from the
-original map to preserve resolution, defaults to None.</p></li>
+original map to preserve resolution.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1104,7 +1098,7 @@ maps, this is i_q (A).</p></li>
 <dd><p>Bases: <a class="reference internal" href="#motulator.drive.utils.SaturationModelSyRM" title="motulator.drive.utils.SaturationModelSyRM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SaturationModelSyRM</span></code></a></p>
 <p>Saturation model for PM synchronous reluctance machines.</p>
 <p>This model takes into account the bridge saturation in addition to the self- and
-cross-saturation effects of the d and q axes <a class="footnote-reference brackets" href="#lel2024" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The bridge saturation
+cross-saturation effects of the d and q axes <a class="footnote-reference brackets" href="#lel2024" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The bridge saturation
 model is based on a nonlinear reluctance element in parallel with the
 Norton-equivalent PM model. The other parameters are those of <cite>SaturationModelSyRM</cite>.</p>
 <dl class="field-list simple">
@@ -1123,7 +1117,7 @@ higher than the PM flux linkage at zero current.</p></li>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="lel2024" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">3</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
 <p>Lelli, Hinkkanen, Giulii Capponi, “A saturation model based on a
 simplified equivalent magnetic circuit for permanent magnet machines,” Proc.
 ICEM, 2024, <a class="reference external" href="https://doi.org/10.1109/ICEM60801.2024.10700403">https://doi.org/10.1109/ICEM60801.2024.10700403</a></p>
@@ -1137,7 +1131,7 @@ ICEM, 2024, <a class="reference external" href="https://doi.org/10.1109/ICEM6080
 <dd><p>Bases: <a class="reference internal" href="#motulator.drive.utils.SaturationModelBase" title="motulator.drive.utils.SaturationModelBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SaturationModelBase</span></code></a></p>
 <p>Saturation model for synchronous reluctance machines.</p>
 <p>This model takes into account the self- and cross-saturation effects of the d and q
-axes <a class="footnote-reference brackets" href="#hin2017" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.</p>
+axes <a class="footnote-reference brackets" href="#hin2017" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1156,7 +1150,7 @@ axes <a class="footnote-reference brackets" href="#hin2017" id="id5" role="doc-n
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="hin2017" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">4</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">4</a><span class="fn-bracket">]</span></span>
 <p>Hinkkanen, Pescetto, Mölsä, Saarakkala, Pellegrino, Bojoi, “Sensorless
 self-commissioning of synchronous reluctance motors at standstill without rotor
 locking,” IEEE Trans. Ind. Appl., 2017, <a class="reference external" href="https://doi.org/10.1109/TIA.2016.2644624">https://doi.org/10.1109/TIA.2016.2644624</a></p>
@@ -1188,11 +1182,12 @@ data points.</p>
 <p>The direction is <code class="docutils literal notranslate"><span class="pre">shape(i/i_th)</span></code>, where <cite>i</cite> is the phase current and <cite>i_th</cite> is the
 threshold current. By default, the phase current charges the output capacitance of
 the leg during the dead time, which reduces the effect of the dead time at low
-currents <a class="footnote-reference brackets" href="#bed2015" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. Then, <code class="docutils literal notranslate"><span class="pre">shape(x)</span></code> is <code class="docutils literal notranslate"><span class="pre">x/2</span></code> if <code class="docutils literal notranslate"><span class="pre">abs(x)</span> <span class="pre">&lt;</span> <span class="pre">1</span></code> and
+currents <a class="footnote-reference brackets" href="#bed2015" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. Then, <code class="docutils literal notranslate"><span class="pre">shape(x)</span></code> is <code class="docutils literal notranslate"><span class="pre">x/2</span></code> if <code class="docutils literal notranslate"><span class="pre">abs(x)</span> <span class="pre">&lt;</span> <span class="pre">1</span></code> and
 <code class="docutils literal notranslate"><span class="pre">np.sign(x)*(1</span> <span class="pre">-</span> <span class="pre">1/(2*abs(x)))</span></code> otherwise. The threshold current charges the
 capacitance just within the dead time, i.e., <code class="docutils literal notranslate"><span class="pre">i_th</span> <span class="pre">=</span> <span class="pre">2*C*u_dc/t_d</span></code>, where <cite>C</cite> is
-the output capacitance of the leg, <cite>u_dc</cite> is the DC-bus voltage, and <cite>t_d</cite> is the
-dead time. This function can be given to <cite>VoltageSourceConverter</cite> and to
+the output capacitance of one switch (the output capacitances of the two switches of
+the leg are in parallel), <cite>u_dc</cite> is the DC-bus voltage, and <cite>t_d</cite> is the dead time.
+This function can be given to <cite>VoltageSourceConverter</cite> and to
 <cite>InverterNonlinearity</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1207,7 +1202,7 @@ Defaults to the function given above.</p></li>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="bed2015" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">5</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">5</a><span class="fn-bracket">]</span></span>
 <p>Bedetti, Calligaro, Petrella, “Self-commissioning of inverter
 dead-time compensation by multiple linear regression based on a physical model,”
 IEEE Trans. Ind. Appl., 2015, <a class="reference external" href="https://doi.org/10.1109/TIA.2015.2436882">https://doi.org/10.1109/TIA.2015.2436882</a></p>
@@ -1220,7 +1215,7 @@ IEEE Trans. Ind. Appl., 2015, <a class="reference external" href="https://doi.or
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.utils.</span></span><span class="sig-name descname"><span class="pre">StatorInductance</span></span><a class="reference internal" href="../../../../_modules/motulator/drive/utils/_im_saturation.html#StatorInductance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.utils.StatorInductance" title="Link to this definition">#</a></dt>
 <dd><p>Saturable stator inductance.</p>
 <p>The stator inductance as a function of the stator flux linkage magnitude <cite>psi</cite> is
-<code class="docutils literal notranslate"><span class="pre">L_s</span> <span class="pre">=</span> <span class="pre">L_su/(1</span> <span class="pre">+</span> <span class="pre">(psi/c)**S)</span></code> <a class="footnote-reference brackets" href="#mol2021" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. An instance can be given as the
+<code class="docutils literal notranslate"><span class="pre">L_s</span> <span class="pre">=</span> <span class="pre">L_su/(1</span> <span class="pre">+</span> <span class="pre">(psi/c)**S)</span></code> <a class="footnote-reference brackets" href="#mol2021" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. An instance can be given as the
 stator inductance <cite>L_s</cite> of <cite>InductionMachinePars</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1234,7 +1229,7 @@ stator inductance <cite>L_s</cite> of <cite>InductionMachinePars</cite>.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="mol2021" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">6</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">6</a><span class="fn-bracket">]</span></span>
 <p>Mölsä, Tiitinen, Saarakkala, Peretti, Hinkkanen, “Standstill
 identification of an induction motor model including deep-bar and saturation
 characteristics,” IEEE Trans. Ind. Appl., 2021,
@@ -1379,12 +1374,9 @@ units.</p></li>
 list). A tuple of arrays is interpreted as <cite>(psi_s_dq, i_s_dq, …)</cite> in SI
 units.</p></li>
 <li><p><strong>current_loci</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><em>ArrayLike</em><em>, </em><em>ArrayLike</em><em>]</em><em>, </em><em>optional</em>) – Levels <cite>(i_d_levels, i_q_levels)</cite> of the constant-current loci, in the units of
-the plot. If given, the loci are drawn on the surface instead of the wireframe.
-The map is evaluated along the loci by the lookup function of <cite>data</cite>.</p></li>
+the plot. If given, the loci are drawn on the surface instead of the wireframe.</p></li>
 <li><p><strong>axlim_clip</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Whether to hide the parts of the surface and wireframe outside the axis view
-limits, defaults to True. The grid is cropped to the x and y limits, and the
-flag is passed to the <cite>axlim_clip</cite> argument of matplotlib’s 3D plotting
-functions.</p></li>
+limits, defaults to True.</p></li>
 <li><p><strong>latex</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
 installation, defaults to False.</p></li>
 <li><p><strong>save_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>Path</em><em>, </em><em>optional</em>) – Path to save the figure. If None, the figure is not saved.</p></li>

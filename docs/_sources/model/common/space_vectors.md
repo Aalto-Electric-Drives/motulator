@@ -13,31 +13,13 @@ label: space_vector
 
 where $\iA$, $\iB$, and $\iC$ are the time-varying phase currents. The subscript s denotes stator quantities and the superscript s denotes stationary coordinates. The components are $\iss = i_\upalpha + \jj i_\upbeta$, represented in code as `i_s_ab`.
 
-The space vector excludes the zero-sequence component
-
-```{math}
----
-label: zero_sequence
----
-    i_0 = \frac{1}{3}\left(\iA + \iB + \iC\right)
-```
-
-Zero-sequence voltage exists at converter outputs, but zero-sequence current cannot flow ($i_0 = 0$) in delta-connected systems or when the star point is isolated. Therefore, zero-sequence voltage produces no power or torque.
+The space vector excludes the zero-sequence component $i_0 = (\iA + \iB + \iC)/3$. The zero-sequence voltage of a converter drives no current if the star point is isolated or the load is delta-connected, so it produces no power or torque.
 
 (coordinate-transformation)=
 
 ## Coordinate Transformation
 
-Models and controls often use synchronous coordinates aligned with the rotor or control system variables. Consider a general coordinate system at angle $\thetac$ relative to stationary coordinates, rotating at $\omegac$:
-
-```{math}
----
-label: gen_coordinates
----
-    \frac{\D\thetac}{\D t} = \omegac
-```
-
-The transformation to these coordinates is
+Models and controls often use synchronous coordinates aligned with the rotor or control system variables. Consider general coordinates at the angle $\thetac$ relative to stationary coordinates, rotating at the angular speed $\omegac = \D\thetac/\D t$. The transformation to these coordinates is
 
 ```{math}
 ---

@@ -28,7 +28,7 @@ magnetic saturation is included in the machine model and taken into account in t
 control system. The sensorless observer and the compensation method are similar to
 [#Hin2010]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-20
+.. GENERATED FROM PYTHON SOURCE LINES 15-23
 
 .. code-block:: Python
 
@@ -36,22 +36,6 @@ control system. The sensorless observer and the compensation method are similar 
 
     import motulator.drive.control.im as control
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 21-22
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 22-26
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -63,16 +47,14 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-33
+.. GENERATED FROM PYTHON SOURCE LINES 24-28
 
 The dead time and the threshold voltage of the power semiconductor devices cause a
-duty-ratio error that depends on the direction of the phase current. The phase current
-charges the output capacitance of the converter leg during the dead time, which
-reduces the error at low currents [#Bed2015]_. This effect is modeled by a smooth
-current-direction function, whose threshold current is chosen as 0.03 p.u. for this
-simulation.
+duty-ratio error that depends on the direction of the phase current, see
+:doc:`/model/common/converters`. The current direction is modeled by a smooth
+function, whose threshold current is chosen as 0.03 p.u.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-40
+.. GENERATED FROM PYTHON SOURCE LINES 28-35
 
 .. code-block:: Python
 
@@ -90,17 +72,14 @@ simulation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-48
+.. GENERATED FROM PYTHON SOURCE LINES 36-40
 
-Configure the system model. The Γ model with main-flux saturation is used. The
-parameters are based on the measured data of a 2.2-kW machine [#Qu2012]_. The dead
-time is a parameter of the modulator of the converter and the threshold voltage of the
-converter itself. The duty ratios are updated once per carrier period (single update),
-which is common in practice. The sampling period then equals the carrier period, i.e.,
-the switching frequency is 8 kHz, and the computational delay of one sampling period
-(the default) is two half carrier periods.
+Configure the system model. The Γ model with main-flux saturation is used, with the
+parameters based on the measured data of a 2.2-kW machine [#Qu2012]_. The duty ratios
+are updated once per carrier period (single update), so the switching frequency is
+8 kHz.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-66
+.. GENERATED FROM PYTHON SOURCE LINES 40-58
 
 .. code-block:: Python
 
@@ -129,13 +108,12 @@ the switching frequency is 8 kHz, and the computational delay of one sampling pe
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-70
+.. GENERATED FROM PYTHON SOURCE LINES 59-61
 
-Configure the control system. If the duty-ratio error is given, the PWM compensates
-for it, and the realized voltage fed to the observer includes it. The speed reference
-is reversed under the load torque, leading to the regenerating mode.
+Configure the control system. The speed reference is reversed under the load torque,
+leading to the regenerating mode.
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-84
+.. GENERATED FROM PYTHON SOURCE LINES 61-75
 
 .. code-block:: Python
 
@@ -160,13 +138,13 @@ is reversed under the load torque, leading to the regenerating mode.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 85-88
+.. GENERATED FROM PYTHON SOURCE LINES 76-79
 
 Simulate without the compensation. The voltage error caused by the inverter
 nonlinearities corrupts the flux and speed estimates. After the speed reversal, the
 drive fails in the regenerating mode.
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-93
+.. GENERATED FROM PYTHON SOURCE LINES 79-84
 
 .. code-block:: Python
 
@@ -187,13 +165,12 @@ drive fails in the regenerating mode.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 94-97
+.. GENERATED FROM PYTHON SOURCE LINES 85-87
 
-Simulate with the compensation, using the same duty-ratio error model as in the system
-model. The PWM of the control system is also configured for single update, so that the
-dead-time error is evaluated per half carrier period, `T_s/2`.
+Simulate with the compensation, using the same duty-ratio error model and single
+update as in the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-106
+.. GENERATED FROM PYTHON SOURCE LINES 87-96
 
 .. code-block:: Python
 
@@ -218,13 +195,9 @@ dead-time error is evaluated per half carrier period, `T_s/2`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-120
+.. GENERATED FROM PYTHON SOURCE LINES 97-106
 
 .. rubric:: References
-
-.. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter dead-time
-   compensation by multiple linear regression based on a physical model," IEEE Trans.
-   Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
 
 .. [#Hin2010] Hinkkanen, Harnefors, Luomi, "Reduced-order flux observers with
    stator-resistance adaptation for speed-sensorless induction motor drives," IEEE
@@ -237,7 +210,7 @@ dead-time error is evaluated per half carrier period, `T_s/2`.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 49.261 seconds)
+   **Total running time of the script:** (0 minutes 30.982 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_dead_time_cvc.py:

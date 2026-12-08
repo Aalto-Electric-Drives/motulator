@@ -276,7 +276,7 @@ label: im_obs_rs_adapt
     \frac{\D\hatRs}{\D t} = \kappa\hatLM\RE\left\{\frac{\eo}{\hatpsiR}\right\}
 ```
 
-where $\kappa$ is the adaptation rate and $\hatLM$ is the magnetizing inductance of the inverse-Γ parameters at the operating point. The law uses the component of the estimation error along the rotor flux estimate, while the perpendicular component drives the speed estimation in {eq}`im_obs_eps_weighted`. The adaptation rate is weighted by $1 - h$, i.e., the adaptation is used in sensorless operation only.
+where $\kappa$ is the adaptation rate and $\hatLM$ is the magnetizing inductance of the inverse-Γ parameters at the operating point. The law uses the component of the estimation error along the rotor flux estimate, while the perpendicular component drives the speed estimation in {eq}`im_obs_eps_weighted`. The adaptation rate is weighted by $1 - h$, i.e., the adaptation is used in sensorless operation only. The vector controllers hold the estimate while the rotor flux is below half of its value at no load at the nominal stator flux, e.g., at the start, since the error signal is unreliable at a low flux.
 
 Assuming accurate parameter estimates other than $\hatRs$, the linearized dynamics of the rotor flux and stator resistance estimation errors have the characteristic polynomial {cite}`Hin2010`
 

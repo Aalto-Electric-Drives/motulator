@@ -20,9 +20,7 @@ import numpy as np
 from motulator.common.utils import set_style
 from motulator.drive import model, utils
 
-# %%
-# Compute base values based on the nominal values. The nominal speed is 1770 r/min.
-
+# Nominal speed 1770 r/min
 nom = utils.NominalValues(U=460, I=9.5, f=60, P=5.6e3, tau=5.6e3 / (2 * pi * 1770 / 60))
 base = utils.BaseValues.from_nominal(nom, n_p=2)
 

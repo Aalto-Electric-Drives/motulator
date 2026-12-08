@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -516,8 +516,7 @@
 <span class="sd">        used if `discrete` is True.</span>
 <span class="sd">    alpha_o : float | None, optional</span>
 <span class="sd">        Speed estimation poles (rad/s). Defaults to 2*pi*50 if `sensorless` is True,</span>
-<span class="sd">        otherwise 2*pi*400. If `J` is given, the default is divided by sqrt(3), which</span>
-<span class="sd">        keeps the speed estimation gain approximately the same.</span>
+<span class="sd">        otherwise 2*pi*400, divided by sqrt(3) if `J` is given.</span>
 <span class="sd">    alpha_ref : float, optional</span>
 <span class="sd">        Reference generation bandwidth (rad/s), defaults to 2*pi*100.</span>
 <span class="sd">    k_o : Callable[[float], float] | None, optional</span>
@@ -532,7 +531,7 @@
 <span class="sd">        Scaling factor of the q-axis flux linkage of the model in the position error</span>
 <span class="sd">        signal of sensorless operation, in the range 0 &lt; c_q &lt;= 1, defaults to 1. A</span>
 <span class="sd">        value slightly below 1 gives a margin against an overestimated q-axis</span>
-<span class="sd">        inductance, see `FluxObserver`.</span>
+<span class="sd">        inductance.</span>
 <span class="sd">    psi_s_min : float | None, optional</span>
 <span class="sd">        Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for</span>
 <span class="sd">        machines without PMs.</span>
@@ -652,9 +651,8 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sensorless</span><span class="p">,</span> <span class="n">u_s_ab</span><span class="p">,</span> <span class="n">i_s_ab</span><span class="p">,</span> <span class="n">theta_M_meas</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">fbk</span><span class="o">.</span><span class="n">caught</span><span class="p">:</span>
-            <span class="c1"># In standby, the states tracked the speed estimate held by the observer, so</span>
-            <span class="c1"># they restart from the zero-torque operating point of the caught speed</span>
-            <span class="c1"># (zero current, since the catch requires magnets)</span>
+            <span class="c1"># After a flying start (PM machines only), restart from zero current at the</span>
+            <span class="c1"># back-EMF voltage of the caught speed</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">current_ctrl</span><span class="o">.</span><span class="n">preset</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">w_m</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_f</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">w_c</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">fbk</span></div>

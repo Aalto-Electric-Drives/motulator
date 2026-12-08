@@ -58,7 +58,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="2.2-kW IPMSM, blocked gates, CVC" href="plot_2kw_ipmsm_blocked_cvc.html" />
-    <link rel="prev" title="2.2-kW IPMSM, CVC, PM-flux adaptation" href="plot_2kw_ipmsm_cvc_adapt.html" />
+    <link rel="prev" title="5.6-kW saturated PM-SyRM, CVC" href="plot_6kw_pmsyrm_sat_cvc.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -222,11 +222,11 @@
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -542,9 +542,8 @@ which is high compared with the sampling frequency.</p>
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">motulator</span><span class="nn">.</span><span class="nn">drive</span><span class="nn">.</span><span class="nn">control</span><span class="nn">.</span><span class="nn">im</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">control</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">motulator</span><span class="nn">.</span><span class="nn">common</span><span class="nn">.</span><span class="nn">utils</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-function reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.set_style" title="motulator.common.utils.set_style"><span class="n">set_style</span></a><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">motulator</span><span class="nn">.</span><span class="nn">drive</span><span class="w"> </span><span class="kn">import</span> <span class="n">model</span><span class="p">,</span> <span class="n">utils</span><span class="w">
-</span></pre></div></div>
-<p>Compute base values based on the nominal values.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.NominalValues" title="motulator.common.utils.NominalValues"><span class="n">nom</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.NominalValues" title="motulator.common.utils.NominalValues"><span class="n">utils</span><span class="o">.</span><span class="n">NominalValues</span></a><span class="p">(</span><span class="n">U</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">I</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">P</span><span class="o">=</span><span class="mf">2.2e3</span><span class="p">,</span> <span class="n">tau</span><span class="o">=</span><span class="mf">14.6</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.NominalValues" title="motulator.common.utils.NominalValues"><span class="n">nom</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.NominalValues" title="motulator.common.utils.NominalValues"><span class="n">utils</span><span class="o">.</span><span class="n">NominalValues</span></a><span class="p">(</span><span class="n">U</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">I</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">P</span><span class="o">=</span><span class="mf">2.2e3</span><span class="p">,</span> <span class="n">tau</span><span class="o">=</span><span class="mf">14.6</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.BaseValues" title="motulator.common.utils.BaseValues"><span class="n">base</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-method reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.BaseValues.from_nominal" title="motulator.common.utils.BaseValues.from_nominal"><span class="n">utils</span><span class="o">.</span><span class="n">BaseValues</span><span class="o">.</span><span class="n">from_nominal</span></a><span class="p">(</span><a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.NominalValues" title="motulator.common.utils.NominalValues"><span class="n">nom</span></a><span class="p">,</span> <span class="n">n_p</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <p>Configure the machine parameters.</p>
@@ -553,9 +552,7 @@ which is high compared with the sampling frequency.</p>
 </span><span class="p">)</span><span class="w">
 </span><span class="n">est_par</span> <span class="o">=</span> <span class="n">par</span>  <span class="c1"># Assume accurate model parameter estimates</span><span class="w">
 </span></pre></div></div>
-<p>Simulate the drive in torque-control mode at the constant speed of 0.5 p.u. The
-discrete-time design includes the delays, so the control system does not advance the
-angle of its voltage reference (<cite>k_comp = 0</cite>).</p>
+<p>Simulate the drive in torque-control mode at the constant speed of 0.5 p.u.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">discrete</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span>    <span class="n">mdl</span> <span class="o">=</span> <a class="sphx-glr-backref-module-motulator-drive-model sphx-glr-backref-type-py-class reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.Drive" title="motulator.drive.model.Drive"><span class="n">model</span><span class="o">.</span><span class="n">Drive</span></a><span class="p">(</span><span class="w">
 </span>        <a class="sphx-glr-backref-module-motulator-drive-model sphx-glr-backref-type-py-class reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.InductionMachine" title="motulator.drive.model.InductionMachine"><span class="n">model</span><span class="o">.</span><span class="n">InductionMachine</span></a><span class="p">(</span><span class="n">par</span><span class="p">)</span><span class="p">,</span><span class="w">
@@ -600,7 +597,7 @@ angle of its voltage reference (<cite>k_comp = 0</cite>).</p>
 </span></pre></div></div>
 <img src="../../_images/sphx_glr_plot_2kw_im_cvc_discrete_001.png" srcset="../../_images/sphx_glr_plot_2kw_im_cvc_discrete_001.png" alt="plot 2kw im cvc discrete" class = "sphx-glr-single-img"/><p>At this bandwidth, the continuous-time design results in poorly damped oscillations,
 while the discrete-time design is well damped.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 6.256 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 3.884 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-drive-examples-current-vector-plot-2kw-im-cvc-discrete-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/59c5cc6d5223b902c54768d63ccd8003/plot_2kw_im_cvc_discrete.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">plot_2kw_im_cvc_discrete.ipynb</span></code></a></p>
@@ -627,12 +624,12 @@ while the discrete-time design is well damped.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="plot_2kw_ipmsm_cvc_adapt.html"
+       href="plot_6kw_pmsyrm_sat_cvc.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">2.2-kW IPMSM, CVC, PM-flux adaptation</p>
+        <p class="prev-next-title">5.6-kW saturated PM-SyRM, CVC</p>
       </div>
     </a>
     <a class="right-next"

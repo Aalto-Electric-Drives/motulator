@@ -27,7 +27,7 @@ phase currents are measured with offsets, gain errors, and noise. Apart from the
 and the speed reference, the drive is the same as in
 :doc:`/drive_examples/flux_vector/plot_2kw_ipmsm_fvc`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 14-21
+.. GENERATED FROM PYTHON SOURCE LINES 14-24
 
 .. code-block:: Python
 
@@ -37,22 +37,6 @@ and the speed reference, the drive is the same as in
 
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 22-23
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 23-27
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
     base = utils.BaseValues.from_nominal(nom, n_p=3)
@@ -64,14 +48,12 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-32
+.. GENERATED FROM PYTHON SOURCE LINES 25-27
 
-Configure the current sensors. A sensor maps each sampled channel `x` to
-`gain*x + offset + std*n`, where `n` is white Gaussian noise. The current sensors
-measure the phase currents, so the parameters are given per phase. The random number
-generator is seeded to make the results reproducible.
+Configure the current sensors with offsets and gain errors, given per phase, and
+noise.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-40
+.. GENERATED FROM PYTHON SOURCE LINES 27-35
 
 .. code-block:: Python
 
@@ -90,12 +72,11 @@ generator is seeded to make the results reproducible.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-43
+.. GENERATED FROM PYTHON SOURCE LINES 36-37
 
-Configure the system model. The sensors are given to the drive model, which connects
-them to the signals they measure. The DC-bus voltage sensor is ideal.
+Configure the system model. The DC-bus voltage sensor is ideal.
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-51
+.. GENERATED FROM PYTHON SOURCE LINES 37-45
 
 .. code-block:: Python
 
@@ -114,11 +95,11 @@ them to the signals they measure. The DC-bus voltage sensor is ideal.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-53
+.. GENERATED FROM PYTHON SOURCE LINES 46-47
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-60
+.. GENERATED FROM PYTHON SOURCE LINES 47-54
 
 .. code-block:: Python
 
@@ -136,12 +117,12 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-63
+.. GENERATED FROM PYTHON SOURCE LINES 55-57
 
 Set the speed reference and the external load torque. The speed is first increased to
 0.5 p.u. and then, under the load, decreased to 0.1 p.u.
 
-.. GENERATED FROM PYTHON SOURCE LINES 63-67
+.. GENERATED FROM PYTHON SOURCE LINES 57-61
 
 .. code-block:: Python
 
@@ -156,13 +137,13 @@ Set the speed reference and the external load torque. The speed is first increas
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-71
+.. GENERATED FROM PYTHON SOURCE LINES 62-65
 
 Simulate the drive and plot the results. The offsets cause a torque ripple at the
 stator frequency and the gain mismatch at twice the stator frequency. The plotted
 currents and the torque estimate are based on the measured currents.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-75
+.. GENERATED FROM PYTHON SOURCE LINES 65-69
 
 .. code-block:: Python
 
@@ -185,7 +166,7 @@ currents and the torque estimate are based on the measured currents.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.098 seconds)
+   **Total running time of the script:** (0 minutes 6.210 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_ipmsm_sensor_errors_fvc.py:

@@ -226,11 +226,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -664,10 +664,10 @@
 <td><p>Feedback signals for the control system.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.Feedbacks" title="motulator.grid.control.Feedbacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Feedbacks</span></code></a></p></td>
-<td><p>Protocol defining the feedback signals of the grid converter control system.</p></td>
+<td><p>Feedback signals of the grid converter control system.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.GridController" title="motulator.grid.control.GridController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridController</span></code></a></p></td>
-<td><p>Protocol defining the interface for the inner controllers of grid converters.</p></td>
+<td><p>Interface of the inner controllers of grid converters.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.GridConverterControlSystem" title="motulator.grid.control.GridConverterControlSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridConverterControlSystem</span></code></a></p></td>
 <td><p>Grid converter control system.</p></td>
@@ -919,26 +919,20 @@ PWM converter-inverter system,” IEEE Trans. Ind. Electron., 2001,
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">DualVoltageFormingController</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_dual_voltage.html#DualVoltageFormingController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.DualVoltageFormingController" title="Link to this definition">#</a></dt>
 <dd><p>Dual-voltage-forming controller.</p>
 <p>This controller regulates both the DC-bus voltage and the converter output voltage
-magnitude <a class="footnote-reference brackets" href="#mou2025" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, extending the disturbance-observer-based grid-forming control
-<a class="footnote-reference brackets" href="#nur2024" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The disturbance observer estimates the quasi-static converter voltage
-as in <cite>ObserverBasedGridFormingController</cite>, and a second observer estimates the
-disturbance power, i.e., the external power fed to the DC bus minus the grid power
-and the resistive losses, from the energy balance of the DC-bus capacitor and the
-inductor. The control law feeds the estimated disturbance power forward and corrects
-the DC-bus energy error, which controls the active power without a cascaded DC-bus
-voltage controller. The disturbance observers provide the integral action and the
-synchronization. Transparent current control is also implemented.</p>
+magnitude <a class="footnote-reference brackets" href="#mou2025" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, extending <cite>ObserverBasedGridFormingController</cite> <a class="footnote-reference brackets" href="#nur2024" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. A
+second disturbance observer estimates the disturbance power, i.e., the external
+power fed to the DC bus minus the grid power and the resistive losses. The control
+law feeds this estimate forward, so that no cascaded DC-bus voltage controller is
+needed. Transparent current control is also implemented.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>cfg</strong> (<a class="reference internal" href="#motulator.grid.control.DualVoltageFormingControllerCfg" title="motulator.grid.control.DualVoltageFormingControllerCfg"><em>DualVoltageFormingControllerCfg</em></a>) – Dual-voltage-forming control configuration.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The control law equals the grid-forming mode of <cite>ObserverBasedGridFormingController</cite>
-with the power control gain <cite>R_a/(1.5*v_c_ref) = k_d</cite> and the active-power reference
-<cite>p_g_ref = p_dis + p_g - alpha_dc*(W_dc_ref - W_dc)</cite>, where <cite>p_dis + p_g</cite> is the
-estimated external power fed to the DC bus, excluding the resistive losses
-<cite>1.5*R*|i_c|**2</cite>. This equivalent reference is logged in <cite>ref.p_g</cite>.</p>
+<p>The logged <cite>ref.p_g</cite> is the active-power reference
+<cite>p_dis + p_g - alpha_dc*(W_dc_ref - W_dc)</cite> of the equivalent grid-forming control
+law.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="mou2025" role="doc-footnote">
@@ -1069,16 +1063,14 @@ to 2*pi*7.5.</p></li>
 <dt class="sig sig-object py" id="motulator.grid.control.Feedbacks">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">Feedbacks</span></span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_base.html#Feedbacks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.Feedbacks" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../../common/control/index.html#motulator.common.control.ConverterFeedbacks" title="motulator.common.control.ConverterFeedbacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.control.ConverterFeedbacks</span></code></a>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
-<p>Protocol defining the feedback signals of the grid converter control system.</p>
-<p>In addition to the signals of <cite>ConverterFeedbacks</cite>, the feedback signals include the
-converter voltage <cite>u_c</cite> for the control laws, in the controller coordinates.</p>
+<p>Feedback signals of the grid converter control system.</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="motulator.grid.control.GridController">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">GridController</span></span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_base.html#GridController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridController" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../../common/control/index.html#motulator.common.control.InnerController" title="motulator.common.control.InnerController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.control.InnerController</span></code></a>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
-<p>Protocol defining the interface for the inner controllers of grid converters.</p>
+<p>Interface of the inner controllers of grid converters.</p>
 <p>The attribute <cite>grid_forming</cite> is True if the controller takes the AC voltage
 reference and False if it takes the reactive-power reference. The attribute
 <cite>dc_bus_forming</cite> is True if the controller takes the DC-bus voltage reference and
@@ -1147,10 +1139,7 @@ The feedback voltages and the modulation are described in <cite>ConverterControl
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>inner_ctrl</strong> (<a class="reference internal" href="#motulator.grid.control.GridController" title="motulator.grid.control.GridController"><em>GridController</em></a>) – Inner controller. A grid-forming controller takes the AC voltage reference and a
-grid-following controller the reactive-power reference. A DC-bus-forming
-controller takes the DC-bus voltage reference instead of the active power
-reference.</p></li>
+<li><p><strong>inner_ctrl</strong> (<a class="reference internal" href="#motulator.grid.control.GridController" title="motulator.grid.control.GridController"><em>GridController</em></a>) – Inner controller, e.g., grid-following or grid-forming control.</p></li>
 <li><p><strong>dc_bus_voltage_ctrl</strong> (<a class="reference internal" href="#motulator.grid.control.DCBusVoltageController" title="motulator.grid.control.DCBusVoltageController"><em>DCBusVoltageController</em></a><em>, </em><em>optional</em>) – DC-bus voltage controller, which gives the active-power reference. If not given,
 the active-power reference is set externally, unless the inner controller is
 DC-bus forming.</p></li>
@@ -1293,15 +1282,12 @@ DC-bus forming.</p></li>
 <dt class="sig sig-object py" id="motulator.grid.control.InverterNonlinearity">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">InverterNonlinearity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t_d</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_th</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sign</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">np.sign</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/control/_pwm.html#InverterNonlinearity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.InverterNonlinearity" title="Link to this definition">#</a></dt>
 <dd><p>Duty-ratio error due to the dead time and the threshold voltages.</p>
-<p>The dead time blanks a leg for <cite>t_d</cite> after each switching instant, and the current
-direction determines the leg state during the blanking. Away from the duty-ratio
-limits, the resulting error is <cite>sign(i)*t_d/(2*T_half)</cite>, where <cite>T_half</cite> is the half
-carrier period. Pulses shorter than the dead time are suppressed, and clamped legs
-have no dead-time error. The threshold voltage <cite>u_th</cite> of the power semiconductor
-devices, assumed equal for the switches and the diodes, causes the voltage drop
-<cite>sign(i)*u_th</cite> in each phase, i.e., the duty-ratio error <cite>sign(i)*u_th/u_dc</cite>, also
-in the clamped legs. The realized duty ratios are <cite>d_abc - d_err</cite>. This model is
-consistent with <cite>motulator.common.model.VoltageSourceConverter</cite>.</p>
+<p>Away from the duty-ratio limits, the dead time <cite>t_d</cite> causes the duty-ratio error
+<cite>sign(i)*t_d/(2*T_half)</cite>, where <cite>T_half</cite> is the half carrier period, and the
+threshold voltage <cite>u_th</cite> of the power semiconductor devices the error
+<cite>sign(i)*u_th/u_dc</cite>. The realized duty ratios are <cite>d_abc - d_err</cite>, consistent with
+<cite>motulator.common.model.VoltageSourceConverter</cite>. The model is averaged over a
+carrier period.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1312,10 +1298,6 @@ used, matching the converter model, see <cite>motulator.common.utils.SmoothSign<
 </ul>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>This switching-cycle averaged model assumes constant duty ratios and currents over a
-carrier period. It does not include transients due to changes in the switching
-commands.</p>
 </dd></dl>
 
 <dl class="py class">
@@ -1340,22 +1322,18 @@ grid-voltage sags in weak grids.</p>
 <dd class="field-odd"><p><strong>cfg</strong> (<a class="reference internal" href="#motulator.grid.control.ObserverBasedGridFormingControllerCfg" title="motulator.grid.control.ObserverBasedGridFormingControllerCfg"><em>ObserverBasedGridFormingControllerCfg</em></a>) – Grid-forming control configuration.</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>In this implementation, the controller operates in synchronous coordinates rotating
-at the nominal grid angular frequency, and the disturbance observer is designed
-directly in discrete time. For other implementation options, see <a class="footnote-reference brackets" href="#nur2024" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="nur2024" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id4">2</a>,<a role="doc-backlink" href="#id6">3</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id4">2</a>)</span>
 <p>Nurminen, Mourouvin, Hinkkanen, Kukkola, “Multifunctional grid-forming
 converter control based on a disturbance observer,” IEEE Trans. Power Electron.,
 2024, <a class="reference external" href="https://doi.org/10.1109/TPEL.2024.3433503">https://doi.org/10.1109/TPEL.2024.3433503</a></p>
 </aside>
 <aside class="footnote brackets" id="maa2026" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id5">1</a>,<a role="doc-backlink" href="#id13">2</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id5">1</a>,<a role="doc-backlink" href="#id12">2</a>)</span>
 <p>Määttä, Hinkkanen, Nurminen, Karaca, Mourouvin, Kukkola, Harnefors,
 “Disturbance-observer-based grid-forming control for unbalanced grids,” 2026,
 <a class="reference external" href="https://arxiv.org/abs/2608.11857">https://arxiv.org/abs/2608.11857</a></p>
@@ -1462,8 +1440,7 @@ converter control based on a disturbance observer,” IEEE Trans. Power Electron
 <li><p><strong>w_nom</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Nominal grid angular frequency (rad/s), defaults to 2*pi*50.</p></li>
 <li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Sampling period (s), defaults to 125e-6.</p></li>
 <li><p><strong>i_d_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Maximum active current (A), peak value, for the active-power reference
-limitation. If not given, the active-power reference is not limited. A value
-somewhat below <cite>i_max</cite> is recommended, e.g., <cite>i_d_max = 0.85*i_max</cite>.</p></li>
+limitation. If not given, the active-power reference is not limited.</p></li>
 <li><p><strong>alpha_l</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Power-limitation bandwidth (rad/s), defaults to 2*pi*50.</p></li>
 </ul>
 </dd>
@@ -1539,30 +1516,16 @@ the PLL is locked, with the bandwidth <cite>2*alpha_pll</cite>.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">PWM</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'SVPWM'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overmodulation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'MPE'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d_err</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feedforward</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_pred</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">single_update</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/control/_pwm.html#PWM"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.PWM" title="Link to this definition">#</a></dt>
 <dd><p>Duty ratios and realized voltage for three-phase carrier-based PWM.</p>
 <p>This computes the duty ratios for space-vector PWM or discontinuous PWM (DPWM)
-<a class="footnote-reference brackets" href="#hav1999" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>, including the overmodulation <a class="footnote-reference brackets" href="#hav1999b" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. The realized voltage is
+<a class="footnote-reference brackets" href="#hav1999" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>, including the overmodulation <a class="footnote-reference brackets" href="#hav1999b" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. The realized voltage is
 reconstructed from the duty ratios and the measured DC-bus voltage, taking into
 account the computational delay of one sampling period.</p>
-<p>In DPWM, one leg at a time is clamped to the positive or negative DC rail, so that
-each leg stops switching for 120° of the fundamental period in the linear modulation
-range, and the average switching frequency is about 2/3 of the carrier frequency.
-The leg is clamped after the overmodulation, so the voltage is the same as in
-space-vector PWM. The switching losses are minimized if the clamped leg conducts the
-largest current: DPWM1 suits a current in phase with the voltage, DPWM2 a current
-lagging by about 30°, DPWM0 a current leading by about 30°, and DPWM3 a nearly
-reactive current. At the same average switching frequency, DPWM gives a lower
-current ripple than space-vector PWM only in the high modulation range <a class="footnote-reference brackets" href="#hav1998" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>.</p>
-<p>Optionally, the duty-ratio error <cite>d_err</cite> caused by the inverter nonlinearities, such
-as the dead time and the threshold voltages of the power semiconductor devices, is
-taken into account. The realized voltage is corrected for the error using the
-measured currents. By default, the error is also compensated for by feedforward
-using the predicted currents. In DPWM, the clamped leg stays at the rail, and its
-error is compensated for by shifting the other legs.</p>
-<p>Optionally, the duty ratio of a switching leg is limited to the range
-<cite>[d_min, 1 - d_min]</cite>, e.g., due to the gate drivers <a class="footnote-reference brackets" href="#wel2006" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>. A duty ratio in the
-range <cite>(0, d_min)</cite> is rounded to 0 or <cite>d_min</cite>, and in the range <cite>(1 - d_min, 1)</cite> to
-<cite>1 - d_min</cite> or 1, whichever gives the realized duty ratio nearer to that of the
-voltage reference. The limited voltage reference and the realized voltage include
-the minimum pulses.</p>
+<p>In DPWM <a class="footnote-reference brackets" href="#hav1998" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>, each leg is clamped to a DC rail for 120° of the fundamental
+period in the linear modulation range, which reduces the average switching frequency
+to about 2/3 of the carrier frequency. The voltage is the same as in space-vector
+PWM.</p>
+<p>The realized voltage is corrected for the duty-ratio error <cite>d_err</cite> using the
+measured currents. In DPWM, the error of the clamped leg is compensated for by
+shifting the other legs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1590,12 +1553,12 @@ voltage (V), and half carrier period (s), i.e., the realized duty ratios are
 <cite>InverterNonlinearity</cite> for the dead time and the threshold voltages.</p></li>
 <li><p><strong>feedforward</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Compensate for <cite>d_err</cite> in the duty ratios, defaults to True.</p></li>
 <li><p><strong>k_pred</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Prediction factor of the currents for the feedforward compensation, defaults to
-1.5, which corresponds to the middle of the sampling period in which the duty
-ratios are applied after the computational delay of one sampling period.</p></li>
-<li><p><strong>d_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Minimum duty ratio of a switching leg, in the range [0, 0.5), defaults to 0 (no
-limit). The duty ratio applies to a half carrier period, so the shortest pulse
-is <cite>d_min</cite> times the half carrier period when a leg starts or stops switching
-and about twice that otherwise.</p></li>
+1.5 (the middle of the sampling period in which the duty ratios are applied).</p></li>
+<li><p><strong>d_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Minimum duty ratio of a switching leg, e.g., due to the gate drivers
+<a class="footnote-reference brackets" href="#wel2006" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>, in the range [0, 0.5), defaults to 0 (no limit). A duty ratio in
+the range <cite>(0, d_min)</cite> is rounded to 0 or <cite>d_min</cite>, and in the range
+<cite>(1 - d_min, 1)</cite> to <cite>1 - d_min</cite> or 1, whichever gives the realized duty ratio
+nearer to that of the voltage reference.</p></li>
 <li><p><strong>single_update</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Duty ratios are updated once per carrier period, i.e., the half carrier period
 is <cite>T_s/2</cite>, defaults to False (twice per carrier period, the half carrier period
 is <cite>T_s</cite>). Must match the system model.</p></li>
@@ -1605,24 +1568,24 @@ is <cite>T_s</cite>). Must match the system model.</p></li>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="hav1999" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">5</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">5</a><span class="fn-bracket">]</span></span>
 <p>Hava, Kerkman, Lipo, “Simple analytical and graphical methods for
 carrier-based PWM-VSI drives,” IEEE Trans. Power Electron., 1999,
 <a class="reference external" href="https://doi.org/10.1109/63.737592">https://doi.org/10.1109/63.737592</a></p>
 </aside>
 <aside class="footnote brackets" id="hav1999b" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">6</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">6</a><span class="fn-bracket">]</span></span>
 <p>Hava, Sul, Kerkman, Lipo, “Dynamic overmodulation characteristics of
 triangle intersection PWM methods,” IEEE Trans. Ind. Appl., 1999,
 <a class="reference external" href="https://doi.org/10.1109/28.777199">https://doi.org/10.1109/28.777199</a></p>
 </aside>
 <aside class="footnote brackets" id="hav1998" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">7</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">7</a><span class="fn-bracket">]</span></span>
 <p>Hava, Kerkman, Lipo, “A high-performance generalized discontinuous PWM
 algorithm,” IEEE Trans. Ind. Appl., 1998, <a class="reference external" href="https://doi.org/10.1109/28.720446">https://doi.org/10.1109/28.720446</a></p>
 </aside>
 <aside class="footnote brackets" id="wel2006" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">8</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">8</a><span class="fn-bracket">]</span></span>
 <p>Welchko, Schulz, Hiti, “Effects and compensation of dead-time and
 minimum pulse-width limitations in two-level PWM voltage source inverters,” Proc.
 IEEE IAS Annu. Meeting, 2006, <a class="reference external" href="https://doi.org/10.1109/IAS.2006.256630">https://doi.org/10.1109/IAS.2006.256630</a></p>
@@ -1665,10 +1628,8 @@ compensation (if used) included.</p></li>
 <p>This method is to be called at the sampling instant before the next duty ratios
 are computed, and a computational delay of one sampling period is assumed. The
 voltages are reconstructed from the duty ratios of the previous and the ongoing
-sampling periods and the measured DC-bus voltage, i.e., the variations of the
-DC-bus voltage and of the currents within the periods are not known. The
-measured currents are also stored for the feedforward compensation of the next
-duty ratios, so this method is called also while the gates are blocked.</p>
+sampling periods and the measured DC-bus voltage. The measured currents are also
+stored for the feedforward compensation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1696,7 +1657,7 @@ sampling periods in stationary coordinates.</p></li>
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">six_step_overmodulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u_c_ref_ab</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_dc</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/control/_pwm.html#PWM.six_step_overmodulation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.PWM.six_step_overmodulation" title="Link to this definition">#</a></dt>
 <dd><p>Overmodulation up to six-step operation.</p>
 <p>This method modifies the angle of the voltage reference vector in the
-overmodulation region such that the six-step operation is reached <a class="footnote-reference brackets" href="#bol1997" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>.</p>
+overmodulation region such that the six-step operation is reached <a class="footnote-reference brackets" href="#bol1997" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1714,7 +1675,7 @@ overmodulation region such that the six-step operation is reached <a class="foot
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="bol1997" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">9</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">9</a><span class="fn-bracket">]</span></span>
 <p>Bolognani, Zigliotto, “Novel digital continuous control of SVM
 inverters in the overmodulation range,” IEEE Trans. Ind. Appl., 1997,
 <a class="reference external" href="https://doi.org/10.1109/28.568019">https://doi.org/10.1109/28.568019</a></p>
@@ -1745,7 +1706,7 @@ inverters in the overmodulation range,” IEEE Trans. Ind. Appl., 1997,
 <dt class="sig sig-object py" id="motulator.grid.control.PowerSynchronizationController">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">PowerSynchronizationController</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_psc.html#PowerSynchronizationController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.PowerSynchronizationController" title="Link to this definition">#</a></dt>
 <dd><p>Reference-feedforward power-synchronization controller.</p>
-<p>This implements the reference-feedforward power-synchronization control <a class="footnote-reference brackets" href="#har2020" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>.
+<p>This implements the reference-feedforward power-synchronization control <a class="footnote-reference brackets" href="#har2020" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>.
 Gate blocking is not supported, since the controller synchronizes with the grid
 through the active power.</p>
 <dl class="field-list simple">
@@ -1756,7 +1717,7 @@ through the active power.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="har2020" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">10</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">10</a><span class="fn-bracket">]</span></span>
 <p>Harnefors, Rahman, Hinkkanen, Routimo, “Reference-feedforward
 power-synchronization control,” IEEE Trans. Power Electron., 2020,
 <a class="reference external" href="https://doi.org/10.1109/TPEL.2020.2970991">https://doi.org/10.1109/TPEL.2020.2970991</a></p>
@@ -1881,7 +1842,7 @@ power-synchronization control,” IEEE Trans. Power Electron., 2020,
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">SequenceObserverBasedGridFormingController</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_sequence_observer.html#SequenceObserverBasedGridFormingController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.SequenceObserverBasedGridFormingController" title="Link to this definition">#</a></dt>
 <dd><p>Sequence-separated disturbance-observer-based grid-forming controller.</p>
 <p>This implements the grid-forming mode of the control method described in
-<a class="footnote-reference brackets" href="#maa2026" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, with transparent current control. The positive-sequence active power
+<a class="footnote-reference brackets" href="#maa2026" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, with transparent current control. The positive-sequence active power
 and converter-voltage magnitude are controlled, while the negative-sequence
 converter voltage is suppressed. The disturbance observer estimates the positive-
 and negative-sequence grid voltages. The active-power reference is limited to a
@@ -1894,13 +1855,9 @@ exceed <cite>i_max</cite>.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The controller operates in synchronous coordinates rotating at the nominal grid
-angular frequency. It compensates for the computational delay of one sampling period
-and the zero-order-hold delay of half a sampling period itself: the angle of the
-positive-sequence voltage reference is advanced by <cite>1.5*w_nom*T_s</cite>, and that of the
-negative sequence, which rotates in the opposite direction, is retarded by the same
-angle. Therefore, the control system does not advance the angle of the voltage
-reference (<cite>k_comp = 0</cite>).</p>
+<p>The controller compensates for the computational and zero-order-hold delays itself
+(<cite>k_comp = 0</cite>) by advancing the angle of the positive-sequence voltage reference by
+<cite>1.5*w_nom*T_s</cite> and retarding that of the negative sequence by the same angle.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.grid.control.SequenceObserverBasedGridFormingController.compute_output">
 <span class="sig-name descname"><span class="pre">compute_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p_g_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">v_c_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_sequence_observer.html#SequenceObserverBasedGridFormingController.compute_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.SequenceObserverBasedGridFormingController.compute_output" title="Link to this definition">#</a></dt>
@@ -1992,8 +1949,7 @@ reference (<cite>k_comp = 0</cite>).</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>i_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Maximum current (A), peak value.</p></li>
 <li><p><strong>i_d_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Maximum active current (A), peak value, for the active-power reference
-limitation. A value somewhat below <cite>i_max</cite> is recommended, e.g.,
-<cite>i_d_max = 0.85*i_max</cite>.</p></li>
+limitation.</p></li>
 <li><p><strong>L</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Total inductance estimate (H).</p></li>
 <li><p><strong>R</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Total series resistance estimate (Ω), defaults to 0.</p></li>
 <li><p><strong>R_a</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Active resistance (Ω), defaults to <cite>0.2*u_nom/i_max</cite>.</p></li>

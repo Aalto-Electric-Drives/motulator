@@ -26,7 +26,7 @@ machine (IM) drive. The magnetic saturation is included in the machine model and
 into account in the control system. This example also applies the mechanical-model-based
 speed observer.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-18
+.. GENERATED FROM PYTHON SOURCE LINES 13-21
 
 .. code-block:: Python
 
@@ -34,22 +34,6 @@ speed observer.
 
     import motulator.drive.control.im as control
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 19-20
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 20-25
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -61,13 +45,12 @@ Compute base values based on the nominal values.
 
 
 
-
-.. GENERATED FROM PYTHON SOURCE LINES 26-28
+.. GENERATED FROM PYTHON SOURCE LINES 22-24
 
 Configure the system model. The Γ model with main-flux saturation is used. The
 parameters are based on the measured data of a 2.2-kW machine [#Qu2012]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-37
+.. GENERATED FROM PYTHON SOURCE LINES 24-33
 
 .. code-block:: Python
 
@@ -87,14 +70,13 @@ parameters are based on the measured data of a 2.2-kW machine [#Qu2012]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-42
+.. GENERATED FROM PYTHON SOURCE LINES 34-37
 
 Configure the control system. Since the inertia estimate `J` is given, the
 mechanical-model-based speed observer is used, and the integral action of the flux and
-torque controller is not needed. Without `J` (or with `J=None`), the mechanical model
-is not used in the speed observer.
+torque controller is not needed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-52
+.. GENERATED FROM PYTHON SOURCE LINES 37-47
 
 .. code-block:: Python
 
@@ -115,11 +97,11 @@ is not used in the speed observer.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-54
+.. GENERATED FROM PYTHON SOURCE LINES 48-49
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-58
+.. GENERATED FROM PYTHON SOURCE LINES 49-53
 
 .. code-block:: Python
 
@@ -134,11 +116,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-60
+.. GENERATED FROM PYTHON SOURCE LINES 54-55
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-65
+.. GENERATED FROM PYTHON SOURCE LINES 55-60
 
 .. code-block:: Python
 
@@ -159,7 +141,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-71
+.. GENERATED FROM PYTHON SOURCE LINES 61-66
 
 .. rubric:: References
 
@@ -170,7 +152,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.817 seconds)
+   **Total running time of the script:** (0 minutes 5.581 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_im_sat_fvc.py:

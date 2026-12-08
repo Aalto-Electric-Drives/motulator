@@ -10,11 +10,10 @@ The control system is parametrized using an algebraic saturation model from [#Le
 fitted to the measured data. For comparison, the measured data is plotted together with
 the model predictions.
 
-This example also demonstrates the mechanical-model-based speed observer [#Lor1991]_.
-The lag of the speed estimate in accelerations is avoided, which allows a higher
-speed-control bandwidth. Using the mechanical-model-based speed observer is particularly
-useful in the case of PM-SyRMs, where the speed-estimation bandwidth otherwise would be
-limited due to the comparatively large q-axis inductance.
+This example also demonstrates the mechanical-model-based speed observer [#Lor1991]_,
+which avoids the lag of the speed estimate in accelerations. This is particularly useful
+for PM-SyRMs, whose comparatively large q-axis inductance otherwise limits the
+speed-estimation bandwidth.
 
 """
 # %%
@@ -26,27 +25,21 @@ import numpy as np
 import motulator.drive.control.sm as control
 from motulator.drive import model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=460, I=8.8, f=60, P=5.6e3, tau=29.7)
 base = utils.BaseValues.from_nominal(nom, n_p=2)
 
 # %%
 # Load and plot the measured flux map data, which parametrizes the machine model.
 
-# Load the measured data
 p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 meas_data = np.load(p.parent / "data" / "baldor_400rpm_map.npz")
 i_s_dq_map = meas_data["i_s_dq"]
 psi_s_dq_map = meas_data["psi_s_dq"]
 
-# Create the flux map from the measured data
 meas_flux_map = utils.MagneticModel(
     i_s_dq=i_s_dq_map, psi_s_dq=psi_s_dq_map, type="flux_map"
 )
 
-# Plot the measured data
 # sphinx_gallery_thumbnail_number = 4
 utils.plot_flux_vs_current(meas_flux_map, base, x_lims=(-1.5, 1.5))
 
@@ -73,7 +66,6 @@ est_current_map = utils.SaturationModelPMSyRM(
 # %%
 # Compare the saturation model with the measured data.
 
-# Generate the flux map using the saturation model
 est_current_map = est_current_map.as_magnetic_model(
     d_range=np.linspace(-0.1 * base.psi, base.psi, 256),
     q_range=np.linspace(-1.4 * base.psi, 1.4 * base.psi, 256),
@@ -113,12 +105,10 @@ converter = model.VoltageSourceConverter(u_dc=540)
 mdl = model.Drive(machine, mechanics, converter)
 
 # %%
-# Configure the control system. Since the inertia estimate `J` is provided in
-# `FluxVectorControllerCfg`, the mechanical-model-based speed observer is used. Integral
-# action in flux-vector control is not needed (`alpha_i = 0`) since the speed observer's
-# load-torque disturbance estimation provides integral action. The factor `c_q = 0.95`
-# scales the q-axis flux linkage of the saturation model in the angle estimation, which
-# gives a margin against an overestimated q-axis inductance, see :ref:`sm_obs_margin`.
+# Configure the control system. Since the inertia estimate `J` is given, the
+# mechanical-model-based speed observer is used, and its load-torque estimate provides
+# the integral action (`alpha_i = 0`). The factor `c_q = 0.95` gives a margin against an
+# overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
@@ -152,7 +142,7 @@ ctrl.set_speed_ref(lambda t: (t > 0.2) * 2 * base.w_M)
 mdl.mechanics.set_external_load_torque(lambda t: (t > 1.25) * 0.7 * nom.tau)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=2)

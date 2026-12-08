@@ -26,7 +26,7 @@ A collection of example scripts for machine drives.
 Flux-Vector Control
 -------------------
 
-These examples demonstrate flux-vector control (FVC) of electric machine drives [#Pel2009]_. In the implemented control system, decoupling between the stator flux and torque channels is used according to [#Awa2019b]_. Furthermore, the stator flux magnitude and the electromagnetic torque are selected as controllable variables. The implementations correspond to [#Tii2025a]_ for synchronous machines and [#Tii2025b]_ for induction machines. The magnetic saturation is modeled and taken into account in control, except in the examples of the 2.2-kW IPMSM. The examples with GradNet magnetic models [#Li2026]_, based on gradient networks [#Cha2025]_, which model the current or flux map as the gradient of the field energy or co-energy, use models trained from measured and FEM data with the related package `motulator-gradnet <https://aalto-electric-drives.github.io/motulator-gradnet/>`_.
+These examples demonstrate flux-vector control (FVC) of electric machine drives [#Pel2009]_, [#Awa2019b]_, implemented according to [#Tii2025a]_ for synchronous machines and [#Tii2025b]_ for induction machines. The GradNet examples use magnetic models [#Li2026]_ based on gradient networks [#Cha2025]_, trained with the related package `motulator-gradnet <https://aalto-electric-drives.github.io/motulator-gradnet/>`_.
 
 .. rubric:: References
 
@@ -317,6 +317,23 @@ These examples are for current-vector control (CVC) of induction and synchronous
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive. The PM-flux adaptation is enabled [#Tuo2018]_. To demonstrate adaptation, the initial PM-flux estimate is about 27% smaller than the actual value.">
+
+.. only:: html
+
+  .. image:: /drive_examples/current_vector/images/thumb/sphx_glr_plot_2kw_ipmsm_cvc_adapt_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, CVC, PM-flux adaptation</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a saturated 5.1-kW permanent-magnet synchronous reluctance machine (PM-SyRM). The flux maps of this example machine, known as THOR, are from the SyR-e project:">
 
 .. only:: html
@@ -334,18 +351,18 @@ These examples are for current-vector control (CVC) of induction and synchronous
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive. The PM-flux adaptation is enabled [#Tuo2018]_. To demonstrate adaptation, the initial PM-flux estimate is about 27% smaller than the actual value.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of the same 5.6-kW permanent-magnet synchronous reluctance machine (PM-SyRM) as the corresponding flux-vector control example. See /drive_examples/flux_vector/plot_6kw_pmsyrm_sat_fvc for the machine model, flux-map data, and saturation-model description. This example demonstrates online reference generation in current-vector control, which allows the optimal current references to be generated in real time [#Sar2026]_.">
 
 .. only:: html
 
-  .. image:: /drive_examples/current_vector/images/thumb/sphx_glr_plot_2kw_ipmsm_cvc_adapt_thumb.png
+  .. image:: /drive_examples/current_vector/images/thumb/sphx_glr_plot_6kw_pmsyrm_sat_cvc_thumb.png
     :alt:
 
-  :doc:`/drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt`
+  :doc:`/drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc`
 
 .. raw:: html
 
-      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, CVC, PM-flux adaptation</div>
+      <div class="sphx-glr-thumbnail-title">5.6-kW saturated PM-SyRM, CVC</div>
     </div>
 
 
@@ -368,7 +385,7 @@ These examples are for current-vector control (CVC) of induction and synchronous
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive, whose converter gates are blocked before the start and during coasting. The converter output voltage is not measured. While the gates are blocked, the control system runs in standby: its observer runs on its open-circuit model, i.e., the flux estimate rotates at the estimated speed, and its current controller computes its output for zero torque. The gates are released at 0.05 s, and the drive accelerates under speed control. At 0.6 s, the gates are blocked again: the stator current decays through the diodes within a millisecond, after which the loaded machine coasts at open circuit, since its voltage is below the DC-bus voltage, and decelerates. At 0.8 s, the gates are released, and the control system catches the rotating machine with a flying start: it initializes its observer from the current response to a zero-voltage period (cf. [#Tan2009]_) and its current controller from the resulting back-EMF, after which the drive returns to the speed reference.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive, whose converter gates are blocked before the start and during coasting, see /control/common/control_system. The gates are released at 0.05 s, and the drive accelerates. At 0.6 s, the gates are blocked, and the loaded machine coasts and decelerates. At 0.8 s, the gates are released, and the control system catches the rotating machine with a flying start (cf. [#Tan2009]_).">
 
 .. only:: html
 
@@ -380,23 +397,6 @@ These examples are for current-vector control (CVC) of induction and synchronous
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, blocked gates, CVC</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of the same 5.6-kW permanent-magnet synchronous reluctance machine (PM-SyRM) as the corresponding flux-vector control example. See /drive_examples/flux_vector/plot_6kw_pmsyrm_sat_fvc for the machine model, flux-map data, and saturation-model description. This example demonstrates online reference generation in current-vector control, which allows the optimal current references to be generated in real time [#Sar2026]_.">
-
-.. only:: html
-
-  .. image:: /drive_examples/current_vector/images/thumb/sphx_glr_plot_6kw_pmsyrm_sat_cvc_thumb.png
-    :alt:
-
-  :doc:`/drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">5.6-kW saturated PM-SyRM, CVC</div>
     </div>
 
 
@@ -700,7 +700,7 @@ These examples demonstrate self-commissioning at standstill, with a free shaft a
 Grid Connection
 ---------------
 
-These examples demonstrate machines and drives connected to the grid. The example :doc:`/drive_examples/grid_connection/plot_2kw_im_dol` simulates the direct-on-line start of an induction machine, and :doc:`/drive_examples/grid_connection/plot_6kw_im_deep_bars_dol` shows the effect of deep rotor bars on the start. In :doc:`/drive_examples/grid_connection/plot_2kw_im_diode_vhz` and :doc:`/drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc`, the drive is fed from a diode bridge. The examples :doc:`/drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc` and :doc:`/drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc` include an active front end with grid-following and dual-voltage-forming control, respectively, each with two independent control systems.
+These examples demonstrate machines connected directly to the grid and drives fed from a diode bridge or an active front end. The drives with an active front end have two independent control systems.
 
 
 .. raw:: html

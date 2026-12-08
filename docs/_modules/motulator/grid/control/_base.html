@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -498,13 +498,7 @@
 <div class="viewcode-block" id="Feedbacks">
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.Feedbacks">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Feedbacks</span><span class="p">(</span><span class="n">ConverterFeedbacks</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Protocol defining the feedback signals of the grid converter control system.</span>
-
-<span class="sd">    In addition to the signals of `ConverterFeedbacks`, the feedback signals include the</span>
-<span class="sd">    converter voltage `u_c` for the control laws, in the controller coordinates.</span>
-
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""Feedback signals of the grid converter control system."""</span>
 
     <span class="n">u_c</span><span class="p">:</span> <span class="nb">complex</span>  <span class="c1"># Converter voltage (controller coordinates) for the control laws</span></div>
 
@@ -537,7 +531,7 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridController">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">GridController</span><span class="p">(</span><span class="n">InnerController</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Protocol defining the interface for the inner controllers of grid converters.</span>
+<span class="sd">    Interface of the inner controllers of grid converters.</span>
 
 <span class="sd">    The attribute `grid_forming` is True if the controller takes the AC voltage</span>
 <span class="sd">    reference and False if it takes the reactive-power reference. The attribute</span>
@@ -591,10 +585,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    inner_ctrl : GridController</span>
-<span class="sd">        Inner controller. A grid-forming controller takes the AC voltage reference and a</span>
-<span class="sd">        grid-following controller the reactive-power reference. A DC-bus-forming</span>
-<span class="sd">        controller takes the DC-bus voltage reference instead of the active power</span>
-<span class="sd">        reference.</span>
+<span class="sd">        Inner controller, e.g., grid-following or grid-forming control.</span>
 <span class="sd">    dc_bus_voltage_ctrl : DCBusVoltageController, optional</span>
 <span class="sd">        DC-bus voltage controller, which gives the active-power reference. If not given,</span>
 <span class="sd">        the active-power reference is set externally, unless the inner controller is</span>
@@ -707,10 +698,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">get_feedback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Feedbacks</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Get feedback signals."""</span>
         <span class="n">u_c_ab_zoh</span><span class="p">,</span> <span class="n">u_c_ab</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pwm</span><span class="o">.</span><span class="n">get_realized_voltages</span><span class="p">(</span><span class="n">meas</span><span class="o">.</span><span class="n">i_c_ab</span><span class="p">,</span> <span class="n">meas</span><span class="o">.</span><span class="n">u_dc</span><span class="p">)</span>
-        <span class="c1"># With blocked gates, once the current has decayed, the converter voltage equals</span>
-        <span class="c1"># the measured PCC voltage with an L filter and approximately with an LCL</span>
-        <span class="c1"># filter, in which it equals the filter capacitor voltage, so both feedback</span>
-        <span class="c1"># voltages are the measured PCC voltage</span>
+        <span class="c1"># With blocked gates, the converter voltage approximately equals the measured</span>
+        <span class="c1"># PCC voltage once the current has decayed</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
             <span class="n">u_c_ab_zoh</span> <span class="o">=</span> <span class="n">u_c_ab</span> <span class="o">=</span> <span class="n">meas</span><span class="o">.</span><span class="n">u_g_ab</span>
         <span class="n">fbk</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inner_ctrl</span><span class="o">.</span><span class="n">get_feedback</span><span class="p">(</span><span class="n">u_c_ab_zoh</span><span class="p">,</span> <span class="n">meas</span><span class="p">)</span>

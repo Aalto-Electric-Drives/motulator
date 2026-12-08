@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -522,10 +522,9 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Sinusoidal voltage superimposed on the DC voltage.</span>
 
-<span class="sd">    The current controller is held, and the sinusoidal voltage is added to its integral</span>
-<span class="sd">    state, i.e., to the DC voltage that keeps the current of the preceding current step.</span>
-<span class="sd">    Unlike the controller output, the integral state filters the measurement noise. The</span>
-<span class="sd">    period is rounded to an integer number of sampling periods.</span>
+<span class="sd">    The current controller is held, and the sinusoidal voltage is added to the DC</span>
+<span class="sd">    voltage of the preceding current step. The period is rounded to an integer number of</span>
+<span class="sd">    sampling periods.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -570,22 +569,13 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Sequence of single-axis tests at standstill.</span>
 
-<span class="sd">    This controller runs the steps along the axis of the tests at the angle `theta` in</span>
-<span class="sd">    stationary coordinates. In the current steps, the current of the perpendicular axis</span>
-<span class="sd">    is controlled to zero. For an induction machine, the steps are the tests of the</span>
-<span class="sd">    standstill identification method [#Mol2021]_. The excitation of one axis produces no</span>
-<span class="sd">    torque, so the rotor stays at standstill. For a synchronous machine, a current step</span>
-<span class="sd">    moves a free rotor such that its d axis aligns with the axis of the tests (parking),</span>
-<span class="sd">    and the DC voltages of current steps give the stator resistance [#Hin2017]_.</span>
-
-<span class="sd">    The current is controlled by means of a PI controller, which is tuned using a rough</span>
-<span class="sd">    estimate of the inductance. The bandwidth should be low to ensure stability. The</span>
-<span class="sd">    integral of the current error over a current step is the change of the DC voltage</span>
-<span class="sd">    divided by the integral gain, which keeps the error of the flux-integration test</span>
-<span class="sd">    small. The reference signal `step` gives the ongoing step. For a sinusoidal step,</span>
-<span class="sd">    `f` gives the realized frequency, and `dft` marks the samples of its last `N`</span>
-<span class="sd">    periods. The characteristics are identified afterwards, see</span>
-<span class="sd">    `get_flux_integration_data` and `get_impedance_data`.</span>
+<span class="sd">    This controller runs the steps along the axis at the angle `theta` in stationary</span>
+<span class="sd">    coordinates. In the current steps, the current is controlled by a PI controller,</span>
+<span class="sd">    which is tuned using a rough estimate of the inductance, and the current of the</span>
+<span class="sd">    perpendicular axis is controlled to zero. For an induction machine, the steps are</span>
+<span class="sd">    the tests of the standstill identification method [#Mol2021]_. The results are</span>
+<span class="sd">    computed afterwards, see `get_dc_step_data`, `get_flux_integration_data`, and</span>
+<span class="sd">    `get_impedance_data`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -696,14 +686,9 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_average_directions</span><span class="p">(</span><span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">complex</span><span class="p">]]])</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Average the results of the steps for each current magnitude.</span>
-
-<span class="sd">    Each item is the current reference of a step and its results, which change their</span>
-<span class="sd">    signs with the current. The results are averaged over the steps of each direction</span>
-<span class="sd">    and then over the directions, the signs of the negative results being reversed.</span>
-<span class="sd">    Since an offset of the current measurement changes the results of both directions</span>
-<span class="sd">    equally, steps in both directions mitigate its effect. The rows of the returned</span>
-<span class="sd">    array are in the order of the current magnitudes.</span>
+<span class="sd">    Average the results for each current magnitude, in ascending order of the</span>
+<span class="sd">    magnitudes, over the steps of each direction and then over the directions, the signs</span>
+<span class="sd">    of the negative results being reversed.</span>
 
 <span class="sd">    """</span>
     <span class="n">groups</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">,</span> <span class="nb">list</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>

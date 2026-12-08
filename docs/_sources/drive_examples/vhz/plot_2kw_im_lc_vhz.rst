@@ -24,7 +24,7 @@
 This example simulates open-loop V/Hz control of a 2.2-kW induction machine (IM) drive
 equipped with an output LC filter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-18
+.. GENERATED FROM PYTHON SOURCE LINES 11-21
 
 .. code-block:: Python
 
@@ -34,22 +34,6 @@ equipped with an output LC filter.
 
     import motulator.drive.control.im as control
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 19-20
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 20-24
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -61,11 +45,11 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-26
+.. GENERATED FROM PYTHON SOURCE LINES 22-23
 
 Configure the system model. The filter parameters correspond to [#Sal2006]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-37
+.. GENERATED FROM PYTHON SOURCE LINES 23-34
 
 .. code-block:: Python
 
@@ -87,11 +71,11 @@ Configure the system model. The filter parameters correspond to [#Sal2006]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-39
+.. GENERATED FROM PYTHON SOURCE LINES 35-36
 
 Configure the control system as open-loop V/Hz control.
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-44
+.. GENERATED FROM PYTHON SOURCE LINES 36-41
 
 .. code-block:: Python
 
@@ -107,11 +91,11 @@ Configure the control system as open-loop V/Hz control.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-46
+.. GENERATED FROM PYTHON SOURCE LINES 42-43
 
 Set the speed reference. The external load torque is zero by default.
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-49
+.. GENERATED FROM PYTHON SOURCE LINES 43-46
 
 .. code-block:: Python
 
@@ -125,11 +109,11 @@ Set the speed reference. The external load torque is zero by default.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-51
+.. GENERATED FROM PYTHON SOURCE LINES 47-48
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-57
+.. GENERATED FROM PYTHON SOURCE LINES 48-54
 
 .. code-block:: Python
 
@@ -151,11 +135,11 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-59
+.. GENERATED FROM PYTHON SOURCE LINES 55-56
 
 Plot additional waveforms.
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-79
+.. GENERATED FROM PYTHON SOURCE LINES 56-76
 
 .. code-block:: Python
 
@@ -191,7 +175,7 @@ Plot additional waveforms.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-85
+.. GENERATED FROM PYTHON SOURCE LINES 77-82
 
 .. rubric:: References
 
@@ -202,7 +186,7 @@ Plot additional waveforms.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.526 seconds)
+   **Total running time of the script:** (0 minutes 5.278 seconds)
 
 
 .. _sphx_glr_download_drive_examples_vhz_plot_2kw_im_lc_vhz.py:

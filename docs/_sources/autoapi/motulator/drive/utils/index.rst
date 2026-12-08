@@ -187,9 +187,8 @@ Package Contents
 
    .. rubric:: Notes
 
-   The MTPA and MTPV conditions are expressed in terms of the auxiliary flux and the
-   auxiliary current, respectively [#Var2022]_, allowing a compact representation of
-   the conditions. The auxiliary vectors are rotated by 90° compared to [#Var2022]_.
+   The MTPA and MTPV conditions are expressed by the auxiliary flux and the auxiliary
+   current, respectively, which are rotated by 90° compared to [#Var2022]_.
 
    The d axis is assumed to be aligned with the PM flux, in which case `L_q >= L_d`,
    or, in machines without PMs, with the maximum inductance, i.e., `L_d > L_q`.
@@ -592,10 +591,10 @@ Package Contents
    :type i_s_dq: np.ndarray
    :param psi_s_dq: Complex array of stator flux linkage (Vs).
    :type psi_s_dq: np.ndarray
-   :param lookup_fcn: Function that evaluates the map at arbitrary points. Takes complex inputs (d +
-                      j*q) and returns the output values. For flux maps, maps i_s_dq → psi_s_dq; for
-                      current maps, maps psi_s_dq → i_s_dq. If not given, a linear interpolation
-                      function, which extrapolates outside the map range, is created from the data.
+   :param lookup_fcn: Function that evaluates the map at arbitrary complex inputs (d + j*q), i_s_dq →
+                      psi_s_dq for flux maps and psi_s_dq → i_s_dq for current maps. If not given, a
+                      linear interpolation function, which extrapolates outside the map range, is
+                      created from the data.
    :type lookup_fcn: Callable[[complex | np.ndarray], complex | np.ndarray], optional
    :param tau_M: Array of electromagnetic torque (Nm).
    :type tau_M: np.ndarray, optional
@@ -624,14 +623,12 @@ Package Contents
       
       Interpolate or invert this magnetic model onto a regular grid.
 
-      :param d_range: Range for the d axis. If None, the range is determined from the data,
-                      defaults to None.
+      :param d_range: Range for the d axis. If None, the range is determined from the data.
       :type d_range: np.ndarray | None, optional
-      :param q_range: Range for the q axis. If None, the range is determined from the data,
-                      defaults to None.
+      :param q_range: Range for the q axis. If None, the range is determined from the data.
       :type q_range: np.ndarray | None, optional
       :param num: Number of points in each axis. If None, uses the maximum dimension from the
-                  original map to preserve resolution, defaults to None.
+                  original map to preserve resolution.
       :type num: int | None, optional
       :param invert: Invert the map (swap input and output), defaults to False.
       :type invert: bool, optional
@@ -662,14 +659,12 @@ Package Contents
       
       Invert the map (swap input and output).
 
-      :param d_range: Range for the d axis. If None, the range is determined from the data,
-                      defaults to None.
+      :param d_range: Range for the d axis. If None, the range is determined from the data.
       :type d_range: np.ndarray | None, optional
-      :param q_range: Range for the q axis. If None, the range is determined from the data,
-                      defaults to None.
+      :param q_range: Range for the q axis. If None, the range is determined from the data.
       :type q_range: np.ndarray | None, optional
       :param num: Number of points in each axis. If None, uses the maximum dimension from the
-                  original map to preserve resolution, defaults to None.
+                  original map to preserve resolution.
       :type num: int | None, optional
 
       :returns: Inverted magnetic model on a regular grid.
@@ -934,8 +929,9 @@ Package Contents
    currents [#Bed2015]_. Then, ``shape(x)`` is ``x/2`` if ``abs(x) < 1`` and
    ``np.sign(x)*(1 - 1/(2*abs(x)))`` otherwise. The threshold current charges the
    capacitance just within the dead time, i.e., ``i_th = 2*C*u_dc/t_d``, where `C` is
-   the output capacitance of the leg, `u_dc` is the DC-bus voltage, and `t_d` is the
-   dead time. This function can be given to `VoltageSourceConverter` and to
+   the output capacitance of one switch (the output capacitances of the two switches of
+   the leg are in parallel), `u_dc` is the DC-bus voltage, and `t_d` is the dead time.
+   This function can be given to `VoltageSourceConverter` and to
    `InverterNonlinearity`.
 
    :param i_th: Positive threshold current (A).
@@ -1219,12 +1215,9 @@ Package Contents
    :type raw_data: MagneticModel | tuple | list[MagneticModel | tuple], optional
    :param current_loci: Levels `(i_d_levels, i_q_levels)` of the constant-current loci, in the units of
                         the plot. If given, the loci are drawn on the surface instead of the wireframe.
-                        The map is evaluated along the loci by the lookup function of `data`.
    :type current_loci: tuple[ArrayLike, ArrayLike], optional
    :param axlim_clip: Whether to hide the parts of the surface and wireframe outside the axis view
-                      limits, defaults to True. The grid is cropped to the x and y limits, and the
-                      flag is passed to the `axlim_clip` argument of matplotlib's 3D plotting
-                      functions.
+                      limits, defaults to True.
    :type axlim_clip: bool, optional
    :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
                  installation, defaults to False.

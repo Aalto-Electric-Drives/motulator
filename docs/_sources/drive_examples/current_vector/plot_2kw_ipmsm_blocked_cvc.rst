@@ -23,19 +23,13 @@
 
 This example simulates sensorless current-vector control (CVC) of a 2.2-kW interior
 permanent-magnet synchronous machine (IPMSM) drive, whose converter gates are blocked
-before the start and during coasting. The converter output voltage is not measured.
-While the gates are blocked, the control system runs in standby: its observer runs on
-its open-circuit model, i.e., the flux estimate rotates at the estimated speed, and its
-current controller computes its output for zero torque. The gates are released at
-0.05 s, and the drive accelerates under speed control. At 0.6 s, the gates are blocked
-again: the stator current decays through the diodes within a millisecond, after which
-the loaded machine coasts at open circuit, since its voltage is below the DC-bus
-voltage, and decelerates. At 0.8 s, the gates are released, and the control system
-catches the rotating machine with a flying start: it initializes its observer from the
-current response to a zero-voltage period (cf. [#Tan2009]_) and its current controller
-from the resulting back-EMF, after which the drive returns to the speed reference.
+before the start and during coasting, see :doc:`/control/common/control_system`. The
+gates are released at 0.05 s, and the drive accelerates. At 0.6 s, the gates are
+blocked, and the loaded machine coasts and decelerates. At 0.8 s, the gates are
+released, and the control system catches the rotating machine with a flying start (cf.
+[#Tan2009]_).
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-30
+.. GENERATED FROM PYTHON SOURCE LINES 16-27
 
 .. code-block:: Python
 
@@ -47,22 +41,6 @@ from the resulting back-EMF, after which the drive returns to the speed referenc
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 31-32
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 32-36
-
-.. code-block:: Python
-
-
     nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
     base = utils.BaseValues.from_nominal(nom, n_p=3)
 
@@ -73,11 +51,11 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-38
+.. GENERATED FROM PYTHON SOURCE LINES 28-29
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-45
+.. GENERATED FROM PYTHON SOURCE LINES 29-36
 
 .. code-block:: Python
 
@@ -95,11 +73,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-47
+.. GENERATED FROM PYTHON SOURCE LINES 37-38
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-54
+.. GENERATED FROM PYTHON SOURCE LINES 38-45
 
 .. code-block:: Python
 
@@ -117,11 +95,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-56
+.. GENERATED FROM PYTHON SOURCE LINES 46-47
 
 Set the gate enable, the speed reference, and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-61
+.. GENERATED FROM PYTHON SOURCE LINES 47-52
 
 .. code-block:: Python
 
@@ -137,11 +115,11 @@ Set the gate enable, the speed reference, and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-63
+.. GENERATED FROM PYTHON SOURCE LINES 53-54
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 63-68
+.. GENERATED FROM PYTHON SOURCE LINES 54-59
 
 .. code-block:: Python
 
@@ -162,14 +140,14 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-73
+.. GENERATED FROM PYTHON SOURCE LINES 60-64
 
 Plot the speed and its estimate, the stator current magnitude, and the DC current of
 the converter, the intervals with blocked gates shaded. The DC current is negative
 while the stator current decays through the diodes. The speed estimate holds while the
 machine coasts and catches the actual speed after the release.
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-98
+.. GENERATED FROM PYTHON SOURCE LINES 64-89
 
 .. code-block:: Python
 
@@ -210,7 +188,7 @@ machine coasts and catches the actual speed after the release.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-104
+.. GENERATED FROM PYTHON SOURCE LINES 90-95
 
 .. rubric:: References
 
@@ -221,7 +199,7 @@ machine coasts and catches the actual speed after the release.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 11.858 seconds)
+   **Total running time of the script:** (0 minutes 7.205 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_ipmsm_blocked_cvc.py:

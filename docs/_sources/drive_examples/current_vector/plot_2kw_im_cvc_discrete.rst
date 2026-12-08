@@ -26,7 +26,7 @@ current controller in sensorless current-vector control of a 2.2-kW induction ma
 (IM). The sampling frequency is 5 kHz and the current-control bandwidth is 2π·700 rad/s,
 which is high compared with the sampling frequency.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-21
+.. GENERATED FROM PYTHON SOURCE LINES 12-24
 
 .. code-block:: Python
 
@@ -39,22 +39,6 @@ which is high compared with the sampling frequency.
     from motulator.common.utils import set_style
     from motulator.drive import model, utils
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 22-23
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 23-27
-
-.. code-block:: Python
-
-
     nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -65,11 +49,11 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-29
+.. GENERATED FROM PYTHON SOURCE LINES 25-26
 
 Configure the machine parameters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-35
+.. GENERATED FROM PYTHON SOURCE LINES 26-32
 
 .. code-block:: Python
 
@@ -86,13 +70,11 @@ Configure the machine parameters.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-39
+.. GENERATED FROM PYTHON SOURCE LINES 33-34
 
-Simulate the drive in torque-control mode at the constant speed of 0.5 p.u. The
-discrete-time design includes the delays, so the control system does not advance the
-angle of its voltage reference (`k_comp = 0`).
+Simulate the drive in torque-control mode at the constant speed of 0.5 p.u.
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-65
+.. GENERATED FROM PYTHON SOURCE LINES 34-60
 
 .. code-block:: Python
 
@@ -129,11 +111,11 @@ angle of its voltage reference (`k_comp = 0`).
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-67
+.. GENERATED FROM PYTHON SOURCE LINES 61-62
 
 Plot the current responses in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-85
+.. GENERATED FROM PYTHON SOURCE LINES 62-80
 
 .. code-block:: Python
 
@@ -167,7 +149,7 @@ Plot the current responses in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 86-88
+.. GENERATED FROM PYTHON SOURCE LINES 81-83
 
 At this bandwidth, the continuous-time design results in poorly damped oscillations,
 while the discrete-time design is well damped.
@@ -175,7 +157,7 @@ while the discrete-time design is well damped.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.256 seconds)
+   **Total running time of the script:** (0 minutes 3.884 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_cvc_discrete.py:

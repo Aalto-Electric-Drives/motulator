@@ -25,27 +25,11 @@ This example simulates the direct-on-line start of a 2.2-kW induction machine (I
 whose stator is connected directly to a stiff grid. The machine drives a fan, whose load
 torque is proportional to the square of the speed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-14
+.. GENERATED FROM PYTHON SOURCE LINES 12-17
 
 .. code-block:: Python
 
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 15-16
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 16-20
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -57,12 +41,12 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-23
+.. GENERATED FROM PYTHON SOURCE LINES 18-20
 
 Configure the system model. The machine is connected to the grid at the start, when
 the phase-a voltage is at its peak.
 
-.. GENERATED FROM PYTHON SOURCE LINES 23-33
+.. GENERATED FROM PYTHON SOURCE LINES 20-30
 
 .. code-block:: Python
 
@@ -83,12 +67,12 @@ the phase-a voltage is at its peak.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-36
+.. GENERATED FROM PYTHON SOURCE LINES 31-33
 
-Create the simulation object, simulate, and plot the results in per-unit values. The
-currents and voltages are plotted as the magnitudes of their space vectors.
+Simulate and plot the results in per-unit values. The currents and voltages are
+plotted as the magnitudes of their space vectors.
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-41
+.. GENERATED FROM PYTHON SOURCE LINES 33-38
 
 .. code-block:: Python
 
@@ -109,12 +93,12 @@ currents and voltages are plotted as the magnitudes of their space vectors.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-44
+.. GENERATED FROM PYTHON SOURCE LINES 39-41
 
 Plot the stator voltage and currents during the start. The currents contain decaying
 DC components, which depend on the instant of the connection.
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-46
+.. GENERATED FROM PYTHON SOURCE LINES 41-43
 
 .. code-block:: Python
 
@@ -135,7 +119,7 @@ DC components, which depend on the instant of the connection.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.588 seconds)
+   **Total running time of the script:** (0 minutes 1.010 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_im_dol.py:

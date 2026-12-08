@@ -17,9 +17,6 @@ import numpy as np
 import motulator.drive.control.im as control
 from motulator.drive import commissioning, model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
 base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -49,10 +46,9 @@ def create_model() -> model.Drive:
 
 # %%
 # Simulate the tests. The integration time of 1 s is about seven rotor time constants.
-# The flux-integration tests are run in both current directions, and their results are
-# averaged, which mitigates the effect of the current offsets. Since the averaging
-# requires that the tests start from the same state, the first test is also preceded by
-# a zero-current step.
+# The flux-integration tests are run in both current directions to mitigate the effect
+# of the current offsets. The first test is also preceded by a zero-current step, so
+# that all the tests start from the same state.
 
 tau = 1.0
 steps = [commissioning.CurrentStep(0, 2 * tau)]

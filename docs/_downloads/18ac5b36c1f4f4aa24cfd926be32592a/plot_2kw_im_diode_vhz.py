@@ -20,9 +20,6 @@ from motulator.drive import model as drive_model
 from motulator.drive import utils as drive_utils
 from motulator.grid import model as grid_model
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = drive_utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
 base = drive_utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -64,8 +61,7 @@ ctrl.set_speed_ref(lambda t: (t > 0.2) * base.w_M)
 mechanics.set_external_load_torque(lambda t: (t > 1) * 0.2 * nom.tau)
 
 # %%
-# Create the simulation object, passing the control system of the drive under its model
-# name, and simulate. Plot the drive results in per-unit values.
+# Simulate and plot the drive results in per-unit values.
 
 sim = Simulation(mdl, {"drive": ctrl})
 res = sim.simulate(t_stop=1.4)
@@ -98,15 +94,10 @@ plt.show()
 
 # %%
 # .. note::
-#    The DC bus of this particular example is unstable at 1-p.u. speed at the nominal
-#    load torque, since the inverter looks like a negative resistance to the DC bus.
-#    After the speed has settled, an oscillation at about 150 Hz, half the frequency of
-#    the six-pulse ripple, grows in the DC-bus voltage. It is seen above as the unequal
-#    current pulses of the diode bridge. The oscillation does not grow without bound,
-#    but it settles into a limit cycle of about 73 V peak to peak at about 1.5 s,
-#    slightly after the end of this simulation. With twice the DC-bus capacitance, the
-#    oscillation does not occur, and only the six-pulse ripple remains. For analysis,
-#    see, e.g., [#Hin2007]_.
+#    The DC bus of this example is unstable at 1-p.u. speed at the nominal load torque,
+#    since the inverter looks like a negative resistance to the DC bus. The resulting
+#    oscillation, at half the frequency of the six-pulse ripple, is seen above as the
+#    unequal current pulses of the diode bridge. For analysis, see, e.g., [#Hin2007]_.
 #
 # .. rubric:: References
 #

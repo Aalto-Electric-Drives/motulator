@@ -18,17 +18,12 @@ import numpy as np
 import motulator.drive.control.sm as control
 from motulator.drive import model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
 base = utils.BaseValues.from_nominal(nom, n_p=3)
 
 # %%
-# Configure the current sensors. A sensor maps each sampled channel `x` to
-# `gain*x + offset + std*n`, where `n` is white Gaussian noise. The current sensors
-# measure the phase currents, so the parameters are given per phase. The random number
-# generator is seeded to make the results reproducible.
+# Configure the current sensors with offsets and gain errors, given per phase, and
+# noise.
 
 i_c_sensor = model.Sensor(
     gain=[1.0, 1.02, 0.99],
@@ -38,8 +33,7 @@ i_c_sensor = model.Sensor(
 )
 
 # %%
-# Configure the system model. The sensors are given to the drive model, which connects
-# them to the signals they measure. The DC-bus voltage sensor is ideal.
+# Configure the system model. The DC-bus voltage sensor is ideal.
 
 par = model.SynchronousMachinePars(n_p=3, R_s=3.6, L_d=0.036, L_q=0.051, psi_f=0.545)
 machine = model.SynchronousMachine(par)

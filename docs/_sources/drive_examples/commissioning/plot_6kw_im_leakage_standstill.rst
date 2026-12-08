@@ -30,7 +30,7 @@ bias identifies the cage impedance, and an amplitude sweep shows how the leakage
 inductance decreases as the current increases. The identified model is used in
 sensorless flux-vector control (FVC).
 
-.. GENERATED FROM PYTHON SOURCE LINES 17-24
+.. GENERATED FROM PYTHON SOURCE LINES 17-27
 
 .. code-block:: Python
 
@@ -40,22 +40,6 @@ sensorless flux-vector control (FVC).
 
     import motulator.drive.control.im as control
     from motulator.drive import commissioning, model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 25-26
-
-Compute base values based on the nominal values. The nominal speed is 1770 r/min.
-
-.. GENERATED FROM PYTHON SOURCE LINES 26-30
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=460, I=9.5, f=60, P=5.6e3, tau=5.6e3 / (2 * pi * 1770 / 60))
     base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -67,7 +51,7 @@ Compute base values based on the nominal values. The nominal speed is 1770 r/min
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-45
+.. GENERATED FROM PYTHON SOURCE LINES 28-38
 
 Configure the system model. The stator inductance of the Γ model saturates as a
 function of the stator flux linkage magnitude. The leakage inductance saturates as a
@@ -75,16 +59,12 @@ function of the leakage flux linkage magnitude and, due to the cross-saturation,
 the stator flux linkage magnitude. Its parameters are fitted to the leakage
 inductances identified in Fig. 11(a) of [#Mol2021]_, and the other machine parameters
 are taken from the same paper. The cage impedance is a ladder circuit of the first
-order. The converter has a dead time, and its power semiconductor devices have a
-threshold voltage. The phase current charges the output capacitance of the converter
-leg during the dead time, which reduces the voltage error at low currents [#Bed2015]_.
-The threshold current of this effect is chosen as 0.03 p.u. for this simulation. The
-voltage error caused by the dead time is proportional to the switching frequency, so
-the tests and the control use the same sampling period. At high currents, the actual
-voltage error is the threshold voltage plus the DC-bus voltage times the ratio of the
-dead time to the carrier period, which is two sampling periods.
+order. The converter has a dead time and a threshold voltage, and the output
+capacitance of the legs reduces the voltage error at low currents [#Bed2015]_. The
+threshold current of this effect is chosen as 0.03 p.u. The tests and the control use
+the same sampling period, since the voltage error depends on the switching frequency.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-102
+.. GENERATED FROM PYTHON SOURCE LINES 38-88
 
 .. code-block:: Python
 
@@ -103,14 +83,7 @@ dead time to the carrier period, which is two sampling periods.
         """
         Stator and rotor currents (A) as functions of the flux linkages (Vs).
 
-        The currents are the gradients of the energy function::
-
-            W = W_s(abs(psi_s)) + abs(psi_ell)**2/(2*L_ell_inf)
-                - (1/L_ell_inf - 1/L_ell_u)*psi_ell_c**2*(b - a)
-
-        where the gradient of `W_s` is ``psi_s/L_s(abs(psi_s))``, ``psi_ell = psi_r -
-        psi_s``, ``a = sqrt(1 + abs(psi_s/psi_s_c)**2)``, and ``b = sqrt(a**2 +
-        abs(psi_ell/psi_ell_c)**2)``. Hence, the magnetic model is lossless.
+        The cross-saturation current `i_x` makes the magnetic model lossless.
 
         """
         psi_ell = psi_r - psi_s
@@ -152,19 +125,16 @@ dead time to the carrier period, which is two sampling periods.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 103-112
+.. GENERATED FROM PYTHON SOURCE LINES 89-95
 
-Identify the voltage error of the converter. The tests are run along the β axis, so
-that two phases carry the same current in opposite directions and the third phase
-carries no current [#Bia2021]_. The DC current is increased in steps of 2 s, which is
-about seven rotor time constants, so that the voltage of a phase settles to the
-resistive voltage drop plus the voltage error. The stator resistance and the voltage
-error are fitted to these DC voltages [#Bed2015]_. The current controller is tuned
-using a rough estimate of the leakage inductance. The figure shows the component of
-the voltage error along the axis of the tests, which approaches 2/√3 times the voltage
-error of a phase at high currents.
+Identify the voltage error of the converter from a current staircase along the β axis,
+where one phase carries no current [#Bia2021]_. Each step lasts 2 s, about seven rotor
+time constants, so that the voltage settles. The stator resistance and the voltage
+error are fitted to the DC voltages [#Bed2015]_. The figure shows the component of the
+voltage error along the β axis, which approaches 2/√3 times the voltage error of a
+phase at high currents.
 
-.. GENERATED FROM PYTHON SOURCE LINES 112-129
+.. GENERATED FROM PYTHON SOURCE LINES 95-112
 
 .. code-block:: Python
 
@@ -205,7 +175,7 @@ error of a phase at high currents.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 130-137
+.. GENERATED FROM PYTHON SOURCE LINES 113-120
 
 Simulate the other tests, in which the voltage error of the converter is compensated
 for. Each flux-integration test is a current step from zero, lasting twice the
@@ -215,7 +185,7 @@ sweep, their amplitude is proportional to the frequency, so that the current amp
 is small and approximately constant. In the amplitude sweep at 50 Hz, the amplitude
 increases until the amplitude of the rotor current is close to the nominal current.
 
-.. GENERATED FROM PYTHON SOURCE LINES 137-159
+.. GENERATED FROM PYTHON SOURCE LINES 120-142
 
 .. code-block:: Python
 
@@ -253,11 +223,11 @@ increases until the amplitude of the rotor current is close to the nominal curre
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 160-161
+.. GENERATED FROM PYTHON SOURCE LINES 143-144
 
 Fit the saturable stator inductance to the results of the flux-integration tests.
 
-.. GENERATED FROM PYTHON SOURCE LINES 161-168
+.. GENERATED FROM PYTHON SOURCE LINES 144-151
 
 .. code-block:: Python
 
@@ -287,13 +257,13 @@ Fit the saturable stator inductance to the results of the flux-integration tests
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 169-172
+.. GENERATED FROM PYTHON SOURCE LINES 152-155
 
 Fit the cage impedance and the leakage inductance to the rotor-branch impedances of
 the frequency sweep. The fitted leakage inductance is the incremental one at the DC
 bias.
 
-.. GENERATED FROM PYTHON SOURCE LINES 172-187
+.. GENERATED FROM PYTHON SOURCE LINES 155-170
 
 .. code-block:: Python
 
@@ -333,19 +303,16 @@ bias.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 188-197
+.. GENERATED FROM PYTHON SOURCE LINES 171-177
 
-Compute the leakage inductance of each sinusoidal step from its rotor-branch
-impedance by subtracting the impedance of the fitted cage [#Mol2020]_. The result is
-the equivalent inductance of the fundamental component at the amplitude of the rotor
-current. The control uses the leakage inductance of the step whose rotor current
-amplitude is closest to the nominal current. The actual chord inductance, i.e., the
-ratio of the leakage flux linkage to the rotor current, is plotted at the stator flux
-linkage of the DC bias. The tests give slightly higher values, since the current of a
-sinusoidal step is lower than its amplitude for most of the period, where the leakage
-inductance is higher.
+Compute the leakage inductance of each sinusoidal step [#Mol2020]_. The control uses
+the leakage inductance of the step whose rotor current amplitude is closest to the
+nominal current. The actual chord inductance, i.e., the ratio of the leakage flux
+linkage to the rotor current, is plotted at the stator flux linkage of the DC bias.
+The tests give slightly higher values, since the current of a sinusoidal step is lower
+than its amplitude for most of the period, where the leakage inductance is higher.
 
-.. GENERATED FROM PYTHON SOURCE LINES 197-206
+.. GENERATED FROM PYTHON SOURCE LINES 177-186
 
 .. code-block:: Python
 
@@ -376,14 +343,13 @@ inductance is higher.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 207-211
+.. GENERATED FROM PYTHON SOURCE LINES 187-190
 
 Simulate sensorless FVC using the identified model with the leakage inductance close
-to the nominal current. With the higher incremental leakage inductance, the speed
-estimate would oscillate. The voltage error of the converter is compensated for as
-in the tests.
+to the nominal current. The voltage error of the converter is compensated for as in
+the tests.
 
-.. GENERATED FROM PYTHON SOURCE LINES 211-225
+.. GENERATED FROM PYTHON SOURCE LINES 190-204
 
 .. code-block:: Python
 
@@ -413,7 +379,7 @@ in the tests.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 226-249
+.. GENERATED FROM PYTHON SOURCE LINES 205-228
 
 .. rubric:: References
 
@@ -442,7 +408,7 @@ in the tests.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (5 minutes 25.747 seconds)
+   **Total running time of the script:** (3 minutes 18.158 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_6kw_im_leakage_standstill.py:

@@ -228,11 +228,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -549,19 +549,13 @@
 <div class="math notranslate nohighlight" id="equation-space-vector">
 <span class="eqno">(1)<a class="headerlink" href="#equation-space-vector" title="Link to this equation">#</a></span>\[    \iss = \frac{2}{3}\left(\iA + \iB\e^{\jj 2\pi/3} + \iC\e^{\jj 4\pi/3}\right)\]</div>
 <p>where <span class="math notranslate nohighlight">\(\iA\)</span>, <span class="math notranslate nohighlight">\(\iB\)</span>, and <span class="math notranslate nohighlight">\(\iC\)</span> are the time-varying phase currents. The subscript s denotes stator quantities and the superscript s denotes stationary coordinates. The components are <span class="math notranslate nohighlight">\(\iss = i_\upalpha + \jj i_\upbeta\)</span>, represented in code as <code class="docutils literal notranslate"><span class="pre">i_s_ab</span></code>.</p>
-<p>The space vector excludes the zero-sequence component</p>
-<div class="math notranslate nohighlight" id="equation-zero-sequence">
-<span class="eqno">(2)<a class="headerlink" href="#equation-zero-sequence" title="Link to this equation">#</a></span>\[    i_0 = \frac{1}{3}\left(\iA + \iB + \iC\right)\]</div>
-<p>Zero-sequence voltage exists at converter outputs, but zero-sequence current cannot flow (<span class="math notranslate nohighlight">\(i_0 = 0\)</span>) in delta-connected systems or when the star point is isolated. Therefore, zero-sequence voltage produces no power or torque.</p>
+<p>The space vector excludes the zero-sequence component <span class="math notranslate nohighlight">\(i_0 = (\iA + \iB + \iC)/3\)</span>. The zero-sequence voltage of a converter drives no current if the star point is isolated or the load is delta-connected, so it produces no power or torque.</p>
 </section>
 <section id="coordinate-transformation">
 <span id="id2"></span><h2>Coordinate Transformation<a class="headerlink" href="#coordinate-transformation" title="Link to this heading">#</a></h2>
-<p>Models and controls often use synchronous coordinates aligned with the rotor or control system variables. Consider a general coordinate system at angle <span class="math notranslate nohighlight">\(\thetac\)</span> relative to stationary coordinates, rotating at <span class="math notranslate nohighlight">\(\omegac\)</span>:</p>
-<div class="math notranslate nohighlight" id="equation-gen-coordinates">
-<span class="eqno">(3)<a class="headerlink" href="#equation-gen-coordinates" title="Link to this equation">#</a></span>\[    \frac{\D\thetac}{\D t} = \omegac\]</div>
-<p>The transformation to these coordinates is</p>
+<p>Models and controls often use synchronous coordinates aligned with the rotor or control system variables. Consider general coordinates at the angle <span class="math notranslate nohighlight">\(\thetac\)</span> relative to stationary coordinates, rotating at the angular speed <span class="math notranslate nohighlight">\(\omegac = \D\thetac/\D t\)</span>. The transformation to these coordinates is</p>
 <div class="math notranslate nohighlight" id="equation-coordinate-transformation">
-<span class="eqno">(4)<a class="headerlink" href="#equation-coordinate-transformation" title="Link to this equation">#</a></span>\[    \is = \e^{-\jj\thetac}\iss\]</div>
+<span class="eqno">(2)<a class="headerlink" href="#equation-coordinate-transformation" title="Link to this equation">#</a></span>\[    \is = \e^{-\jj\thetac}\iss\]</div>
 <p>In rotor coordinates (<span class="math notranslate nohighlight">\(\thetac = \thetam\)</span>), components are traditionally denoted as <span class="math notranslate nohighlight">\(\is = \id + \jj \iq\)</span>, coded as <code class="docutils literal notranslate"><span class="pre">i_s_dq</span></code>. Controller coordinates use simply <code class="docutils literal notranslate"><span class="pre">i_s</span></code>. Similar notation applies to other space vectors.</p>
 </section>
 </section>

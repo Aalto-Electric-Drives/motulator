@@ -28,7 +28,7 @@ of the currents is included. The current sensors have a first-order low-pass
 characteristic, which models the sensors and the anti-aliasing filters. The drive
 operates at the nominal torque and speed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-24
+.. GENERATED FROM PYTHON SOURCE LINES 15-27
 
 .. code-block:: Python
 
@@ -41,22 +41,6 @@ operates at the nominal torque and speed.
     from motulator.common.utils import complex2abc, set_style
     from motulator.drive import model, utils
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 25-26
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 26-30
-
-.. code-block:: Python
-
-
     nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
     base = utils.BaseValues.from_nominal(nom, n_p=3)
 
@@ -67,19 +51,16 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-40
+.. GENERATED FROM PYTHON SOURCE LINES 28-34
 
-The currents are sampled twice per carrier period. At the carrier extrema, the actual
-current is close to its average over the sampling period, so sampling at the extrema
-removes most of the switching ripple from the feedback. The current sensors with the
-bandwidth `alpha` delay the measured current by about the time constant `1/alpha` and
-distort the sampled ripple. The sampling instants can be delayed from the carrier
-extrema by `sampling_delay` of the modulator, while the duty ratios are still loaded
-at the extrema. The drive is simulated without and with the sampling delay equal to
-the time constant of the sensors. The rotor speed is constant, and the measured rotor
-angle is used, so that the results depend only on the current measurement.
+The currents are sampled twice per carrier period. Sampling at the carrier extrema
+removes most of the switching ripple from the feedback, but the current sensors with
+the bandwidth `alpha` delay the measured current by about `1/alpha`. The drive is
+simulated without and with the sampling delay `1/alpha` of the modulator. The rotor
+speed is constant, and the measured rotor angle is used, so that the results depend
+only on the current measurement.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-64
+.. GENERATED FROM PYTHON SOURCE LINES 34-58
 
 .. code-block:: Python
 
@@ -114,13 +95,13 @@ angle is used, so that the results depend only on the current measurement.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-68
+.. GENERATED FROM PYTHON SOURCE LINES 59-62
 
 Compare the sampled currents with the actual currents at the carrier extrema, which
 precede the sampling instants by the sampling delay. Print the RMS value of the
 sampling error in the steady state.
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-88
+.. GENERATED FROM PYTHON SOURCE LINES 62-82
 
 .. code-block:: Python
 
@@ -158,15 +139,14 @@ sampling error in the steady state.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-94
+.. GENERATED FROM PYTHON SOURCE LINES 83-87
 
-Plot the sampling error of phase a over one fundamental period (c). Plot also the
-current of phase a over four sampling periods around the largest sampling error (a)
-without and (b) with the sampling delay, shaded in (c). In (a) and (b), the time is
-measured from a carrier extremum, and the ticks are at the carrier extrema. The
-samples are plotted at the carrier extrema, whose currents they should represent.
+Plot the current of phase a over four sampling periods around the largest sampling
+error (a) without and (b) with the sampling delay, and the sampling error of phase a
+over one fundamental period (c), with the window of (a) and (b) shaded. In (a) and
+(b), the ticks and the samples are at the carrier extrema.
 
-.. GENERATED FROM PYTHON SOURCE LINES 94-135
+.. GENERATED FROM PYTHON SOURCE LINES 87-128
 
 .. code-block:: Python
 
@@ -223,7 +203,7 @@ samples are plotted at the carrier extrema, whose currents they should represent
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-142
+.. GENERATED FROM PYTHON SOURCE LINES 129-135
 
 Without the sampling delay, the samples follow the filtered current, which lags the
 actual current. The sampling error also alternates between consecutive samples, since
@@ -235,7 +215,7 @@ they are still loaded at the following carrier extremum.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.011 seconds)
+   **Total running time of the script:** (0 minutes 2.462 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_ipmsm_sampling_delay_fvc.py:

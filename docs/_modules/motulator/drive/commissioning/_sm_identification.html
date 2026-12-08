@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -552,32 +552,27 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Compute the current and flux linkage samples of the pulse tests.</span>
 
-<span class="sd">    The flux linkage is the integral of the induced voltage from the beginning of each</span>
-<span class="sd">    test [#Hin2017]_, where the current is zero and the flux linkage equals the PM-flux</span>
-<span class="sd">    linkage. The induced voltage is the voltage minus the resistive voltage drop. The</span>
-<span class="sd">    voltage is constant over each sampling period, and the current is linear between the</span>
-<span class="sd">    samples. The voltage error of the converter should be compensated for in the tests,</span>
-<span class="sd">    see `fit_converter_voltage_error`, which also gives the resistance.</span>
+<span class="sd">    The flux linkage is the integral of the voltage minus the resistive voltage drop</span>
+<span class="sd">    from the beginning of each test [#Hin2017]_, where the current is zero and the flux</span>
+<span class="sd">    linkage equals the PM-flux linkage. The voltage error of the converter should be</span>
+<span class="sd">    compensated for in the tests, see `fit_converter_voltage_error`, which also gives</span>
+<span class="sd">    the resistance.</span>
 
 <span class="sd">    The integration offset of the q axis, and of the d axis if `psi_f` is zero, is</span>
 <span class="sd">    removed such that the flux linkage is zero at the zero crossings of the current,</span>
 <span class="sd">    since the characteristics of these axes are symmetric about the origin.</span>
 
-<span class="sd">    The rotor is assumed to stay at the angle of the tests. If the inertia is given, the</span>
-<span class="sd">    rotor angle is instead solved from the equation of motion of a free rotor without</span>
-<span class="sd">    friction, the torque being computed from the current and the flux linkage, and the</span>
-<span class="sd">    samples are transformed to rotor coordinates. The equation of motion is solved until</span>
-<span class="sd">    the end of the time series, since after the tests, the current induced by the PMs of</span>
-<span class="sd">    a rotating rotor produces torque. The rotor angle at the end of the time series can</span>
-<span class="sd">    initialize the rotor angle estimate of the control system that takes over.</span>
+<span class="sd">    If the inertia is given, the rotor angle is solved from the equation of motion of a</span>
+<span class="sd">    free rotor without friction, and the samples are transformed to rotor coordinates.</span>
+<span class="sd">    The rotor angle at the end of the time series can initialize the rotor angle</span>
+<span class="sd">    estimate of the control system that takes over.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ts : TimeSeries</span>
 <span class="sd">        Time series of the control system, see `StandstillTestControlSystem`.</span>
 <span class="sd">    R_s : float</span>
-<span class="sd">        Stator resistance (Ω). It can be zero in tests at low currents, where the</span>
-<span class="sd">        resistive voltage drop is negligible, e.g., in the tests for `estimate_d_axis`.</span>
+<span class="sd">        Stator resistance (Ω).</span>
 <span class="sd">    psi_f : float, optional</span>
 <span class="sd">        PM-flux linkage (Vs), defaults to 0 (no PMs). It induces no voltage at</span>
 <span class="sd">        standstill, so it has to be known.</span>
@@ -649,17 +644,14 @@
 <span class="sd">    Estimate the direction of the d axis from the saliency.</span>
 
 <span class="sd">    The tests excite two perpendicular axes, e.g., ``PulseTest(u_d=...)`` and</span>
-<span class="sd">    ``PulseTest(u_q=...)``, with currents small enough that the characteristics are</span>
-<span class="sd">    linear and that the torque leaves the rotor practically still, e.g., with current</span>
-<span class="sd">    limits of a few percent of the base current for a rotor of low inertia. The inverse</span>
-<span class="sd">    ``G`` of the incremental inductance matrix in the coordinates of the tests is fitted</span>
-<span class="sd">    to the samples by means of linear least squares, ``i_s = G psi_s``. The direction of</span>
-<span class="sd">    the minimum incremental inductance, i.e., the eigenvector of the larger eigenvalue</span>
-<span class="sd">    of ``G``, is at the angle ``atan2(G[0, 1] + G[1, 0], G[0, 0] - G[1, 1])/2``</span>
-<span class="sd">    [#Oga1998]_. The d axis is the direction of the maximum inductance in a SyRM and the</span>
-<span class="sd">    direction of the minimum inductance in a machine with PMs along the d axis. The</span>
-<span class="sd">    saliency determines the direction modulo π, which suffices for a SyRM. For a machine</span>
-<span class="sd">    with PMs, see `resolve_pm_polarity`.</span>
+<span class="sd">    ``PulseTest(u_q=...)``, at currents low enough for the characteristics to be linear</span>
+<span class="sd">    and for the rotor to stay practically still. The inverse of the incremental</span>
+<span class="sd">    inductance matrix is fitted to the samples by means of linear least squares, and the</span>
+<span class="sd">    direction of the minimum incremental inductance is computed from it [#Oga1998]_. The</span>
+<span class="sd">    d axis is the direction of the maximum inductance in a SyRM and the direction of the</span>
+<span class="sd">    minimum inductance in a machine with PMs along the d axis. The saliency determines</span>
+<span class="sd">    the direction modulo π, which suffices for a SyRM. For a machine with PMs, see</span>
+<span class="sd">    `resolve_pm_polarity`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -697,13 +689,11 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Resolve the direction of the PMs from the rotation of a free rotor.</span>
 
-<span class="sd">    Between the two estimates of `estimate_d_axis`, the current is fed along the axis</span>
-<span class="sd">    at ``theta_1 + pi/2`` as a positive and an equally long negative step, e.g., by</span>
-<span class="sd">    means of `SingleAxisTestController`. The current is perpendicular to the estimated</span>
-<span class="sd">    d axis, so the reluctance torque is zero at the start. If the d axis at `theta_1`</span>
-<span class="sd">    points to the PMs, the PM torque turns the rotor in the positive direction,</span>
-<span class="sd">    otherwise in the negative direction. The rotation should be small compared with</span>
-<span class="sd">    π/2, e.g., a few degrees, but larger than the errors of the estimates.</span>
+<span class="sd">    Between the two estimates of `estimate_d_axis`, a positive and an equally long</span>
+<span class="sd">    negative current step are fed along the axis at ``theta_1 + pi/2``, e.g., by means</span>
+<span class="sd">    of `SingleAxisTestController`. If the d axis at `theta_1` points to the PMs, the PM</span>
+<span class="sd">    torque turns the rotor in the positive direction, otherwise in the negative</span>
+<span class="sd">    direction.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -772,8 +762,8 @@
 <span class="sd">    The coefficients of `SaturationModelSyRM` are solved from all the samples by means</span>
 <span class="sd">    of linear least squares for each candidate set of the exponents, and the set giving</span>
 <span class="sd">    the smallest sum of the squared residuals is selected [#Hin2017]_. The coefficients</span>
-<span class="sd">    are constrained to be nonnegative, so that the self-axis characteristics are</span>
-<span class="sd">    monotonic.</span>
+<span class="sd">    are constrained to be nonnegative, so that the current of each axis increases with</span>
+<span class="sd">    its flux linkage.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -828,10 +818,7 @@
 
 <span class="sd">    The parameters are constrained to be nonnegative. Furthermore, the exponents are at</span>
 <span class="sd">    most 10, and `psi_n` is at most 1.5 times the maximum magnitude of the flux linkage</span>
-<span class="sd">    samples. These upper bounds keep the fit away from steep bridge saturation far</span>
-<span class="sd">    outside the range of the samples. The flux linkage samples include the PM-flux</span>
-<span class="sd">    linkage (see `get_pulse_test_data`), and the current of the fitted model is</span>
-<span class="sd">    approximately zero at it.</span>
+<span class="sd">    samples.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

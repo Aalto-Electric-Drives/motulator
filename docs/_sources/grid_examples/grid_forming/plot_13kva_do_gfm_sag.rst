@@ -24,31 +24,15 @@
 This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM)
 converter during a grid-voltage sag in a weak grid. Apart from the sag, the converter
 and grid models are the same as in :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm`.
-The grid voltage drops to 0.5 p.u. while the active-power reference is kept at the
-nominal power. The active-power reference is limited to a realizable level, prioritizing
-the reactive current [#Maa2026]_.
+The grid voltage drops to 0.5 p.u., while the active-power reference is the nominal
+power. The controller limits the reference to a realizable level, prioritizing the
+reactive current [#Maa2026]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-17
+.. GENERATED FROM PYTHON SOURCE LINES 15-20
 
 .. code-block:: Python
 
     from motulator.grid import control, model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 18-19
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 19-23
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=400, I=18, f=50, P=12.5e3)
     base = utils.BaseValues.from_nominal(nom)
@@ -60,12 +44,12 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-26
+.. GENERATED FROM PYTHON SOURCE LINES 21-23
 
 Configure the system model. The grid voltage drops to 0.5 p.u. at t = 0.4 s and
 recovers at t = 1 s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-34
+.. GENERATED FROM PYTHON SOURCE LINES 23-31
 
 .. code-block:: Python
 
@@ -84,11 +68,11 @@ recovers at t = 1 s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-36
+.. GENERATED FROM PYTHON SOURCE LINES 32-33
 
 Configure the control system, including the active-power reference limitation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-49
+.. GENERATED FROM PYTHON SOURCE LINES 33-46
 
 .. code-block:: Python
 
@@ -112,11 +96,11 @@ Configure the control system, including the active-power reference limitation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-51
+.. GENERATED FROM PYTHON SOURCE LINES 47-48
 
 Set the references for converter output voltage magnitude and active power.
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-55
+.. GENERATED FROM PYTHON SOURCE LINES 48-52
 
 .. code-block:: Python
 
@@ -131,11 +115,11 @@ Set the references for converter output voltage magnitude and active power.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-57
+.. GENERATED FROM PYTHON SOURCE LINES 53-54
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-63
+.. GENERATED FROM PYTHON SOURCE LINES 54-60
 
 .. code-block:: Python
 
@@ -169,7 +153,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-69
+.. GENERATED FROM PYTHON SOURCE LINES 61-66
 
 .. rubric:: References
 
@@ -180,7 +164,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.933 seconds)
+   **Total running time of the script:** (0 minutes 4.516 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm_sag.py:

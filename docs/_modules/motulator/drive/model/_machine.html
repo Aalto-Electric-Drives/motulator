@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -526,7 +526,7 @@
         <span class="n">psi</span> <span class="o">=</span> <span class="n">psi_s_dq</span> <span class="o">+</span> <span class="n">d_psi_s_ab</span> <span class="o">*</span> <span class="n">exp_j_theta_m</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span>
         <span class="k">return</span> <span class="nb">complex</span><span class="p">(</span><span class="n">current</span><span class="p">(</span><span class="n">psi</span><span class="p">,</span> <span class="n">exp_j_theta_m</span><span class="p">))</span> <span class="o">*</span> <span class="n">exp_j_theta_m</span>
 
-    <span class="c1"># Inverse differential inductance in stator coordinates</span>
+    <span class="c1"># Inverse incremental inductance in stator coordinates</span>
     <span class="n">Y</span> <span class="o">=</span> <span class="n">jacobian</span><span class="p">(</span><span class="n">i_s_ab</span><span class="p">,</span> <span class="mi">0</span><span class="n">j</span><span class="p">)</span>
     <span class="c1"># Current derivative at a constant stator flux linkage in rotor coordinates, i.e.,</span>
     <span class="c1"># at u_s = R_s*i_s + 1j*w_m*psi_s, due to the other states, the spatial harmonics,</span>
@@ -578,34 +578,15 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Induction machine model.</span>
 
-<span class="sd">    The model consists of the stator resistance, the magnetic model, and the rotor cage.</span>
-<span class="sd">    It is internally represented in rotor coordinates, in which the cage impedance is</span>
-<span class="sd">    time invariant and the magnetic model can depend on the rotor angle. The interfaces</span>
-<span class="sd">    are in stator coordinates. The magnetic model gives the stator and rotor currents as</span>
-<span class="sd">    functions of the stator and rotor flux linkages. Depending on the parameters, it is</span>
-<span class="sd">    the inverse-Γ model (`InductionMachineInvGammaPars`), the Γ model with optional</span>
-<span class="sd">    main-flux saturation (`InductionMachinePars`), or a general magnetic map, either</span>
-<span class="sd">    without spatial harmonics (`SaturatedInductionMachinePars`) or with them</span>
-<span class="sd">    (`SpatialSaturatedInductionMachinePars`). The rotor cage is a resistance or, for</span>
-<span class="sd">    modeling the deep-bar effect, a ladder circuit (`CageImpedance`). Optionally,</span>
-<span class="sd">    eddy-current core losses can be modeled by means of a constant core-loss conductance</span>
-<span class="sd">    `G_c`, connected between the stator resistance and the magnetic model.</span>
+<span class="sd">    The model consists of the stator resistance, the magnetic model, and the rotor cage,</span>
+<span class="sd">    given by the parameters, e.g., `InductionMachinePars`. It is internally in rotor</span>
+<span class="sd">    coordinates, and its interfaces are in stator coordinates. The rotor flux linkage</span>
+<span class="sd">    `psi_r_dq` and the rotor current `i_r_dq` are scaled as in the parameters.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    par : BaseInductionMachinePars</span>
 <span class="sd">        Machine parameters.</span>
-
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    The rotor flux linkage `psi_r_dq` and the rotor current `i_r_dq` are scaled as in</span>
-<span class="sd">    the parameters, e.g., they are the inverse-Γ quantities if the inverse-Γ parameters</span>
-<span class="sd">    are used.</span>
-
-<span class="sd">    The voltage across the core-loss conductance is `u_s - R_s*i_s`. Consequently, the</span>
-<span class="sd">    stator current depends directly on the stator voltage. This algebraic loop is solved</span>
-<span class="sd">    in a closed form. The electromagnetic torque is produced by the current flowing into</span>
-<span class="sd">    the magnetic model, i.e., the core-loss current is excluded from the torque.</span>
 
 <span class="sd">    """</span>
 
@@ -629,8 +610,6 @@
         <span class="c1"># Currents into the magnetic model, i.e., the core-loss current excluded</span>
         <span class="n">i_s_dq</span><span class="p">,</span> <span class="n">i_r_dq</span><span class="p">,</span> <span class="n">tau_m</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">magnetic_map</span><span class="p">(</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">psi_r_dq</span><span class="p">,</span> <span class="n">exp_j_theta_m</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">par</span><span class="o">.</span><span class="n">G_c</span><span class="p">:</span>
-            <span class="c1"># In rotor coordinates, the rotational EMF does not affect the core-loss</span>
-            <span class="c1"># branch</span>
             <span class="n">u_s_dq</span> <span class="o">=</span> <span class="n">u_s_ab</span> <span class="o">*</span> <span class="n">exp_j_theta_m</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span>
             <span class="n">i_s_dq</span> <span class="o">=</span> <span class="p">(</span><span class="n">i_s_dq</span> <span class="o">+</span> <span class="n">par</span><span class="o">.</span><span class="n">G_c</span> <span class="o">*</span> <span class="n">u_s_dq</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">par</span><span class="o">.</span><span class="n">G_c</span> <span class="o">*</span> <span class="n">par</span><span class="o">.</span><span class="n">R_s</span><span class="p">)</span>
         <span class="n">i_s_ab</span> <span class="o">=</span> <span class="n">i_s_dq</span> <span class="o">*</span> <span class="n">exp_j_theta_m</span>
@@ -652,7 +631,6 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.model.InductionMachine.rhs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">rhs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Compute state derivatives."""</span>
-        <span class="c1"># Rotor coordinates are internally used</span>
         <span class="n">state</span><span class="p">,</span> <span class="n">inp</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">par</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span>
         <span class="n">u_s_dq</span> <span class="o">=</span> <span class="n">inp</span><span class="o">.</span><span class="n">u_s_ab</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
         <span class="n">w_m</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="n">inp</span><span class="o">.</span><span class="n">w_M</span>
@@ -781,27 +759,14 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Synchronous machine model.</span>
 
-<span class="sd">    The model consists of the stator resistance and the magnetic model. It is internally</span>
-<span class="sd">    represented in rotor coordinates, in which the magnetic model is time invariant or</span>
-<span class="sd">    depends only on the rotor angle. The interfaces are in stator coordinates. The</span>
-<span class="sd">    magnetic model gives the stator current as a function of the stator flux linkage.</span>
-<span class="sd">    Depending on the parameters, it is linear (`SynchronousMachinePars`), a saturated</span>
-<span class="sd">    current map (`SaturatedSynchronousMachinePars`), or a magnetic map with spatial</span>
-<span class="sd">    harmonics (`SpatialSaturatedSynchronousMachinePars`). Optionally, eddy-current core</span>
-<span class="sd">    losses can be modeled by means of a constant core-loss conductance `G_c`, connected</span>
-<span class="sd">    between the stator resistance and the magnetic model.</span>
+<span class="sd">    The model consists of the stator resistance and the magnetic model, given by the</span>
+<span class="sd">    parameters, e.g., `SynchronousMachinePars`. It is internally in rotor coordinates,</span>
+<span class="sd">    and its interfaces are in stator coordinates.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    par : BaseSynchronousMachinePars</span>
 <span class="sd">        Machine parameters.</span>
-
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    The voltage across the core-loss conductance is `u_s - R_s*i_s`. Consequently, the</span>
-<span class="sd">    stator current depends directly on the stator voltage. This algebraic loop is solved</span>
-<span class="sd">    in a closed form. The electromagnetic torque is produced by the current flowing into</span>
-<span class="sd">    the magnetic model, i.e., the core-loss current is excluded from the torque.</span>
 
 <span class="sd">    """</span>
 
@@ -824,8 +789,6 @@
         <span class="c1"># Current into the magnetic model, i.e., the core-loss current excluded</span>
         <span class="n">i_s_dq</span><span class="p">,</span> <span class="n">tau_m</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">magnetic_map</span><span class="p">(</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">exp_j_theta_m</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">par</span><span class="o">.</span><span class="n">G_c</span><span class="p">:</span>
-            <span class="c1"># In rotor coordinates, the rotational EMF does not affect the core-loss</span>
-            <span class="c1"># branch</span>
             <span class="n">u_s_dq</span> <span class="o">=</span> <span class="n">u_s_ab</span> <span class="o">*</span> <span class="n">exp_j_theta_m</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span>
             <span class="n">i_s_dq</span> <span class="o">=</span> <span class="p">(</span><span class="n">i_s_dq</span> <span class="o">+</span> <span class="n">par</span><span class="o">.</span><span class="n">G_c</span> <span class="o">*</span> <span class="n">u_s_dq</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">par</span><span class="o">.</span><span class="n">G_c</span> <span class="o">*</span> <span class="n">par</span><span class="o">.</span><span class="n">R_s</span><span class="p">)</span>
         <span class="n">i_s_ab</span> <span class="o">=</span> <span class="n">i_s_dq</span> <span class="o">*</span> <span class="n">exp_j_theta_m</span>
@@ -846,7 +809,6 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.model.SynchronousMachine.rhs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">rhs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Compute state derivatives."""</span>
-        <span class="c1"># Rotor coordinates are internally used</span>
         <span class="n">state</span><span class="p">,</span> <span class="n">inp</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">par</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span>
         <span class="n">u_s_dq</span> <span class="o">=</span> <span class="n">inp</span><span class="o">.</span><span class="n">u_s_ab</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
         <span class="n">w_m</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="n">inp</span><span class="o">.</span><span class="n">w_M</span>

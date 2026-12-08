@@ -3,12 +3,11 @@
 =====================
 
 This example simulates the start-up of a grid-following converter with DC-bus voltage
-control. The converter gates are blocked at first. The DC bus is charged from its
-initial voltage of 500 V through the antiparallel diodes toward the peak line-to-line
-voltage of the grid, while the phase-locked loop synchronizes with the grid and the
-current controller tracks the measured grid voltage. The gates are released at 40 ms,
-after which the DC-bus voltage controller raises the voltage to 650 V, with the power
-limited to 1 p.u. A reactive-power reference step follows.
+control. While the gates are blocked, the DC bus is charged through the diodes from
+500 V toward the peak line-to-line voltage of the grid, and the control system
+synchronizes with the grid. The gates are released at 40 ms, after which the DC-bus
+voltage controller raises the voltage to 650 V, with the power limited to 1 p.u. A
+reactive-power reference step follows.
 
 """
 
@@ -17,9 +16,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from motulator.grid import control, model, utils
-
-# %%
-# Compute base values based on the nominal values.
 
 nom = utils.NominalValues(U=400, I=14.5, f=50, P=10e3)
 base = utils.BaseValues.from_nominal(nom)
@@ -51,7 +47,7 @@ ctrl.set_dc_bus_voltage_ref(650)
 ctrl.set_reactive_power_ref(lambda t: (t > 0.1) * 4e3)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=0.15)
@@ -60,8 +56,8 @@ utils.plot_grid_waveforms(res, base)
 
 # %%
 # Plot the DC-bus voltage and the DC current of the converter, the interval with blocked
-# gates shaded. The diodes charge the DC bus toward the peak line-to-line voltage of the
-# grid, the current pulses shrinking as the voltage approaches it.
+# gates shaded. The current pulses shrink as the voltage approaches the peak
+# line-to-line voltage.
 
 t_on = res.ctrl.t[np.flatnonzero(res.ctrl.ref.enabled)[0]]
 fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)

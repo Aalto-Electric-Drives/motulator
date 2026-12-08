@@ -27,7 +27,7 @@ as a two-mass system. The resonance frequency of the mechanics is around 85 Hz. 
 mechanical parameters correspond to [#Saa2015]_, except that the torsional damping is
 set to a smaller value in this example.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-20
+.. GENERATED FROM PYTHON SOURCE LINES 13-23
 
 .. code-block:: Python
 
@@ -37,22 +37,6 @@ set to a smaller value in this example.
 
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 21-22
-
-Compute base values from the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 22-26
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
     base = utils.BaseValues.from_nominal(nom, n_p=3)
@@ -64,11 +48,11 @@ Compute base values from the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-28
+.. GENERATED FROM PYTHON SOURCE LINES 24-25
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-35
+.. GENERATED FROM PYTHON SOURCE LINES 25-32
 
 .. code-block:: Python
 
@@ -86,11 +70,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-37
+.. GENERATED FROM PYTHON SOURCE LINES 33-34
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-43
+.. GENERATED FROM PYTHON SOURCE LINES 34-40
 
 .. code-block:: Python
 
@@ -107,20 +91,19 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-45
+.. GENERATED FROM PYTHON SOURCE LINES 41-42
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-55
+.. GENERATED FROM PYTHON SOURCE LINES 42-51
 
 .. code-block:: Python
 
 
-    # Speed reference
     times = np.array([0, 0.1, 0.2, 1])
     values = np.array([0, 0, 1, 1]) * 0.5 * base.w_M
     ctrl.set_speed_ref(utils.SequenceGenerator(times, values))
-    # External load torque
+
     times = np.array([0, 0.4, 0.4, 1])
     values = np.array([0, 0, 1, 1]) * nom.tau
     mdl.mechanics.set_external_load_torque(utils.SequenceGenerator(times, values))
@@ -132,11 +115,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-57
+.. GENERATED FROM PYTHON SOURCE LINES 52-53
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-63
+.. GENERATED FROM PYTHON SOURCE LINES 53-59
 
 .. code-block:: Python
 
@@ -158,11 +141,11 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-65
+.. GENERATED FROM PYTHON SOURCE LINES 60-61
 
 Plot the load speed and the twist angle.
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-79
+.. GENERATED FROM PYTHON SOURCE LINES 61-75
 
 .. code-block:: Python
 
@@ -192,11 +175,11 @@ Plot the load speed and the twist angle.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-81
+.. GENERATED FROM PYTHON SOURCE LINES 76-77
 
 Plot the frequency response from the electromagnetic torque to the rotor speed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-109
+.. GENERATED FROM PYTHON SOURCE LINES 77-105
 
 .. code-block:: Python
 
@@ -240,7 +223,7 @@ Plot the frequency response from the electromagnetic torque to the rotor speed.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 110-115
+.. GENERATED FROM PYTHON SOURCE LINES 106-111
 
 .. rubric:: References
 
@@ -251,7 +234,7 @@ Plot the frequency response from the electromagnetic torque to the rotor speed.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.082 seconds)
+   **Total running time of the script:** (0 minutes 2.487 seconds)
 
 
 .. _sphx_glr_download_drive_examples_vhz_plot_2kw_ipmsm_2mass_ovhz.py:

@@ -57,7 +57,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="5.6-kW saturated PM-SyRM, CVC" href="plot_6kw_pmsyrm_sat_cvc.html" />
+    <link rel="next" title="5.6-kW saturated PM-SyRM, discrete-time current control" href="plot_6kw_pmsyrm_sat_cvc_discrete.html" />
     <link rel="prev" title="2.2-kW IM, discrete-time current control" href="plot_2kw_im_cvc_discrete.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -222,11 +222,11 @@
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -533,17 +533,11 @@ to download the full example code.</p>
 <span id="sphx-glr-drive-examples-current-vector-plot-2kw-ipmsm-blocked-cvc-py"></span><h1>2.2-kW IPMSM, blocked gates, CVC<a class="headerlink" href="#kw-ipmsm-blocked-gates-cvc" title="Link to this heading">#</a></h1>
 <p>This example simulates sensorless current-vector control (CVC) of a 2.2-kW interior
 permanent-magnet synchronous machine (IPMSM) drive, whose converter gates are blocked
-before the start and during coasting. The converter output voltage is not measured.
-While the gates are blocked, the control system runs in standby: its observer runs on
-its open-circuit model, i.e., the flux estimate rotates at the estimated speed, and its
-current controller computes its output for zero torque. The gates are released at
-0.05 s, and the drive accelerates under speed control. At 0.6 s, the gates are blocked
-again: the stator current decays through the diodes within a millisecond, after which
-the loaded machine coasts at open circuit, since its voltage is below the DC-bus
-voltage, and decelerates. At 0.8 s, the gates are released, and the control system
-catches the rotating machine with a flying start: it initializes its observer from the
-current response to a zero-voltage period (cf. <a class="footnote-reference brackets" href="#tan2009" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>) and its current controller
-from the resulting back-EMF, after which the drive returns to the speed reference.</p>
+before the start and during coasting, see <a class="reference internal" href="../../control/common/control_system.html"><span class="doc">Control System Framework</span></a>. The
+gates are released at 0.05 s, and the drive accelerates. At 0.6 s, the gates are
+blocked, and the loaded machine coasts and decelerates. At 0.8 s, the gates are
+released, and the control system catches the rotating machine with a flying start (cf.
+<a class="footnote-reference brackets" href="#tan2009" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>).</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">pi</span></a><span class="w">
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
@@ -551,9 +545,8 @@ from the resulting back-EMF, after which the drive returns to the speed referenc
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">motulator</span><span class="nn">.</span><span class="nn">drive</span><span class="nn">.</span><span class="nn">control</span><span class="nn">.</span><span class="nn">sm</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">control</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">motulator</span><span class="nn">.</span><span class="nn">drive</span><span class="w"> </span><span class="kn">import</span> <span class="n">model</span><span class="p">,</span> <span class="n">utils</span><span class="w">
-</span></pre></div></div>
-<p>Compute base values based on the nominal values.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.NominalValues" title="motulator.common.utils.NominalValues"><span class="n">nom</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.NominalValues" title="motulator.common.utils.NominalValues"><span class="n">utils</span><span class="o">.</span><span class="n">NominalValues</span></a><span class="p">(</span><span class="n">U</span><span class="o">=</span><span class="mi">370</span><span class="p">,</span> <span class="n">I</span><span class="o">=</span><span class="mf">4.3</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="mi">75</span><span class="p">,</span> <span class="n">P</span><span class="o">=</span><span class="mf">2.2e3</span><span class="p">,</span> <span class="n">tau</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.NominalValues" title="motulator.common.utils.NominalValues"><span class="n">nom</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.NominalValues" title="motulator.common.utils.NominalValues"><span class="n">utils</span><span class="o">.</span><span class="n">NominalValues</span></a><span class="p">(</span><span class="n">U</span><span class="o">=</span><span class="mi">370</span><span class="p">,</span> <span class="n">I</span><span class="o">=</span><span class="mf">4.3</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="mi">75</span><span class="p">,</span> <span class="n">P</span><span class="o">=</span><span class="mf">2.2e3</span><span class="p">,</span> <span class="n">tau</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.BaseValues" title="motulator.common.utils.BaseValues"><span class="n">base</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-method reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.BaseValues.from_nominal" title="motulator.common.utils.BaseValues.from_nominal"><span class="n">utils</span><span class="o">.</span><span class="n">BaseValues</span><span class="o">.</span><span class="n">from_nominal</span></a><span class="p">(</span><a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.NominalValues" title="motulator.common.utils.NominalValues"><span class="n">nom</span></a><span class="p">,</span> <span class="n">n_p</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <p>Configure the system model.</p>
@@ -575,7 +568,7 @@ from the resulting back-EMF, after which the drive returns to the speed referenc
 </span><span class="n">ctrl</span><span class="o">.</span><span class="n">set_speed_ref</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="p">(</span><span class="n">t</span> <span class="o">&gt;</span> <span class="mf">0.05</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.8</span> <span class="o">*</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">base</span><span class="o">.</span><span class="n">w_M</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-motulator-drive-model sphx-glr-backref-type-py-method reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.MechanicalSystem.set_external_load_torque" title="motulator.drive.model.MechanicalSystem.set_external_load_torque"><span class="n">mdl</span><span class="o">.</span><span class="n">mechanics</span><span class="o">.</span><span class="n">set_external_load_torque</span></a><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="p">(</span><span class="n">t</span> <span class="o">&gt;</span> <span class="mf">0.3</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.5</span> <span class="o">*</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">nom</span><span class="o">.</span><span class="n">tau</span></a><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>Create the simulation object, simulate, and plot the results in per-unit values.</p>
+<p>Simulate and plot the results in per-unit values.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-motulator-common-model sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.Simulation" title="motulator.common.model.Simulation"><span class="n">sim</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-motulator-common-model sphx-glr-backref-type-py-class reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.Simulation" title="motulator.common.model.Simulation"><span class="n">model</span><span class="o">.</span><span class="n">Simulation</span></a><span class="p">(</span><a class="sphx-glr-backref-module-motulator-drive-model sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.Drive" title="motulator.drive.model.Drive"><span class="n">mdl</span></a><span class="p">,</span> <span class="n">ctrl</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-motulator-common-model sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.SimulationResults" title="motulator.common.model.SimulationResults"><span class="n">res</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-motulator-common-model sphx-glr-backref-type-py-method reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.Simulation.simulate" title="motulator.common.model.Simulation.simulate"><span class="n">sim</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="n">t_stop</span><span class="o">=</span><span class="mf">1.2</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-motulator-drive-utils sphx-glr-backref-type-py-function reference internal" href="../../autoapi/motulator/drive/utils/index.html#motulator.drive.utils.plot" title="motulator.drive.utils.plot"><span class="n">utils</span><span class="o">.</span><span class="n">plot</span></a><span class="p">(</span><a class="sphx-glr-backref-module-motulator-common-model sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.SimulationResults" title="motulator.common.model.SimulationResults"><span class="n">res</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.BaseValues" title="motulator.common.utils.BaseValues"><span class="n">base</span></a><span class="p">)</span><span class="w">
@@ -617,7 +610,7 @@ procedure of rotational sensorless PMSM in the rotating condition,” IEEE Trans
 Ind. Appl., 2009, <a class="reference external" href="https://doi.org/10.1109/TIA.2008.2009496">https://doi.org/10.1109/TIA.2008.2009496</a></p>
 </aside>
 </aside>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 11.858 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 7.205 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-drive-examples-current-vector-plot-2kw-ipmsm-blocked-cvc-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/4d2d22bbe1d4dc0fe6730edde5b24d96/plot_2kw_ipmsm_blocked_cvc.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">plot_2kw_ipmsm_blocked_cvc.ipynb</span></code></a></p>
@@ -653,11 +646,11 @@ Ind. Appl., 2009, <a class="reference external" href="https://doi.org/10.1109/TI
       </div>
     </a>
     <a class="right-next"
-       href="plot_6kw_pmsyrm_sat_cvc.html"
+       href="plot_6kw_pmsyrm_sat_cvc_discrete.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">5.6-kW saturated PM-SyRM, CVC</p>
+        <p class="prev-next-title">5.6-kW saturated PM-SyRM, discrete-time current control</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

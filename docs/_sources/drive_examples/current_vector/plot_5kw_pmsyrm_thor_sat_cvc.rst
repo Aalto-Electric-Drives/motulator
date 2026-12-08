@@ -28,14 +28,13 @@ machine, known as THOR, are from the SyR-e project:
     https://github.com/SyR-e/syre_public
 
 The SyR-e project has been licensed under the Apache License, Version 2.0. We
-acknowledge the developers of the SyR-e project. The flux maps from other sources can be
-used in a similar manner.
+acknowledge the developers of the SyR-e project.
 
 The control system takes the saturation into account. This example also demonstrates the
-mechanical-model-based speed observer [#Lor1991]_. The lag of the speed estimate in
-accelerations is avoided, which allows a higher speed-control bandwidth.
+mechanical-model-based speed observer [#Lor1991]_, which avoids the lag of the speed
+estimate in accelerations.
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-28
+.. GENERATED FROM PYTHON SOURCE LINES 21-30
 
 .. code-block:: Python
 
@@ -44,22 +43,6 @@ accelerations is avoided, which allows a higher speed-control bandwidth.
 
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 29-30
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 30-34
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=220, I=15.6, f=85, P=5.07e3, tau=19)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -71,11 +54,11 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-36
+.. GENERATED FROM PYTHON SOURCE LINES 31-32
 
 Load and plot the flux maps.
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-43
+.. GENERATED FROM PYTHON SOURCE LINES 32-39
 
 .. code-block:: Python
 
@@ -110,16 +93,15 @@ Load and plot the flux maps.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-45
+.. GENERATED FROM PYTHON SOURCE LINES 40-41
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-55
+.. GENERATED FROM PYTHON SOURCE LINES 41-50
 
 .. code-block:: Python
 
 
-    # Create the machine model
     fem_curr_map = fem_flux_map.invert()
     par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0.2, i_s_dq_fcn=fem_curr_map)
     machine = model.SynchronousMachine(par)
@@ -135,12 +117,12 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-58
+.. GENERATED FROM PYTHON SOURCE LINES 51-53
 
 Configure the control system. Since the inertia estimate `J` is provided in
 `CurrentVectorControllerCfg`, the mechanical-model-based speed observer is used.
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-70
+.. GENERATED FROM PYTHON SOURCE LINES 53-65
 
 .. code-block:: Python
 
@@ -163,11 +145,11 @@ Configure the control system. Since the inertia estimate `J` is provided in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-72
+.. GENERATED FROM PYTHON SOURCE LINES 66-67
 
 Plot the control loci.
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-81
+.. GENERATED FROM PYTHON SOURCE LINES 67-76
 
 .. code-block:: Python
 
@@ -218,11 +200,11 @@ Plot the control loci.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-83
+.. GENERATED FROM PYTHON SOURCE LINES 77-78
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 83-87
+.. GENERATED FROM PYTHON SOURCE LINES 78-82
 
 .. code-block:: Python
 
@@ -237,11 +219,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-89
+.. GENERATED FROM PYTHON SOURCE LINES 83-84
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-94
+.. GENERATED FROM PYTHON SOURCE LINES 84-89
 
 .. code-block:: Python
 
@@ -262,7 +244,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 95-100
+.. GENERATED FROM PYTHON SOURCE LINES 90-95
 
 .. rubric:: References
 
@@ -273,7 +255,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 19.889 seconds)
+   **Total running time of the script:** (0 minutes 14.615 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_5kw_pmsyrm_thor_sat_cvc.py:

@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -529,27 +529,12 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Observer for synchronous machines in estimated rotor coordinates.</span>
 
-<span class="sd">    This observer estimates the stator flux linkage, the rotor angle, and (optionally)</span>
-<span class="sd">    the PM-flux linkage. The design is based on [#Hin2018]_ and [#Tuo2018]_. The</span>
-<span class="sd">    observer gain decouples the electrical and mechanical dynamics and allows placing</span>
-<span class="sd">    the poles of the corresponding linearized estimation error dynamics. The rotor angle</span>
-<span class="sd">    is tracked using a position error signal, which is either computed internally from</span>
-<span class="sd">    the back-EMF-based flux estimation error or supplied externally, e.g., from the</span>
-<span class="sd">    measured rotor angle. The weight `h` of the external signal, given to</span>
-<span class="sd">    `compute_output`, selects between these: `h = 0` gives purely model-based</span>
-<span class="sd">    (sensorless) operation, `h = 1` relies on the external signal alone, and</span>
-<span class="sd">    intermediate values blend the two. The magnetic saturation is taken into account</span>
-<span class="sd">    based on the provided machine model. The PM-flux estimate shifts the flux map of the</span>
-<span class="sd">    model along the d axis by its deviation from `par.psi_f`. The flux estimate starts</span>
-<span class="sd">    from the flux map at zero current and is corrected and predicted using a</span>
-<span class="sd">    hold-equivalent discrete-time model, cf. [#Hin2018]_.</span>
-
-<span class="sd">    In the internally computed error signal, the q-axis flux linkage of the model is</span>
-<span class="sd">    scaled by the factor `c_q`. If the model overestimates the q-axis inductance, the</span>
-<span class="sd">    angle estimate lags the rotor in proportion to the torque. The speed controller</span>
-<span class="sd">    amplifies the resulting error of the speed estimate, which may cause the speed to</span>
-<span class="sd">    oscillate at light load. A factor slightly below 1 gives a margin against such an</span>
-<span class="sd">    error of the model, at the cost of a small angle error under load.</span>
+<span class="sd">    This observer estimates the stator flux linkage, the rotor angle, and optionally the</span>
+<span class="sd">    PM-flux linkage [#Hin2018]_, [#Tuo2018]_. The observer gain decouples the electrical</span>
+<span class="sd">    and mechanical dynamics. The rotor angle estimate is driven by the model-based</span>
+<span class="sd">    position error signal, by an external one (e.g., from the measured rotor angle), or</span>
+<span class="sd">    by their weighted sum, see `compute_output`. The magnetic saturation is taken into</span>
+<span class="sd">    account by the flux map of the model.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -563,7 +548,9 @@
 <span class="sd">        PM-flux estimation gain (V) as a function of the electrical rotor angular speed.</span>
 <span class="sd">    c_q : float, optional</span>
 <span class="sd">        Scaling factor of the q-axis flux linkage of the model in the internally</span>
-<span class="sd">        computed position error signal, in the range 0 &lt; c_q &lt;= 1, defaults to 1.</span>
+<span class="sd">        computed position error signal, in the range 0 &lt; c_q &lt;= 1, defaults to 1. A</span>
+<span class="sd">        value slightly below 1 gives a margin against an overestimated q-axis</span>
+<span class="sd">        inductance.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -675,8 +662,7 @@
         <span class="c1"># Current vector in (estimated) rotor coordinates</span>
         <span class="n">out</span><span class="o">.</span><span class="n">i_s</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">theta_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">i_s_ab</span>
 
-        <span class="c1"># Flux estimation error. If the voltage is unknown, the flux estimate follows</span>
-        <span class="c1"># the current model alone, so the error is zero.</span>
+        <span class="c1"># Flux estimation error, zero if the voltage is unknown</span>
         <span class="n">psi_s_dq</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">i_s</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">u_s_ab</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">out</span><span class="o">.</span><span class="n">psi_s</span> <span class="o">=</span> <span class="n">psi_s_dq</span>
@@ -685,9 +671,7 @@
         <span class="c1"># Auxiliary flux</span>
         <span class="n">out</span><span class="o">.</span><span class="n">psi_a</span> <span class="o">=</span> <span class="n">aux_flux</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">i_s</span><span class="p">,</span> <span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">par</span><span class="o">.</span><span class="n">incr_ind_mat</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">i_s</span><span class="p">))</span>
 
-        <span class="c1"># Error signals for the rotor angle and PM-flux estimation, which require the</span>
-        <span class="c1"># voltage. In the former, the q-axis flux linkage of the model is scaled by c_q.</span>
-        <span class="c1"># The model-based part is faded out as the external error signal takes over.</span>
+        <span class="c1"># Error signals of the angle and PM-flux estimation, weighted by 1 - h</span>
         <span class="k">if</span> <span class="n">u_s_ab</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">out</span><span class="o">.</span><span class="n">psi_a</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">e_theta</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">e_o</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">c_q</span><span class="p">)</span> <span class="o">*</span> <span class="n">psi_s_dq</span><span class="o">.</span><span class="n">imag</span>
             <span class="n">out</span><span class="o">.</span><span class="n">eps</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">h</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">e_theta</span> <span class="o">/</span> <span class="n">out</span><span class="o">.</span><span class="n">psi_a</span><span class="p">)</span><span class="o">.</span><span class="n">imag</span> <span class="o">/</span> <span class="n">par</span><span class="o">.</span><span class="n">n_p</span>
@@ -727,9 +711,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">k_o2</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">out</span><span class="o">.</span><span class="n">h</span><span class="p">)</span> <span class="o">*</span> <span class="n">k_o1</span>
 
-        <span class="c1"># Correct the flux estimate at the sampling instant and predict it to the next</span>
-        <span class="c1"># sampling instant. The stator voltage is constant in stator coordinates, while</span>
-        <span class="c1"># the resistive voltage drop is constant in the observer coordinates.</span>
+        <span class="c1"># Correct the flux estimate and predict it to the next sampling instant</span>
         <span class="n">v_err</span> <span class="o">=</span> <span class="n">k_o1</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">e_o</span> <span class="o">+</span> <span class="n">k_o2</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">e_o</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span>
         <span class="n">psi_s</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">psi_s</span> <span class="o">+</span> <span class="n">T_s</span> <span class="o">*</span> <span class="n">v_err</span>
         <span class="n">Phi</span><span class="p">,</span> <span class="n">Gamma</span> <span class="o">=</span> <span class="n">hold_equivalent</span><span class="p">(</span><span class="n">T_s</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">w_c</span><span class="p">)</span>
@@ -750,9 +732,7 @@
 
 <span class="sd">    This observer estimates the stator flux linkage, the rotor angle, and the rotor</span>
 <span class="sd">    speed. The flux linkage and the rotor angle are estimated as in</span>
-<span class="sd">    :class:`FluxObserver`, and the rotor speed by :class:`SpeedObserver`. If the inertia</span>
-<span class="sd">    of the mechanical system is provided, the observer also estimates the load torque,</span>
-<span class="sd">    to avoid the lag in the speed estimate.</span>
+<span class="sd">    :class:`FluxObserver`, and the rotor speed by :class:`SpeedObserver`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -761,8 +741,7 @@
 <span class="sd">    alpha_o : float</span>
 <span class="sd">        Speed estimation pole (rad/s).</span>
 <span class="sd">    T_s : float</span>
-<span class="sd">        Sampling period (s). The poles of the ideal sensored estimation-error dynamics</span>
-<span class="sd">        are placed at ``exp(-alpha_o*T_s)``.</span>
+<span class="sd">        Sampling period (s).</span>
 <span class="sd">    k_o : Callable[[float], float]</span>
 <span class="sd">        Observer gain (1/s) as a function of the electrical rotor angular speed (rad/s).</span>
 <span class="sd">    k_f : Callable[[float], float]</span>
@@ -879,10 +858,8 @@
 <span class="sd">        the direction of rotation being taken from the speed estimate. The resistive</span>
 <span class="sd">        voltage drop and the cross-coupling of the current are neglected.</span>
 
-<span class="sd">        This method is called by `compute_output` at the first sampling instant with a</span>
-<span class="sd">        known voltage after unknown ones. The period is the last of them, in which the</span>
-<span class="sd">        control system applies the zero voltage vector after the release of the gates</span>
-<span class="sd">        (see `VectorControlSystem`).</span>
+<span class="sd">        It is called by `compute_output` at the end of the first zero-voltage period</span>
+<span class="sd">        after the release of the gates, see `VectorControlSystem`.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -896,9 +873,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        bool</span>
-<span class="sd">            True if the estimates were initialized, False if the back-EMF estimate does</span>
-<span class="sd">            not exceed the resistive voltage drop of the current (standstill, or a</span>
-<span class="sd">            current that has not decayed) or the machine has no magnets.</span>
+<span class="sd">            True if the estimates were initialized, False if the back-EMF is too small</span>
+<span class="sd">            (e.g., at standstill) or the machine has no magnets.</span>
 
 <span class="sd">        References</span>
 <span class="sd">        ----------</span>

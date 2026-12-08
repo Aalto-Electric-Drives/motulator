@@ -25,7 +25,7 @@ This example simulates observer-based V/Hz (O-V/Hz) control of a 6.7-kW synchron
 reluctance machine (SyRM) drive. The magnetic saturation is included in the machine
 model, while the control system uses constant parameters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-17
+.. GENERATED FROM PYTHON SOURCE LINES 12-20
 
 .. code-block:: Python
 
@@ -33,22 +33,6 @@ model, while the control system uses constant parameters.
 
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 18-19
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 19-23
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=370, I=15.5, f=105.8, P=6.7e3, tau=20.1)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -60,11 +44,11 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-25
+.. GENERATED FROM PYTHON SOURCE LINES 21-22
 
 Configure the system model. The saturation model is based on [#Hin2017]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-35
+.. GENERATED FROM PYTHON SOURCE LINES 22-32
 
 .. code-block:: Python
 
@@ -85,11 +69,11 @@ Configure the system model. The saturation model is based on [#Hin2017]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-37
+.. GENERATED FROM PYTHON SOURCE LINES 33-34
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-47
+.. GENERATED FROM PYTHON SOURCE LINES 34-44
 
 .. code-block:: Python
 
@@ -110,11 +94,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-49
+.. GENERATED FROM PYTHON SOURCE LINES 45-46
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-59
+.. GENERATED FROM PYTHON SOURCE LINES 46-56
 
 .. code-block:: Python
 
@@ -135,11 +119,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-61
+.. GENERATED FROM PYTHON SOURCE LINES 57-58
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-66
+.. GENERATED FROM PYTHON SOURCE LINES 58-63
 
 .. code-block:: Python
 
@@ -160,7 +144,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-72
+.. GENERATED FROM PYTHON SOURCE LINES 64-69
 
 .. rubric:: References
 
@@ -171,7 +155,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 21.426 seconds)
+   **Total running time of the script:** (0 minutes 13.157 seconds)
 
 
 .. _sphx_glr_download_drive_examples_vhz_plot_7kw_syrm_sat_ovhz.py:

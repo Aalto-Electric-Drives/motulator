@@ -61,11 +61,8 @@ Package Contents
    
    Carrier comparison of a voltage-source converter.
 
-   This computes the gate signals and their durations based on the duty ratios. Instead
-   of searching for zero crossings, the switching instants are explicitly computed in
-   the beginning of each half carrier period, allowing faster simulations. The dead
-   time delays the turn-on of the switches, i.e., each leg is blanked for `t_d` after
-   its switching instant.
+   The dead time delays the turn-on of the switches, i.e., each leg is blanked for
+   `t_d` after its switching instant.
 
    :param t_d: Dead time (s), defaults to 0.
    :type t_d: float, optional
@@ -149,16 +146,8 @@ Package Contents
       :param command: Duty ratios in the range [0, 1].
       :type command: Sequence[float], shape (n_legs,)
 
-      :returns: * **t_steps** (*SwitchingTimes, shape (N,)*) -- Durations of the intervals (s).
+      :returns: * **t_steps** (*SwitchingTimes, shape (N,)*) -- Durations of the intervals (s), whose number varies.
                 * **gates** (*GateStates, shape (N, 2, n_legs)*) -- Gate signals of the upper switches and blanking signals in each interval.
-
-      .. rubric:: Notes
-
-      Simultaneous switching instants are merged, so the number of intervals varies.
-      Blanking continues across half carrier periods, including changes in their
-      length. A reversed command cancels a pending turn-on and starts a new blanking
-      interval. On the first call, the initial commanded state is assumed to already
-      conduct.
 
 
 
@@ -187,12 +176,8 @@ Package Contents
    Composite of models sharing subsystems.
 
    The models are coupled through shared subsystem objects, e.g., a DC bus given to the
-   models of a grid converter and a drive. Each model keeps its converter, whose
-   modulator includes the PWM model and the computational delay, and the model of a
-   controlled converter is driven by its own control system in the simulation, see
-   `Simulation`. A shared subsystem is evaluated once, whatever its names in the models
-   (the composite names the subsystems `model.subsystem` after their first occurrence),
-   in the order derived from the direct dependencies, see `Model`.
+   models of a grid converter and a drive. The model of each controlled converter is
+   driven by its own control system, see `Simulation`.
 
    :param models: Models by name. The names are used for the control systems and the results, so
                   they must be valid attribute names (not starting with an underscore, and not
@@ -249,9 +234,9 @@ Package Contents
    Capacitive DC bus feeding converters.
 
    The DC bus feeds the converters of the models it is given to, see `Model`, and draws
-   their DC currents, computed from their switching states and AC currents. The DC bus
-   can be shared by the converters of several models, see `CompositeModel`. An external
-   current, e.g., from a battery or a braking chopper, can also be fed to the DC bus.
+   their DC currents. The DC bus can be shared by the converters of several models, see
+   `CompositeModel`. An external current, e.g., from a battery or a braking chopper,
+   can also be fed to the DC bus.
 
    :param C_dc: DC-bus capacitance (F).
    :type C_dc: float
@@ -408,20 +393,13 @@ Package Contents
    
    Three-phase six-pulse diode bridge.
 
-   The diodes conduct according to the currents of the load `ac_load`: a leg carrying
-   current is clamped to a rail, and a leg without current floats at the voltage
-   keeping its current at zero. The voltage is computed from the AC port of the load,
-   see `ACPort`. The diode states are updated at their transitions, which the
-   simulation locates as events, see `Simulation`. Hence, the commutation of the
-   current between the legs follows from the inductance of the load, e.g., an AC filter
-   and the grid. Each conducting diode has the voltage drop `u_th`. The DC-bus voltage
-   is the input `u_dc`, which is constant unless a DC-bus model is connected to it (see
-   `DCBus` and `Model`). Alternatively, the bridge feeds a DC load `dc_load` (e.g., an
-   EMF through a DC choke), whose DC port gives the relation between the DC current and
-   the voltage, see `DCPort`. The bridge then solves its DC voltage together with the
-   leg voltages, and the DC current is its output `i_dc`. The devices of the legs can
-   be gated through `gated`, which models thyristors: a floating leg is clamped to a
-   rail only by a gated device.
+   The diodes conduct according to the currents of the load `ac_load`. A leg without
+   current floats, and its voltage follows from the AC port of the load, see `ACPort`.
+   The DC-bus voltage is the input `u_dc`, which is constant unless a DC-bus model is
+   connected to it, see `DCBus`. Alternatively, the bridge feeds the DC current `i_dc`
+   to a DC load `dc_load`, e.g., an EMF through a DC choke, see `DCPort`. Setting the
+   gate signals `gated` of the upper and lower devices, shape (2, 3), models a
+   thyristor bridge.
 
    :param u_dc: Constant DC-bus voltage (V). Defaults to None, in which case the bridge must be
                 fed from a DC-bus model or feed a DC load.
@@ -727,8 +705,8 @@ Package Contents
    :type dc_bus: DCBus, optional
    :param dc_bus_load: Load connected to the DC bus, e.g., a battery or an electrolyzer, named
                        `dc_bus_load` in the results. Its input `u_dc` is the DC-bus voltage and its
-                       output `i_dc` the current fed to the DC bus (negative when drawn), which
-                       replaces the external current of the DC bus. Defaults to None.
+                       output `i_dc` the current fed to the DC bus (negative when drawn). Defaults to
+                       None.
    :type dc_bus_load: Subsystem, optional
    :param sensors: Sensors, which the control system samples, defaults to ideal sensors. They are
                    the subsystems `i_c_sensor`, `u_g_sensor`, `u_dc_sensor`, and, if given,
@@ -1201,9 +1179,7 @@ Package Contents
 
    Each control system is called at its own sampling instants, which gives the sampling
    period of its next control cycle. The control systems of a composite model can have
-   different sampling periods, and their sampling instants need not coincide. The
-   switching states of the converters are held constant between the sampling and
-   switching instants of all the converters.
+   different sampling periods, and their sampling instants need not coincide.
 
    :param mdl: Continuous-time system model.
    :type mdl: Model
@@ -1216,10 +1192,8 @@ Package Contents
    :param cfg: Solver configuration parameters, defaults to `SolverCfg()`.
    :type cfg: SolverCfg, optional
    :param t_start: First sampling instant (s) of the control system or, for a composite model, of
-                   the control systems by the model names. The time `ctrl.t` of the control system
-                   is set to this value. Defaults to None, in which case the control systems, also
-                   those not included in the mapping, start at the initial time of the model, and
-                   their time `ctrl.t` is not changed.
+                   the control systems by the model names, also set as the time `ctrl.t`. Defaults
+                   to the initial time of the model, without changing `ctrl.t`.
    :type t_start: float | Mapping[str, float], optional
 
 
@@ -1326,11 +1300,9 @@ Package Contents
    
    Solver configuration parameters.
 
-   :param max_step: Maximum step size (s) for the integrator. Defaults to None, i.e., 1e-4 s while
-                    the gates of a converter are blocked, so that the solver locates the transitions
-                    of the diodes driven by the AC voltages, and without control systems, so that
-                    the solver resolves the waveforms. Otherwise, the step size is not limited,
-                    since the sampling and switching instants limit the integration intervals.
+   :param max_step: Maximum step size (s) of the solver. Defaults to None, i.e., 1e-4 s while the
+                    gates of a converter are blocked or without control systems, and unlimited
+                    otherwise.
    :type max_step: float, optional
    :param method: Integration method, defaults to "RK45".
    :type method: str, optional
@@ -1366,8 +1338,7 @@ Package Contents
 
    The frequency, phase shift, and magnitude can be given either as constants or
    functions of time. An unbalanced source can be modeled by specifying a
-   negative-sequence component. The zero-sequence component is not included in this
-   model.
+   negative-sequence component.
 
    :param w_g: Angular frequency (rad/s), defaults to 2*pi*50.
    :type w_g: float | Callable[[float], float], optional
@@ -1380,11 +1351,6 @@ Package Contents
    :type e_g_neg: float | Callable[[float], float], optional
    :param phi_neg: Phase shift (rad) of negative-sequence component, defaults to 0.
    :type phi_neg: float | Callable[[float], float], optional
-
-   .. rubric:: Notes
-
-   This model is typically used to represent a voltage source, but it can be configured
-   to represent, e.g., a current source as well.
 
 
 
@@ -1572,22 +1538,13 @@ Package Contents
    Three-phase voltage-source converter.
 
    The modulator converts the duty ratios of the control system into the gate states of
-   the legs, i.e., the gate signals of the upper switches and the blanking signals,
-   including the computational delay and the dead time, see `ZOH` and
-   `CarrierComparison`. The switches are ideal, except for the dead time and the
-   threshold voltage. When a leg is blanked, i.e., neither of its switches conducts,
-   the current direction determines which diode conducts. The leg state is then
-   `(1 - sign(i))/2`, where `i` is the phase current in the beginning of the blanking
-   interval. The threshold voltage of the conducting device, assumed equal for the
-   switches and the diodes, reduces each phase voltage by `u_th*sign(i)`, where the
-   current direction is also determined at the latest switching instant. A current
-   within the tolerance of the diode-state transitions has no direction, see
-   `current_direction`. The DC-bus voltage is the input `u_dc`, which is constant
-   unless a DC-bus model is connected to it (see `DCBus` and `Model`).
-
-   When the gates are blocked (`inp.enabled` is False), all the switches are open, and
-   the converter operates as a diode bridge, see `DiodeBridge`. The diode states are
-   latched from the current directions when the gates are blocked.
+   the legs, see `ZOH` and `CarrierComparison`. The switches are ideal, except for the
+   dead time and the threshold voltage. While a leg is blanked, i.e., neither of its
+   switches conducts, the leg state is `(1 - sign(i))/2`. The threshold voltage,
+   assumed equal for the switches and the diodes, reduces each phase voltage by
+   `u_th*sign(i)`. Here, `i` is the phase current at the latest switching instant. When
+   the gates are blocked (`inp.enabled` is False), all the switches are open, and the
+   converter operates as a diode bridge, see `DiodeBridge`.
 
    :param u_dc: Constant DC-bus voltage (V). Defaults to None, in which case the converter must
                 be fed from a DC-bus model.
@@ -1865,8 +1822,7 @@ Package Contents
    `t_d/(2*T_half)`, leaving the leg blanked for the fraction `t_d/T_half` of the half
    carrier period `T_half`, unless the leg does not switch. Short pulses are
    suppressed, and the blanking fraction is computed from the remaining on-times of
-   both switches. This is a switching-cycle averaged model, not a model of switching
-   transients.
+   both switches.
 
    :param t_d: Dead time (s), defaults to 0.
    :type t_d: float, optional

@@ -5,17 +5,14 @@
 This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM)
 converter during a grid-voltage sag in a weak grid. Apart from the sag, the converter
 and grid models are the same as in :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm`.
-The grid voltage drops to 0.5 p.u. while the active-power reference is kept at the
-nominal power. The active-power reference is limited to a realizable level, prioritizing
-the reactive current [#Maa2026]_.
+The grid voltage drops to 0.5 p.u., while the active-power reference is the nominal
+power. The controller limits the reference to a realizable level, prioritizing the
+reactive current [#Maa2026]_.
 
 """
 
 # %%
 from motulator.grid import control, model, utils
-
-# %%
-# Compute base values based on the nominal values.
 
 nom = utils.NominalValues(U=400, I=18, f=50, P=12.5e3)
 base = utils.BaseValues.from_nominal(nom)
@@ -53,7 +50,7 @@ ctrl.set_ac_voltage_ref(base.u)
 ctrl.set_power_ref(lambda t: (t > 0.1) * nom.P)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.4)

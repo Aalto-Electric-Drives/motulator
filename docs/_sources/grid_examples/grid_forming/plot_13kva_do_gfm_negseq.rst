@@ -22,35 +22,17 @@
 =========================================
 
 This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM)
-converter, connected to a weak grid. The control method is designed to take into account
-negative-sequence grid voltage. The positive-sequence converter output voltage and the
-positive-sequence active power are directly controlled. Grid synchronization is provided
-by the disturbance observer. A transparent current controller is included for current
-limitation.
+converter, connected to a weak grid, during an unbalanced fault. The positive-sequence
+converter output voltage and active power are controlled, while the negative-sequence
+converter voltage is suppressed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-19
+.. GENERATED FROM PYTHON SOURCE LINES 13-20
 
 .. code-block:: Python
 
     from math import pi
 
     from motulator.grid import control, model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 20-21
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 21-25
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=400, I=18, f=50, P=12.5e3)
     base = utils.BaseValues.from_nominal(nom)
@@ -62,7 +44,7 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-31
+.. GENERATED FROM PYTHON SOURCE LINES 21-26
 
 Configure the system model. An unbalanced fault is simulated, where the phase-a grid
 voltage drops to 0.5 p.u. at 0.4 s, rises to 0.75 p.u. at 0.5 s, and finally rises to
@@ -70,7 +52,7 @@ voltage drops to 0.5 p.u. at 0.4 s, rises to 0.75 p.u. at 0.5 s, and finally ris
 not affect the three-wire system. Therefore, the phase-a voltage of the model drops to
 2/3 p.u. and then rises to 5/6 p.u.
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-46
+.. GENERATED FROM PYTHON SOURCE LINES 26-41
 
 .. code-block:: Python
 
@@ -96,11 +78,11 @@ not affect the three-wire system. Therefore, the phase-a voltage of the model dr
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-48
+.. GENERATED FROM PYTHON SOURCE LINES 42-43
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-55
+.. GENERATED FROM PYTHON SOURCE LINES 43-50
 
 .. code-block:: Python
 
@@ -118,11 +100,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-57
+.. GENERATED FROM PYTHON SOURCE LINES 51-52
 
 Set the references for converter output voltage magnitude and active power.
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-72
+.. GENERATED FROM PYTHON SOURCE LINES 52-67
 
 .. code-block:: Python
 
@@ -148,11 +130,11 @@ Set the references for converter output voltage magnitude and active power.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-74
+.. GENERATED FROM PYTHON SOURCE LINES 68-69
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-79
+.. GENERATED FROM PYTHON SOURCE LINES 69-74
 
 .. code-block:: Python
 
@@ -188,7 +170,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.923 seconds)
+   **Total running time of the script:** (0 minutes 5.914 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm_negseq.py:

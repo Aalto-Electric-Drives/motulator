@@ -9,12 +9,11 @@ machine, known as THOR, are from the SyR-e project:
     https://github.com/SyR-e/syre_public
 
 The SyR-e project has been licensed under the Apache License, Version 2.0. We
-acknowledge the developers of the SyR-e project. The flux maps from other sources can be
-used in a similar manner.
+acknowledge the developers of the SyR-e project.
 
 The control system takes the saturation into account. This example also demonstrates the
-mechanical-model-based speed observer [#Lor1991]_. The lag of the speed estimate in
-accelerations is avoided, which allows a higher speed-control bandwidth.
+mechanical-model-based speed observer [#Lor1991]_, which avoids the lag of the speed
+estimate in accelerations.
 
 """
 
@@ -24,9 +23,6 @@ from pathlib import Path
 
 import motulator.drive.control.sm as control
 from motulator.drive import model, utils
-
-# %%
-# Compute base values based on the nominal values.
 
 nom = utils.NominalValues(U=220, I=15.6, f=85, P=5.07e3, tau=19)
 base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -43,7 +39,6 @@ utils.plot_map(fem_flux_map, "q", base, lims={"x": (-2, 2), "y": (-2, 2)})
 # %%
 # Configure the system model.
 
-# Create the machine model
 fem_curr_map = fem_flux_map.invert()
 par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0.2, i_s_dq_fcn=fem_curr_map)
 machine = model.SynchronousMachine(par)
@@ -85,7 +80,7 @@ ctrl.set_speed_ref(lambda t: (t > 0.2) * 2 * base.w_M)
 mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.4 * nom.tau)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.4)

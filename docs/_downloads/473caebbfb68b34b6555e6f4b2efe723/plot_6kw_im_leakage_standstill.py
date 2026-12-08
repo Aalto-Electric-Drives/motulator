@@ -21,9 +21,6 @@ import numpy as np
 import motulator.drive.control.im as control
 from motulator.drive import commissioning, model, utils
 
-# %%
-# Compute base values based on the nominal values. The nominal speed is 1770 r/min.
-
 nom = utils.NominalValues(U=460, I=9.5, f=60, P=5.6e3, tau=5.6e3 / (2 * pi * 1770 / 60))
 base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -34,14 +31,10 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 # the stator flux linkage magnitude. Its parameters are fitted to the leakage
 # inductances identified in Fig. 11(a) of [#Mol2021]_, and the other machine parameters
 # are taken from the same paper. The cage impedance is a ladder circuit of the first
-# order. The converter has a dead time, and its power semiconductor devices have a
-# threshold voltage. The phase current charges the output capacitance of the converter
-# leg during the dead time, which reduces the voltage error at low currents [#Bed2015]_.
-# The threshold current of this effect is chosen as 0.03 p.u. for this simulation. The
-# voltage error caused by the dead time is proportional to the switching frequency, so
-# the tests and the control use the same sampling period. At high currents, the actual
-# voltage error is the threshold voltage plus the DC-bus voltage times the ratio of the
-# dead time to the carrier period, which is two sampling periods.
+# order. The converter has a dead time and a threshold voltage, and the output
+# capacitance of the legs reduces the voltage error at low currents [#Bed2015]_. The
+# threshold current of this effect is chosen as 0.03 p.u. The tests and the control use
+# the same sampling period, since the voltage error depends on the switching frequency.
 
 L_s = utils.StatorInductance(L_su=0.1857, c=1.4, S=6)
 L_ell_u, L_ell_inf, psi_ell_c, psi_s_c = 98.4e-3, 9.03e-3, 24.8e-3, 0.628
@@ -57,14 +50,7 @@ def current_map(psi_s, psi_r):
     """
     Stator and rotor currents (A) as functions of the flux linkages (Vs).
 
-    The currents are the gradients of the energy function::
-
-        W = W_s(abs(psi_s)) + abs(psi_ell)**2/(2*L_ell_inf)
-            - (1/L_ell_inf - 1/L_ell_u)*psi_ell_c**2*(b - a)
-
-    where the gradient of `W_s` is ``psi_s/L_s(abs(psi_s))``, ``psi_ell = psi_r -
-    psi_s``, ``a = sqrt(1 + abs(psi_s/psi_s_c)**2)``, and ``b = sqrt(a**2 +
-    abs(psi_ell/psi_ell_c)**2)``. Hence, the magnetic model is lossless.
+    The cross-saturation current `i_x` makes the magnetic model lossless.
 
     """
     psi_ell = psi_r - psi_s
@@ -100,15 +86,12 @@ def create_model() -> model.Drive:
 
 
 # %%
-# Identify the voltage error of the converter. The tests are run along the β axis, so
-# that two phases carry the same current in opposite directions and the third phase
-# carries no current [#Bia2021]_. The DC current is increased in steps of 2 s, which is
-# about seven rotor time constants, so that the voltage of a phase settles to the
-# resistive voltage drop plus the voltage error. The stator resistance and the voltage
-# error are fitted to these DC voltages [#Bed2015]_. The current controller is tuned
-# using a rough estimate of the leakage inductance. The figure shows the component of
-# the voltage error along the axis of the tests, which approaches 2/√3 times the voltage
-# error of a phase at high currents.
+# Identify the voltage error of the converter from a current staircase along the β axis,
+# where one phase carries no current [#Bia2021]_. Each step lasts 2 s, about seven rotor
+# time constants, so that the voltage settles. The stator resistance and the voltage
+# error are fitted to the DC voltages [#Bed2015]_. The figure shows the component of the
+# voltage error along the β axis, which approaches 2/√3 times the voltage error of a
+# phase at high currents.
 
 steps = [
     commissioning.CurrentStep(i_s * base.i, 2)
@@ -185,15 +168,12 @@ commissioning.plot_rotor_impedance(
 )
 
 # %%
-# Compute the leakage inductance of each sinusoidal step from its rotor-branch
-# impedance by subtracting the impedance of the fitted cage [#Mol2020]_. The result is
-# the equivalent inductance of the fundamental component at the amplitude of the rotor
-# current. The control uses the leakage inductance of the step whose rotor current
-# amplitude is closest to the nominal current. The actual chord inductance, i.e., the
-# ratio of the leakage flux linkage to the rotor current, is plotted at the stator flux
-# linkage of the DC bias. The tests give slightly higher values, since the current of a
-# sinusoidal step is lower than its amplitude for most of the period, where the leakage
-# inductance is higher.
+# Compute the leakage inductance of each sinusoidal step [#Mol2020]_. The control uses
+# the leakage inductance of the step whose rotor current amplitude is closest to the
+# nominal current. The actual chord inductance, i.e., the ratio of the leakage flux
+# linkage to the rotor current, is plotted at the stator flux linkage of the DC bias.
+# The tests give slightly higher values, since the current of a sinusoidal step is lower
+# than its amplitude for most of the period, where the leakage inductance is higher.
 
 leak = commissioning.get_leakage_data(imp, R_s, L_s_fit, cage_fit)
 k = np.argmin(np.abs(leak.i_r - base.i))  # Step closest to the nominal current
@@ -205,9 +185,8 @@ commissioning.plot_leakage_inductance(
 
 # %%
 # Simulate sensorless FVC using the identified model with the leakage inductance close
-# to the nominal current. With the higher incremental leakage inductance, the speed
-# estimate would oscillate. The voltage error of the converter is compensated for as
-# in the tests.
+# to the nominal current. The voltage error of the converter is compensated for as in
+# the tests.
 
 est_par = model.InductionMachinePars(
     n_p=2, R_s=R_s, R_r=cage_fit, L_ell=L_ell, L_s=L_s_fit

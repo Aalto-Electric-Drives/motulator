@@ -27,7 +27,7 @@ in flux-vector control (FVC) of a 2.2-kW interior permanent-magnet synchronous m
 of the currents is included. The drive operates at the nominal torque and a constant
 speed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 14-23
+.. GENERATED FROM PYTHON SOURCE LINES 14-26
 
 .. code-block:: Python
 
@@ -40,22 +40,6 @@ speed.
     from motulator.common.utils import complex2abc, set_style
     from motulator.drive import model, utils
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 24-25
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 25-29
-
-.. code-block:: Python
-
-
     nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
     base = utils.BaseValues.from_nominal(nom, n_p=3)
 
@@ -66,12 +50,12 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-32
+.. GENERATED FROM PYTHON SOURCE LINES 27-29
 
 Configure the machine model. The parameters are assumed to be accurately known in the
 control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-35
+.. GENERATED FROM PYTHON SOURCE LINES 29-32
 
 .. code-block:: Python
 
@@ -85,19 +69,14 @@ control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-45
+.. GENERATED FROM PYTHON SOURCE LINES 33-37
 
-In the linear modulation range, DPWM clamps each leg to a DC rail for 120° of the
-fundamental period, so its average switching frequency is about 2/3 of the carrier
-frequency. DPWM1 clamps the legs in the segments centered at the peaks of the phase
-voltage and DPWM2 in the segments following the peaks, which suit the current lagging
-the voltage in the motoring mode. The methods are compared at the same nominal average
-switching frequency of 2 kHz: the sampling period of SVPWM is 250 µs, and that of DPWM
-is 2/3 of it. The duty ratios are updated twice per carrier period, i.e., the carrier
-frequency is 2 kHz in SVPWM and 3 kHz in DPWM. The rotor speed is constant, and the
+The methods are compared at the same average switching frequency of 2 kHz. Since DPWM
+stops the switching of each leg for 1/3 of the fundamental period, its sampling period
+is 2/3 of that of SVPWM (250 µs), see `PWM`. The rotor speed is constant, and the
 measured rotor angle is used, so that the results depend only on the modulation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-67
+.. GENERATED FROM PYTHON SOURCE LINES 37-59
 
 .. code-block:: Python
 
@@ -130,7 +109,7 @@ measured rotor angle is used, so that the results depend only on the modulation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-73
+.. GENERATED FROM PYTHON SOURCE LINES 60-65
 
 The results are evaluated over an integer number of fundamental periods in the steady
 state. The switching instants are obtained by replaying the duty ratios through the
@@ -138,7 +117,7 @@ carrier comparison, and the switching losses are approximated to be proportional
 the switched current. The current ripple is the RMS value of the phase currents after
 removing the fundamental component, which is constant in rotor coordinates.
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-110
+.. GENERATED FROM PYTHON SOURCE LINES 65-102
 
 .. code-block:: Python
 
@@ -186,16 +165,14 @@ removing the fundamental component, which is constant in rotor coordinates.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 111-117
+.. GENERATED FROM PYTHON SOURCE LINES 103-107
 
 Simulate the methods at a low and a high modulation index, i.e., the ratio of the
 fundamental voltage to its maximum `u_dc/sqrt(3)` in the linear modulation range.
 Print the realized switching frequency, the switching losses relative to SVPWM, and
-the current ripple. At the boundaries of the clamped segments, a leg may switch at the
-start of a half carrier period, so the realized switching frequency of DPWM is
-slightly higher than the nominal one.
+the current ripple.
 
-.. GENERATED FROM PYTHON SOURCE LINES 117-138
+.. GENERATED FROM PYTHON SOURCE LINES 107-128
 
 .. code-block:: Python
 
@@ -240,15 +217,12 @@ slightly higher than the nominal one.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 139-144
+.. GENERATED FROM PYTHON SOURCE LINES 129-131
 
 Plot the duty ratio and the current of phase a over one fundamental period at the
-nominal speed. Since the current lags the voltage, the clamped segments of DPWM2 are
-closer to the current peaks than those of DPWM1. In DPWM2, the duty ratio of phase a
-approaches zero at the end of the segment in which phase c is clamped to the negative
-rail, where the voltages of the phases a and c are equal.
+nominal speed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 144-163
+.. GENERATED FROM PYTHON SOURCE LINES 131-150
 
 .. code-block:: Python
 
@@ -283,14 +257,14 @@ rail, where the voltages of the phases a and c are equal.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 164-168
+.. GENERATED FROM PYTHON SOURCE LINES 151-155
 
-At the same nominal average switching frequency, DPWM gives a lower current ripple
-than SVPWM only at the high modulation index. DPWM1 and DPWM2 reduce the switching
-losses by 16–21%. At the nominal speed, DPWM2 reduces them slightly more, since its
-clamped segments are closer to the current peaks.
+At the same average switching frequency, DPWM gives a lower current ripple than SVPWM
+only at the high modulation index. DPWM1 and DPWM2 reduce the switching losses, and
+DPWM2 reduces them slightly more at the nominal speed, since its clamped segments are
+closer to the current peaks.
 
-.. GENERATED FROM PYTHON SOURCE LINES 170-174
+.. GENERATED FROM PYTHON SOURCE LINES 157-161
 
 .. rubric:: References
 
@@ -300,7 +274,7 @@ clamped segments are closer to the current peaks.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.143 seconds)
+   **Total running time of the script:** (0 minutes 3.815 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_ipmsm_dpwm_fvc.py:

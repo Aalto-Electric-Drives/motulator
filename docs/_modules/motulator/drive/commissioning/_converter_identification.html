@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -601,11 +601,10 @@
 
 <span class="sd">    The DC current and the DC voltage of a current step with a nonzero reference are the</span>
 <span class="sd">    means over the second half of the step. The step must be long enough for the voltage</span>
-<span class="sd">    to settle before its second half, e.g., about seven rotor time constants in the case</span>
-<span class="sd">    of an induction machine, and the DC current must be within 10% of its reference. For</span>
-<span class="sd">    each current magnitude, the results are averaged over the steps of each direction</span>
-<span class="sd">    and then over the directions, the signs of the negative results being reversed,</span>
-<span class="sd">    which mitigates the effect of an offset of the current measurement.</span>
+<span class="sd">    to settle before its second half, and the DC current must be within 10% of its</span>
+<span class="sd">    reference. For each current magnitude, the results are averaged over the steps of</span>
+<span class="sd">    each direction and then over the directions, the signs of the negative results being</span>
+<span class="sd">    reversed, which mitigates the effect of an offset of the current measurement.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -658,9 +657,7 @@
 <span class="sd">    resistance and of the slope of the voltage error is observable, to high currents,</span>
 <span class="sd">    where the voltage error approaches `u_delta`. An error is raised if the measurements</span>
 <span class="sd">    do not identify the threshold current, i.e., if a range of threshold currents fits</span>
-<span class="sd">    them equally well. This is the case, e.g., if the DC voltages are proportional to</span>
-<span class="sd">    the currents, or if the current direction is constant at all the phase currents,</span>
-<span class="sd">    as with a saturating `shape` above the threshold current.</span>
+<span class="sd">    them equally well.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

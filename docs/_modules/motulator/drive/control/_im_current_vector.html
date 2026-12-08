@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -482,8 +482,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">root</span>
-
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComplexPIController</span><span class="p">,</span> <span class="n">DiscreteComplexController</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">clip</span>
@@ -499,26 +497,8 @@
     <span class="n">BaseInductionMachineControlPars</span><span class="p">,</span>
     <span class="n">InductionMachineInvGammaPars</span><span class="p">,</span>
     <span class="n">inv_gamma_pars</span><span class="p">,</span>
+    <span class="n">no_load_point</span><span class="p">,</span>
 <span class="p">)</span>
-
-
-<span class="c1"># %%</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_no_load_current</span><span class="p">(</span><span class="n">par</span><span class="p">:</span> <span class="n">BaseInductionMachineControlPars</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Stator current (A) at no load at the stator flux magnitude `psi_s` (Vs)."""</span>
-
-    <span class="c1"># At no load, the rotor current is zero, and the stator current, the stator flux,</span>
-    <span class="c1"># and the rotor flux are parallel</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">error</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-        <span class="n">psi_s_x</span><span class="p">,</span> <span class="n">i_r</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">hybrid_map</span><span class="p">(</span><span class="nb">complex</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">complex</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
-        <span class="k">return</span> <span class="p">[</span><span class="n">psi_s_x</span><span class="o">.</span><span class="n">real</span> <span class="o">-</span> <span class="n">psi_s</span><span class="p">,</span> <span class="n">i_r</span><span class="o">.</span><span class="n">real</span><span class="p">]</span>
-
-    <span class="c1"># Initial values from the hybrid map linearized at zero flux</span>
-    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">L_t</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">G_r</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">linearize_hybrid_map</span><span class="p">(</span><span class="mi">0</span><span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="n">j</span><span class="p">)</span>
-    <span class="n">i_s</span> <span class="o">=</span> <span class="n">psi_s</span> <span class="o">/</span> <span class="p">(</span><span class="n">L_t</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">G_r</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
-    <span class="n">sol</span> <span class="o">=</span> <span class="n">root</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="p">[</span><span class="n">i_s</span><span class="p">,</span> <span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">i_s</span> <span class="o">/</span> <span class="n">G_r</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"xtol"</span><span class="p">:</span> <span class="mf">1e-12</span><span class="p">})</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">fun</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mf">1e-6</span> <span class="o">*</span> <span class="n">psi_s</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">fun</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mf">1e-6</span> <span class="o">*</span> <span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No-load current not solved at </span><span class="si">{</span><span class="n">psi_s</span><span class="si">}</span><span class="s2"> Vs: </span><span class="si">{</span><span class="n">sol</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 
 
 <span class="c1"># %%</span>
@@ -590,7 +570,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">w_s_nom</span> <span class="o">=</span> <span class="n">w_s_nom</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k_u</span> <span class="o">=</span> <span class="n">k_u</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k_fw</span> <span class="o">=</span> <span class="n">k_fw</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_nom</span> <span class="o">=</span> <span class="n">_no_load_current</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">psi_s_nom</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_nom</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">no_load_point</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">psi_s_nom</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">i_s_max</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_sd_nom</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"i_s_max is less than the magnetizing current at psi_s_nom"</span>
@@ -715,7 +695,8 @@
 <span class="sd">        Inertia (kgm²). Defaults to None, meaning the mechanical system model is not</span>
 <span class="sd">        used in speed estimation.</span>
 <span class="sd">    R_s_adaptation : StatorResistanceAdaptation | None, optional</span>
-<span class="sd">        Stator resistance adaptation in sensorless control. Defaults to None, i.e., the</span>
+<span class="sd">        Stator resistance adaptation in sensorless control, held while the rotor flux is</span>
+<span class="sd">        below half of its value at no load at `psi_s_nom`. Defaults to None, i.e., the</span>
 <span class="sd">        stator resistance estimate is `par.R_s`.</span>
 <span class="sd">    sensorless : bool, optional</span>
 <span class="sd">        If True, sensorless control is used, defaults to True.</span>
@@ -800,6 +781,7 @@
             <span class="n">cfg</span><span class="o">.</span><span class="n">sensorless</span><span class="p">,</span>
             <span class="n">cfg</span><span class="o">.</span><span class="n">J</span><span class="p">,</span>
             <span class="n">cfg</span><span class="o">.</span><span class="n">R_s_adaptation</span><span class="p">,</span>
+            <span class="n">cfg</span><span class="o">.</span><span class="n">psi_s_nom</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="c1"># The discrete-time current controller compensates for the delays itself</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k_comp</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">discrete</span> <span class="k">else</span> <span class="mf">1.5</span>

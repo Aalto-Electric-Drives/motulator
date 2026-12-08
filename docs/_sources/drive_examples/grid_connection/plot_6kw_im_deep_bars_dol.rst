@@ -28,7 +28,7 @@ increases the starting torque. The deep-bar effect is modeled by means of the ca
 impedance [#Mol2020]_, and the main-flux saturation is also included. The parameters of
 the machine are given in [#Mol2021]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-23
+.. GENERATED FROM PYTHON SOURCE LINES 15-27
 
 .. code-block:: Python
 
@@ -40,22 +40,7 @@ the machine are given in [#Mol2021]_.
     from motulator.common.utils import set_style
     from motulator.drive import model, utils
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 24-25
-
-Compute base values based on the nominal values. The nominal speed is 1770 r/min.
-
-.. GENERATED FROM PYTHON SOURCE LINES 25-29
-
-.. code-block:: Python
-
-
+    # Nominal speed 1770 r/min
     nom = utils.NominalValues(U=460, I=9.5, f=60, P=5.6e3, tau=5.6e3 / (2 * pi * 1770 / 60))
     base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -66,12 +51,12 @@ Compute base values based on the nominal values. The nominal speed is 1770 r/min
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-32
+.. GENERATED FROM PYTHON SOURCE LINES 28-30
 
 The Γ model is used, with a constant leakage inductance and a stator inductance that
 saturates as a function of the stator flux linkage magnitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-35
+.. GENERATED FROM PYTHON SOURCE LINES 30-33
 
 .. code-block:: Python
 
@@ -85,13 +70,13 @@ saturates as a function of the stator flux linkage magnitude.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-39
+.. GENERATED FROM PYTHON SOURCE LINES 34-37
 
 The cage impedance is a ladder circuit of the first order, whose DC resistance is
 0.64 Ω and DC inductance is 3.6 mH. Its resistance increases and its inductance
 decreases with the frequency of the rotor current, i.e., with the slip frequency.
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-57
+.. GENERATED FROM PYTHON SOURCE LINES 37-55
 
 .. code-block:: Python
 
@@ -125,14 +110,14 @@ decreases with the frequency of the rotor current, i.e., with the slip frequency
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-62
+.. GENERATED FROM PYTHON SOURCE LINES 56-60
 
 Configure the system model. For comparison, the machine can also be modeled without
 the deep-bar effect, in which case the rotor resistance is the DC resistance of the
 cage and the leakage inductance includes the DC inductance of the cage. The machine
 drives a fan, whose load torque is proportional to the square of the speed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-78
+.. GENERATED FROM PYTHON SOURCE LINES 60-76
 
 .. code-block:: Python
 
@@ -159,12 +144,12 @@ drives a fan, whose load torque is proportional to the square of the speed.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-81
+.. GENERATED FROM PYTHON SOURCE LINES 77-79
 
 Simulate the start with the deep-bar effect and plot the results in per-unit values.
 After the start, the machine operates close to its nominal operating point.
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-86
+.. GENERATED FROM PYTHON SOURCE LINES 79-84
 
 .. code-block:: Python
 
@@ -185,13 +170,13 @@ After the start, the machine operates close to its nominal operating point.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 87-90
+.. GENERATED FROM PYTHON SOURCE LINES 85-88
 
 Simulate the start without the deep-bar effect and compare the results. The deep-bar
 effect increases the torque during the start, while the operation at low slip
 frequencies is not affected.
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-108
+.. GENERATED FROM PYTHON SOURCE LINES 88-106
 
 .. code-block:: Python
 
@@ -225,7 +210,7 @@ frequencies is not affected.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 109-119
+.. GENERATED FROM PYTHON SOURCE LINES 107-117
 
 .. rubric:: References
 
@@ -241,7 +226,7 @@ frequencies is not affected.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.845 seconds)
+   **Total running time of the script:** (0 minutes 3.285 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_6kw_im_deep_bars_dol.py:

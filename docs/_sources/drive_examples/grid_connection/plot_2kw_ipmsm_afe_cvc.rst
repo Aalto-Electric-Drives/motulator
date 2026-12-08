@@ -28,7 +28,7 @@ control (CVC), and the grid-side converter uses grid-following current-vector co
 with a DC-bus voltage controller. The two control systems are independent: they have
 different sampling periods, and their carriers are not synchronized.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-28
+.. GENERATED FROM PYTHON SOURCE LINES 15-33
 
 .. code-block:: Python
 
@@ -45,22 +45,6 @@ different sampling periods, and their carriers are not synchronized.
     from motulator.grid import model as grid_model
     from motulator.grid import utils as grid_utils
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 29-30
-
-Compute base values based on the nominal values of the machine and the grid converter.
-
-.. GENERATED FROM PYTHON SOURCE LINES 30-36
-
-.. code-block:: Python
-
-
     nom_m = drive_utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
     base_m = drive_utils.BaseValues.from_nominal(nom_m, n_p=3)
     nom_g = grid_utils.NominalValues(U=400, I=5, f=50, P=2.2e3)
@@ -73,13 +57,13 @@ Compute base values based on the nominal values of the machine and the grid conv
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-40
+.. GENERATED FROM PYTHON SOURCE LINES 34-37
 
 Configure the system model. The two converters are fed from the same DC bus. The
 grid-side converter system and the drive are modeled separately, each with its own
 modulator, and combined into a composite model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-58
+.. GENERATED FROM PYTHON SOURCE LINES 37-55
 
 .. code-block:: Python
 
@@ -108,12 +92,12 @@ modulator, and combined into a composite model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-61
+.. GENERATED FROM PYTHON SOURCE LINES 56-58
 
 Configure the control systems. The grid-side control runs at 10 kHz (5-kHz switching
 frequency) and the machine-side control at 8 kHz (4-kHz switching frequency).
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-80
+.. GENERATED FROM PYTHON SOURCE LINES 58-77
 
 .. code-block:: Python
 
@@ -143,12 +127,12 @@ frequency) and the machine-side control at 8 kHz (4-kHz switching frequency).
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-83
+.. GENERATED FROM PYTHON SOURCE LINES 78-80
 
 Set the references and the external load torque. The speed is reversed under load,
 after which the drive regenerates power to the grid.
 
-.. GENERATED FROM PYTHON SOURCE LINES 83-89
+.. GENERATED FROM PYTHON SOURCE LINES 80-86
 
 .. code-block:: Python
 
@@ -165,13 +149,12 @@ after which the drive regenerates power to the grid.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-93
+.. GENERATED FROM PYTHON SOURCE LINES 87-89
 
-Create the simulation object and simulate. The clocks of the two control systems are
-not synchronized: the machine-side control starts 40 µs after the grid-side control.
-The results of each model and its control system are available by the model names.
+Simulate the system. The machine-side control starts 40 µs after the grid-side
+control.
 
-.. GENERATED FROM PYTHON SOURCE LINES 93-99
+.. GENERATED FROM PYTHON SOURCE LINES 89-95
 
 .. code-block:: Python
 
@@ -188,11 +171,11 @@ The results of each model and its control system are available by the model name
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 100-101
+.. GENERATED FROM PYTHON SOURCE LINES 96-97
 
 Plot the drive and grid-side results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 101-106
+.. GENERATED FROM PYTHON SOURCE LINES 97-102
 
 .. code-block:: Python
 
@@ -225,13 +208,13 @@ Plot the drive and grid-side results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-110
+.. GENERATED FROM PYTHON SOURCE LINES 103-106
 
-Plot the DC-bus voltage and the power balance: the power drawn from the grid (as
-estimated by the grid-side control) equals the mechanical power plus the losses
-(mainly the stator resistive losses), except during the DC-bus voltage transients.
+Plot the DC-bus voltage and the power balance. Except during the DC-bus voltage
+transients, the grid power estimated by the grid-side control equals the mechanical
+power plus the losses, mainly the stator resistive losses.
 
-.. GENERATED FROM PYTHON SOURCE LINES 110-131
+.. GENERATED FROM PYTHON SOURCE LINES 106-127
 
 .. code-block:: Python
 
@@ -268,12 +251,12 @@ estimated by the grid-side control) equals the mechanical power plus the losses
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-134
+.. GENERATED FROM PYTHON SOURCE LINES 128-130
 
 Plot the switched phase-a voltages of the two converters over one millisecond. The
 switching periods differ, and the switching instants are not aligned.
 
-.. GENERATED FROM PYTHON SOURCE LINES 134-148
+.. GENERATED FROM PYTHON SOURCE LINES 130-144
 
 .. code-block:: Python
 
@@ -306,7 +289,7 @@ switching periods differ, and the switching instants are not aligned.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 46.957 seconds)
+   **Total running time of the script:** (0 minutes 29.475 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_ipmsm_afe_cvc.py:

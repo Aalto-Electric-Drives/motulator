@@ -296,8 +296,7 @@ Module Contents
                    used if `discrete` is True.
    :type alpha_i: float | None, optional
    :param alpha_o: Speed estimation poles (rad/s). Defaults to 2*pi*50 if `sensorless` is True,
-                   otherwise 2*pi*400. If `J` is given, the default is divided by sqrt(3), which
-                   keeps the speed estimation gain approximately the same.
+                   otherwise 2*pi*400, divided by sqrt(3) if `J` is given.
    :type alpha_o: float | None, optional
    :param alpha_ref: Reference generation bandwidth (rad/s), defaults to 2*pi*100.
    :type alpha_ref: float, optional
@@ -312,7 +311,7 @@ Module Contents
    :param c_q: Scaling factor of the q-axis flux linkage of the model in the position error
                signal of sensorless operation, in the range 0 < c_q <= 1, defaults to 1. A
                value slightly below 1 gives a margin against an overestimated q-axis
-               inductance, see `FluxObserver`.
+               inductance.
    :type c_q: float, optional
    :param psi_s_min: Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for
                      machines without PMs.
@@ -363,7 +362,7 @@ Module Contents
 
    This class extends `ConverterControlSystem` with the parts common to the drive
    control systems: the measurements, the feedback signals, the speed reference, and
-   the standby. Subclasses implement the hooks `_get_inner_feedback`,
+   the standby. Subclasses implement the methods `_get_inner_feedback`,
    `_compute_inner_output`, and `_compute_inner_standby_output`.
 
    While the gates are blocked (see `set_enable`), the control system is in standby.
@@ -520,7 +519,7 @@ Module Contents
 
 
    
-   Protocol defining the required fields for feedback signals.
+   Required fields of the feedback signals.
 
 
 
@@ -545,27 +544,12 @@ Module Contents
    
    Observer for synchronous machines in estimated rotor coordinates.
 
-   This observer estimates the stator flux linkage, the rotor angle, and (optionally)
-   the PM-flux linkage. The design is based on [#Hin2018]_ and [#Tuo2018]_. The
-   observer gain decouples the electrical and mechanical dynamics and allows placing
-   the poles of the corresponding linearized estimation error dynamics. The rotor angle
-   is tracked using a position error signal, which is either computed internally from
-   the back-EMF-based flux estimation error or supplied externally, e.g., from the
-   measured rotor angle. The weight `h` of the external signal, given to
-   `compute_output`, selects between these: `h = 0` gives purely model-based
-   (sensorless) operation, `h = 1` relies on the external signal alone, and
-   intermediate values blend the two. The magnetic saturation is taken into account
-   based on the provided machine model. The PM-flux estimate shifts the flux map of the
-   model along the d axis by its deviation from `par.psi_f`. The flux estimate starts
-   from the flux map at zero current and is corrected and predicted using a
-   hold-equivalent discrete-time model, cf. [#Hin2018]_.
-
-   In the internally computed error signal, the q-axis flux linkage of the model is
-   scaled by the factor `c_q`. If the model overestimates the q-axis inductance, the
-   angle estimate lags the rotor in proportion to the torque. The speed controller
-   amplifies the resulting error of the speed estimate, which may cause the speed to
-   oscillate at light load. A factor slightly below 1 gives a margin against such an
-   error of the model, at the cost of a small angle error under load.
+   This observer estimates the stator flux linkage, the rotor angle, and optionally the
+   PM-flux linkage [#Hin2018]_, [#Tuo2018]_. The observer gain decouples the electrical
+   and mechanical dynamics. The rotor angle estimate is driven by the model-based
+   position error signal, by an external one (e.g., from the measured rotor angle), or
+   by their weighted sum, see `compute_output`. The magnetic saturation is taken into
+   account by the flux map of the model.
 
    :param par: Machine model parameters.
    :type par: BaseSynchronousMachineControlPars
@@ -576,7 +560,9 @@ Module Contents
    :param k_f: PM-flux estimation gain (V) as a function of the electrical rotor angular speed.
    :type k_f: Callable[[float], float]
    :param c_q: Scaling factor of the q-axis flux linkage of the model in the internally
-               computed position error signal, in the range 0 < c_q <= 1, defaults to 1.
+               computed position error signal, in the range 0 < c_q <= 1, defaults to 1. A
+               value slightly below 1 gives a margin against an overestimated q-axis
+               inductance.
    :type c_q: float, optional
 
    .. rubric:: References
@@ -882,8 +868,7 @@ Module Contents
    :param alpha_i: Integral-action bandwidth (rad/s), defaults to `alpha_tau`.
    :type alpha_i: float | None, optional
    :param alpha_o: Speed estimation poles (rad/s). Defaults to 2*pi*50 if `sensorless` is True,
-                   otherwise 2*pi*400. If `J` is given, the default is divided by sqrt(3), which
-                   keeps the speed estimation gain approximately the same.
+                   otherwise 2*pi*400, divided by sqrt(3) if `J` is given.
    :type alpha_o: float | None, optional
    :param alpha_ref: Bandwidth of the online reference generation (rad/s), used if `online_ref` is
                      True, defaults to 2*pi*100.
@@ -899,7 +884,7 @@ Module Contents
    :param c_q: Scaling factor of the q-axis flux linkage of the model in the position error
                signal of sensorless operation, in the range 0 < c_q <= 1, defaults to 1. A
                value slightly below 1 gives a margin against an overestimated q-axis
-               inductance, see `FluxObserver`.
+               inductance.
    :type c_q: float, optional
    :param psi_s_min: Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for
                      machines without PMs.
@@ -942,15 +927,12 @@ Module Contents
    
    Duty-ratio error due to the dead time and the threshold voltages.
 
-   The dead time blanks a leg for `t_d` after each switching instant, and the current
-   direction determines the leg state during the blanking. Away from the duty-ratio
-   limits, the resulting error is `sign(i)*t_d/(2*T_half)`, where `T_half` is the half
-   carrier period. Pulses shorter than the dead time are suppressed, and clamped legs
-   have no dead-time error. The threshold voltage `u_th` of the power semiconductor
-   devices, assumed equal for the switches and the diodes, causes the voltage drop
-   `sign(i)*u_th` in each phase, i.e., the duty-ratio error `sign(i)*u_th/u_dc`, also
-   in the clamped legs. The realized duty ratios are `d_abc - d_err`. This model is
-   consistent with `motulator.common.model.VoltageSourceConverter`.
+   Away from the duty-ratio limits, the dead time `t_d` causes the duty-ratio error
+   `sign(i)*t_d/(2*T_half)`, where `T_half` is the half carrier period, and the
+   threshold voltage `u_th` of the power semiconductor devices the error
+   `sign(i)*u_th/u_dc`. The realized duty ratios are `d_abc - d_err`, consistent with
+   `motulator.common.model.VoltageSourceConverter`. The model is averaged over a
+   carrier period.
 
    :param t_d: Dead time (s), defaults to 0.
    :type t_d: float, optional
@@ -959,12 +941,6 @@ Module Contents
    :param sign: Current-direction function, defaults to `np.sign`. A smooth function may be
                 used, matching the converter model, see `motulator.common.utils.SmoothSign`.
    :type sign: Callable[[np.ndarray], np.ndarray], optional
-
-   .. rubric:: Notes
-
-   This switching-cycle averaged model assumes constant duty ratios and currents over a
-   carrier period. It does not include transients due to changes in the switching
-   commands.
 
 
 
@@ -1252,12 +1228,6 @@ Module Contents
    :param u_max: Maximum controller output, defaults to `inf`.
    :type u_max: float, optional
 
-   .. rubric:: Notes
-
-   This controller can be used, e.g., as a speed controller. In this case, `y`
-   corresponds to the rotor angular speed `w_M` and `u` to the torque reference
-   `tau_M_ref`.
-
 
 
 
@@ -1346,29 +1316,14 @@ Module Contents
    reconstructed from the duty ratios and the measured DC-bus voltage, taking into
    account the computational delay of one sampling period.
 
-   In DPWM, one leg at a time is clamped to the positive or negative DC rail, so that
-   each leg stops switching for 120° of the fundamental period in the linear modulation
-   range, and the average switching frequency is about 2/3 of the carrier frequency.
-   The leg is clamped after the overmodulation, so the voltage is the same as in
-   space-vector PWM. The switching losses are minimized if the clamped leg conducts the
-   largest current: DPWM1 suits a current in phase with the voltage, DPWM2 a current
-   lagging by about 30°, DPWM0 a current leading by about 30°, and DPWM3 a nearly
-   reactive current. At the same average switching frequency, DPWM gives a lower
-   current ripple than space-vector PWM only in the high modulation range [#Hav1998]_.
+   In DPWM [#Hav1998]_, each leg is clamped to a DC rail for 120° of the fundamental
+   period in the linear modulation range, which reduces the average switching frequency
+   to about 2/3 of the carrier frequency. The voltage is the same as in space-vector
+   PWM.
 
-   Optionally, the duty-ratio error `d_err` caused by the inverter nonlinearities, such
-   as the dead time and the threshold voltages of the power semiconductor devices, is
-   taken into account. The realized voltage is corrected for the error using the
-   measured currents. By default, the error is also compensated for by feedforward
-   using the predicted currents. In DPWM, the clamped leg stays at the rail, and its
-   error is compensated for by shifting the other legs.
-
-   Optionally, the duty ratio of a switching leg is limited to the range
-   `[d_min, 1 - d_min]`, e.g., due to the gate drivers [#Wel2006]_. A duty ratio in the
-   range `(0, d_min)` is rounded to 0 or `d_min`, and in the range `(1 - d_min, 1)` to
-   `1 - d_min` or 1, whichever gives the realized duty ratio nearer to that of the
-   voltage reference. The limited voltage reference and the realized voltage include
-   the minimum pulses.
+   The realized voltage is corrected for the duty-ratio error `d_err` using the
+   measured currents. In DPWM, the error of the clamped leg is compensated for by
+   shifting the other legs.
 
    :param method: PWM method, defaults to "SVPWM". Valid options are:
 
@@ -1394,13 +1349,13 @@ Module Contents
    :param feedforward: Compensate for `d_err` in the duty ratios, defaults to True.
    :type feedforward: bool, optional
    :param k_pred: Prediction factor of the currents for the feedforward compensation, defaults to
-                  1.5, which corresponds to the middle of the sampling period in which the duty
-                  ratios are applied after the computational delay of one sampling period.
+                  1.5 (the middle of the sampling period in which the duty ratios are applied).
    :type k_pred: float, optional
-   :param d_min: Minimum duty ratio of a switching leg, in the range [0, 0.5), defaults to 0 (no
-                 limit). The duty ratio applies to a half carrier period, so the shortest pulse
-                 is `d_min` times the half carrier period when a leg starts or stops switching
-                 and about twice that otherwise.
+   :param d_min: Minimum duty ratio of a switching leg, e.g., due to the gate drivers
+                 [#Wel2006]_, in the range [0, 0.5), defaults to 0 (no limit). A duty ratio in
+                 the range `(0, d_min)` is rounded to 0 or `d_min`, and in the range
+                 `(1 - d_min, 1)` to `1 - d_min` or 1, whichever gives the realized duty ratio
+                 nearer to that of the voltage reference.
    :type d_min: float, optional
    :param single_update: Duty ratios are updated once per carrier period, i.e., the half carrier period
                          is `T_s/2`, defaults to False (twice per carrier period, the half carrier period
@@ -1488,10 +1443,8 @@ Module Contents
       This method is to be called at the sampling instant before the next duty ratios
       are computed, and a computational delay of one sampling period is assumed. The
       voltages are reconstructed from the duty ratios of the previous and the ongoing
-      sampling periods and the measured DC-bus voltage, i.e., the variations of the
-      DC-bus voltage and of the currents within the periods are not known. The
-      measured currents are also stored for the feedforward compensation of the next
-      duty ratios, so this method is called also while the gates are blocked.
+      sampling periods and the measured DC-bus voltage. The measured currents are also
+      stored for the feedforward compensation.
 
       :param i_c_ab: Measured converter current (A) in stationary coordinates.
       :type i_c_ab: complex
@@ -1600,7 +1553,7 @@ Module Contents
    limits are taken into account. This class can be used also for a saturated machine
    model. The flux and torque references are computed using precomputed lookup tables
    [#Mey2006]_, [#Awa2018]_. The current reference is generated dynamically using a
-   tracking law [#Sar2026]_, needed only for current-vector control.
+   tracking law [#Sar2026]_.
 
    :param par: Machine model parameters.
    :type par: BaseSynchronousMachineControlPars
@@ -1714,7 +1667,7 @@ Module Contents
    .. py:method:: compute_current_ref(tau_M_ref)
 
       
-      Get the current reference, needed only for current-vector control.
+      Get the current reference.
 
       :param tau_M_ref: Limited torque reference (Nm), whose sign gives the sign of the q-axis
                         current.
@@ -1775,11 +1728,9 @@ Module Contents
    
    Optimal feedforward online reference generator for synchronous machines.
 
-   This class tracks online in a feedforward manner the optimal flux, limited torque,
-   and current references from a given torque reference [#Sar2026]_. The MTPA locus as
-   well as the current, voltage, and MTPV limits are taken into account. This class can
-   be used also for a saturated machine model. The current reference is only needed for
-   current-vector control.
+   This class computes the same references as `ReferenceGenerator`, but it tracks the
+   MTPA, MTPV, and current-limit operating points online by tracking laws [#Sar2026]_
+   instead of using precomputed lookup tables.
 
    :param par: Machine model parameters.
    :type par: BaseSynchronousMachineControlPars
@@ -2087,9 +2038,8 @@ Module Contents
    This class implements a square-wave signal injection for low-speed operation
    according to [#Kim2012]_. Cross-saturation errors are compensated for using flux
    maps [#You2018]_. A related adjustable-frequency method is presented in [#Yu2022]_.
-   If the inertia of the mechanical system is provided, the speed is estimated using
-   the speed observer based on the mechanical model [#Kim2003]_, otherwise the
-   phase-locked loop is used.
+   The speed is estimated by a phase-locked loop or, if the inertia `cfg.J` is given,
+   by the speed observer based on the mechanical model [#Kim2003]_.
 
    :param par: Machine model parameters.
    :type par: BaseSynchronousMachineControlPars
@@ -2207,16 +2157,13 @@ Module Contents
 
    This observer estimates the stator flux linkage, the rotor angle, and the rotor
    speed. The flux linkage and the rotor angle are estimated as in
-   :class:`FluxObserver`, and the rotor speed by :class:`SpeedObserver`. If the inertia
-   of the mechanical system is provided, the observer also estimates the load torque,
-   to avoid the lag in the speed estimate.
+   :class:`FluxObserver`, and the rotor speed by :class:`SpeedObserver`.
 
    :param par: Machine model parameters.
    :type par: BaseSynchronousMachineControlPars
    :param alpha_o: Speed estimation pole (rad/s).
    :type alpha_o: float
-   :param T_s: Sampling period (s). The poles of the ideal sensored estimation-error dynamics
-               are placed at ``exp(-alpha_o*T_s)``.
+   :param T_s: Sampling period (s).
    :type T_s: float
    :param k_o: Observer gain (1/s) as a function of the electrical rotor angular speed (rad/s).
    :type k_o: Callable[[float], float]
@@ -2256,10 +2203,8 @@ Module Contents
       the direction of rotation being taken from the speed estimate. The resistive
       voltage drop and the cross-coupling of the current are neglected.
 
-      This method is called by `compute_output` at the first sampling instant with a
-      known voltage after unknown ones. The period is the last of them, in which the
-      control system applies the zero voltage vector after the release of the gates
-      (see `VectorControlSystem`).
+      It is called by `compute_output` at the end of the first zero-voltage period
+      after the release of the gates, see `VectorControlSystem`.
 
       :param delta_i_s_ab: Change of the stator current (A) over the period, in stator coordinates.
       :type delta_i_s_ab: complex
@@ -2268,9 +2213,8 @@ Module Contents
       :param T_s: Length of the period (s).
       :type T_s: float
 
-      :returns: True if the estimates were initialized, False if the back-EMF estimate does
-                not exceed the resistive voltage drop of the current (standstill, or a
-                current that has not decayed) or the machine has no magnets.
+      :returns: True if the estimates were initialized, False if the back-EMF is too small
+                (e.g., at standstill) or the machine has no magnets.
       :rtype: bool
 
       .. rubric:: References
@@ -2680,7 +2624,7 @@ Module Contents
 
 
    
-   Protocol defining the interface for V/Hz controllers.
+   Interface of the V/Hz controllers.
 
    The attribute `T_s` is the sampling period (s), which the rate limiter of the speed
    reference uses.
@@ -2786,11 +2730,10 @@ Module Contents
    reference, either directly or from the speed controller.
 
    In standby, the inner controller computes its output for zero torque, and the speed
-   controller is not updated. A sensorless drive stays in standby with the zero voltage
-   vector also at the first sampling instant after the release of the gates. Due to the
-   computational delay, the first two sampling periods are then zero-voltage periods,
-   and the observer of a synchronous machine catches the rotating machine from the
-   current response to the first one (a flying start).
+   controller is not updated. After the release of the gates, the first two sampling
+   periods of a sensorless drive are zero-voltage periods, and the observer of a
+   synchronous machine catches a rotating machine from the current response to the
+   first one (flying start).
 
    :param inner_ctrl: Vector controller whose input is the torque reference.
    :type inner_ctrl: VectorController
@@ -2970,7 +2913,7 @@ Module Contents
 
 
    
-   Protocol defining the interface for vector controllers.
+   Interface of the vector controllers.
 
    The attribute `sensorless` is True if the rotor speed and angle are estimated
    instead of measured.

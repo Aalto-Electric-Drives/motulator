@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -567,10 +567,10 @@
 <span class="sd">    psi_s_dq : np.ndarray</span>
 <span class="sd">        Complex array of stator flux linkage (Vs).</span>
 <span class="sd">    lookup_fcn : Callable[[complex | np.ndarray], complex | np.ndarray], optional</span>
-<span class="sd">        Function that evaluates the map at arbitrary points. Takes complex inputs (d +</span>
-<span class="sd">        j*q) and returns the output values. For flux maps, maps i_s_dq → psi_s_dq; for</span>
-<span class="sd">        current maps, maps psi_s_dq → i_s_dq. If not given, a linear interpolation</span>
-<span class="sd">        function, which extrapolates outside the map range, is created from the data.</span>
+<span class="sd">        Function that evaluates the map at arbitrary complex inputs (d + j*q), i_s_dq →</span>
+<span class="sd">        psi_s_dq for flux maps and psi_s_dq → i_s_dq for current maps. If not given, a</span>
+<span class="sd">        linear interpolation function, which extrapolates outside the map range, is</span>
+<span class="sd">        created from the data.</span>
 <span class="sd">    tau_M : np.ndarray, optional</span>
 <span class="sd">        Array of electromagnetic torque (Nm).</span>
 <span class="sd">    type : Literal["current_map", "flux_map"], optional</span>
@@ -626,14 +626,12 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        d_range : np.ndarray | None, optional</span>
-<span class="sd">            Range for the d axis. If None, the range is determined from the data,</span>
-<span class="sd">            defaults to None.</span>
+<span class="sd">            Range for the d axis. If None, the range is determined from the data.</span>
 <span class="sd">        q_range : np.ndarray | None, optional</span>
-<span class="sd">            Range for the q axis. If None, the range is determined from the data,</span>
-<span class="sd">            defaults to None.</span>
+<span class="sd">            Range for the q axis. If None, the range is determined from the data.</span>
 <span class="sd">        num : int | None, optional</span>
 <span class="sd">            Number of points in each axis. If None, uses the maximum dimension from the</span>
-<span class="sd">            original map to preserve resolution, defaults to None.</span>
+<span class="sd">            original map to preserve resolution.</span>
 <span class="sd">        invert : bool, optional</span>
 <span class="sd">            Invert the map (swap input and output), defaults to False.</span>
 
@@ -716,14 +714,12 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        d_range : np.ndarray | None, optional</span>
-<span class="sd">            Range for the d axis. If None, the range is determined from the data,</span>
-<span class="sd">            defaults to None.</span>
+<span class="sd">            Range for the d axis. If None, the range is determined from the data.</span>
 <span class="sd">        q_range : np.ndarray | None, optional</span>
-<span class="sd">            Range for the q axis. If None, the range is determined from the data,</span>
-<span class="sd">            defaults to None.</span>
+<span class="sd">            Range for the q axis. If None, the range is determined from the data.</span>
 <span class="sd">        num : int | None, optional</span>
 <span class="sd">            Number of points in each axis. If None, uses the maximum dimension from the</span>
-<span class="sd">            original map to preserve resolution, defaults to None.</span>
+<span class="sd">            original map to preserve resolution.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

@@ -388,26 +388,20 @@ Package Contents
    Dual-voltage-forming controller.
 
    This controller regulates both the DC-bus voltage and the converter output voltage
-   magnitude [#Mou2025]_, extending the disturbance-observer-based grid-forming control
-   [#Nur2024]_. The disturbance observer estimates the quasi-static converter voltage
-   as in `ObserverBasedGridFormingController`, and a second observer estimates the
-   disturbance power, i.e., the external power fed to the DC bus minus the grid power
-   and the resistive losses, from the energy balance of the DC-bus capacitor and the
-   inductor. The control law feeds the estimated disturbance power forward and corrects
-   the DC-bus energy error, which controls the active power without a cascaded DC-bus
-   voltage controller. The disturbance observers provide the integral action and the
-   synchronization. Transparent current control is also implemented.
+   magnitude [#Mou2025]_, extending `ObserverBasedGridFormingController` [#Nur2024]_. A
+   second disturbance observer estimates the disturbance power, i.e., the external
+   power fed to the DC bus minus the grid power and the resistive losses. The control
+   law feeds this estimate forward, so that no cascaded DC-bus voltage controller is
+   needed. Transparent current control is also implemented.
 
    :param cfg: Dual-voltage-forming control configuration.
    :type cfg: DualVoltageFormingControllerCfg
 
    .. rubric:: Notes
 
-   The control law equals the grid-forming mode of `ObserverBasedGridFormingController`
-   with the power control gain `R_a/(1.5*v_c_ref) = k_d` and the active-power reference
-   `p_g_ref = p_dis + p_g - alpha_dc*(W_dc_ref - W_dc)`, where `p_dis + p_g` is the
-   estimated external power fed to the DC bus, excluding the resistive losses
-   `1.5*R*|i_c|**2`. This equivalent reference is logged in `ref.p_g`.
+   The logged `ref.p_g` is the active-power reference
+   `p_dis + p_g - alpha_dc*(W_dc_ref - W_dc)` of the equivalent grid-forming control
+   law.
 
    .. rubric:: References
 
@@ -636,10 +630,8 @@ Package Contents
 
 
    
-   Protocol defining the feedback signals of the grid converter control system.
+   Feedback signals of the grid converter control system.
 
-   In addition to the signals of `ConverterFeedbacks`, the feedback signals include the
-   converter voltage `u_c` for the control laws, in the controller coordinates.
 
 
 
@@ -664,7 +656,7 @@ Package Contents
 
 
    
-   Protocol defining the interface for the inner controllers of grid converters.
+   Interface of the inner controllers of grid converters.
 
    The attribute `grid_forming` is True if the controller takes the AC voltage
    reference and False if it takes the reactive-power reference. The attribute
@@ -774,10 +766,7 @@ Package Contents
    references externally or, for the active power, from the DC-bus voltage controller.
    The feedback voltages and the modulation are described in `ConverterControlSystem`.
 
-   :param inner_ctrl: Inner controller. A grid-forming controller takes the AC voltage reference and a
-                      grid-following controller the reactive-power reference. A DC-bus-forming
-                      controller takes the DC-bus voltage reference instead of the active power
-                      reference.
+   :param inner_ctrl: Inner controller, e.g., grid-following or grid-forming control.
    :type inner_ctrl: GridController
    :param dc_bus_voltage_ctrl: DC-bus voltage controller, which gives the active-power reference. If not given,
                                the active-power reference is set externally, unless the inner controller is
@@ -1032,15 +1021,12 @@ Package Contents
    
    Duty-ratio error due to the dead time and the threshold voltages.
 
-   The dead time blanks a leg for `t_d` after each switching instant, and the current
-   direction determines the leg state during the blanking. Away from the duty-ratio
-   limits, the resulting error is `sign(i)*t_d/(2*T_half)`, where `T_half` is the half
-   carrier period. Pulses shorter than the dead time are suppressed, and clamped legs
-   have no dead-time error. The threshold voltage `u_th` of the power semiconductor
-   devices, assumed equal for the switches and the diodes, causes the voltage drop
-   `sign(i)*u_th` in each phase, i.e., the duty-ratio error `sign(i)*u_th/u_dc`, also
-   in the clamped legs. The realized duty ratios are `d_abc - d_err`. This model is
-   consistent with `motulator.common.model.VoltageSourceConverter`.
+   Away from the duty-ratio limits, the dead time `t_d` causes the duty-ratio error
+   `sign(i)*t_d/(2*T_half)`, where `T_half` is the half carrier period, and the
+   threshold voltage `u_th` of the power semiconductor devices the error
+   `sign(i)*u_th/u_dc`. The realized duty ratios are `d_abc - d_err`, consistent with
+   `motulator.common.model.VoltageSourceConverter`. The model is averaged over a
+   carrier period.
 
    :param t_d: Dead time (s), defaults to 0.
    :type t_d: float, optional
@@ -1049,12 +1035,6 @@ Package Contents
    :param sign: Current-direction function, defaults to `np.sign`. A smooth function may be
                 used, matching the converter model, see `motulator.common.utils.SmoothSign`.
    :type sign: Callable[[np.ndarray], np.ndarray], optional
-
-   .. rubric:: Notes
-
-   This switching-cycle averaged model assumes constant duty ratios and currents over a
-   carrier period. It does not include transients due to changes in the switching
-   commands.
 
 
 
@@ -1111,12 +1091,6 @@ Package Contents
 
    :param cfg: Grid-forming control configuration.
    :type cfg: ObserverBasedGridFormingControllerCfg
-
-   .. rubric:: Notes
-
-   In this implementation, the controller operates in synchronous coordinates rotating
-   at the nominal grid angular frequency, and the disturbance observer is designed
-   directly in discrete time. For other implementation options, see [#Nur2024]_.
 
    .. rubric:: References
 
@@ -1292,8 +1266,7 @@ Package Contents
    :param T_s: Sampling period (s), defaults to 125e-6.
    :type T_s: float, optional
    :param i_d_max: Maximum active current (A), peak value, for the active-power reference
-                   limitation. If not given, the active-power reference is not limited. A value
-                   somewhat below `i_max` is recommended, e.g., `i_d_max = 0.85*i_max`.
+                   limitation. If not given, the active-power reference is not limited.
    :type i_d_max: float | None, optional
    :param alpha_l: Power-limitation bandwidth (rad/s), defaults to 2*pi*50.
    :type alpha_l: float, optional
@@ -1452,29 +1425,14 @@ Package Contents
    reconstructed from the duty ratios and the measured DC-bus voltage, taking into
    account the computational delay of one sampling period.
 
-   In DPWM, one leg at a time is clamped to the positive or negative DC rail, so that
-   each leg stops switching for 120° of the fundamental period in the linear modulation
-   range, and the average switching frequency is about 2/3 of the carrier frequency.
-   The leg is clamped after the overmodulation, so the voltage is the same as in
-   space-vector PWM. The switching losses are minimized if the clamped leg conducts the
-   largest current: DPWM1 suits a current in phase with the voltage, DPWM2 a current
-   lagging by about 30°, DPWM0 a current leading by about 30°, and DPWM3 a nearly
-   reactive current. At the same average switching frequency, DPWM gives a lower
-   current ripple than space-vector PWM only in the high modulation range [#Hav1998]_.
+   In DPWM [#Hav1998]_, each leg is clamped to a DC rail for 120° of the fundamental
+   period in the linear modulation range, which reduces the average switching frequency
+   to about 2/3 of the carrier frequency. The voltage is the same as in space-vector
+   PWM.
 
-   Optionally, the duty-ratio error `d_err` caused by the inverter nonlinearities, such
-   as the dead time and the threshold voltages of the power semiconductor devices, is
-   taken into account. The realized voltage is corrected for the error using the
-   measured currents. By default, the error is also compensated for by feedforward
-   using the predicted currents. In DPWM, the clamped leg stays at the rail, and its
-   error is compensated for by shifting the other legs.
-
-   Optionally, the duty ratio of a switching leg is limited to the range
-   `[d_min, 1 - d_min]`, e.g., due to the gate drivers [#Wel2006]_. A duty ratio in the
-   range `(0, d_min)` is rounded to 0 or `d_min`, and in the range `(1 - d_min, 1)` to
-   `1 - d_min` or 1, whichever gives the realized duty ratio nearer to that of the
-   voltage reference. The limited voltage reference and the realized voltage include
-   the minimum pulses.
+   The realized voltage is corrected for the duty-ratio error `d_err` using the
+   measured currents. In DPWM, the error of the clamped leg is compensated for by
+   shifting the other legs.
 
    :param method: PWM method, defaults to "SVPWM". Valid options are:
 
@@ -1500,13 +1458,13 @@ Package Contents
    :param feedforward: Compensate for `d_err` in the duty ratios, defaults to True.
    :type feedforward: bool, optional
    :param k_pred: Prediction factor of the currents for the feedforward compensation, defaults to
-                  1.5, which corresponds to the middle of the sampling period in which the duty
-                  ratios are applied after the computational delay of one sampling period.
+                  1.5 (the middle of the sampling period in which the duty ratios are applied).
    :type k_pred: float, optional
-   :param d_min: Minimum duty ratio of a switching leg, in the range [0, 0.5), defaults to 0 (no
-                 limit). The duty ratio applies to a half carrier period, so the shortest pulse
-                 is `d_min` times the half carrier period when a leg starts or stops switching
-                 and about twice that otherwise.
+   :param d_min: Minimum duty ratio of a switching leg, e.g., due to the gate drivers
+                 [#Wel2006]_, in the range [0, 0.5), defaults to 0 (no limit). A duty ratio in
+                 the range `(0, d_min)` is rounded to 0 or `d_min`, and in the range
+                 `(1 - d_min, 1)` to `1 - d_min` or 1, whichever gives the realized duty ratio
+                 nearer to that of the voltage reference.
    :type d_min: float, optional
    :param single_update: Duty ratios are updated once per carrier period, i.e., the half carrier period
                          is `T_s/2`, defaults to False (twice per carrier period, the half carrier period
@@ -1594,10 +1552,8 @@ Package Contents
       This method is to be called at the sampling instant before the next duty ratios
       are computed, and a computational delay of one sampling period is assumed. The
       voltages are reconstructed from the duty ratios of the previous and the ongoing
-      sampling periods and the measured DC-bus voltage, i.e., the variations of the
-      DC-bus voltage and of the currents within the periods are not known. The
-      measured currents are also stored for the feedforward compensation of the next
-      duty ratios, so this method is called also while the gates are blocked.
+      sampling periods and the measured DC-bus voltage. The measured currents are also
+      stored for the feedforward compensation.
 
       :param i_c_ab: Measured converter current (A) in stationary coordinates.
       :type i_c_ab: complex
@@ -1951,13 +1907,9 @@ Package Contents
 
    .. rubric:: Notes
 
-   The controller operates in synchronous coordinates rotating at the nominal grid
-   angular frequency. It compensates for the computational delay of one sampling period
-   and the zero-order-hold delay of half a sampling period itself: the angle of the
-   positive-sequence voltage reference is advanced by `1.5*w_nom*T_s`, and that of the
-   negative sequence, which rotates in the opposite direction, is retarded by the same
-   angle. Therefore, the control system does not advance the angle of the voltage
-   reference (`k_comp = 0`).
+   The controller compensates for the computational and zero-order-hold delays itself
+   (`k_comp = 0`) by advancing the angle of the positive-sequence voltage reference by
+   `1.5*w_nom*T_s` and retarding that of the negative sequence by the same angle.
 
 
 
@@ -2104,8 +2056,7 @@ Package Contents
    :param i_max: Maximum current (A), peak value.
    :type i_max: float
    :param i_d_max: Maximum active current (A), peak value, for the active-power reference
-                   limitation. A value somewhat below `i_max` is recommended, e.g.,
-                   `i_d_max = 0.85*i_max`.
+                   limitation.
    :type i_d_max: float
    :param L: Total inductance estimate (H).
    :type L: float

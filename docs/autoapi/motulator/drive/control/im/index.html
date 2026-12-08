@@ -226,11 +226,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -703,7 +703,7 @@
 <td><p>Base class for drive control systems.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.Feedbacks" title="motulator.drive.control.im.Feedbacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Feedbacks</span></code></a></p></td>
-<td><p>Protocol defining the required fields for feedback signals.</p></td>
+<td><p>Required fields of the feedback signals.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.FluxObserver" title="motulator.drive.control.im.FluxObserver"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FluxObserver</span></code></a></p></td>
 <td><p>Reduced-order flux observer.</p></td>
@@ -775,13 +775,13 @@
 <td><p>V/Hz control system.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.VHzController" title="motulator.drive.control.im.VHzController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VHzController</span></code></a></p></td>
-<td><p>Protocol defining the interface for V/Hz controllers.</p></td>
+<td><p>Interface of the V/Hz controllers.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.im.VectorControlSystem" title="motulator.drive.control.im.VectorControlSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorControlSystem</span></code></a></p></td>
 <td><p>Vector control system.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.im.VectorController" title="motulator.drive.control.im.VectorController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorController</span></code></a></p></td>
-<td><p>Protocol defining the interface for vector controllers.</p></td>
+<td><p>Interface of the vector controllers.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1068,7 +1068,8 @@ inverse rotor time constant at the operating point. If None, defaults to
 <li><p><strong>k_fw</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Field-weakening gain (1/H), defaults to <cite>2*R_R/(w_s_nom*L_sgm**2)</cite>.</p></li>
 <li><p><strong>J</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
 used in speed estimation.</p></li>
-<li><p><strong>R_s_adaptation</strong> (<a class="reference internal" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="motulator.drive.control.im.StatorResistanceAdaptation"><em>StatorResistanceAdaptation</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Stator resistance adaptation in sensorless control. Defaults to None, i.e., the
+<li><p><strong>R_s_adaptation</strong> (<a class="reference internal" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="motulator.drive.control.im.StatorResistanceAdaptation"><em>StatorResistanceAdaptation</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Stator resistance adaptation in sensorless control, held while the rotor flux is
+below half of its value at no load at <cite>psi_s_nom</cite>. Defaults to None, i.e., the
 stator resistance estimate is <cite>par.R_s</cite>.</p></li>
 <li><p><strong>sensorless</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, sensorless control is used, defaults to True.</p></li>
 <li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Sampling period (s), defaults to 125e-6.</p></li>
@@ -1086,7 +1087,7 @@ continuous-time design, defaults to False.</p></li>
 <p>Base class for drive control systems.</p>
 <p>This class extends <cite>ConverterControlSystem</cite> with the parts common to the drive
 control systems: the measurements, the feedback signals, the speed reference, and
-the standby. Subclasses implement the hooks <cite>_get_inner_feedback</cite>,
+the standby. Subclasses implement the methods <cite>_get_inner_feedback</cite>,
 <cite>_compute_inner_output</cite>, and <cite>_compute_inner_standby_output</cite>.</p>
 <p>While the gates are blocked (see <cite>set_enable</cite>), the control system is in standby.
 Since the converter voltage is unknown, the inner controller gets no voltage, and
@@ -1175,12 +1176,12 @@ its observer, if any, runs on its open-circuit model.</p>
 <dt class="sig sig-object py" id="motulator.drive.control.im.Feedbacks">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">Feedbacks</span></span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_base.html#Feedbacks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.Feedbacks" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../../../common/control/index.html#motulator.common.control.ConverterFeedbacks" title="motulator.common.control.ConverterFeedbacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.control.ConverterFeedbacks</span></code></a>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
-<p>Protocol defining the required fields for feedback signals.</p>
+<p>Required fields of the feedback signals.</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="motulator.drive.control.im.FluxObserver">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">FluxObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s_adaptation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#FluxObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.FluxObserver" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">FluxObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s_adaptation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#FluxObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.FluxObserver" title="Link to this definition">#</a></dt>
 <dd><p>Reduced-order flux observer.</p>
 <p>The observer structure is similar to <a class="footnote-reference brackets" href="#hin2010" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The voltage model gives the stator
 flux linkage and the current model the rotor flux linkage, related by the hybrid map
@@ -1199,6 +1200,9 @@ be adapted.</p>
 inverse rotor time constant at the operating point.</p></li>
 <li><p><strong>R_s_adaptation</strong> (<a class="reference internal" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="motulator.drive.control.im.StatorResistanceAdaptation"><em>StatorResistanceAdaptation</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Stator resistance adaptation, defaults to None, i.e., the stator resistance
 estimate is <cite>par.R_s</cite>.</p></li>
+<li><p><strong>psi_r_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Rotor flux magnitude (Vs) below which the stator resistance estimate is held,
+since the error signal of the adaptation is unreliable at a low flux, defaults
+to 0.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1392,7 +1396,8 @@ inverse rotor time constant at the operating point. If None, defaults to
 <li><p><strong>k_b</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Breakdown torque margin, defaults to 0.9.</p></li>
 <li><p><strong>J</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
 used in speed estimation.</p></li>
-<li><p><strong>R_s_adaptation</strong> (<a class="reference internal" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="motulator.drive.control.im.StatorResistanceAdaptation"><em>StatorResistanceAdaptation</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Stator resistance adaptation in sensorless control. Defaults to None, i.e., the
+<li><p><strong>R_s_adaptation</strong> (<a class="reference internal" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="motulator.drive.control.im.StatorResistanceAdaptation"><em>StatorResistanceAdaptation</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Stator resistance adaptation in sensorless control, held while the rotor flux is
+below half of its value at no load at <cite>psi_s_nom</cite>. Defaults to None, i.e., the
 stator resistance estimate is <cite>par.R_s</cite>.</p></li>
 <li><p><strong>sensorless</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, sensorless control is used, defaults to True.</p></li>
 <li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Sampling period (s), defaults to 125e-6.</p></li>
@@ -1635,15 +1640,12 @@ Trans. Ind. Appl., 1989, <a class="reference external" href="https://doi.org/10.
 <dt class="sig sig-object py" id="motulator.drive.control.im.InverterNonlinearity">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">InverterNonlinearity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t_d</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_th</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sign</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">np.sign</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/common/control/_pwm.html#InverterNonlinearity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.InverterNonlinearity" title="Link to this definition">#</a></dt>
 <dd><p>Duty-ratio error due to the dead time and the threshold voltages.</p>
-<p>The dead time blanks a leg for <cite>t_d</cite> after each switching instant, and the current
-direction determines the leg state during the blanking. Away from the duty-ratio
-limits, the resulting error is <cite>sign(i)*t_d/(2*T_half)</cite>, where <cite>T_half</cite> is the half
-carrier period. Pulses shorter than the dead time are suppressed, and clamped legs
-have no dead-time error. The threshold voltage <cite>u_th</cite> of the power semiconductor
-devices, assumed equal for the switches and the diodes, causes the voltage drop
-<cite>sign(i)*u_th</cite> in each phase, i.e., the duty-ratio error <cite>sign(i)*u_th/u_dc</cite>, also
-in the clamped legs. The realized duty ratios are <cite>d_abc - d_err</cite>. This model is
-consistent with <cite>motulator.common.model.VoltageSourceConverter</cite>.</p>
+<p>Away from the duty-ratio limits, the dead time <cite>t_d</cite> causes the duty-ratio error
+<cite>sign(i)*t_d/(2*T_half)</cite>, where <cite>T_half</cite> is the half carrier period, and the
+threshold voltage <cite>u_th</cite> of the power semiconductor devices the error
+<cite>sign(i)*u_th/u_dc</cite>. The realized duty ratios are <cite>d_abc - d_err</cite>, consistent with
+<cite>motulator.common.model.VoltageSourceConverter</cite>. The model is averaged over a
+carrier period.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1654,10 +1656,6 @@ used, matching the converter model, see <cite>motulator.common.utils.SmoothSign<
 </ul>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>This switching-cycle averaged model assumes constant duty ratios and currents over a
-carrier period. It does not include transients due to changes in the switching
-commands.</p>
 </dd></dl>
 
 <dl class="py class">
@@ -1796,10 +1794,7 @@ inverse rotor time constant at the operating point. If None, defaults to
 <p>The stator voltage reference, in coordinates rotating at the stator angular
 frequency <code class="docutils literal notranslate"><span class="pre">w_s</span> <span class="pre">=</span> <span class="pre">n_p*w_M_ref</span></code>, is given by a V/Hz curve <cite>u_s_ref</cite> as a function of
 <cite>w_s</cite>, where <cite>w_M_ref</cite> is the rate-limited speed reference. The slip is not
-compensated for. The linear curve <code class="docutils literal notranslate"><span class="pre">1j*w_s*psi_s_nom</span></code> gives the stator flux linkage
-<cite>psi_s_nom</cite> if the resistive voltage drop is negligible. With the stator inductance
-<cite>L_s</cite>, the curve <code class="docutils literal notranslate"><span class="pre">(R_s/L_s</span> <span class="pre">+</span> <span class="pre">1j*w_s)*psi_s_nom</span></code> also includes the resistive
-voltage drop at no load.</p>
+compensated for.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1918,10 +1913,6 @@ anti-windup is implemented based on the realized controller output.</p>
 </ul>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>This controller can be used, e.g., as a speed controller. In this case, <cite>y</cite>
-corresponds to the rotor angular speed <cite>w_M</cite> and <cite>u</cite> to the torque reference
-<cite>tau_M_ref</cite>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.control.im.PIController.compute_output">
 <span class="sig-name descname"><span class="pre">compute_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_ff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/common/control/_controllers.html#PIController.compute_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.PIController.compute_output" title="Link to this definition">#</a></dt>
@@ -1970,27 +1961,13 @@ corresponds to the rotor angular speed <cite>w_M</cite> and <cite>u</cite> to th
 <a class="footnote-reference brackets" href="#hav1999" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>, including the overmodulation <a class="footnote-reference brackets" href="#hav1999b" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>. The realized voltage is
 reconstructed from the duty ratios and the measured DC-bus voltage, taking into
 account the computational delay of one sampling period.</p>
-<p>In DPWM, one leg at a time is clamped to the positive or negative DC rail, so that
-each leg stops switching for 120° of the fundamental period in the linear modulation
-range, and the average switching frequency is about 2/3 of the carrier frequency.
-The leg is clamped after the overmodulation, so the voltage is the same as in
-space-vector PWM. The switching losses are minimized if the clamped leg conducts the
-largest current: DPWM1 suits a current in phase with the voltage, DPWM2 a current
-lagging by about 30°, DPWM0 a current leading by about 30°, and DPWM3 a nearly
-reactive current. At the same average switching frequency, DPWM gives a lower
-current ripple than space-vector PWM only in the high modulation range <a class="footnote-reference brackets" href="#hav1998" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>.</p>
-<p>Optionally, the duty-ratio error <cite>d_err</cite> caused by the inverter nonlinearities, such
-as the dead time and the threshold voltages of the power semiconductor devices, is
-taken into account. The realized voltage is corrected for the error using the
-measured currents. By default, the error is also compensated for by feedforward
-using the predicted currents. In DPWM, the clamped leg stays at the rail, and its
-error is compensated for by shifting the other legs.</p>
-<p>Optionally, the duty ratio of a switching leg is limited to the range
-<cite>[d_min, 1 - d_min]</cite>, e.g., due to the gate drivers <a class="footnote-reference brackets" href="#wel2006" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>. A duty ratio in the
-range <cite>(0, d_min)</cite> is rounded to 0 or <cite>d_min</cite>, and in the range <cite>(1 - d_min, 1)</cite> to
-<cite>1 - d_min</cite> or 1, whichever gives the realized duty ratio nearer to that of the
-voltage reference. The limited voltage reference and the realized voltage include
-the minimum pulses.</p>
+<p>In DPWM <a class="footnote-reference brackets" href="#hav1998" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>, each leg is clamped to a DC rail for 120° of the fundamental
+period in the linear modulation range, which reduces the average switching frequency
+to about 2/3 of the carrier frequency. The voltage is the same as in space-vector
+PWM.</p>
+<p>The realized voltage is corrected for the duty-ratio error <cite>d_err</cite> using the
+measured currents. In DPWM, the error of the clamped leg is compensated for by
+shifting the other legs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2018,12 +1995,12 @@ voltage (V), and half carrier period (s), i.e., the realized duty ratios are
 <cite>InverterNonlinearity</cite> for the dead time and the threshold voltages.</p></li>
 <li><p><strong>feedforward</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Compensate for <cite>d_err</cite> in the duty ratios, defaults to True.</p></li>
 <li><p><strong>k_pred</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Prediction factor of the currents for the feedforward compensation, defaults to
-1.5, which corresponds to the middle of the sampling period in which the duty
-ratios are applied after the computational delay of one sampling period.</p></li>
-<li><p><strong>d_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Minimum duty ratio of a switching leg, in the range [0, 0.5), defaults to 0 (no
-limit). The duty ratio applies to a half carrier period, so the shortest pulse
-is <cite>d_min</cite> times the half carrier period when a leg starts or stops switching
-and about twice that otherwise.</p></li>
+1.5 (the middle of the sampling period in which the duty ratios are applied).</p></li>
+<li><p><strong>d_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Minimum duty ratio of a switching leg, e.g., due to the gate drivers
+<a class="footnote-reference brackets" href="#wel2006" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>, in the range [0, 0.5), defaults to 0 (no limit). A duty ratio in
+the range <cite>(0, d_min)</cite> is rounded to 0 or <cite>d_min</cite>, and in the range
+<cite>(1 - d_min, 1)</cite> to <cite>1 - d_min</cite> or 1, whichever gives the realized duty ratio
+nearer to that of the voltage reference.</p></li>
 <li><p><strong>single_update</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Duty ratios are updated once per carrier period, i.e., the half carrier period
 is <cite>T_s/2</cite>, defaults to False (twice per carrier period, the half carrier period
 is <cite>T_s</cite>). Must match the system model.</p></li>
@@ -2093,10 +2070,8 @@ compensation (if used) included.</p></li>
 <p>This method is to be called at the sampling instant before the next duty ratios
 are computed, and a computational delay of one sampling period is assumed. The
 voltages are reconstructed from the duty ratios of the previous and the ongoing
-sampling periods and the measured DC-bus voltage, i.e., the variations of the
-DC-bus voltage and of the currents within the periods are not known. The
-measured currents are also stored for the feedforward compensation of the next
-duty ratios, so this method is called also while the gates are blocked.</p>
+sampling periods and the measured DC-bus voltage. The measured currents are also
+stored for the feedforward compensation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2376,7 +2351,7 @@ estimate.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="motulator.drive.control.im.SpeedFluxObserver">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">SpeedFluxObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s_adaptation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#SpeedFluxObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.SpeedFluxObserver" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">SpeedFluxObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s_adaptation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#SpeedFluxObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.SpeedFluxObserver" title="Link to this definition">#</a></dt>
 <dd><p>Flux observer with speed estimation.</p>
 <p>This class implements a reduced-order flux observer for induction machines with
 speed estimation. If the inertia of the mechanical system is provided, the observer
@@ -2393,6 +2368,8 @@ are placed at <code class="docutils literal notranslate"><span class="pre">exp(-
 <li><p><strong>J</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Inertia of the mechanical system (kgm²). Defaults to None, which means the
 mechanical system model is not used.</p></li>
 <li><p><strong>R_s_adaptation</strong> (<a class="reference internal" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="motulator.drive.control.im.StatorResistanceAdaptation"><em>StatorResistanceAdaptation</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Stator resistance adaptation, see <a class="reference internal" href="#motulator.drive.control.im.FluxObserver" title="motulator.drive.control.im.FluxObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">FluxObserver</span></code></a>.</p></li>
+<li><p><strong>psi_r_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Rotor flux magnitude (Vs) below which the stator resistance estimate is held,
+see <a class="reference internal" href="#motulator.drive.control.im.FluxObserver" title="motulator.drive.control.im.FluxObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">FluxObserver</span></code></a>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -2582,7 +2559,7 @@ speeds, and it is limited to <cite>r</cite> times the stability limit at the ope
 <dt class="sig sig-object py" id="motulator.drive.control.im.VHzController">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">VHzController</span></span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_base.html#VHzController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.VHzController" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../../../common/control/index.html#motulator.common.control.InnerController" title="motulator.common.control.InnerController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.control.InnerController</span></code></a>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
-<p>Protocol defining the interface for V/Hz controllers.</p>
+<p>Interface of the V/Hz controllers.</p>
 <p>The attribute <cite>T_s</cite> is the sampling period (s), which the rate limiter of the speed
 reference uses.</p>
 <dl class="py method">
@@ -2641,11 +2618,10 @@ reference uses.</p>
 <p>The inner controller (e.g., current-vector or flux-vector control) gets the torque
 reference, either directly or from the speed controller.</p>
 <p>In standby, the inner controller computes its output for zero torque, and the speed
-controller is not updated. A sensorless drive stays in standby with the zero voltage
-vector also at the first sampling instant after the release of the gates. Due to the
-computational delay, the first two sampling periods are then zero-voltage periods,
-and the observer of a synchronous machine catches the rotating machine from the
-current response to the first one (a flying start).</p>
+controller is not updated. After the release of the gates, the first two sampling
+periods of a sensorless drive are zero-voltage periods, and the observer of a
+synchronous machine catches a rotating machine from the current response to the
+first one (flying start).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2752,7 +2728,7 @@ current response to the first one (a flying start).</p>
 <dt class="sig sig-object py" id="motulator.drive.control.im.VectorController">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">VectorController</span></span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_base.html#VectorController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.VectorController" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../../../common/control/index.html#motulator.common.control.InnerController" title="motulator.common.control.InnerController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.control.InnerController</span></code></a>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
-<p>Protocol defining the interface for vector controllers.</p>
+<p>Interface of the vector controllers.</p>
 <p>The attribute <cite>sensorless</cite> is True if the rotor speed and angle are estimated
 instead of measured.</p>
 <dl class="py method">

@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -569,31 +569,22 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Compute the results of the flux-integration tests.</span>
 
-<span class="sd">    A flux-integration test [#Mol2021]_ is a current step from zero, i.e., from the</span>
-<span class="sd">    beginning of the tests or from a zero-current step, to a nonzero DC current that is</span>
-<span class="sd">    not followed by a sinusoidal step, for which it would set the DC bias. Its duration</span>
-<span class="sd">    is ``2*tau``, where the integration time `tau` is long enough for the flux linkage</span>
-<span class="sd">    to settle. The integral gives the change of the flux linkage, so the flux linkage</span>
-<span class="sd">    must be zero at the start of a test. A zero-current step before a test must thus be</span>
-<span class="sd">    long enough for the flux linkage to decay, e.g., ``2*tau``. The first step is also</span>
-<span class="sd">    evaluated as a test, so the tests must begin with such a step unless the flux</span>
-<span class="sd">    linkage is zero at the beginning of the tests.</span>
+<span class="sd">    A flux-integration test [#Mol2021]_ is a current step to a nonzero DC current that</span>
+<span class="sd">    begins the tests or follows a zero-current step and is not followed by a sinusoidal</span>
+<span class="sd">    step. Its duration is ``2*tau``, where the integration time `tau` is long enough for</span>
+<span class="sd">    the flux linkage to settle. The flux linkage must be zero at the start of a test, so</span>
+<span class="sd">    a zero-current step before a test must be long enough for the flux linkage to decay,</span>
+<span class="sd">    e.g., ``2*tau``. The tests must also begin with such a step unless the flux linkage</span>
+<span class="sd">    is zero at the beginning of the tests.</span>
 
-<span class="sd">    The DC voltage and the DC current are the means over the second half of the step,</span>
-<span class="sd">    where the voltage consists of the voltage drop caused by the resistance and the</span>
-<span class="sd">    converter. The flux linkage at the DC current is the integral of the voltage minus</span>
-<span class="sd">    the voltage drop over the first half, the voltage drop being proportional to the</span>
-<span class="sd">    current, with the ratio of the DC voltage to the DC current. If the current reached</span>
-<span class="sd">    the DC current immediately, the flux linkage would equal the integral of the voltage</span>
-<span class="sd">    over the first half minus that over the second half, which is the robust</span>
-<span class="sd">    flux-integration test [#Ert2019]_. The voltage of each sampling period is paired</span>
-<span class="sd">    with the mean of the currents at its ends. The DC current of each test must be</span>
-<span class="sd">    within 10% of its reference.</span>
-
-<span class="sd">    For each current magnitude, the results are averaged over the tests of each</span>
-<span class="sd">    direction and then over the directions, the signs of the negative results being</span>
-<span class="sd">    reversed. Since an offset of the current measurement changes the results of both</span>
-<span class="sd">    directions equally, tests in both directions mitigate its effect.</span>
+<span class="sd">    The DC voltage and the DC current are the means over the second half of the step.</span>
+<span class="sd">    The flux linkage at the DC current is computed similarly to the robust</span>
+<span class="sd">    flux-integration test [#Ert2019]_, as the integral of the voltage minus the voltage</span>
+<span class="sd">    drop over the first half, the voltage drop being proportional to the current with</span>
+<span class="sd">    the ratio of the DC voltage to the DC current. The DC current must be within 10% of</span>
+<span class="sd">    its reference. For each current magnitude, the results are averaged over the tests</span>
+<span class="sd">    of each direction and then over the directions, the signs of the negative results</span>
+<span class="sd">    being reversed, which mitigates the effect of an offset of the current measurement.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -643,11 +634,8 @@
 <span class="sd">    Compute the stator impedances of the sinusoidal steps.</span>
 
 <span class="sd">    The voltage and current phasors are computed by means of the discrete Fourier</span>
-<span class="sd">    transform over the samples marked for it, which span an integer number of periods.</span>
-<span class="sd">    The voltage of each sampling period is paired with the mean of the currents at its</span>
-<span class="sd">    ends, so that both represent the same interval. The magnitude of the current phasor</span>
-<span class="sd">    must exceed three times the RMS value of its error caused by the measurement noise,</span>
-<span class="sd">    which is estimated from the deviations of the current from the sinusoid.</span>
+<span class="sd">    transform over an integer number of periods. An error is raised if the sinusoidal</span>
+<span class="sd">    current cannot be distinguished from the measurement noise.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -708,8 +696,8 @@
 <span class="sd">    is the voltage error of the converter. This model holds above the lowest currents.</span>
 <span class="sd">    The resistance is the slope of the voltage, i.e., the effective stator resistance</span>
 <span class="sd">    seen by the control system, which includes the incremental resistance of the</span>
-<span class="sd">    converter [#Mol2021]_. The slope requires currents of at least two magnitudes that</span>
-<span class="sd">    differ by more than 1% of the largest one.</span>
+<span class="sd">    converter [#Mol2021]_. The slope requires currents of at least two different</span>
+<span class="sd">    magnitudes.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -740,13 +728,12 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Fit the saturable stator inductance to the flux linkages.</span>
 
-<span class="sd">    The current ``psi_s/L_s(psi_s)`` of `StatorInductance` is linear in the</span>
-<span class="sd">    coefficients ``1/L_su`` and ``1/(L_su*c**S)`` for a given exponent `S`. The</span>
-<span class="sd">    coefficients are solved by means of nonnegative least squares for each candidate</span>
-<span class="sd">    exponent, and the exponent giving the smallest sum of the squared residuals is</span>
-<span class="sd">    selected. The coefficients require flux linkages of at least two magnitudes that</span>
-<span class="sd">    differ by more than 1% of the largest one, and the selection of the exponent</span>
-<span class="sd">    among several candidates requires at least three.</span>
+<span class="sd">    The current ``psi_s/L_s(psi_s)`` of `StatorInductance` is linear in the coefficients</span>
+<span class="sd">    ``1/L_su`` and ``1/(L_su*c**S)`` for a given exponent `S`. The coefficients are</span>
+<span class="sd">    solved by means of nonnegative least squares for each candidate exponent, and the</span>
+<span class="sd">    exponent giving the smallest sum of the squared residuals is selected. The fit</span>
+<span class="sd">    requires flux linkages of at least three different magnitudes, or two for a single</span>
+<span class="sd">    candidate exponent.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -898,11 +885,9 @@
 
 <span class="sd">    The leakage inductance of each step is solved from the rotor-branch impedance by</span>
 <span class="sd">    subtracting the cage impedance and dividing the imaginary part by the angular</span>
-<span class="sd">    frequency [#Mol2020]_. A step of a small amplitude gives the incremental leakage</span>
-<span class="sd">    inductance at the DC bias, and a step of a large amplitude the equivalent inductance</span>
-<span class="sd">    of the fundamental component at the amplitude of the rotor current. The amplitude of</span>
-<span class="sd">    the rotor current is solved from the amplitude of the stator current by the current</span>
-<span class="sd">    division between the stator inductance and the rotor branch.</span>
+<span class="sd">    frequency [#Mol2020]_. The amplitude of the rotor current is solved from that of the</span>
+<span class="sd">    stator current by the current division between the stator inductance and the rotor</span>
+<span class="sd">    branch.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

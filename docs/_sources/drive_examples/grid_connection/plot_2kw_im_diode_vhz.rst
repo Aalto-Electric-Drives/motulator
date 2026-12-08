@@ -25,7 +25,7 @@ This example simulates open-loop V/Hz control of a 2.2-kW induction machine (IM)
 fed from a six-pulse diode bridge. The diode bridge is supplied from a stiff grid
 through an AC choke.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-23
+.. GENERATED FROM PYTHON SOURCE LINES 12-26
 
 .. code-block:: Python
 
@@ -40,22 +40,6 @@ through an AC choke.
     from motulator.drive import utils as drive_utils
     from motulator.grid import model as grid_model
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 24-25
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 25-29
-
-.. code-block:: Python
-
-
     nom = drive_utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
     base = drive_utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -66,12 +50,12 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-32
+.. GENERATED FROM PYTHON SOURCE LINES 27-29
 
 Configure the system model. The diode bridge and the inverter share the DC bus, and
 their models are combined into a composite model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-54
+.. GENERATED FROM PYTHON SOURCE LINES 29-51
 
 .. code-block:: Python
 
@@ -104,11 +88,11 @@ their models are combined into a composite model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-56
+.. GENERATED FROM PYTHON SOURCE LINES 52-53
 
 Configure the control system as open-loop V/Hz control.
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-60
+.. GENERATED FROM PYTHON SOURCE LINES 53-57
 
 .. code-block:: Python
 
@@ -123,11 +107,11 @@ Configure the control system as open-loop V/Hz control.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-62
+.. GENERATED FROM PYTHON SOURCE LINES 58-59
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-66
+.. GENERATED FROM PYTHON SOURCE LINES 59-63
 
 .. code-block:: Python
 
@@ -142,12 +126,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-69
+.. GENERATED FROM PYTHON SOURCE LINES 64-65
 
-Create the simulation object, passing the control system of the drive under its model
-name, and simulate. Plot the drive results in per-unit values.
+Simulate and plot the drive results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-77
+.. GENERATED FROM PYTHON SOURCE LINES 65-73
 
 .. code-block:: Python
 
@@ -183,14 +166,14 @@ name, and simulate. Plot the drive results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-82
+.. GENERATED FROM PYTHON SOURCE LINES 74-78
 
 Plot the grid-side waveforms: the phase-a voltages of the grid and the diode bridge,
 the DC-bus voltage, the phase-a current, and the DC currents of the diode bridge and
 the inverter. The diode bridge conducts in pulses, as the DC-bus voltage is close to
 the peak of the line-to-line grid voltage.
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-99
+.. GENERATED FROM PYTHON SOURCE LINES 78-95
 
 .. code-block:: Python
 
@@ -223,18 +206,13 @@ the peak of the line-to-line grid voltage.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 100-116
+.. GENERATED FROM PYTHON SOURCE LINES 96-107
 
 .. note::
-   The DC bus of this particular example is unstable at 1-p.u. speed at the nominal
-   load torque, since the inverter looks like a negative resistance to the DC bus.
-   After the speed has settled, an oscillation at about 150 Hz, half the frequency of
-   the six-pulse ripple, grows in the DC-bus voltage. It is seen above as the unequal
-   current pulses of the diode bridge. The oscillation does not grow without bound,
-   but it settles into a limit cycle of about 73 V peak to peak at about 1.5 s,
-   slightly after the end of this simulation. With twice the DC-bus capacitance, the
-   oscillation does not occur, and only the six-pulse ripple remains. For analysis,
-   see, e.g., [#Hin2007]_.
+   The DC bus of this example is unstable at 1-p.u. speed at the nominal load torque,
+   since the inverter looks like a negative resistance to the DC bus. The resulting
+   oscillation, at half the frequency of the six-pulse ripple, is seen above as the
+   unequal current pulses of the diode bridge. For analysis, see, e.g., [#Hin2007]_.
 
 .. rubric:: References
 
@@ -245,7 +223,7 @@ the peak of the line-to-line grid voltage.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 41.226 seconds)
+   **Total running time of the script:** (0 minutes 23.968 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_im_diode_vhz.py:

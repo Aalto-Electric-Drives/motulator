@@ -315,13 +315,9 @@ Package Contents
    :param N: Number of complete cycles of each excited axis, defaults to 2.
    :type N: int, optional
    :param k_pre: Relative current limit of an initial and a final q-axis pulse in the negative
-                 direction, defaults to 0 (no such pulses). The final pulse is applied if the q
-                 axis is the last one to complete its cycles. In a machine with PMs, these
-                 pulses make the speed of a free rotor zero at the current peaks and after the
-                 test if the torque is proportional to the q-axis current, the resistive voltage
-                 drop is negligible, and the magnetic energy of the q axis at the current
-                 ``k_pre*i_q_max`` is half of that at `i_q_max`, e.g., ``k_pre = 1/sqrt(2)``
-                 without saturation.
+                 direction, which reduce the movement of a free rotor of a machine with PMs,
+                 e.g., ``1/sqrt(2)`` without saturation, defaults to 0 (no such pulses). The
+                 final pulse is applied if the q axis is the last one to complete its cycles.
    :type k_pre: float, optional
 
 
@@ -510,22 +506,13 @@ Package Contents
    
    Sequence of single-axis tests at standstill.
 
-   This controller runs the steps along the axis of the tests at the angle `theta` in
-   stationary coordinates. In the current steps, the current of the perpendicular axis
-   is controlled to zero. For an induction machine, the steps are the tests of the
-   standstill identification method [#Mol2021]_. The excitation of one axis produces no
-   torque, so the rotor stays at standstill. For a synchronous machine, a current step
-   moves a free rotor such that its d axis aligns with the axis of the tests (parking),
-   and the DC voltages of current steps give the stator resistance [#Hin2017]_.
-
-   The current is controlled by means of a PI controller, which is tuned using a rough
-   estimate of the inductance. The bandwidth should be low to ensure stability. The
-   integral of the current error over a current step is the change of the DC voltage
-   divided by the integral gain, which keeps the error of the flux-integration test
-   small. The reference signal `step` gives the ongoing step. For a sinusoidal step,
-   `f` gives the realized frequency, and `dft` marks the samples of its last `N`
-   periods. The characteristics are identified afterwards, see
-   `get_flux_integration_data` and `get_impedance_data`.
+   This controller runs the steps along the axis at the angle `theta` in stationary
+   coordinates. In the current steps, the current is controlled by a PI controller,
+   which is tuned using a rough estimate of the inductance, and the current of the
+   perpendicular axis is controlled to zero. For an induction machine, the steps are
+   the tests of the standstill identification method [#Mol2021]_. The results are
+   computed afterwards, see `get_dc_step_data`, `get_flux_integration_data`, and
+   `get_impedance_data`.
 
    :param steps: Steps in the order they are run, the first one being a current step.
    :type steps: Sequence[CurrentStep | SinusoidalStep]
@@ -694,10 +681,9 @@ Package Contents
    
    Sinusoidal voltage superimposed on the DC voltage.
 
-   The current controller is held, and the sinusoidal voltage is added to its integral
-   state, i.e., to the DC voltage that keeps the current of the preceding current step.
-   Unlike the controller output, the integral state filters the measurement noise. The
-   period is rounded to an integer number of sampling periods.
+   The current controller is held, and the sinusoidal voltage is added to the DC
+   voltage of the preceding current step. The period is rounded to an integer number of
+   sampling periods.
 
    :param f: Frequency (Hz).
    :type f: float
@@ -892,17 +878,14 @@ Package Contents
    Estimate the direction of the d axis from the saliency.
 
    The tests excite two perpendicular axes, e.g., ``PulseTest(u_d=...)`` and
-   ``PulseTest(u_q=...)``, with currents small enough that the characteristics are
-   linear and that the torque leaves the rotor practically still, e.g., with current
-   limits of a few percent of the base current for a rotor of low inertia. The inverse
-   ``G`` of the incremental inductance matrix in the coordinates of the tests is fitted
-   to the samples by means of linear least squares, ``i_s = G psi_s``. The direction of
-   the minimum incremental inductance, i.e., the eigenvector of the larger eigenvalue
-   of ``G``, is at the angle ``atan2(G[0, 1] + G[1, 0], G[0, 0] - G[1, 1])/2``
-   [#Oga1998]_. The d axis is the direction of the maximum inductance in a SyRM and the
-   direction of the minimum inductance in a machine with PMs along the d axis. The
-   saliency determines the direction modulo π, which suffices for a SyRM. For a machine
-   with PMs, see `resolve_pm_polarity`.
+   ``PulseTest(u_q=...)``, at currents low enough for the characteristics to be linear
+   and for the rotor to stay practically still. The inverse of the incremental
+   inductance matrix is fitted to the samples by means of linear least squares, and the
+   direction of the minimum incremental inductance is computed from it [#Oga1998]_. The
+   d axis is the direction of the maximum inductance in a SyRM and the direction of the
+   minimum inductance in a machine with PMs along the d axis. The saliency determines
+   the direction modulo π, which suffices for a SyRM. For a machine with PMs, see
+   `resolve_pm_polarity`.
 
    :param data: Samples of the tests, see `get_pulse_test_data`.
    :type data: PulseTestData
@@ -952,9 +935,7 @@ Package Contents
    resistance and of the slope of the voltage error is observable, to high currents,
    where the voltage error approaches `u_delta`. An error is raised if the measurements
    do not identify the threshold current, i.e., if a range of threshold currents fits
-   them equally well. This is the case, e.g., if the DC voltages are proportional to
-   the currents, or if the current direction is constant at all the phase currents,
-   as with a saturating `shape` above the threshold current.
+   them equally well.
 
    :param i_s: DC stator currents (A) in stationary coordinates, see `get_dc_step_data`.
    :type i_s: ndarray
@@ -1005,10 +986,7 @@ Package Contents
 
    The parameters are constrained to be nonnegative. Furthermore, the exponents are at
    most 10, and `psi_n` is at most 1.5 times the maximum magnitude of the flux linkage
-   samples. These upper bounds keep the fit away from steep bridge saturation far
-   outside the range of the samples. The flux linkage samples include the PM-flux
-   linkage (see `get_pulse_test_data`), and the current of the fitted model is
-   approximately zero at it.
+   samples.
 
    :param i_s_dq: Stator current samples (A).
    :type i_s_dq: ndarray
@@ -1081,8 +1059,8 @@ Package Contents
    The coefficients of `SaturationModelSyRM` are solved from all the samples by means
    of linear least squares for each candidate set of the exponents, and the set giving
    the smallest sum of the squared residuals is selected [#Hin2017]_. The coefficients
-   are constrained to be nonnegative, so that the self-axis characteristics are
-   monotonic.
+   are constrained to be nonnegative, so that the current of each axis increases with
+   its flux linkage.
 
    :param i_s_dq: Stator current samples (A).
    :type i_s_dq: ndarray
@@ -1125,13 +1103,12 @@ Package Contents
    
    Fit the saturable stator inductance to the flux linkages.
 
-   The current ``psi_s/L_s(psi_s)`` of `StatorInductance` is linear in the
-   coefficients ``1/L_su`` and ``1/(L_su*c**S)`` for a given exponent `S`. The
-   coefficients are solved by means of nonnegative least squares for each candidate
-   exponent, and the exponent giving the smallest sum of the squared residuals is
-   selected. The coefficients require flux linkages of at least two magnitudes that
-   differ by more than 1% of the largest one, and the selection of the exponent
-   among several candidates requires at least three.
+   The current ``psi_s/L_s(psi_s)`` of `StatorInductance` is linear in the coefficients
+   ``1/L_su`` and ``1/(L_su*c**S)`` for a given exponent `S`. The coefficients are
+   solved by means of nonnegative least squares for each candidate exponent, and the
+   exponent giving the smallest sum of the squared residuals is selected. The fit
+   requires flux linkages of at least three different magnitudes, or two for a single
+   candidate exponent.
 
    :param i_s: DC currents (A), i.e., magnetizing currents.
    :type i_s: ndarray
@@ -1169,8 +1146,8 @@ Package Contents
    is the voltage error of the converter. This model holds above the lowest currents.
    The resistance is the slope of the voltage, i.e., the effective stator resistance
    seen by the control system, which includes the incremental resistance of the
-   converter [#Mol2021]_. The slope requires currents of at least two magnitudes that
-   differ by more than 1% of the largest one.
+   converter [#Mol2021]_. The slope requires currents of at least two different
+   magnitudes.
 
    :param i_s: DC currents (A).
    :type i_s: ndarray
@@ -1204,11 +1181,10 @@ Package Contents
 
    The DC current and the DC voltage of a current step with a nonzero reference are the
    means over the second half of the step. The step must be long enough for the voltage
-   to settle before its second half, e.g., about seven rotor time constants in the case
-   of an induction machine, and the DC current must be within 10% of its reference. For
-   each current magnitude, the results are averaged over the steps of each direction
-   and then over the directions, the signs of the negative results being reversed,
-   which mitigates the effect of an offset of the current measurement.
+   to settle before its second half, and the DC current must be within 10% of its
+   reference. For each current magnitude, the results are averaged over the steps of
+   each direction and then over the directions, the signs of the negative results being
+   reversed, which mitigates the effect of an offset of the current measurement.
 
    :param ts: Time series of the control system, see `StandstillTestControlSystem`.
    :type ts: TimeSeries
@@ -1238,31 +1214,22 @@ Package Contents
    
    Compute the results of the flux-integration tests.
 
-   A flux-integration test [#Mol2021]_ is a current step from zero, i.e., from the
-   beginning of the tests or from a zero-current step, to a nonzero DC current that is
-   not followed by a sinusoidal step, for which it would set the DC bias. Its duration
-   is ``2*tau``, where the integration time `tau` is long enough for the flux linkage
-   to settle. The integral gives the change of the flux linkage, so the flux linkage
-   must be zero at the start of a test. A zero-current step before a test must thus be
-   long enough for the flux linkage to decay, e.g., ``2*tau``. The first step is also
-   evaluated as a test, so the tests must begin with such a step unless the flux
-   linkage is zero at the beginning of the tests.
+   A flux-integration test [#Mol2021]_ is a current step to a nonzero DC current that
+   begins the tests or follows a zero-current step and is not followed by a sinusoidal
+   step. Its duration is ``2*tau``, where the integration time `tau` is long enough for
+   the flux linkage to settle. The flux linkage must be zero at the start of a test, so
+   a zero-current step before a test must be long enough for the flux linkage to decay,
+   e.g., ``2*tau``. The tests must also begin with such a step unless the flux linkage
+   is zero at the beginning of the tests.
 
-   The DC voltage and the DC current are the means over the second half of the step,
-   where the voltage consists of the voltage drop caused by the resistance and the
-   converter. The flux linkage at the DC current is the integral of the voltage minus
-   the voltage drop over the first half, the voltage drop being proportional to the
-   current, with the ratio of the DC voltage to the DC current. If the current reached
-   the DC current immediately, the flux linkage would equal the integral of the voltage
-   over the first half minus that over the second half, which is the robust
-   flux-integration test [#Ert2019]_. The voltage of each sampling period is paired
-   with the mean of the currents at its ends. The DC current of each test must be
-   within 10% of its reference.
-
-   For each current magnitude, the results are averaged over the tests of each
-   direction and then over the directions, the signs of the negative results being
-   reversed. Since an offset of the current measurement changes the results of both
-   directions equally, tests in both directions mitigate its effect.
+   The DC voltage and the DC current are the means over the second half of the step.
+   The flux linkage at the DC current is computed similarly to the robust
+   flux-integration test [#Ert2019]_, as the integral of the voltage minus the voltage
+   drop over the first half, the voltage drop being proportional to the current with
+   the ratio of the DC voltage to the DC current. The DC current must be within 10% of
+   its reference. For each current magnitude, the results are averaged over the tests
+   of each direction and then over the directions, the signs of the negative results
+   being reversed, which mitigates the effect of an offset of the current measurement.
 
    :param ts: Time series of the control system, see `StandstillTestControlSystem`.
    :type ts: TimeSeries
@@ -1300,11 +1267,8 @@ Package Contents
    Compute the stator impedances of the sinusoidal steps.
 
    The voltage and current phasors are computed by means of the discrete Fourier
-   transform over the samples marked for it, which span an integer number of periods.
-   The voltage of each sampling period is paired with the mean of the currents at its
-   ends, so that both represent the same interval. The magnitude of the current phasor
-   must exceed three times the RMS value of its error caused by the measurement noise,
-   which is estimated from the deviations of the current from the sinusoid.
+   transform over an integer number of periods. An error is raised if the sinusoidal
+   current cannot be distinguished from the measurement noise.
 
    :param ts: Time series of the control system, see `StandstillTestControlSystem`.
    :type ts: TimeSeries
@@ -1336,11 +1300,9 @@ Package Contents
 
    The leakage inductance of each step is solved from the rotor-branch impedance by
    subtracting the cage impedance and dividing the imaginary part by the angular
-   frequency [#Mol2020]_. A step of a small amplitude gives the incremental leakage
-   inductance at the DC bias, and a step of a large amplitude the equivalent inductance
-   of the fundamental component at the amplitude of the rotor current. The amplitude of
-   the rotor current is solved from the amplitude of the stator current by the current
-   division between the stator inductance and the rotor branch.
+   frequency [#Mol2020]_. The amplitude of the rotor current is solved from that of the
+   stator current by the current division between the stator inductance and the rotor
+   branch.
 
    :param data: Results of the sinusoidal steps.
    :type data: ImpedanceData
@@ -1382,29 +1344,24 @@ Package Contents
    
    Compute the current and flux linkage samples of the pulse tests.
 
-   The flux linkage is the integral of the induced voltage from the beginning of each
-   test [#Hin2017]_, where the current is zero and the flux linkage equals the PM-flux
-   linkage. The induced voltage is the voltage minus the resistive voltage drop. The
-   voltage is constant over each sampling period, and the current is linear between the
-   samples. The voltage error of the converter should be compensated for in the tests,
-   see `fit_converter_voltage_error`, which also gives the resistance.
+   The flux linkage is the integral of the voltage minus the resistive voltage drop
+   from the beginning of each test [#Hin2017]_, where the current is zero and the flux
+   linkage equals the PM-flux linkage. The voltage error of the converter should be
+   compensated for in the tests, see `fit_converter_voltage_error`, which also gives
+   the resistance.
 
    The integration offset of the q axis, and of the d axis if `psi_f` is zero, is
    removed such that the flux linkage is zero at the zero crossings of the current,
    since the characteristics of these axes are symmetric about the origin.
 
-   The rotor is assumed to stay at the angle of the tests. If the inertia is given, the
-   rotor angle is instead solved from the equation of motion of a free rotor without
-   friction, the torque being computed from the current and the flux linkage, and the
-   samples are transformed to rotor coordinates. The equation of motion is solved until
-   the end of the time series, since after the tests, the current induced by the PMs of
-   a rotating rotor produces torque. The rotor angle at the end of the time series can
-   initialize the rotor angle estimate of the control system that takes over.
+   If the inertia is given, the rotor angle is solved from the equation of motion of a
+   free rotor without friction, and the samples are transformed to rotor coordinates.
+   The rotor angle at the end of the time series can initialize the rotor angle
+   estimate of the control system that takes over.
 
    :param ts: Time series of the control system, see `StandstillTestControlSystem`.
    :type ts: TimeSeries
-   :param R_s: Stator resistance (Ω). It can be zero in tests at low currents, where the
-               resistive voltage drop is negligible, e.g., in the tests for `estimate_d_axis`.
+   :param R_s: Stator resistance (Ω).
    :type R_s: float
    :param psi_f: PM-flux linkage (Vs), defaults to 0 (no PMs). It induces no voltage at
                  standstill, so it has to be known.
@@ -1442,9 +1399,7 @@ Package Contents
 
    The components of the DC voltages along the current minus the resistive voltage
    drops are plotted as points and the same component of the fitted voltage error as a
-   line. This component differs from the voltage error of a phase. E.g., along an axis
-   perpendicular to the axis of a phase, it approaches ``2/sqrt(3)*u_delta`` at high
-   currents.
+   line. This component differs from the voltage error of a phase.
 
    :param data: DC values of the current steps.
    :type data: DCStepData
@@ -1728,13 +1683,11 @@ Package Contents
    
    Resolve the direction of the PMs from the rotation of a free rotor.
 
-   Between the two estimates of `estimate_d_axis`, the current is fed along the axis
-   at ``theta_1 + pi/2`` as a positive and an equally long negative step, e.g., by
-   means of `SingleAxisTestController`. The current is perpendicular to the estimated
-   d axis, so the reluctance torque is zero at the start. If the d axis at `theta_1`
-   points to the PMs, the PM torque turns the rotor in the positive direction,
-   otherwise in the negative direction. The rotation should be small compared with
-   π/2, e.g., a few degrees, but larger than the errors of the estimates.
+   Between the two estimates of `estimate_d_axis`, a positive and an equally long
+   negative current step are fed along the axis at ``theta_1 + pi/2``, e.g., by means
+   of `SingleAxisTestController`. If the d axis at `theta_1` points to the PMs, the PM
+   torque turns the rotor in the positive direction, otherwise in the negative
+   direction.
 
    :param theta_1: Angle (rad) of the d axis modulo π before the rotation.
    :type theta_1: float

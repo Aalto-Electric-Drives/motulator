@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -487,15 +487,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">averaged_gate_signals</span><span class="p">(</span>
     <span class="n">d_abc</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">t_d</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">T_half</span><span class="p">:</span> <span class="nb">float</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Compute the on-time fraction of the upper switch and the blanking fraction.</span>
-
-<span class="sd">    The dead time `t_d` reduces the on-time fractions of both switches of a leg by</span>
-<span class="sd">    `t_d/(2*T_half)` per half carrier period `T_half`, unless the leg does not switch.</span>
-<span class="sd">    Short pulses are suppressed, and the blanking fraction is the remaining fraction in</span>
-<span class="sd">    which neither switch conducts.</span>
-
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""On-time fraction of the upper switch and the blanking fraction, see `ZOH`."""</span>
     <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d_abc</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">delta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">d</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">d</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">),</span> <span class="n">t_d</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">T_half</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
     <span class="n">q_hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">d</span> <span class="o">-</span> <span class="n">delta</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
@@ -522,8 +514,9 @@
 <span class="sd">    currents [#Bed2015]_. Then, ``shape(x)`` is ``x/2`` if ``abs(x) &lt; 1`` and</span>
 <span class="sd">    ``np.sign(x)*(1 - 1/(2*abs(x)))`` otherwise. The threshold current charges the</span>
 <span class="sd">    capacitance just within the dead time, i.e., ``i_th = 2*C*u_dc/t_d``, where `C` is</span>
-<span class="sd">    the output capacitance of the leg, `u_dc` is the DC-bus voltage, and `t_d` is the</span>
-<span class="sd">    dead time. This function can be given to `VoltageSourceConverter` and to</span>
+<span class="sd">    the output capacitance of one switch (the output capacitances of the two switches of</span>
+<span class="sd">    the leg are in parallel), `u_dc` is the DC-bus voltage, and `t_d` is the dead time.</span>
+<span class="sd">    This function can be given to `VoltageSourceConverter` and to</span>
 <span class="sd">    `InverterNonlinearity`.</span>
 
 <span class="sd">    Parameters</span>

@@ -240,8 +240,9 @@ Package Contents
    currents [#Bed2015]_. Then, ``shape(x)`` is ``x/2`` if ``abs(x) < 1`` and
    ``np.sign(x)*(1 - 1/(2*abs(x)))`` otherwise. The threshold current charges the
    capacitance just within the dead time, i.e., ``i_th = 2*C*u_dc/t_d``, where `C` is
-   the output capacitance of the leg, `u_dc` is the DC-bus voltage, and `t_d` is the
-   dead time. This function can be given to `VoltageSourceConverter` and to
+   the output capacitance of one switch (the output capacitances of the two switches of
+   the leg are in parallel), `u_dc` is the DC-bus voltage, and `t_d` is the dead time.
+   This function can be given to `VoltageSourceConverter` and to
    `InverterNonlinearity`.
 
    :param i_th: Positive threshold current (A).

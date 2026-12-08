@@ -26,7 +26,7 @@ machine (IM), whose parameters are based on the measured data in [#Qu2012]_. The
 currents are measured with offsets and noise. The identified model is then used in
 sensorless flux-vector control (FVC) in the field-weakening region.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-20
+.. GENERATED FROM PYTHON SOURCE LINES 13-23
 
 .. code-block:: Python
 
@@ -36,22 +36,6 @@ sensorless flux-vector control (FVC) in the field-weakening region.
 
     import motulator.drive.control.im as control
     from motulator.drive import commissioning, model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 21-22
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 22-26
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -63,13 +47,13 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-30
+.. GENERATED FROM PYTHON SOURCE LINES 24-27
 
 Configure the system model. The Γ model with main-flux saturation is used, and the
 cage is modeled by a resistance. The current sensors have offsets and white Gaussian
 noise, given per phase.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-50
+.. GENERATED FROM PYTHON SOURCE LINES 27-47
 
 .. code-block:: Python
 
@@ -100,15 +84,14 @@ noise, given per phase.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-56
+.. GENERATED FROM PYTHON SOURCE LINES 48-52
 
 Simulate the tests. The integration time of 1 s is about seven rotor time constants.
-The flux-integration tests are run in both current directions, and their results are
-averaged, which mitigates the effect of the current offsets. Since the averaging
-requires that the tests start from the same state, the first test is also preceded by
-a zero-current step.
+The flux-integration tests are run in both current directions to mitigate the effect
+of the current offsets. The first test is also preceded by a zero-current step, so
+that all the tests start from the same state.
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-75
+.. GENERATED FROM PYTHON SOURCE LINES 52-71
 
 .. code-block:: Python
 
@@ -143,11 +126,11 @@ a zero-current step.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-77
+.. GENERATED FROM PYTHON SOURCE LINES 72-73
 
 Fit the stator resistance and the saturable stator inductance.
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-86
+.. GENERATED FROM PYTHON SOURCE LINES 73-82
 
 .. code-block:: Python
 
@@ -180,12 +163,12 @@ Fit the stator resistance and the saturable stator inductance.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 87-89
+.. GENERATED FROM PYTHON SOURCE LINES 83-85
 
 The real part of the rotor-branch impedance does not depend on the frequency, so the
 cage is modeled by a resistance.
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-99
+.. GENERATED FROM PYTHON SOURCE LINES 85-95
 
 .. code-block:: Python
 
@@ -218,12 +201,12 @@ cage is modeled by a resistance.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 100-102
+.. GENERATED FROM PYTHON SOURCE LINES 96-98
 
 Simulate sensorless FVC using the identified model, with the mechanical-model-based
 speed observer.
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-118
+.. GENERATED FROM PYTHON SOURCE LINES 98-114
 
 .. code-block:: Python
 
@@ -255,7 +238,7 @@ speed observer.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 119-129
+.. GENERATED FROM PYTHON SOURCE LINES 115-125
 
 .. rubric:: References
 
@@ -271,7 +254,7 @@ speed observer.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (1 minutes 44.783 seconds)
+   **Total running time of the script:** (1 minutes 4.466 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_im_standstill.py:

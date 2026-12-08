@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -500,7 +500,7 @@
 <div class="viewcode-block" id="Feedbacks">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.im.Feedbacks">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Feedbacks</span><span class="p">(</span><span class="n">ConverterFeedbacks</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Protocol defining the required fields for feedback signals."""</span>
+<span class="w">    </span><span class="sd">"""Required fields of the feedback signals."""</span>
 
     <span class="n">w_M</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Mechanical angular speed</span>
     <span class="n">u_s</span><span class="p">:</span> <span class="nb">complex</span>  <span class="c1"># Stator voltage (controller coordinates) for the control laws</span>
@@ -534,7 +534,7 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.im.VectorController">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">VectorController</span><span class="p">(</span><span class="n">InnerController</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Protocol defining the interface for vector controllers.</span>
+<span class="sd">    Interface of the vector controllers.</span>
 
 <span class="sd">    The attribute `sensorless` is True if the rotor speed and angle are estimated</span>
 <span class="sd">    instead of measured.</span>
@@ -569,7 +569,7 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.im.VHzController">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">VHzController</span><span class="p">(</span><span class="n">InnerController</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Protocol defining the interface for V/Hz controllers.</span>
+<span class="sd">    Interface of the V/Hz controllers.</span>
 
 <span class="sd">    The attribute `T_s` is the sampling period (s), which the rate limiter of the speed</span>
 <span class="sd">    reference uses.</span>
@@ -612,7 +612,7 @@
 
 <span class="sd">    This class extends `ConverterControlSystem` with the parts common to the drive</span>
 <span class="sd">    control systems: the measurements, the feedback signals, the speed reference, and</span>
-<span class="sd">    the standby. Subclasses implement the hooks `_get_inner_feedback`,</span>
+<span class="sd">    the standby. Subclasses implement the methods `_get_inner_feedback`,</span>
 <span class="sd">    `_compute_inner_output`, and `_compute_inner_standby_output`.</span>
 
 <span class="sd">    While the gates are blocked (see `set_enable`), the control system is in standby.</span>
@@ -728,11 +728,10 @@
 <span class="sd">    reference, either directly or from the speed controller.</span>
 
 <span class="sd">    In standby, the inner controller computes its output for zero torque, and the speed</span>
-<span class="sd">    controller is not updated. A sensorless drive stays in standby with the zero voltage</span>
-<span class="sd">    vector also at the first sampling instant after the release of the gates. Due to the</span>
-<span class="sd">    computational delay, the first two sampling periods are then zero-voltage periods,</span>
-<span class="sd">    and the observer of a synchronous machine catches the rotating machine from the</span>
-<span class="sd">    current response to the first one (a flying start).</span>
+<span class="sd">    controller is not updated. After the release of the gates, the first two sampling</span>
+<span class="sd">    periods of a sensorless drive are zero-voltage periods, and the observer of a</span>
+<span class="sd">    synchronous machine catches a rotating machine from the current response to the</span>
+<span class="sd">    first one (flying start).</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

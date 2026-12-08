@@ -26,7 +26,7 @@ reluctance machine (SyRM). Square-wave signal injection with a simple phase-lock
 is used, as in :doc:`/drive_examples/signal_inj/plot_2kw_ipmsm_signal_inj`.
 Cross-saturation errors are compensated for using flux maps.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-19
+.. GENERATED FROM PYTHON SOURCE LINES 13-22
 
 .. code-block:: Python
 
@@ -35,22 +35,6 @@ Cross-saturation errors are compensated for using flux maps.
 
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 20-21
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 21-25
-
-.. code-block:: Python
-
 
     nom = utils.NominalValues(U=370, I=15.5, f=105.8, P=6.7e3, tau=20.1)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
@@ -62,16 +46,15 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-27
+.. GENERATED FROM PYTHON SOURCE LINES 23-24
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-38
+.. GENERATED FROM PYTHON SOURCE LINES 24-34
 
 .. code-block:: Python
 
 
-    # Use analytical saturation model
     curr_map = utils.SaturationModelSyRM(
         a_d0=17.4, a_dd=373, S=5, a_q0=52.1, a_qq=658, T=1, a_dq=1120, U=1, V=0
     )
@@ -88,17 +71,16 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-40
+.. GENERATED FROM PYTHON SOURCE LINES 35-36
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-57
+.. GENERATED FROM PYTHON SOURCE LINES 36-52
 
 .. code-block:: Python
 
 
-    # Compute rectilinear current and flux maps. The grid covers the MTPV locus, which the
-    # reference generator computes up to the MTPA flux at the maximum current.
+    # Compute the current and flux maps on a grid that covers the MTPV locus.
     psi_d_range = np.linspace(-1.5 * base.psi, 1.5 * base.psi, 32)
     psi_q_range = np.linspace(-base.psi, base.psi, 64)
     curr_map = curr_map.as_magnetic_model(psi_d_range, psi_q_range)
@@ -120,11 +102,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-59
+.. GENERATED FROM PYTHON SOURCE LINES 53-54
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-69
+.. GENERATED FROM PYTHON SOURCE LINES 54-64
 
 .. code-block:: Python
 
@@ -145,11 +127,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-71
+.. GENERATED FROM PYTHON SOURCE LINES 65-66
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-76
+.. GENERATED FROM PYTHON SOURCE LINES 66-71
 
 .. code-block:: Python
 
@@ -170,11 +152,11 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-78
+.. GENERATED FROM PYTHON SOURCE LINES 72-73
 
 Plot also the angles.
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-92
+.. GENERATED FROM PYTHON SOURCE LINES 73-87
 
 .. code-block:: Python
 
@@ -207,7 +189,7 @@ Plot also the angles.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 26.937 seconds)
+   **Total running time of the script:** (0 minutes 16.764 seconds)
 
 
 .. _sphx_glr_download_drive_examples_signal_inj_plot_7kw_syrm_signal_inj.py:

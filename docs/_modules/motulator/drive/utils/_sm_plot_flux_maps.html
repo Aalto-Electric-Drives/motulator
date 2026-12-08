@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -648,12 +648,9 @@
 <span class="sd">    current_loci : tuple[ArrayLike, ArrayLike], optional</span>
 <span class="sd">        Levels `(i_d_levels, i_q_levels)` of the constant-current loci, in the units of</span>
 <span class="sd">        the plot. If given, the loci are drawn on the surface instead of the wireframe.</span>
-<span class="sd">        The map is evaluated along the loci by the lookup function of `data`.</span>
 <span class="sd">    axlim_clip : bool, optional</span>
 <span class="sd">        Whether to hide the parts of the surface and wireframe outside the axis view</span>
-<span class="sd">        limits, defaults to True. The grid is cropped to the x and y limits, and the</span>
-<span class="sd">        flag is passed to the `axlim_clip` argument of matplotlib's 3D plotting</span>
-<span class="sd">        functions.</span>
+<span class="sd">        limits, defaults to True.</span>
 <span class="sd">    latex : bool, optional</span>
 <span class="sd">        Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX</span>
 <span class="sd">        installation, defaults to False.</span>

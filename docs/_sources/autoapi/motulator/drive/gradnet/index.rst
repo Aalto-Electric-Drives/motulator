@@ -59,7 +59,7 @@ Package Contents
 
 
    
-   Callable wrapper for GradNet current map models.
+   GradNet current map.
 
    The map returns the stator current (A) at the given stator flux linkage (Vs). It is
    symmetrized about the d axis. The map can be sampled on a grid by
@@ -118,7 +118,7 @@ Package Contents
 .. py:class:: CurrentMapWithHarmonics(model, k = 6)
 
    
-   Callable wrapper for GradNet current maps with spatial harmonics.
+   GradNet current map with spatial harmonics.
 
    The map returns the stator current (A) and the electromagnetic torque (Nm) per pole
    pair at the given stator flux linkage (Vs) and electrical rotor angle, as needed by
@@ -152,7 +152,7 @@ Package Contents
 
 
    
-   Callable wrapper for GradNet flux map models.
+   GradNet flux map.
 
    The map returns the stator flux linkage (Vs) at the given stator current (A). It is
    symmetrized about the d axis.
@@ -183,7 +183,7 @@ Package Contents
 
 
    
-   Callable wrapper for GradNet flux maps with spatial harmonics.
+   GradNet flux map with spatial harmonics.
 
    The map returns the stator flux linkage (Vs) and the electromagnetic torque (Nm) per
    pole pair at the given stator current (A) and electrical rotor angle. It is

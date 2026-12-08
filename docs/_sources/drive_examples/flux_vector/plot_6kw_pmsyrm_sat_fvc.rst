@@ -29,13 +29,12 @@ The control system is parametrized using an algebraic saturation model from [#Le
 fitted to the measured data. For comparison, the measured data is plotted together with
 the model predictions.
 
-This example also demonstrates the mechanical-model-based speed observer [#Lor1991]_.
-The lag of the speed estimate in accelerations is avoided, which allows a higher
-speed-control bandwidth. Using the mechanical-model-based speed observer is particularly
-useful in the case of PM-SyRMs, where the speed-estimation bandwidth otherwise would be
-limited due to the comparatively large q-axis inductance.
+This example also demonstrates the mechanical-model-based speed observer [#Lor1991]_,
+which avoids the lag of the speed estimate in accelerations. This is particularly useful
+for PM-SyRMs, whose comparatively large q-axis inductance otherwise limits the
+speed-estimation bandwidth.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-29
+.. GENERATED FROM PYTHON SOURCE LINES 20-31
 
 .. code-block:: Python
 
@@ -47,22 +46,6 @@ limited due to the comparatively large q-axis inductance.
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 30-31
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 31-35
-
-.. code-block:: Python
-
-
     nom = utils.NominalValues(U=460, I=8.8, f=60, P=5.6e3, tau=29.7)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -73,27 +56,24 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-37
+.. GENERATED FROM PYTHON SOURCE LINES 32-33
 
 Load and plot the measured flux map data, which parametrizes the machine model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-53
+.. GENERATED FROM PYTHON SOURCE LINES 33-46
 
 .. code-block:: Python
 
 
-    # Load the measured data
     p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
     meas_data = np.load(p.parent / "data" / "baldor_400rpm_map.npz")
     i_s_dq_map = meas_data["i_s_dq"]
     psi_s_dq_map = meas_data["psi_s_dq"]
 
-    # Create the flux map from the measured data
     meas_flux_map = utils.MagneticModel(
         i_s_dq=i_s_dq_map, psi_s_dq=psi_s_dq_map, type="flux_map"
     )
 
-    # Plot the measured data
     # sphinx_gallery_thumbnail_number = 4
     utils.plot_flux_vs_current(meas_flux_map, base, x_lims=(-1.5, 1.5))
 
@@ -109,11 +89,11 @@ Load and plot the measured flux map data, which parametrizes the machine model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-55
+.. GENERATED FROM PYTHON SOURCE LINES 47-48
 
 Create a saturation model, which will be used in the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-73
+.. GENERATED FROM PYTHON SOURCE LINES 48-66
 
 .. code-block:: Python
 
@@ -142,16 +122,15 @@ Create a saturation model, which will be used in the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-75
+.. GENERATED FROM PYTHON SOURCE LINES 67-68
 
 Compare the saturation model with the measured data.
 
-.. GENERATED FROM PYTHON SOURCE LINES 75-105
+.. GENERATED FROM PYTHON SOURCE LINES 68-97
 
 .. code-block:: Python
 
 
-    # Generate the flux map using the saturation model
     est_current_map = est_current_map.as_magnetic_model(
         d_range=np.linspace(-0.1 * base.psi, base.psi, 256),
         q_range=np.linspace(-1.4 * base.psi, 1.4 * base.psi, 256),
@@ -204,11 +183,11 @@ Compare the saturation model with the measured data.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-107
+.. GENERATED FROM PYTHON SOURCE LINES 98-99
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-115
+.. GENERATED FROM PYTHON SOURCE LINES 99-107
 
 .. code-block:: Python
 
@@ -227,16 +206,14 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-122
+.. GENERATED FROM PYTHON SOURCE LINES 108-112
 
-Configure the control system. Since the inertia estimate `J` is provided in
-`FluxVectorControllerCfg`, the mechanical-model-based speed observer is used. Integral
-action in flux-vector control is not needed (`alpha_i = 0`) since the speed observer's
-load-torque disturbance estimation provides integral action. The factor `c_q = 0.95`
-scales the q-axis flux linkage of the saturation model in the angle estimation, which
-gives a margin against an overestimated q-axis inductance, see :ref:`sm_obs_margin`.
+Configure the control system. Since the inertia estimate `J` is given, the
+mechanical-model-based speed observer is used, and its load-torque estimate provides
+the integral action (`alpha_i = 0`). The factor `c_q = 0.95` gives a margin against an
+overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-138
+.. GENERATED FROM PYTHON SOURCE LINES 112-128
 
 .. code-block:: Python
 
@@ -263,11 +240,11 @@ gives a margin against an overestimated q-axis inductance, see :ref:`sm_obs_marg
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 139-140
+.. GENERATED FROM PYTHON SOURCE LINES 129-130
 
 Plot the control loci.
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-148
+.. GENERATED FROM PYTHON SOURCE LINES 130-138
 
 .. code-block:: Python
 
@@ -317,11 +294,11 @@ Plot the control loci.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 149-150
+.. GENERATED FROM PYTHON SOURCE LINES 139-140
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-154
+.. GENERATED FROM PYTHON SOURCE LINES 140-144
 
 .. code-block:: Python
 
@@ -336,11 +313,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 155-156
+.. GENERATED FROM PYTHON SOURCE LINES 145-146
 
-Create the simulation object, simulate, and plot the results in per-unit values.
+Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 156-161
+.. GENERATED FROM PYTHON SOURCE LINES 146-151
 
 .. code-block:: Python
 
@@ -361,7 +338,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 162-171
+.. GENERATED FROM PYTHON SOURCE LINES 152-161
 
 .. rubric:: References
 
@@ -376,7 +353,7 @@ Create the simulation object, simulate, and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 16.999 seconds)
+   **Total running time of the script:** (0 minutes 10.670 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_6kw_pmsyrm_sat_fvc.py:

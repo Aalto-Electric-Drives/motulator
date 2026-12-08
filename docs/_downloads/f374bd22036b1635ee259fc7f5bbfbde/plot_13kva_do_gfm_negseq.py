@@ -3,11 +3,9 @@
 =========================================
 
 This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM)
-converter, connected to a weak grid. The control method is designed to take into account
-negative-sequence grid voltage. The positive-sequence converter output voltage and the
-positive-sequence active power are directly controlled. Grid synchronization is provided
-by the disturbance observer. A transparent current controller is included for current
-limitation.
+converter, connected to a weak grid, during an unbalanced fault. The positive-sequence
+converter output voltage and active power are controlled, while the negative-sequence
+converter voltage is suppressed.
 
 """
 
@@ -15,9 +13,6 @@ limitation.
 from math import pi
 
 from motulator.grid import control, model, utils
-
-# %%
-# Compute base values based on the nominal values.
 
 nom = utils.NominalValues(U=400, I=18, f=50, P=12.5e3)
 base = utils.BaseValues.from_nominal(nom)
@@ -70,7 +65,7 @@ ctrl.set_power_ref(lambda t: (t > 0.1) * nom.P)
 # )
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=0.8)

@@ -30,7 +30,7 @@ linkage, which induces no voltage at standstill, is estimated in a run of sensor
 flux-vector control (FVC) with the PM-flux adaptation [#Tuo2018]_. The model is then
 refitted, compared with measured data, and used in sensorless FVC.
 
-.. GENERATED FROM PYTHON SOURCE LINES 17-28
+.. GENERATED FROM PYTHON SOURCE LINES 17-31
 
 .. code-block:: Python
 
@@ -45,22 +45,6 @@ refitted, compared with measured data, and used in sensorless FVC.
     import motulator.drive.gradnet as gn
     from motulator.drive import commissioning, model, utils
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 29-30
-
-Compute base values based on the nominal values.
-
-.. GENERATED FROM PYTHON SOURCE LINES 30-34
-
-.. code-block:: Python
-
-
     nom = utils.NominalValues(U=460, I=8.8, f=60, P=5.6e3, tau=29.7)
     base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -71,7 +55,7 @@ Compute base values based on the nominal values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-41
+.. GENERATED FROM PYTHON SOURCE LINES 32-38
 
 Configure the system model using the GradNet current map [#Li2026]_ trained on the
 measured data. The friction is omitted, and the initial rotor angle is unknown to the
@@ -80,7 +64,7 @@ error is reduced at low currents by the output capacitance of the legs, see
 :doc:`/drive_examples/commissioning/plot_6kw_im_leakage_standstill`. The tests and the
 control use the same sampling period.
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-98
+.. GENERATED FROM PYTHON SOURCE LINES 38-95
 
 .. code-block:: Python
 
@@ -148,17 +132,15 @@ control use the same sampling period.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-106
+.. GENERATED FROM PYTHON SOURCE LINES 96-101
 
 Estimate the direction of the d axis modulo π, where the d axis is the direction of
 the minimum incremental inductance. The resistive voltage drop is negligible at the
-low currents of these tests. Then, feed a positive and a negative current step of 0.05
-p.u. along the axis perpendicular to the estimated d axis. The PM torque turns the
-rotor by a few degrees, in the positive direction if the estimated d axis points to
-the PMs. The direction of the PMs is resolved from the rotation, which is estimated by
-repeating the estimation of the d axis.
+low currents of these tests. Then, resolve the direction of the PMs from the rotation
+caused by a positive and a negative current step of 0.05 p.u. along the axis
+perpendicular to the estimated d axis.
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-122
+.. GENERATED FROM PYTHON SOURCE LINES 101-117
 
 .. code-block:: Python
 
@@ -191,14 +173,14 @@ repeating the estimation of the d axis.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 123-127
+.. GENERATED FROM PYTHON SOURCE LINES 118-122
 
 Identify the stator resistance and the voltage error of the converter from the DC
 voltages of a current staircase along the estimated d axis. The current is limited to
 0.2 p.u., since the d axis is a stable equilibrium of the free rotor only at low
 currents, where the PM torque exceeds the reluctance torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-140
+.. GENERATED FROM PYTHON SOURCE LINES 122-135
 
 .. code-block:: Python
 
@@ -228,14 +210,14 @@ currents, where the PM torque exceeds the reluctance torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 141-145
+.. GENERATED FROM PYTHON SOURCE LINES 136-140
 
 Simulate the tests in the coordinates fixed to the estimated d axis. The voltage error
 of the converter is compensated for. Due to the PMs, the q-axis current produces
 torque, which accelerates the free rotor. Therefore, the tests exciting the q axis
 begin and end with a lower q-axis pulse in the negative direction.
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-156
+.. GENERATED FROM PYTHON SOURCE LINES 140-151
 
 .. code-block:: Python
 
@@ -257,15 +239,15 @@ begin and end with a lower q-axis pulse in the negative direction.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 157-162
+.. GENERATED FROM PYTHON SOURCE LINES 152-157
 
 Compute the samples of the complete cycles. The inertia is known (see the speed
 controller below), but it is not used in computing the samples, so that the example
-shows the effect of the initial and final q-axis pulses alone. The PM-flux linkage,
-which is the flux linkage at zero current, induces no voltage at standstill.
-Therefore, its rough estimate, here half of the actual value, is used.
+shows the effect of the initial and final q-axis pulses alone. Since the PM-flux
+linkage induces no voltage at standstill, a rough estimate, here half of the actual
+value, is used.
 
-.. GENERATED FROM PYTHON SOURCE LINES 162-166
+.. GENERATED FROM PYTHON SOURCE LINES 157-161
 
 .. code-block:: Python
 
@@ -285,14 +267,12 @@ Therefore, its rough estimate, here half of the actual value, is used.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 167-171
+.. GENERATED FROM PYTHON SOURCE LINES 162-164
 
 Fit the saturation model to the samples. In addition to the self- and cross-saturation
-of the d and q axes, the model includes the saturation of the rotor bridges. The fit
-emphasizes the samples at low currents, since sensorless control at light load is
-sensitive to the errors of the model at low currents.
+of the d and q axes, the model includes the saturation of the rotor bridges.
 
-.. GENERATED FROM PYTHON SOURCE LINES 171-182
+.. GENERATED FROM PYTHON SOURCE LINES 164-175
 
 .. code-block:: Python
 
@@ -314,24 +294,18 @@ sensitive to the errors of the model at low currents.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 183-197
+.. GENERATED FROM PYTHON SOURCE LINES 176-184
 
-Estimate the PM-flux linkage in a no-load run of sensorless FVC, using the flux map of
-the fitted model, the identified resistance, and the compensation for the voltage
-error of the converter, starting from the state of the machine and the mechanics at
-the end of the tests. The rotor angle estimate of the observer is initialized with the
-estimated angle of the d axis, the tests having turned the rotor by a few degrees.
-Above 0.2 p.u. speed, the observer estimates the PM-flux linkage. Since the PM-flux
-linkage is not yet known, the minimum flux is set to 0.5 p.u. With the error of the
-PM-flux linkage, the rotor angle estimate drifts at standstill, so the rotor is
-accelerated to 0.5 p.u. immediately. The speed reference is set to zero at t = 0.6 s.
-The adaptation gain is chosen so that the estimate converges during the acceleration.
-With a slower adaptation, the remaining error would cause angle errors and torque
-oscillations at light load. The factor `c_q = 0.95` scales the q-axis flux linkage of
-the fitted model in the angle estimation, which gives a margin against an
-overestimated q-axis inductance, see :ref:`sm_obs_margin`.
+Estimate the PM-flux linkage in a no-load run of sensorless FVC with the fitted model,
+continuing from the end of the tests. The rotor angle estimate of the observer is
+initialized with the estimated angle of the d axis. The PM-flux adaptation is active
+above 0.2 p.u. speed, and its gain is chosen so that the estimate converges during the
+acceleration to 0.5 p.u. The rotor is accelerated immediately, since the error of the
+PM-flux linkage makes the angle estimate drift at standstill. Since the PM-flux
+linkage is not yet known, the minimum flux is set to 0.5 p.u. The factor `c_q` gives a
+margin against an overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 197-231
+.. GENERATED FROM PYTHON SOURCE LINES 184-218
 
 .. code-block:: Python
 
@@ -376,13 +350,13 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 232-235
+.. GENERATED FROM PYTHON SOURCE LINES 219-222
 
 Plot the PM-flux linkage estimate. The value at no load, before the deceleration at
 t = 0.6 s, is taken as the PM-flux linkage, since at nonzero torque, the errors of the
 flux map affect the estimate.
 
-.. GENERATED FROM PYTHON SOURCE LINES 235-252
+.. GENERATED FROM PYTHON SOURCE LINES 222-239
 
 .. code-block:: Python
 
@@ -421,13 +395,13 @@ flux map affect the estimate.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 253-256
+.. GENERATED FROM PYTHON SOURCE LINES 240-243
 
 Compute the samples with the estimated PM-flux linkage, and fit the model again.
 Compare its flux map with the measured data, which were not used in the fit, within
 the current range of the tests (every 4 A within 20 A).
 
-.. GENERATED FROM PYTHON SOURCE LINES 256-265
+.. GENERATED FROM PYTHON SOURCE LINES 243-252
 
 .. code-block:: Python
 
@@ -464,16 +438,14 @@ the current range of the tests (every 4 A within 20 A).
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 266-272
+.. GENERATED FROM PYTHON SOURCE LINES 253-257
 
-Simulate sensorless FVC without the PM-flux adaptation and without the minimum flux,
-using the refitted model, which includes the estimated PM-flux linkage. The simulation
-continues from the state of the machine and the mechanics at the end of the PM-flux
-run, with the time starting from zero. The observer is initialized with its rotor
-angle estimate and the measured current at the end of the run. The rotor is at
-standstill until the speed reference step at t = 0.2 s.
+Simulate sensorless FVC with the refitted model, without the PM-flux adaptation and
+the minimum flux. The simulation continues from the end of the PM-flux run, with the
+time starting from zero, and the observer is initialized with its final rotor angle
+estimate and the measured current.
 
-.. GENERATED FROM PYTHON SOURCE LINES 272-283
+.. GENERATED FROM PYTHON SOURCE LINES 257-268
 
 .. code-block:: Python
 
@@ -500,7 +472,7 @@ standstill until the speed reference step at t = 0.2 s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 284-304
+.. GENERATED FROM PYTHON SOURCE LINES 269-289
 
 .. rubric:: References
 
@@ -526,7 +498,7 @@ standstill until the speed reference step at t = 0.2 s.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 42.071 seconds)
+   **Total running time of the script:** (0 minutes 25.757 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_6kw_pmsyrm_standstill.py:

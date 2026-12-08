@@ -404,11 +404,8 @@ Package Contents
    
    Carrier comparison of a voltage-source converter.
 
-   This computes the gate signals and their durations based on the duty ratios. Instead
-   of searching for zero crossings, the switching instants are explicitly computed in
-   the beginning of each half carrier period, allowing faster simulations. The dead
-   time delays the turn-on of the switches, i.e., each leg is blanked for `t_d` after
-   its switching instant.
+   The dead time delays the turn-on of the switches, i.e., each leg is blanked for
+   `t_d` after its switching instant.
 
    :param t_d: Dead time (s), defaults to 0.
    :type t_d: float, optional
@@ -492,16 +489,8 @@ Package Contents
       :param command: Duty ratios in the range [0, 1].
       :type command: Sequence[float], shape (n_legs,)
 
-      :returns: * **t_steps** (*SwitchingTimes, shape (N,)*) -- Durations of the intervals (s).
+      :returns: * **t_steps** (*SwitchingTimes, shape (N,)*) -- Durations of the intervals (s), whose number varies.
                 * **gates** (*GateStates, shape (N, 2, n_legs)*) -- Gate signals of the upper switches and blanking signals in each interval.
-
-      .. rubric:: Notes
-
-      Simultaneous switching instants are merged, so the number of intervals varies.
-      Blanking continues across half carrier periods, including changes in their
-      length. A reversed command cancels a pending turn-on and starts a new blanking
-      interval. On the first call, the initial commanded state is assumed to already
-      conduct.
 
 
 
@@ -530,12 +519,8 @@ Package Contents
    Composite of models sharing subsystems.
 
    The models are coupled through shared subsystem objects, e.g., a DC bus given to the
-   models of a grid converter and a drive. Each model keeps its converter, whose
-   modulator includes the PWM model and the computational delay, and the model of a
-   controlled converter is driven by its own control system in the simulation, see
-   `Simulation`. A shared subsystem is evaluated once, whatever its names in the models
-   (the composite names the subsystems `model.subsystem` after their first occurrence),
-   in the order derived from the direct dependencies, see `Model`.
+   models of a grid converter and a drive. The model of each controlled converter is
+   driven by its own control system, see `Simulation`.
 
    :param models: Models by name. The names are used for the control systems and the results, so
                   they must be valid attribute names (not starting with an underscore, and not
@@ -592,9 +577,9 @@ Package Contents
    Capacitive DC bus feeding converters.
 
    The DC bus feeds the converters of the models it is given to, see `Model`, and draws
-   their DC currents, computed from their switching states and AC currents. The DC bus
-   can be shared by the converters of several models, see `CompositeModel`. An external
-   current, e.g., from a battery or a braking chopper, can also be fed to the DC bus.
+   their DC currents. The DC bus can be shared by the converters of several models, see
+   `CompositeModel`. An external current, e.g., from a battery or a braking chopper,
+   can also be fed to the DC bus.
 
    :param C_dc: DC-bus capacitance (F).
    :type C_dc: float
@@ -833,8 +818,7 @@ Package Contents
    
    Externally given rotor speed.
 
-   The speed is given externally instead of being determined by the torque dynamics,
-   and the rotor angle is integrated from the speed. The electromagnetic torque is an
+   The rotor angle is integrated from the given speed. The electromagnetic torque is an
    input, as in the other mechanical systems, but it does not affect the speed.
 
    :param w_M: Rotor speed (rad/s), constant or a function of time, defaults to 0. It can be
@@ -976,32 +960,13 @@ Package Contents
    
    Induction machine model.
 
-   The model consists of the stator resistance, the magnetic model, and the rotor cage.
-   It is internally represented in rotor coordinates, in which the cage impedance is
-   time invariant and the magnetic model can depend on the rotor angle. The interfaces
-   are in stator coordinates. The magnetic model gives the stator and rotor currents as
-   functions of the stator and rotor flux linkages. Depending on the parameters, it is
-   the inverse-Γ model (`InductionMachineInvGammaPars`), the Γ model with optional
-   main-flux saturation (`InductionMachinePars`), or a general magnetic map, either
-   without spatial harmonics (`SaturatedInductionMachinePars`) or with them
-   (`SpatialSaturatedInductionMachinePars`). The rotor cage is a resistance or, for
-   modeling the deep-bar effect, a ladder circuit (`CageImpedance`). Optionally,
-   eddy-current core losses can be modeled by means of a constant core-loss conductance
-   `G_c`, connected between the stator resistance and the magnetic model.
+   The model consists of the stator resistance, the magnetic model, and the rotor cage,
+   given by the parameters, e.g., `InductionMachinePars`. It is internally in rotor
+   coordinates, and its interfaces are in stator coordinates. The rotor flux linkage
+   `psi_r_dq` and the rotor current `i_r_dq` are scaled as in the parameters.
 
    :param par: Machine parameters.
    :type par: BaseInductionMachinePars
-
-   .. rubric:: Notes
-
-   The rotor flux linkage `psi_r_dq` and the rotor current `i_r_dq` are scaled as in
-   the parameters, e.g., they are the inverse-Γ quantities if the inverse-Γ parameters
-   are used.
-
-   The voltage across the core-loss conductance is `u_s - R_s*i_s`. Consequently, the
-   stator current depends directly on the stator voltage. This algebraic loop is solved
-   in a closed form. The electromagnetic torque is produced by the current flowing into
-   the magnetic model, i.e., the core-loss current is excluded from the torque.
 
 
 
@@ -1559,9 +1524,8 @@ Package Contents
 
    :param J: Total moment of inertia (kgm²).
    :type J: float
-   :param B_L: Friction coefficient (Nm/(rad/s)) that can be constant, corresponding to viscous
-               friction, or an arbitrary function of the rotor speed. For example, choosing
-               ``B_L = lambda w_M: k*abs(w_M)`` gives the quadratic load torque
+   :param B_L: Friction coefficient (Nm/(rad/s)), constant or a function of the rotor speed.
+               For example, ``B_L = lambda w_M: k*abs(w_M)`` gives the quadratic load torque
                ``k*abs(w_M)*w_M``. Defaults to 0.
    :type B_L: float | Callable[[float], float], optional
 
@@ -2222,9 +2186,7 @@ Package Contents
 
    Each control system is called at its own sampling instants, which gives the sampling
    period of its next control cycle. The control systems of a composite model can have
-   different sampling periods, and their sampling instants need not coincide. The
-   switching states of the converters are held constant between the sampling and
-   switching instants of all the converters.
+   different sampling periods, and their sampling instants need not coincide.
 
    :param mdl: Continuous-time system model.
    :type mdl: Model
@@ -2237,10 +2199,8 @@ Package Contents
    :param cfg: Solver configuration parameters, defaults to `SolverCfg()`.
    :type cfg: SolverCfg, optional
    :param t_start: First sampling instant (s) of the control system or, for a composite model, of
-                   the control systems by the model names. The time `ctrl.t` of the control system
-                   is set to this value. Defaults to None, in which case the control systems, also
-                   those not included in the mapping, start at the initial time of the model, and
-                   their time `ctrl.t` is not changed.
+                   the control systems by the model names, also set as the time `ctrl.t`. Defaults
+                   to the initial time of the model, without changing `ctrl.t`.
    :type t_start: float | Mapping[str, float], optional
 
 
@@ -2347,11 +2307,9 @@ Package Contents
    
    Solver configuration parameters.
 
-   :param max_step: Maximum step size (s) for the integrator. Defaults to None, i.e., 1e-4 s while
-                    the gates of a converter are blocked, so that the solver locates the transitions
-                    of the diodes driven by the AC voltages, and without control systems, so that
-                    the solver resolves the waveforms. Otherwise, the step size is not limited,
-                    since the sampling and switching instants limit the integration intervals.
+   :param max_step: Maximum step size (s) of the solver. Defaults to None, i.e., 1e-4 s while the
+                    gates of a converter are blocked or without control systems, and unlimited
+                    otherwise.
    :type max_step: float, optional
    :param method: Integration method, defaults to "RK45".
    :type method: str, optional
@@ -2568,25 +2526,12 @@ Package Contents
    
    Synchronous machine model.
 
-   The model consists of the stator resistance and the magnetic model. It is internally
-   represented in rotor coordinates, in which the magnetic model is time invariant or
-   depends only on the rotor angle. The interfaces are in stator coordinates. The
-   magnetic model gives the stator current as a function of the stator flux linkage.
-   Depending on the parameters, it is linear (`SynchronousMachinePars`), a saturated
-   current map (`SaturatedSynchronousMachinePars`), or a magnetic map with spatial
-   harmonics (`SpatialSaturatedSynchronousMachinePars`). Optionally, eddy-current core
-   losses can be modeled by means of a constant core-loss conductance `G_c`, connected
-   between the stator resistance and the magnetic model.
+   The model consists of the stator resistance and the magnetic model, given by the
+   parameters, e.g., `SynchronousMachinePars`. It is internally in rotor coordinates,
+   and its interfaces are in stator coordinates.
 
    :param par: Machine parameters.
    :type par: BaseSynchronousMachinePars
-
-   .. rubric:: Notes
-
-   The voltage across the core-loss conductance is `u_s - R_s*i_s`. Consequently, the
-   stator current depends directly on the stator voltage. This algebraic loop is solved
-   in a closed form. The electromagnetic torque is produced by the current flowing into
-   the magnetic model, i.e., the core-loss current is excluded from the torque.
 
 
 
@@ -2870,8 +2815,7 @@ Package Contents
 
    The frequency, phase shift, and magnitude can be given either as constants or
    functions of time. An unbalanced source can be modeled by specifying a
-   negative-sequence component. The zero-sequence component is not included in this
-   model.
+   negative-sequence component.
 
    :param w_g: Angular frequency (rad/s), defaults to 2*pi*50.
    :type w_g: float | Callable[[float], float], optional
@@ -2884,11 +2828,6 @@ Package Contents
    :type e_g_neg: float | Callable[[float], float], optional
    :param phi_neg: Phase shift (rad) of negative-sequence component, defaults to 0.
    :type phi_neg: float | Callable[[float], float], optional
-
-   .. rubric:: Notes
-
-   This model is typically used to represent a voltage source, but it can be configured
-   to represent, e.g., a current source as well.
 
 
 
@@ -3019,9 +2958,8 @@ Package Contents
    :type K_S: float
    :param C_S: Shaft torsional damping (Nm/(rad/s)).
    :type C_S: float
-   :param B_L: Friction coefficient (Nm/(rad/s)) that can be constant, corresponding to viscous
-               friction, or an arbitrary function of the load speed. For example, choosing
-               ``B_L = lambda w_L: k*abs(w_L)`` gives the quadratic load torque
+   :param B_L: Friction coefficient (Nm/(rad/s)), constant or a function of the load speed. For
+               example, ``B_L = lambda w_L: k*abs(w_L)`` gives the quadratic load torque
                ``k*abs(w_L)*w_L``. Defaults to 0.
    :type B_L: float | Callable[[float], float], optional
 
@@ -3147,22 +3085,13 @@ Package Contents
    Three-phase voltage-source converter.
 
    The modulator converts the duty ratios of the control system into the gate states of
-   the legs, i.e., the gate signals of the upper switches and the blanking signals,
-   including the computational delay and the dead time, see `ZOH` and
-   `CarrierComparison`. The switches are ideal, except for the dead time and the
-   threshold voltage. When a leg is blanked, i.e., neither of its switches conducts,
-   the current direction determines which diode conducts. The leg state is then
-   `(1 - sign(i))/2`, where `i` is the phase current in the beginning of the blanking
-   interval. The threshold voltage of the conducting device, assumed equal for the
-   switches and the diodes, reduces each phase voltage by `u_th*sign(i)`, where the
-   current direction is also determined at the latest switching instant. A current
-   within the tolerance of the diode-state transitions has no direction, see
-   `current_direction`. The DC-bus voltage is the input `u_dc`, which is constant
-   unless a DC-bus model is connected to it (see `DCBus` and `Model`).
-
-   When the gates are blocked (`inp.enabled` is False), all the switches are open, and
-   the converter operates as a diode bridge, see `DiodeBridge`. The diode states are
-   latched from the current directions when the gates are blocked.
+   the legs, see `ZOH` and `CarrierComparison`. The switches are ideal, except for the
+   dead time and the threshold voltage. While a leg is blanked, i.e., neither of its
+   switches conducts, the leg state is `(1 - sign(i))/2`. The threshold voltage,
+   assumed equal for the switches and the diodes, reduces each phase voltage by
+   `u_th*sign(i)`. Here, `i` is the phase current at the latest switching instant. When
+   the gates are blocked (`inp.enabled` is False), all the switches are open, and the
+   converter operates as a diode bridge, see `DiodeBridge`.
 
    :param u_dc: Constant DC-bus voltage (V). Defaults to None, in which case the converter must
                 be fed from a DC-bus model.
@@ -3440,8 +3369,7 @@ Package Contents
    `t_d/(2*T_half)`, leaving the leg blanked for the fraction `t_d/T_half` of the half
    carrier period `T_half`, unless the leg does not switch. Short pulses are
    suppressed, and the blanking fraction is computed from the remaining on-times of
-   both switches. This is a switching-cycle averaged model, not a model of switching
-   transients.
+   both switches.
 
    :param t_d: Dead time (s), defaults to 0.
    :type t_d: float, optional

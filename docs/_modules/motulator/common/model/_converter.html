@@ -221,11 +221,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -476,15 +476,7 @@
                 <article class="bd-article">
                   
   <h1>Source code for motulator.common.model._converter</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""</span>
-<span class="sd">Continuous-time models for converters and DC buses.</span>
-
-<span class="sd">A three-phase six-pulse diode bridge and a three-phase voltage-source converter are</span>
-<span class="sd">modeled, along with a capacitive DC bus that can be shared by several converters.</span>
-<span class="sd">Complex space vectors are used also for duty ratios and switching states, wherever</span>
-<span class="sd">applicable.</span>
-
-<span class="sd">"""</span>
+<span></span><span class="sd">"""Converter and DC-bus models."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">InitVar</span><span class="p">,</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
@@ -546,20 +538,13 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Three-phase six-pulse diode bridge.</span>
 
-<span class="sd">    The diodes conduct according to the currents of the load `ac_load`: a leg carrying</span>
-<span class="sd">    current is clamped to a rail, and a leg without current floats at the voltage</span>
-<span class="sd">    keeping its current at zero. The voltage is computed from the AC port of the load,</span>
-<span class="sd">    see `ACPort`. The diode states are updated at their transitions, which the</span>
-<span class="sd">    simulation locates as events, see `Simulation`. Hence, the commutation of the</span>
-<span class="sd">    current between the legs follows from the inductance of the load, e.g., an AC filter</span>
-<span class="sd">    and the grid. Each conducting diode has the voltage drop `u_th`. The DC-bus voltage</span>
-<span class="sd">    is the input `u_dc`, which is constant unless a DC-bus model is connected to it (see</span>
-<span class="sd">    `DCBus` and `Model`). Alternatively, the bridge feeds a DC load `dc_load` (e.g., an</span>
-<span class="sd">    EMF through a DC choke), whose DC port gives the relation between the DC current and</span>
-<span class="sd">    the voltage, see `DCPort`. The bridge then solves its DC voltage together with the</span>
-<span class="sd">    leg voltages, and the DC current is its output `i_dc`. The devices of the legs can</span>
-<span class="sd">    be gated through `gated`, which models thyristors: a floating leg is clamped to a</span>
-<span class="sd">    rail only by a gated device.</span>
+<span class="sd">    The diodes conduct according to the currents of the load `ac_load`. A leg without</span>
+<span class="sd">    current floats, and its voltage follows from the AC port of the load, see `ACPort`.</span>
+<span class="sd">    The DC-bus voltage is the input `u_dc`, which is constant unless a DC-bus model is</span>
+<span class="sd">    connected to it, see `DCBus`. Alternatively, the bridge feeds the DC current `i_dc`</span>
+<span class="sd">    to a DC load `dc_load`, e.g., an EMF through a DC choke, see `DCPort`. Setting the</span>
+<span class="sd">    gate signals `gated` of the upper and lower devices, shape (2, 3), models a</span>
+<span class="sd">    thyristor bridge.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -758,22 +743,13 @@
 <span class="sd">    Three-phase voltage-source converter.</span>
 
 <span class="sd">    The modulator converts the duty ratios of the control system into the gate states of</span>
-<span class="sd">    the legs, i.e., the gate signals of the upper switches and the blanking signals,</span>
-<span class="sd">    including the computational delay and the dead time, see `ZOH` and</span>
-<span class="sd">    `CarrierComparison`. The switches are ideal, except for the dead time and the</span>
-<span class="sd">    threshold voltage. When a leg is blanked, i.e., neither of its switches conducts,</span>
-<span class="sd">    the current direction determines which diode conducts. The leg state is then</span>
-<span class="sd">    `(1 - sign(i))/2`, where `i` is the phase current in the beginning of the blanking</span>
-<span class="sd">    interval. The threshold voltage of the conducting device, assumed equal for the</span>
-<span class="sd">    switches and the diodes, reduces each phase voltage by `u_th*sign(i)`, where the</span>
-<span class="sd">    current direction is also determined at the latest switching instant. A current</span>
-<span class="sd">    within the tolerance of the diode-state transitions has no direction, see</span>
-<span class="sd">    `current_direction`. The DC-bus voltage is the input `u_dc`, which is constant</span>
-<span class="sd">    unless a DC-bus model is connected to it (see `DCBus` and `Model`).</span>
-
-<span class="sd">    When the gates are blocked (`inp.enabled` is False), all the switches are open, and</span>
-<span class="sd">    the converter operates as a diode bridge, see `DiodeBridge`. The diode states are</span>
-<span class="sd">    latched from the current directions when the gates are blocked.</span>
+<span class="sd">    the legs, see `ZOH` and `CarrierComparison`. The switches are ideal, except for the</span>
+<span class="sd">    dead time and the threshold voltage. While a leg is blanked, i.e., neither of its</span>
+<span class="sd">    switches conducts, the leg state is `(1 - sign(i))/2`. The threshold voltage,</span>
+<span class="sd">    assumed equal for the switches and the diodes, reduces each phase voltage by</span>
+<span class="sd">    `u_th*sign(i)`. Here, `i` is the phase current at the latest switching instant. When</span>
+<span class="sd">    the gates are blocked (`inp.enabled` is False), all the switches are open, and the</span>
+<span class="sd">    converter operates as a diode bridge, see `DiodeBridge`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -970,9 +946,9 @@
 <span class="sd">    Capacitive DC bus feeding converters.</span>
 
 <span class="sd">    The DC bus feeds the converters of the models it is given to, see `Model`, and draws</span>
-<span class="sd">    their DC currents, computed from their switching states and AC currents. The DC bus</span>
-<span class="sd">    can be shared by the converters of several models, see `CompositeModel`. An external</span>
-<span class="sd">    current, e.g., from a battery or a braking chopper, can also be fed to the DC bus.</span>
+<span class="sd">    their DC currents. The DC bus can be shared by the converters of several models, see</span>
+<span class="sd">    `CompositeModel`. An external current, e.g., from a battery or a braking chopper,</span>
+<span class="sd">    can also be fed to the DC bus.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
