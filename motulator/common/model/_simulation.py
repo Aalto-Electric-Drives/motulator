@@ -26,8 +26,7 @@ from motulator.common.model._converter import DCBus
 _T_TOL = 1e-12
 # Maximum number of consecutive diode transitions at the same instant
 _MAX_STUCK = 10
-# Default maximum step (s) while a converter is blocked or without control systems, of
-# the order of a sampling period
+# Default maximum step (s) while a converter is blocked or without control systems
 _MAX_STEP = 1e-4
 
 
@@ -40,11 +39,9 @@ class SolverCfg:
     Parameters
     ----------
     max_step : float, optional
-        Maximum step size (s) for the integrator. Defaults to None, i.e., 1e-4 s while
-        the gates of a converter are blocked, so that the solver locates the transitions
-        of the diodes driven by the AC voltages, and without control systems, so that
-        the solver resolves the waveforms. Otherwise, the step size is not limited,
-        since the sampling and switching instants limit the integration intervals.
+        Maximum step size (s) of the solver. Defaults to None, i.e., 1e-4 s while the
+        gates of a converter are blocked or without control systems, and unlimited
+        otherwise.
     method : str, optional
         Integration method, defaults to "RK45".
     rtol : float, optional
@@ -92,9 +89,7 @@ class Simulation:
 
     Each control system is called at its own sampling instants, which gives the sampling
     period of its next control cycle. The control systems of a composite model can have
-    different sampling periods, and their sampling instants need not coincide. The
-    switching states of the converters are held constant between the sampling and
-    switching instants of all the converters.
+    different sampling periods, and their sampling instants need not coincide.
 
     Parameters
     ----------
@@ -110,10 +105,8 @@ class Simulation:
         Solver configuration parameters, defaults to `SolverCfg()`.
     t_start : float | Mapping[str, float], optional
         First sampling instant (s) of the control system or, for a composite model, of
-        the control systems by the model names. The time `ctrl.t` of the control system
-        is set to this value. Defaults to None, in which case the control systems, also
-        those not included in the mapping, start at the initial time of the model, and
-        their time `ctrl.t` is not changed.
+        the control systems by the model names, also set as the time `ctrl.t`. Defaults
+        to the initial time of the model, without changing `ctrl.t`.
 
     """
 

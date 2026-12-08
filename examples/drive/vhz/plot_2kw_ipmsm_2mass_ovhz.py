@@ -17,9 +17,6 @@ import numpy as np
 import motulator.drive.control.sm as control
 from motulator.drive import model, utils
 
-# %%
-# Compute base values from the nominal values.
-
 nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
 base = utils.BaseValues.from_nominal(nom, n_p=3)
 
@@ -43,17 +40,16 @@ ctrl = control.VHzControlSystem(vhz_ctrl)
 # %%
 # Set the speed reference and the external load torque.
 
-# Speed reference
 times = np.array([0, 0.1, 0.2, 1])
 values = np.array([0, 0, 1, 1]) * 0.5 * base.w_M
 ctrl.set_speed_ref(utils.SequenceGenerator(times, values))
-# External load torque
+
 times = np.array([0, 0.4, 0.4, 1])
 values = np.array([0, 0, 1, 1]) * nom.tau
 mdl.mechanics.set_external_load_torque(utils.SequenceGenerator(times, values))
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.2)

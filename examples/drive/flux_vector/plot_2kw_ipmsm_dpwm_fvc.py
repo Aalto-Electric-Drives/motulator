@@ -20,9 +20,6 @@ import motulator.drive.control.sm as control
 from motulator.common.utils import complex2abc, set_style
 from motulator.drive import model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
 base = utils.BaseValues.from_nominal(nom, n_p=3)
 
@@ -33,14 +30,9 @@ base = utils.BaseValues.from_nominal(nom, n_p=3)
 par = model.SynchronousMachinePars(n_p=3, R_s=3.6, L_d=0.036, L_q=0.051, psi_f=0.545)
 
 # %%
-# In the linear modulation range, DPWM clamps each leg to a DC rail for 120° of the
-# fundamental period, so its average switching frequency is about 2/3 of the carrier
-# frequency. DPWM1 clamps the legs in the segments centered at the peaks of the phase
-# voltage and DPWM2 in the segments following the peaks, which suit the current lagging
-# the voltage in the motoring mode. The methods are compared at the same nominal average
-# switching frequency of 2 kHz: the sampling period of SVPWM is 250 µs, and that of DPWM
-# is 2/3 of it. The duty ratios are updated twice per carrier period, i.e., the carrier
-# frequency is 2 kHz in SVPWM and 3 kHz in DPWM. The rotor speed is constant, and the
+# The methods are compared at the same average switching frequency of 2 kHz. Since DPWM
+# stops the switching of each leg for 1/3 of the fundamental period, its sampling period
+# is 2/3 of that of SVPWM (250 µs), see `PWM`. The rotor speed is constant, and the
 # measured rotor angle is used, so that the results depend only on the modulation.
 
 METHODS = ["SVPWM", "DPWM1", "DPWM2"]
@@ -111,9 +103,7 @@ def evaluate(res, t_start, t_end):
 # Simulate the methods at a low and a high modulation index, i.e., the ratio of the
 # fundamental voltage to its maximum `u_dc/sqrt(3)` in the linear modulation range.
 # Print the realized switching frequency, the switching losses relative to SVPWM, and
-# the current ripple. At the boundaries of the clamped segments, a leg may switch at the
-# start of a half carrier period, so the realized switching frequency of DPWM is
-# slightly higher than the nominal one.
+# the current ripple.
 
 T_SETTLE = 0.05
 results = {}
@@ -137,10 +127,7 @@ for w_pu, n_periods in [(0.3, 1), (1.0, 3)]:
 
 # %%
 # Plot the duty ratio and the current of phase a over one fundamental period at the
-# nominal speed. Since the current lags the voltage, the clamped segments of DPWM2 are
-# closer to the current peaks than those of DPWM1. In DPWM2, the duty ratio of phase a
-# approaches zero at the end of the segment in which phase c is clamped to the negative
-# rail, where the voltages of the phases a and c are equal.
+# nominal speed.
 
 set_style()
 _, axes = plt.subplots(2, len(METHODS), figsize=(10, 5), sharex=True, sharey="row")
@@ -161,10 +148,10 @@ for ax in axes[:, 1:].flat:
 plt.show()
 
 # %%
-# At the same nominal average switching frequency, DPWM gives a lower current ripple
-# than SVPWM only at the high modulation index. DPWM1 and DPWM2 reduce the switching
-# losses by 16–21%. At the nominal speed, DPWM2 reduces them slightly more, since its
-# clamped segments are closer to the current peaks.
+# At the same average switching frequency, DPWM gives a lower current ripple than SVPWM
+# only at the high modulation index. DPWM1 and DPWM2 reduce the switching losses, and
+# DPWM2 reduces them slightly more at the nominal speed, since its clamped segments are
+# closer to the current peaks.
 
 # %%
 # .. rubric:: References

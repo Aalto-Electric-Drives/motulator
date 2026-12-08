@@ -2,7 +2,7 @@
 
 ## 2DOF PI Controller
 
-Proportional-integral (PI) control is widely used in various applications. A standard one-degree-of-freedom (1DOF) PI controller manipulates only the control error, i.e., it has single input and single output. Its two-degrees-of-freedom (2DOF) variants have two inputs (reference signal and feedback signal), which allows to design disturbance rejection and reference tracking separately {cite}`Sko1996`. The 2DOF PI controller is available in the {class}`motulator.common.control.PIController` class, which is the base class for the {class}`motulator.drive.control.im.SpeedController` and {class}`motulator.grid.control.DCBusVoltageController` classes.
+A one-degree-of-freedom (1DOF) proportional-integral (PI) controller acts on the control error only. A two-degrees-of-freedom (2DOF) PI controller has two inputs, the reference and the feedback signal, which allows designing the reference tracking and the disturbance rejection separately {cite}`Sko1996`. The 2DOF PI controller is available in the {class}`motulator.common.control.PIController` class, which is the base class for the {class}`motulator.drive.control.im.SpeedController` and {class}`motulator.grid.control.DCBusVoltageController` classes.
 
 ### Typical Structure
 
@@ -16,7 +16,7 @@ label: 2dof_pi
     u &= \kt r - \kp y + \ui + \uff
 ```
 
-where $r$ is the reference signal, $y$ is the measured (or estimated) feedback signal, $\ui$ is the integral state, and $\uff$ is the optional feedforward signal. Furthermore, $\kt$ is the reference-feedforward gain, $\kp$ is the proportional gain, and $\ki$ is the integral gain. Setting $\kt = \kp$ and $\uff = 0$ results in the standard PI controller. This 2DOF PI controller can also be understood as a state-feedback controller with integral action and reference feedforward {cite}`Fra1998`.
+where $r$ is the reference signal, $y$ is the measured (or estimated) feedback signal, $\ui$ is the integral state, and $\uff$ is the optional feedforward signal. Furthermore, $\kt$ is the reference-feedforward gain, $\kp$ is the proportional gain, and $\ki$ is the integral gain. Setting $\kt = \kp$ and $\uff = 0$ results in the standard PI controller.
 
 ```{figure} ../figs/2dof_pi.svg
 ---
@@ -26,7 +26,7 @@ width: 100%
 align: center
 alt: 2DOF PI controller
 ---
-*Figure 1:* 2DOF PI controller with an optional feedforward term. The operator $1/s$ refers to integration. A discrete-time variant of this controller with the integrator anti-windup is implemented in the {class}`motulator.common.control.PIController` class.
+*Figure 1:* 2DOF PI controller with an optional feedforward term. The operator $1/s$ refers to integration.
 ```
 
 (disturbance-observer-structure)=
@@ -44,26 +44,11 @@ label: 2dof_pi_disturbance_observer
     u &= \kt\left(r - y\right) + \hat v
 ```
 
-where $\alphai = \ki/\kt$ is the redefined integral gain and $\hat v$ is the input-equivalent disturbance estimate. This structure is convenient to prevent the integral windup that originates from the actuator saturation {cite}`Fra1998`. The actuator output is limited in practice due to physical constraints. Consequently, the realized actuator output is
-
-```{math}
-    \bar{u} = \mathrm{sat}(u)
-```
-
-where $\mathrm{sat}(\cdot)$ is the saturation function. If this saturation function is known, the anti-windup of the integrator can be implemented simply as
-
-```{math}
----
-label: anti_windup
----
-    \frac{\D \ui}{\D t} = \alphai\left(\bar{u} - \hat v \right)
-```
-
-The other parts of the above controller are not affected by the saturation.
+where $\alphai = \ki/\kt$ is the redefined integral gain and $\hat v$ is the input-equivalent disturbance estimate. In this structure, the integrator windup is prevented by driving the integrator with the realized output $\bar{u} = \mathrm{sat}(u)$ of the saturating actuator instead of $u$ {cite}`Fra1998`.
 
 ### Discrete-Time Algorithm
 
-The discrete-time variant of the controller {eq}`2dof_pi_disturbance_observer` with the anti-windup in {eq}`anti_windup` is given by
+The discrete-time variant of {eq}`2dof_pi_disturbance_observer` with this anti-windup is
 
 ```{math}
 ---
@@ -81,7 +66,7 @@ where $\Ts$ is the sampling period and $k$ is the discrete-time index. This algo
 
 ## Complex-Vector 2DOF PI Controller
 
-As shown in [Figure 2](fig:complex_vector_2dof_pi), the 2DOF PI controller presented above can be extended for the control of complex-valued space vectors in a coordinate system rotating at $\omegac$ {cite}`Bri1999`. Depending on the control task, the controlled quantity is typically either a current vector or a flux linkage vector. In the continuous-time domain, the controller in the state-space form is given by
+As shown in [Figure 2](fig:complex_vector_2dof_pi), the 2DOF PI controller presented above can be extended for the control of complex-valued space vectors in a coordinate system rotating at $\omegac$ {cite}`Bri2000`. In the continuous-time domain, the controller in the state-space form is given by
 
 ```{math}
 ---
@@ -91,7 +76,7 @@ label: complex_vector_2dof_pi
     \mathbf{u} &= \kT\mathbf{r} - \kP\mathbf{y} + \uI + \uFF
 ```
 
-where $\mathbf{u}$ is the output of the controller, $\mathbf{r}$ is the reference signal, $\mathbf{y}$ is the feedback signal, $\uI$ is the integral state, and $\uFF$ is the optional feedforward signal. Furthermore, $\kT$ is the reference-feedforward gain, $\kP$ is the proportional gain, and $\kI$ is the integral gain.
+where $\mathbf{u}$ is the controller output, and the other signals and gains correspond to those in {eq}`2dof_pi`.
 
 ```{figure} ../figs/complex_vector_2dof_pi.svg
 ---
@@ -104,7 +89,7 @@ alt: 2DOF complex-vector PI controller with feedforward
 *Figure 2:* 2DOF complex-vector PI controller with an optional feedforward term.
 ```
 
-The discrete-time implementation of {eq}`complex_vector_2dof_pi` with the anti-windup is given in the {class}`motulator.common.control.ComplexPIController` class, which is the base class for the {class}`motulator.grid.control.CurrentController` class and is used directly by the {class}`motulator.drive.control.sm.CurrentVectorController` and {class}`motulator.drive.control.im.CurrentVectorController` classes. The algorithm is similar to the real-valued case given in {eq}`discrete_2dof_pi`.
+The discrete-time implementation of {eq}`complex_vector_2dof_pi` with the anti-windup, analogous to {eq}`discrete_2dof_pi`, is in the {class}`motulator.common.control.ComplexPIController` class.
 
 The converter voltage is limited by the DC-bus voltage, and the anti-windup uses the realized voltage obtained from the pulse-width modulation (PWM).
 

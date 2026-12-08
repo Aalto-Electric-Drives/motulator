@@ -22,7 +22,7 @@ label: total_load_torque
 
 where $\tauL = \tauL(t)$ is an external load torque as a function of time and $\BL$ is the friction coefficient. [Figure 1](fig:mech_block) shows the corresponding block diagram.
 
-A constant friction coefficient $\BL$ models viscous friction that appears, e.g., due to laminar fluid flow in bearings. The friction coefficient is allowed to depend on the rotor speed, $\BL = \BL(\omegaM)$. As an example, the quadratic load torque profile is achieved choosing $\BL = k|\omegaM|$, where $k$ is a constant. The quadratic load torque appears, e.g., in pumps and fans as well as in vehicles moving at higher speeds due to air resistance.
+A constant friction coefficient $\BL$ models viscous friction. The friction coefficient can also depend on the rotor speed, $\BL = \BL(\omegaM)$. For example, $\BL = k|\omegaM|$, where $k$ is a constant, gives a quadratic load torque, as in pumps and fans.
 
 The mechanical angle $\thetaM$ of the rotor is related to the mechanical angular speed as
 

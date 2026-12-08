@@ -48,7 +48,7 @@ def _compute_ac_port(
         psi = psi_s_dq + d_psi_s_ab * exp_j_theta_m.conjugate()
         return complex(current(psi, exp_j_theta_m)) * exp_j_theta_m
 
-    # Inverse differential inductance in stator coordinates
+    # Inverse incremental inductance in stator coordinates
     Y = jacobian(i_s_ab, 0j)
     # Current derivative at a constant stator flux linkage in rotor coordinates, i.e.,
     # at u_s = R_s*i_s + 1j*w_m*psi_s, due to the other states, the spatial harmonics,
@@ -98,34 +98,15 @@ class InductionMachine(Subsystem):
     """
     Induction machine model.
 
-    The model consists of the stator resistance, the magnetic model, and the rotor cage.
-    It is internally represented in rotor coordinates, in which the cage impedance is
-    time invariant and the magnetic model can depend on the rotor angle. The interfaces
-    are in stator coordinates. The magnetic model gives the stator and rotor currents as
-    functions of the stator and rotor flux linkages. Depending on the parameters, it is
-    the inverse-Γ model (`InductionMachineInvGammaPars`), the Γ model with optional
-    main-flux saturation (`InductionMachinePars`), or a general magnetic map, either
-    without spatial harmonics (`SaturatedInductionMachinePars`) or with them
-    (`SpatialSaturatedInductionMachinePars`). The rotor cage is a resistance or, for
-    modeling the deep-bar effect, a ladder circuit (`CageImpedance`). Optionally,
-    eddy-current core losses can be modeled by means of a constant core-loss conductance
-    `G_c`, connected between the stator resistance and the magnetic model.
+    The model consists of the stator resistance, the magnetic model, and the rotor cage,
+    given by the parameters, e.g., `InductionMachinePars`. It is internally in rotor
+    coordinates, and its interfaces are in stator coordinates. The rotor flux linkage
+    `psi_r_dq` and the rotor current `i_r_dq` are scaled as in the parameters.
 
     Parameters
     ----------
     par : BaseInductionMachinePars
         Machine parameters.
-
-    Notes
-    -----
-    The rotor flux linkage `psi_r_dq` and the rotor current `i_r_dq` are scaled as in
-    the parameters, e.g., they are the inverse-Γ quantities if the inverse-Γ parameters
-    are used.
-
-    The voltage across the core-loss conductance is `u_s - R_s*i_s`. Consequently, the
-    stator current depends directly on the stator voltage. This algebraic loop is solved
-    in a closed form. The electromagnetic torque is produced by the current flowing into
-    the magnetic model, i.e., the core-loss current is excluded from the torque.
 
     """
 
@@ -149,8 +130,6 @@ class InductionMachine(Subsystem):
         # Currents into the magnetic model, i.e., the core-loss current excluded
         i_s_dq, i_r_dq, tau_m = par.magnetic_map(psi_s_dq, psi_r_dq, exp_j_theta_m)
         if par.G_c:
-            # In rotor coordinates, the rotational EMF does not affect the core-loss
-            # branch
             u_s_dq = u_s_ab * exp_j_theta_m.conjugate()
             i_s_dq = (i_s_dq + par.G_c * u_s_dq) / (1 + par.G_c * par.R_s)
         i_s_ab = i_s_dq * exp_j_theta_m
@@ -167,7 +146,6 @@ class InductionMachine(Subsystem):
 
     def rhs(self, t: float) -> list[complex]:
         """Compute state derivatives."""
-        # Rotor coordinates are internally used
         state, inp, out, par = self.state, self.inp, self.out, self.par
         u_s_dq = inp.u_s_ab * exp(-1j * state.theta_m.real)
         w_m = par.n_p * inp.w_M
@@ -286,27 +264,14 @@ class SynchronousMachine(Subsystem):
     """
     Synchronous machine model.
 
-    The model consists of the stator resistance and the magnetic model. It is internally
-    represented in rotor coordinates, in which the magnetic model is time invariant or
-    depends only on the rotor angle. The interfaces are in stator coordinates. The
-    magnetic model gives the stator current as a function of the stator flux linkage.
-    Depending on the parameters, it is linear (`SynchronousMachinePars`), a saturated
-    current map (`SaturatedSynchronousMachinePars`), or a magnetic map with spatial
-    harmonics (`SpatialSaturatedSynchronousMachinePars`). Optionally, eddy-current core
-    losses can be modeled by means of a constant core-loss conductance `G_c`, connected
-    between the stator resistance and the magnetic model.
+    The model consists of the stator resistance and the magnetic model, given by the
+    parameters, e.g., `SynchronousMachinePars`. It is internally in rotor coordinates,
+    and its interfaces are in stator coordinates.
 
     Parameters
     ----------
     par : BaseSynchronousMachinePars
         Machine parameters.
-
-    Notes
-    -----
-    The voltage across the core-loss conductance is `u_s - R_s*i_s`. Consequently, the
-    stator current depends directly on the stator voltage. This algebraic loop is solved
-    in a closed form. The electromagnetic torque is produced by the current flowing into
-    the magnetic model, i.e., the core-loss current is excluded from the torque.
 
     """
 
@@ -329,8 +294,6 @@ class SynchronousMachine(Subsystem):
         # Current into the magnetic model, i.e., the core-loss current excluded
         i_s_dq, tau_m = par.magnetic_map(psi_s_dq, exp_j_theta_m)
         if par.G_c:
-            # In rotor coordinates, the rotational EMF does not affect the core-loss
-            # branch
             u_s_dq = u_s_ab * exp_j_theta_m.conjugate()
             i_s_dq = (i_s_dq + par.G_c * u_s_dq) / (1 + par.G_c * par.R_s)
         i_s_ab = i_s_dq * exp_j_theta_m
@@ -346,7 +309,6 @@ class SynchronousMachine(Subsystem):
 
     def rhs(self, t: float) -> list[complex]:
         """Compute state derivatives."""
-        # Rotor coordinates are internally used
         state, inp, out, par = self.state, self.inp, self.out, self.par
         u_s_dq = inp.u_s_ab * exp(-1j * state.theta_m.real)
         w_m = par.n_p * inp.w_M

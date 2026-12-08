@@ -34,7 +34,7 @@ class References:
 
 # %%
 class FluxTorqueFeedbacks(Protocol):
-    """Protocol defining the feedback signals of the flux and torque controller."""
+    """Feedback signals of the flux and torque controller."""
 
     i_s: complex  # Stator current
     u_s: complex  # Stator voltage
@@ -77,7 +77,7 @@ class FluxTorqueControllerBase:
         # Integral states
         self.x_psi: float = 0.0
         self.x_tau: float = 0.0
-        # Workspace variables for the update method
+        # Saved for `update`
         self._i_a: complex = 0j
         self._u_ff: complex = 0j
 
@@ -105,7 +105,6 @@ class FluxTorqueControllerBase:
         else:
             t_psi, t_tau = 1.0, 0j
 
-        # Error signals
         e_psi = psi_s_ref - abs(fbk.psi_s)
         e_tau = tau_M_ref - fbk.tau_M
         e_u = self.alpha_psi * e_psi * t_psi + self.alpha_tau * e_tau * t_tau
@@ -120,11 +119,9 @@ class FluxTorqueControllerBase:
 
     def update(self, T_s: float, fbk: FluxTorqueFeedbacks) -> None:
         """Update the integral states."""
-        # Error signal and gains
         u_err = fbk.u_s - self._u_ff
         k_psi = self.alpha_i / abs(fbk.psi_s) if abs(fbk.psi_s) > 0 else 0.0
         k_tau = 1.5 * self.par.n_p * self.alpha_i
-        # Update the integral states
         self.x_psi += T_s * k_psi * (fbk.psi_s * u_err.conjugate()).real
         self.x_tau += T_s * k_tau * (1j * self._i_a * u_err.conjugate()).real
 
@@ -236,28 +233,12 @@ class SpeedObserver:
 # %%
 def hold_equivalent(T_s: float, w_c: float) -> tuple[complex, complex]:
     """
-    Hold-equivalent discretization of a vector integrator in rotating coordinates.
+    Hold-equivalent coefficients of ``d(psi)/dt = u + v - 1j*w_c*psi``.
 
-    The coefficients discretize ``d(psi)/dt = u + v - 1j*w_c*psi``, where `psi` is in
-    coordinates rotating at `w_c`, assuming that `u` is constant in stator coordinates
-    and `v` is constant in the rotating coordinates over the sampling period. Then,
-    ``psi(k+1) = Phi*(psi(k) + T_s*u(k)) + Gamma*v(k)``, where `u(k)` and `v(k)` are in
-    the coordinates at the instant `k`.
-
-    Parameters
-    ----------
-    T_s : float
-        Sampling period (s).
-    w_c : float
-        Angular speed of the coordinate system (rad/s).
-
-    Returns
-    -------
-    Phi : complex
-        Rotation over the sampling period, ``exp(-1j*w_c*T_s)``.
-    Gamma : complex
-        Input gain of the rotating-coordinate input, ``(1 - Phi)/(1j*w_c)``, whose
-        limit is `T_s` as `w_c` approaches zero.
+    With `u` constant in stator coordinates and `v` in the coordinates rotating at
+    `w_c`, ``psi(k+1) = Phi*(psi(k) + T_s*u(k)) + Gamma*v(k)``. The coefficients are
+    ``Phi = exp(-1j*w_c*T_s)`` and ``Gamma = (1 - Phi)/(1j*w_c)``, whose limit is `T_s`
+    at ``w_c = 0``.
 
     """
     # Half-angle form, requiring a single sine-cosine pair
@@ -267,25 +248,7 @@ def hold_equivalent(T_s: float, w_c: float) -> tuple[complex, complex]:
 
 
 def matched_pole(alpha: float, T_s: float) -> float:
-    """
-    Pole for the gain formulas of estimators updated by the forward Euler method.
-
-    The forward Euler method maps the continuous-time pole `s` to the discrete-time pole
-    ``1 + s*T_s``. Using the returned value instead of `alpha` in the gain formulas of a
-    design with the poles at ``s = -alpha`` places the discrete-time poles at
-    ``exp(-alpha*T_s)``. This holds for the constant sampling period `T_s`.
-
-    Parameters
-    ----------
-    alpha : float
-        Bandwidth (rad/s) of the continuous-time design with the pole at ``s = -alpha``.
-    T_s : float
-        Sampling period (s).
-
-    Returns
-    -------
-    float
-        Matched pole (rad/s), ``(1 - exp(-alpha*T_s))/T_s``.
-
-    """
+    """Pole ``(1 - exp(-alpha*T_s))/T_s`` for the gain formulas of a forward Euler
+    update, which places the discrete-time poles of a design with the poles at
+    ``s = -alpha`` at ``exp(-alpha*T_s)``."""
     return -expm1(-alpha * T_s) / T_s

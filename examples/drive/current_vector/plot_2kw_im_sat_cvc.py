@@ -12,9 +12,6 @@ control system uses constant parameters.
 import motulator.drive.control.im as control
 from motulator.drive import model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
 base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -27,7 +24,6 @@ L_s = utils.StatorInductance(L_su=0.34, c=1 / 0.84, S=7)
 # %%
 # Configure the system model.
 
-# Γ model with main-flux saturation included
 par = model.InductionMachinePars(n_p=2, R_s=3.7, R_r=2.5, L_ell=0.023, L_s=L_s)
 # Unsaturated machine model, using its inverse-Γ parameters (uncomment to try)
 # par = model.InductionMachineInvGammaPars(
@@ -39,11 +35,9 @@ mdl = model.Drive(machine, mechanics, converter)
 
 # %%
 # Configure the control system. The speed controller is a standard PI controller with
-# directly given gains. Alternatively, `SpeedController` sets the gains of a 2DOF PI
-# controller based on the inertia estimate and the bandwidth, which avoids the overshoot
-# in the speed reference tracking.
+# directly given gains, which, unlike `SpeedController`, causes an overshoot in the
+# speed reference tracking.
 
-# Machine model parameter estimates
 est_par = control.InductionMachineInvGammaPars(
     n_p=2, R_s=3.7, R_R=2.1, L_sgm=0.021, L_M=0.224
 )
@@ -56,7 +50,7 @@ speed_ctrl = control.PIController(k_p=1, k_i=10)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
 # %%
-# Speed reference and the external load torque.
+# Set the speed reference and the external load torque.
 
 # Acceleration and load torque step
 ctrl.set_speed_ref(lambda t: (t > 0.2) * 0.5 * base.w_M)
@@ -67,7 +61,7 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 0.75) * nom.tau)
 # mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.5 * nom.tau)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.5)

@@ -91,39 +91,9 @@ class SequenceObserverStates:
 
 class SequenceObserver:
     """
-    Disturbance observer for the grid-voltage sequence components.
+    Discrete-time disturbance observer of the grid-voltage sequence components.
 
-    This observer estimates the positive- and negative-sequence grid voltages. It is
-    designed directly in discrete time, using the hold-equivalent model in coordinates
-    rotating at the nominal grid angular frequency. At each sampling instant, the
-    estimates are corrected using the prediction error of the measured current, after
-    which the current and the estimates are predicted for the next sampling instant,
-    using the realized converter voltage of the ongoing sampling period.
-
-    The observer gains place the poles of the estimation-error dynamics at `exp(s*T_s)`,
-    where the continuous-time poles `s` in synchronous coordinates satisfy
-    `(s + 1j*w_nom)**2 + 2*zeta_o*w_o*(s + 1j*w_nom) + w_o**2 = 0`, i.e., the poles
-    `s + 1j*w_nom` in stationary coordinates have the natural frequency `w_o` and the
-    damping ratio `zeta_o`.
-
-    The converter current is separated into its quasi-static sequence components using a
-    complex first-order filter. Its discrete-time coefficients are selected such that
-    the separation is exact for both sequences in the periodic steady state.
-
-    Parameters
-    ----------
-    u_nom : float
-        Nominal grid voltage (V), line-to-neutral peak value.
-    w_nom : float
-        Nominal grid angular frequency (rad/s).
-    L : float
-        Total inductance (H).
-    w_o : float
-        Observer natural frequency (rad/s).
-    zeta_o : float
-        Observer damping ratio.
-    T_s : float
-        Sampling period (s).
+    The observer also separates the converter current into its sequence components.
 
     """
 
@@ -218,8 +188,7 @@ class SequenceObserverBasedGridFormingControllerCfg:
         Maximum current (A), peak value.
     i_d_max : float
         Maximum active current (A), peak value, for the active-power reference
-        limitation. A value somewhat below `i_max` is recommended, e.g.,
-        `i_d_max = 0.85*i_max`.
+        limitation.
     L : float
         Total inductance estimate (H).
     R : float, optional
@@ -284,13 +253,9 @@ class SequenceObserverBasedGridFormingController:
 
     Notes
     -----
-    The controller operates in synchronous coordinates rotating at the nominal grid
-    angular frequency. It compensates for the computational delay of one sampling period
-    and the zero-order-hold delay of half a sampling period itself: the angle of the
-    positive-sequence voltage reference is advanced by `1.5*w_nom*T_s`, and that of the
-    negative sequence, which rotates in the opposite direction, is retarded by the same
-    angle. Therefore, the control system does not advance the angle of the voltage
-    reference (`k_comp = 0`).
+    The controller compensates for the computational and zero-order-hold delays itself
+    (`k_comp = 0`) by advancing the angle of the positive-sequence voltage reference by
+    `1.5*w_nom*T_s` and retarding that of the negative sequence by the same angle.
 
     """
 

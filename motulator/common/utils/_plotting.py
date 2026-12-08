@@ -86,39 +86,18 @@ def configure_axes(
     y_lims: Sequence[tuple[float, float] | None] | None,
     y_ticks: Sequence[ArrayLike | None] | None,
 ) -> None:
-    """
-    Configure time and y-axis settings for all subplots.
-
-    Parameters
-    ----------
-    axes : list
-        List of matplotlib axes objects to configure.
-    t_lims : tuple[float, float] | None
-        Time axis limits. If None, no limits are set.
-    t_ticks : ArrayLike | None
-        Time axis tick locations. If None, no ticks are set.
-    y_lims : Sequence[tuple[float, float] | None] | None
-        y-axis limits for each subplot. Each element should be a tuple (y_min, y_max) or
-        None for automatic scaling.
-    y_ticks : Sequence[ArrayLike | None] | None
-        y-axis tick locations for each subplot. Each element should be an array of tick
-        positions or None for automatic ticks.
-
-    """
-    # Set time limits and ticks for all subplots
+    """Set the common x limits and ticks and the y limits and ticks of each axis."""
     for ax in axes:
         if t_lims is not None:
             ax.set_xlim(t_lims)
         if t_ticks is not None:
             ax.set_xticks(t_ticks)
 
-    # Apply y-axis limits
     if y_lims is not None:
         for ax, ylim in zip(axes, y_lims, strict=False):
             if ylim is not None:
                 ax.set_ylim(ylim)
 
-    # Apply y-axis ticks
     if y_ticks is not None:
         for ax, ytick in zip(axes, y_ticks, strict=False):
             if ytick is not None:
@@ -127,17 +106,7 @@ def configure_axes(
 
 # %%
 def save_and_show(save_path: str | Path | None = None, **savefig_kwargs) -> None:
-    """
-    Helper function to optionally save and show plots.
-
-    Parameters
-    ----------
-    save_path : str | Path | None, optional
-        Path to save the figure. If None, the figure is not saved.
-    savefig_kwargs : dict, optional
-        Additional keyword arguments for `plt.savefig`.
-
-    """
+    """Save the figure to `save_path` with `savefig_kwargs`, if given, and show it."""
     import matplotlib.pyplot as plt
 
     if save_path is not None:

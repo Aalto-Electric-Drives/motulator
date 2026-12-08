@@ -36,13 +36,9 @@ class PulseTest:
         Number of complete cycles of each excited axis, defaults to 2.
     k_pre : float, optional
         Relative current limit of an initial and a final q-axis pulse in the negative
-        direction, defaults to 0 (no such pulses). The final pulse is applied if the q
-        axis is the last one to complete its cycles. In a machine with PMs, these
-        pulses make the speed of a free rotor zero at the current peaks and after the
-        test if the torque is proportional to the q-axis current, the resistive voltage
-        drop is negligible, and the magnetic energy of the q axis at the current
-        ``k_pre*i_q_max`` is half of that at `i_q_max`, e.g., ``k_pre = 1/sqrt(2)``
-        without saturation.
+        direction, which reduce the movement of a free rotor of a machine with PMs,
+        e.g., ``1/sqrt(2)`` without saturation, defaults to 0 (no such pulses). The
+        final pulse is applied if the q axis is the last one to complete its cycles.
 
     """
 

@@ -5,19 +5,15 @@
 The base class {class}`motulator.common.control.ControlSystem` implements the main control loop of discrete-time control systems, which has the following steps:
 
 1. Sample the measurement signals `meas` from the sensors of the continuous-time system model `mdl`, see {class}`motulator.common.model.Sensor`.
-1. Get the feedback signals `fbk` for the controllers. The feedback signals `fbk` may contain the raw measurement signals `meas`. If the control system has an observer (or phase-locked loop etc.), the feedback signals `fbk` contain the observer output signal.
+1. Get the feedback signals `fbk` from the measurements and, if any, from an observer or a phase-locked loop.
 1. Compute the reference signals `ref` based on the feedback signals `fbk`.
 1. Save the feedback signals `fbk` and the reference signals `ref` so they can be accessed after the simulation.
 1. Update the states of the control system for the next sampling instant.
 1. Return the sampling period `T_s` and the duty ratios `d_abc` for the modulator of the converter.
 
-Using this base class is not compulsory, but it simplifies the implementation of new control systems.
-
 ## Gate Enable
 
-The control system can block the gates of the converter with `set_enable`, constantly or as a function of time, which is evaluated at the sampling instants. While the gates are blocked, the control loop runs as usual, but the reference signals are computed by `compute_standby_output` instead of `compute_output`, and the outer controllers (the speed controller and the DC-bus voltage controller) are not updated. The converter voltage is not measured. The grid converter control systems use the measured PCC voltage in its place, which it approximately equals once the current has decayed, so that the phase-locked loop or the observer keeps tracking the grid. In the drive control systems, the observers, if any, run on their open-circuit model, and the vector control systems compute the output for zero torque. A sensorless synchronous machine drive catches the rotating machine after the release with a flying start, see {class}`motulator.drive.control.sm.VectorControlSystem`. The model of the converter with blocked gates is described in {doc}`/model/common/converters`.
-
-The drive control systems and the grid converter control systems implement the standby output, except with the power-synchronization controller, which cannot synchronize with the grid without power. A sensorless induction machine drive holds its speed estimate while the gates are blocked, and its decayed rotor flux does not allow a flying start, so a speed search, not included in this package, is needed if the speed changes.
+The control system can block the gates of the converter with `set_enable`, constantly or as a function of time. While the gates are blocked, the reference signals are computed by `compute_standby_output` instead of `compute_output`, so that the observers or the phase-locked loop keep running, and the speed and DC-bus voltage controllers are not updated. The drive and grid converter control systems support this, except the power-synchronization control ({class}`motulator.grid.control.PowerSynchronizationController`) and the standstill tests ({class}`motulator.drive.commissioning.StandstillTestControlSystem`). After the release, a sensorless synchronous machine drive catches the rotating machine with a flying start, while a sensorless induction machine drive needs a speed search, which is not included in this package, if the speed has changed. The model of the converter with blocked gates is described in {doc}`/model/common/converters`.
 
 ## Data Flow and Storage
 
@@ -34,8 +30,6 @@ In discrete-time control systems, the signals are collected into these key objec
 `ref`
 : Contains reference signals, both external references (such as `ref.w_M` for speed reference) and internally generated control outputs (such as `ref.d_abc` for converter duty ratios). The `ref` object is saved at each controller time step.
 
-The objects `fbk` and `ref` may propagate through multiple control blocks (implemented as classes), with each block potentially adding or modifying signals.
-
 The states of the continuous-time system model and the switching states of the converters are saved at the solution points of the solver. The other signals, such as the inputs and outputs of the subsystems, are computed from them after the simulation.
 
 ```{figure} ../figs/overall_system.svg
@@ -46,7 +40,7 @@ width: 100%
 align: center
 alt: Block diagram of the control system
 ---
-*Figure 1:* Block diagram illustrating the structure and data flow in a typical simulation model. The lower part of the figure illustrates how the data is saved. The post-processing is automatically done after the simulation. The internal structure of a typical control system is exemplified in the figure below.
+*Figure 1:* Block diagram illustrating the structure and data flow in a typical simulation model. The lower part of the figure illustrates how the data is saved. The post-processing is automatically done after the simulation.
 ```
 
 ```{figure} ../figs/discrete_control_system.svg
@@ -57,7 +51,7 @@ width: 100%
 align: center
 alt: Block diagram of the discrete control system
 ---
-*Figure 2:* Block diagram exemplifying the internal structure of a typical cascade control system. The object `ref` at the control system output should contain the sampling period `T_s` and the converter duty ratios `d_abc` for the modulator of the converter. The observer does not necessarily exist in all control systems (or it can be replaced with, e.g., a phase-locked loop).
+*Figure 2:* Block diagram exemplifying the internal structure of a typical cascade control system. The observer is optional, or it can be, e.g., a phase-locked loop.
 ```
 
 ## Accessing the Data

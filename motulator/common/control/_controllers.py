@@ -32,12 +32,6 @@ class PIController:
     u_max : float, optional
         Maximum controller output, defaults to `inf`.
 
-    Notes
-    -----
-    This controller can be used, e.g., as a speed controller. In this case, `y`
-    corresponds to the rotor angular speed `w_M` and `u` to the torque reference
-    `tau_M_ref`.
-
     """
 
     def __init__(
@@ -114,11 +108,6 @@ class ComplexPIController:
         Integral gain.
     k_t : float, optional
         Reference-feedforward gain, defaults to `k_p`.
-
-    Notes
-    -----
-    This controller can be used, e.g., as a current controller. In this case, `i`
-    corresponds to the stator current and `u` to the stator voltage.
 
     References
     ----------
@@ -294,10 +283,7 @@ class DiscreteComplexController:
         Preset the integral state to the steady state of the output.
 
         In the steady state, the reference and feedback signals are zero, and the output
-        is `u`, e.g., the back-EMF of a machine at zero current. The limited output of
-        the previous sampling period is kept, since it has been realized. Hence, the
-        next output equals `u` only if the previous one did, and otherwise it also
-        compensates for their difference.
+        is `u`, e.g., the back-EMF of a machine at zero current.
 
         Parameters
         ----------

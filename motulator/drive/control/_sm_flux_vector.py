@@ -30,21 +30,7 @@ from motulator.drive.utils._parameters import (
 
 # %%
 class FluxTorqueController(FluxTorqueControllerBase):
-    """
-    Flux and torque controller for synchronous machines.
-
-    Parameters
-    ----------
-    par : BaseSynchronousMachineControlPars
-        Machine model parameters.
-    alpha_psi : float
-        Flux-control bandwidth (rad/s).
-    alpha_tau : float
-        Torque-control bandwidth (rad/s).
-    alpha_i : float, optional
-        Integral-action bandwidth (rad/s), defaults to 0.
-
-    """
+    """Flux and torque controller for synchronous machines."""
 
     def __init__(
         self,
@@ -62,11 +48,9 @@ class FluxTorqueController(FluxTorqueControllerBase):
     ) -> complex:
         """Calculate the voltage reference."""
         i_a = aux_current(fbk.psi_s, fbk.i_s, self.par.incr_ind_mat(fbk.i_s))
-        # If the torque-production factor is negative, the torque cannot be controlled.
-        # In a PM machine with weak PMs, this occurs at a high flux and a small load
-        # angle (psi_s.real > 0), where the flux is reduced until the torque becomes
-        # controllable again. Beyond the MTPV limit (psi_s.real < 0 for PM machines),
-        # reducing the flux would not help.
+        # Reduce the flux if the torque cannot be controlled at a positive d-axis flux
+        # of a PM machine (weak PMs). Beyond the MTPV limit (psi_s.real < 0), it would
+        # not help.
         c_tau_negative = (i_a * fbk.psi_s.conjugate()).real < 0
         if c_tau_negative and self.par.psi_f > 0 and fbk.psi_s.real > 0:
             psi_s_ref = 0.0
@@ -93,8 +77,7 @@ class FluxVectorControllerCfg:
         Integral-action bandwidth (rad/s), defaults to `alpha_tau`.
     alpha_o : float | None, optional
         Speed estimation poles (rad/s). Defaults to 2*pi*50 if `sensorless` is True,
-        otherwise 2*pi*400. If `J` is given, the default is divided by sqrt(3), which
-        keeps the speed estimation gain approximately the same.
+        otherwise 2*pi*400, divided by sqrt(3) if `J` is given.
     alpha_ref : float, optional
         Bandwidth of the online reference generation (rad/s), used if `online_ref` is
         True, defaults to 2*pi*100.
@@ -110,7 +93,7 @@ class FluxVectorControllerCfg:
         Scaling factor of the q-axis flux linkage of the model in the position error
         signal of sensorless operation, in the range 0 < c_q <= 1, defaults to 1. A
         value slightly below 1 gives a margin against an overestimated q-axis
-        inductance, see `FluxObserver`.
+        inductance.
     psi_s_min : float | None, optional
         Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for
         machines without PMs.

@@ -15,26 +15,8 @@ from motulator.drive.utils._parameters import BaseSynchronousMachineControlPars
 
 # %%
 class SquareWaveInjection:
-    """
-    Square-wave signal injection with demodulation.
-
-    This injects a square-wave voltage in the estimated d-axis direction and computes
-    the mechanical position error signal by demodulating the current response.
-    Cross-saturation errors are compensated for using flux maps. The computational delay
-    of one sampling period is taken into account in the demodulation.
-
-    Parameters
-    ----------
-    par : BaseSynchronousMachineControlPars
-        Machine model parameters.
-    U_inj : float
-        Injected voltage amplitude (V).
-    T_s : float
-        Sampling period (s).
-    N_inj : int, optional
-        Number of sampling periods per injection voltage half-period, defaults to 1.
-
-    """
+    """Square-wave injection in the estimated d axis and demodulation of the position
+    error signal, with the computational delay taken into account."""
 
     def __init__(
         self,
@@ -103,29 +85,8 @@ class SquareWaveInjection:
 
 # %%
 class SignalInjectionObserver:
-    """
-    Signal injection observer for synchronous machine drives.
-
-    While the voltage is unknown (blocked gates), no voltage is injected and the error
-    signal is zero, so that the angle estimate follows the speed estimate.
-
-    Parameters
-    ----------
-    par : BaseSynchronousMachineControlPars
-        Machine model parameters.
-    alpha_o : float
-        Speed estimation pole (rad/s).
-    U_inj : float
-        Injected voltage amplitude (V).
-    T_s : float
-        Sampling period (s).
-    J : float | None, optional
-        Inertia (kgm²). If given, the speed observer uses the mechanical model,
-        otherwise the phase-locked loop is used. Defaults to None.
-    N_inj : int, optional
-        Number of sampling periods per injection voltage half-period, defaults to 1.
-
-    """
+    """Signal-injection observer. While the voltage is unknown, no voltage is injected,
+    and the angle estimate follows the speed estimate."""
 
     def __init__(
         self,
@@ -214,9 +175,8 @@ class SignalInjectionController(CurrentVectorController):
     This class implements a square-wave signal injection for low-speed operation
     according to [#Kim2012]_. Cross-saturation errors are compensated for using flux
     maps [#You2018]_. A related adjustable-frequency method is presented in [#Yu2022]_.
-    If the inertia of the mechanical system is provided, the speed is estimated using
-    the speed observer based on the mechanical model [#Kim2003]_, otherwise the
-    phase-locked loop is used.
+    The speed is estimated by a phase-locked loop or, if the inertia `cfg.J` is given,
+    by the speed observer based on the mechanical model [#Kim2003]_.
 
     Parameters
     ----------

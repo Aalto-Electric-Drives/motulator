@@ -44,33 +44,10 @@ class ObserverOutputs:
 
 class Observer:
     """
-    Disturbance observer.
+    Disturbance observer of the grid voltage, designed in discrete time.
 
-    This observer estimates the grid voltage and the quasi-static converter voltage. It
-    is designed directly in discrete time, using the hold-equivalent model in
-    coordinates rotating at the nominal grid angular frequency. Over the sampling
-    period, the converter voltage is constant in stationary coordinates, while the grid
-    voltage and the resistive voltage drop are constant in the observer coordinates. At
-    each sampling instant, the grid-voltage estimate is corrected using the prediction
-    error of the measured current, after which the current is predicted for the next
-    sampling instant, using the realized converter voltage of the ongoing sampling
-    period. The observer gain places the pole of the estimation-error dynamics at
-    `exp(-alpha_o*T_s)`.
-
-    Parameters
-    ----------
-    u_nom : float
-        Nominal grid voltage (V), line-to-neutral peak value.
-    w_nom : float
-        Nominal grid angular frequency (rad/s).
-    L : float
-        Total inductance (H).
-    alpha_o : float
-        Observer bandwidth (rad/s).
-    T_s : float
-        Sampling period (s).
-    R : float, optional
-        Total series resistance estimate (Ω), defaults to 0.
+    The observer operates in coordinates rotating at the nominal grid angular frequency,
+    and its estimation-error pole is `exp(-alpha_o*T_s)`.
 
     """
 
@@ -154,8 +131,7 @@ class ObserverBasedGridFormingControllerCfg:
         Sampling period (s), defaults to 125e-6.
     i_d_max : float | None, optional
         Maximum active current (A), peak value, for the active-power reference
-        limitation. If not given, the active-power reference is not limited. A value
-        somewhat below `i_max` is recommended, e.g., `i_d_max = 0.85*i_max`.
+        limitation. If not given, the active-power reference is not limited.
     alpha_l : float, optional
         Power-limitation bandwidth (rad/s), defaults to 2*pi*50.
 
@@ -191,12 +167,6 @@ class ObserverBasedGridFormingController:
     ----------
     cfg : ObserverBasedGridFormingControllerCfg
         Grid-forming control configuration.
-
-    Notes
-    -----
-    In this implementation, the controller operates in synchronous coordinates rotating
-    at the nominal grid angular frequency, and the disturbance observer is designed
-    directly in discrete time. For other implementation options, see [#Nur2024]_.
 
     References
     ----------

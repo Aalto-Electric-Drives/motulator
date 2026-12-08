@@ -28,10 +28,10 @@ class ACPort:
     """
     Relation between the terminal current and voltage of a load.
 
-    The current derivative of the load at the converter terminals is ``di/dt = Y @ (u
-    - e)`` in stationary coordinates, where `u` is the converter voltage. The matrix
-    `Y` acts on the real and imaginary parts of the space vectors. The converter uses
-    the port to compute its voltage when its gates are blocked.
+    The current derivative of the load at the converter terminals is
+    ``di/dt = Y @ (u - e)`` in stationary coordinates, where `u` is the converter
+    voltage. The matrix `Y` acts on the real and imaginary parts of the space vectors.
+    The converter uses the port to compute its voltage when its gates are blocked.
 
     Parameters
     ----------
@@ -40,7 +40,7 @@ class ACPort:
     e : complex
         Voltage (V) at which the current derivative is zero.
     Y : ndarray, shape (2, 2)
-        Inverse differential inductance matrix (1/H).
+        Inverse incremental inductance matrix (1/H).
 
     """
 
@@ -79,27 +79,10 @@ def derivative(
     fcn: Callable[[Any], Any], x: complex, v: complex, h: float = 1e-4
 ) -> complex:
     """
-    Derivative of a complex-valued function along a direction.
+    Rate of change of `fcn` at `x` when its argument changes at the rate `v`.
 
-    The derivative is computed by central differences with a step of the length `h` in
-    the direction of `v`, so the step is in the units of the argument.
-
-    Parameters
-    ----------
-    fcn : Callable[[Any], Any]
-        Function of a real or complex variable, whose value is converted to a complex
-        number.
-    x : float | complex
-        Point at which the derivative is evaluated.
-    v : float | complex
-        Rate of change of the argument, e.g., its time derivative.
-    h : float, optional
-        Length of the step of the central differences, defaults to 1e-4.
-
-    Returns
-    -------
-    complex
-        Rate of change of the value of `fcn`.
+    The derivative is computed by central differences with the step length `h` in the
+    direction of `v`, and the value of `fcn` is converted to a complex number.
 
     """
     if not v:
@@ -109,24 +92,7 @@ def derivative(
 
 
 def jacobian(fcn: Callable[[complex], Any], x: complex, h: float = 1e-4) -> np.ndarray:
-    """
-    Jacobian of a complex-valued function of a complex variable.
-
-    Parameters
-    ----------
-    fcn : Callable[[complex], Any]
-        Function, whose value is converted to a complex number.
-    x : complex
-        Point at which the Jacobian is evaluated.
-    h : float, optional
-        Step of the central differences, defaults to 1e-4.
-
-    Returns
-    -------
-    ndarray, shape (2, 2)
-        Jacobian acting on the real and imaginary parts.
-
-    """
+    """Jacobian of `fcn` at `x`, acting on the real and imaginary parts."""
     d_x, d_y = derivative(fcn, x, 1.0, h), derivative(fcn, x, 1j, h)
     return np.array([[d_x.real, d_y.real], [d_x.imag, d_y.imag]])
 
@@ -187,12 +153,9 @@ def dc_voltage(port: ACPort, dc: DCPort, diodes: np.ndarray) -> float:
     """
     Solve the voltage between the rails of a current-fed bridge.
 
-    The DC current of the bridge is the sum of the phase currents of the legs clamped to
-    the negative rail, which equals the negative of the sum of the phase currents of the
-    legs clamped to the positive rail. Its derivative follows from the AC port and the
-    leg voltages, which depend on the rail voltage, see `leg_voltages`. The rail voltage
-    satisfying the DC port ``u_dc = e + R*i_dc + L*di_dc/dt`` is solved from this linear
-    relation.
+    The rail voltage satisfies the DC port ``u_dc = e + R*i_dc + L*di_dc/dt``, where the
+    derivative of the DC current follows from the AC port and the leg voltages, see
+    `leg_voltages`.
 
     Parameters
     ----------
@@ -279,26 +242,7 @@ def diode_margin(
 def current_direction(
     i_abc: np.ndarray, sign: Callable[[np.ndarray], np.ndarray] = np.sign
 ) -> np.ndarray:
-    """
-    Directions of the phase currents, given by `sign`.
-
-    A current within the tolerance of the diode-state transitions has the direction
-    zero, so that a leg without current, e.g., a floating leg of a blocked converter,
-    has no direction.
-
-    Parameters
-    ----------
-    i_abc : ndarray, shape (3,)
-        Phase currents (A).
-    sign : Callable[[np.ndarray], np.ndarray], optional
-        Function of the phase currents giving their directions, defaults to `np.sign`.
-
-    Returns
-    -------
-    ndarray, shape (3,)
-        Directions of the currents.
-
-    """
+    """Directions of the phase currents by `sign`, zero for currents within `_I_TOL`."""
     return np.where(np.abs(i_abc) > _I_TOL, sign(i_abc), 0.0)
 
 

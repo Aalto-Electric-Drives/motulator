@@ -168,12 +168,9 @@ def plot_map(
     current_loci : tuple[ArrayLike, ArrayLike], optional
         Levels `(i_d_levels, i_q_levels)` of the constant-current loci, in the units of
         the plot. If given, the loci are drawn on the surface instead of the wireframe.
-        The map is evaluated along the loci by the lookup function of `data`.
     axlim_clip : bool, optional
         Whether to hide the parts of the surface and wireframe outside the axis view
-        limits, defaults to True. The grid is cropped to the x and y limits, and the
-        flag is passed to the `axlim_clip` argument of matplotlib's 3D plotting
-        functions.
+        limits, defaults to True.
     latex : bool, optional
         Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
         installation, defaults to False.

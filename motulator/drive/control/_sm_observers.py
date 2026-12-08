@@ -46,27 +46,12 @@ class FluxObserver:
     """
     Observer for synchronous machines in estimated rotor coordinates.
 
-    This observer estimates the stator flux linkage, the rotor angle, and (optionally)
-    the PM-flux linkage. The design is based on [#Hin2018]_ and [#Tuo2018]_. The
-    observer gain decouples the electrical and mechanical dynamics and allows placing
-    the poles of the corresponding linearized estimation error dynamics. The rotor angle
-    is tracked using a position error signal, which is either computed internally from
-    the back-EMF-based flux estimation error or supplied externally, e.g., from the
-    measured rotor angle. The weight `h` of the external signal, given to
-    `compute_output`, selects between these: `h = 0` gives purely model-based
-    (sensorless) operation, `h = 1` relies on the external signal alone, and
-    intermediate values blend the two. The magnetic saturation is taken into account
-    based on the provided machine model. The PM-flux estimate shifts the flux map of the
-    model along the d axis by its deviation from `par.psi_f`. The flux estimate starts
-    from the flux map at zero current and is corrected and predicted using a
-    hold-equivalent discrete-time model, cf. [#Hin2018]_.
-
-    In the internally computed error signal, the q-axis flux linkage of the model is
-    scaled by the factor `c_q`. If the model overestimates the q-axis inductance, the
-    angle estimate lags the rotor in proportion to the torque. The speed controller
-    amplifies the resulting error of the speed estimate, which may cause the speed to
-    oscillate at light load. A factor slightly below 1 gives a margin against such an
-    error of the model, at the cost of a small angle error under load.
+    This observer estimates the stator flux linkage, the rotor angle, and optionally the
+    PM-flux linkage [#Hin2018]_, [#Tuo2018]_. The observer gain decouples the electrical
+    and mechanical dynamics. The rotor angle estimate is driven by the model-based
+    position error signal, by an external one (e.g., from the measured rotor angle), or
+    by their weighted sum, see `compute_output`. The magnetic saturation is taken into
+    account by the flux map of the model.
 
     Parameters
     ----------
@@ -80,7 +65,9 @@ class FluxObserver:
         PM-flux estimation gain (V) as a function of the electrical rotor angular speed.
     c_q : float, optional
         Scaling factor of the q-axis flux linkage of the model in the internally
-        computed position error signal, in the range 0 < c_q <= 1, defaults to 1.
+        computed position error signal, in the range 0 < c_q <= 1, defaults to 1. A
+        value slightly below 1 gives a margin against an overestimated q-axis
+        inductance.
 
     References
     ----------
@@ -184,8 +171,7 @@ class FluxObserver:
         # Current vector in (estimated) rotor coordinates
         out.i_s = exp(-1j * out.theta_c) * i_s_ab
 
-        # Flux estimation error. If the voltage is unknown, the flux estimate follows
-        # the current model alone, so the error is zero.
+        # Flux estimation error, zero if the voltage is unknown
         psi_s_dq = self.psi_s_dq(out.i_s)
         if u_s_ab is None:
             out.psi_s = psi_s_dq
@@ -194,9 +180,7 @@ class FluxObserver:
         # Auxiliary flux
         out.psi_a = aux_flux(out.i_s, psi_s_dq, par.incr_ind_mat(out.i_s))
 
-        # Error signals for the rotor angle and PM-flux estimation, which require the
-        # voltage. In the former, the q-axis flux linkage of the model is scaled by c_q.
-        # The model-based part is faded out as the external error signal takes over.
+        # Error signals of the angle and PM-flux estimation, weighted by 1 - h
         if u_s_ab is not None and out.psi_a != 0:
             e_theta = out.e_o - 1j * (1 - self.c_q) * psi_s_dq.imag
             out.eps = -(1 - h) * (e_theta / out.psi_a).imag / par.n_p
@@ -233,9 +217,7 @@ class FluxObserver:
         else:
             k_o2 = (1 - out.h) * k_o1
 
-        # Correct the flux estimate at the sampling instant and predict it to the next
-        # sampling instant. The stator voltage is constant in stator coordinates, while
-        # the resistive voltage drop is constant in the observer coordinates.
+        # Correct the flux estimate and predict it to the next sampling instant
         v_err = k_o1 * out.e_o + k_o2 * out.e_o.conjugate()
         psi_s = out.psi_s + T_s * v_err
         Phi, Gamma = hold_equivalent(T_s, out.w_c)
@@ -252,9 +234,7 @@ class SpeedFluxObserver:
 
     This observer estimates the stator flux linkage, the rotor angle, and the rotor
     speed. The flux linkage and the rotor angle are estimated as in
-    :class:`FluxObserver`, and the rotor speed by :class:`SpeedObserver`. If the inertia
-    of the mechanical system is provided, the observer also estimates the load torque,
-    to avoid the lag in the speed estimate.
+    :class:`FluxObserver`, and the rotor speed by :class:`SpeedObserver`.
 
     Parameters
     ----------
@@ -263,8 +243,7 @@ class SpeedFluxObserver:
     alpha_o : float
         Speed estimation pole (rad/s).
     T_s : float
-        Sampling period (s). The poles of the ideal sensored estimation-error dynamics
-        are placed at ``exp(-alpha_o*T_s)``.
+        Sampling period (s).
     k_o : Callable[[float], float]
         Observer gain (1/s) as a function of the electrical rotor angular speed (rad/s).
     k_f : Callable[[float], float]
@@ -373,10 +352,8 @@ class SpeedFluxObserver:
         the direction of rotation being taken from the speed estimate. The resistive
         voltage drop and the cross-coupling of the current are neglected.
 
-        This method is called by `compute_output` at the first sampling instant with a
-        known voltage after unknown ones. The period is the last of them, in which the
-        control system applies the zero voltage vector after the release of the gates
-        (see `VectorControlSystem`).
+        It is called by `compute_output` at the end of the first zero-voltage period
+        after the release of the gates, see `VectorControlSystem`.
 
         Parameters
         ----------
@@ -390,9 +367,8 @@ class SpeedFluxObserver:
         Returns
         -------
         bool
-            True if the estimates were initialized, False if the back-EMF estimate does
-            not exceed the resistive voltage drop of the current (standstill, or a
-            current that has not decayed) or the machine has no magnets.
+            True if the estimates were initialized, False if the back-EMF is too small
+            (e.g., at standstill) or the machine has no magnets.
 
         References
         ----------

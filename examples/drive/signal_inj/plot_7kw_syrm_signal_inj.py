@@ -16,16 +16,12 @@ import numpy as np
 import motulator.drive.control.sm as control
 from motulator.drive import model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=370, I=15.5, f=105.8, P=6.7e3, tau=20.1)
 base = utils.BaseValues.from_nominal(nom, n_p=2)
 
 # %%
 # Configure the system model.
 
-# Use analytical saturation model
 curr_map = utils.SaturationModelSyRM(
     a_d0=17.4, a_dd=373, S=5, a_q0=52.1, a_qq=658, T=1, a_dq=1120, U=1, V=0
 )
@@ -38,8 +34,7 @@ mdl = model.Drive(machine, mechanics, converter)
 # %%
 # Configure the control system.
 
-# Compute rectilinear current and flux maps. The grid covers the MTPV locus, which the
-# reference generator computes up to the MTPA flux at the maximum current.
+# Compute the current and flux maps on a grid that covers the MTPV locus.
 psi_d_range = np.linspace(-1.5 * base.psi, 1.5 * base.psi, 32)
 psi_q_range = np.linspace(-base.psi, base.psi, 64)
 curr_map = curr_map.as_magnetic_model(psi_d_range, psi_q_range)
@@ -67,7 +62,7 @@ values = np.array([0, 0, 1, 1, 0, 0]) * nom.tau
 mdl.mechanics.set_external_load_torque(utils.SequenceGenerator(times, values))
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop)

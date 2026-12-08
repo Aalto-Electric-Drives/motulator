@@ -25,9 +25,6 @@ from motulator.grid import control as grid_control
 from motulator.grid import model as grid_model
 from motulator.grid import utils as grid_utils
 
-# %%
-# Compute base values based on the nominal values of the machine and the grid converter.
-
 nom_m = drive_utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
 base_m = drive_utils.BaseValues.from_nominal(nom_m, n_p=3)
 nom_g = grid_utils.NominalValues(U=400, I=5, f=50, P=2.2e3)
@@ -87,9 +84,8 @@ ctrl_m.set_speed_ref(lambda t: (t > 0.1) * base_m.w_M - (t > 0.7) * 2 * base_m.w
 mechanics.set_external_load_torque(lambda t: (t > 0.4) * nom_m.tau)
 
 # %%
-# Create the simulation object and simulate. The clocks of the two control systems are
-# not synchronized: the machine-side control starts 40 µs after the grid-side control.
-# The results of each model and its control system are available by the model names.
+# Simulate the system. The machine-side control starts 40 µs after the grid-side
+# control.
 
 sim = Simulation(mdl, {"grid": ctrl_g, "drive": ctrl_m}, t_start={"drive": 40e-6})
 res = sim.simulate(t_stop=1)
@@ -104,9 +100,9 @@ drive_utils.plot(res_drive, base_m)
 grid_utils.plot_control_signals(res_grid, base_g)
 
 # %%
-# Plot the DC-bus voltage and the power balance: the power drawn from the grid (as
-# estimated by the grid-side control) equals the mechanical power plus the losses
-# (mainly the stator resistive losses), except during the DC-bus voltage transients.
+# Plot the DC-bus voltage and the power balance. Except during the DC-bus voltage
+# transients, the grid power estimated by the grid-side control equals the mechanical
+# power plus the losses, mainly the stator resistive losses.
 
 p_g = res.ctrl.grid.fbk.p_g
 p_M = res.mdl.drive.machine.tau_M * res.mdl.drive.machine.w_M
