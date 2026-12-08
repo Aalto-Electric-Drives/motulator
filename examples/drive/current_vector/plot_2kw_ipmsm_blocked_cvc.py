@@ -27,9 +27,6 @@ import numpy as np
 import motulator.drive.control.sm as control
 from motulator.drive import model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
 base = utils.BaseValues.from_nominal(nom, n_p=3)
 
@@ -59,7 +56,7 @@ ctrl.set_speed_ref(lambda t: (t > 0.05) * 0.8 * base.w_M)
 mdl.mechanics.set_external_load_torque(lambda t: (t > 0.3) * 0.5 * nom.tau)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.2)

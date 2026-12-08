@@ -12,9 +12,6 @@ control system uses constant parameters.
 import motulator.drive.control.im as control
 from motulator.drive import model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
 base = utils.BaseValues.from_nominal(nom, n_p=2)
 
@@ -67,7 +64,7 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 0.75) * nom.tau)
 # mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.5 * nom.tau)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.5)

@@ -13,9 +13,6 @@ this weak grid is simulated in :doc:`/grid_examples/grid_forming/plot_13kva_do_g
 # %%
 from motulator.grid import control, model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=400, I=18, f=50, P=12.5e3)
 base = utils.BaseValues.from_nominal(nom)
 
@@ -54,7 +51,7 @@ ctrl.set_power_ref(
 # ctrl.set_power_ref(lambda t: ((t > 0.2) - (t > 0.7) * 2 + (t > 1.2)) * nom.P)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.4)

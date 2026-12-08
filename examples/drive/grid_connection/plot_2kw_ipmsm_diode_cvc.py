@@ -18,9 +18,6 @@ from motulator.drive import utils as drive_utils
 from motulator.grid import model as grid_model
 from motulator.grid import utils as grid_utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = drive_utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
 base = drive_utils.BaseValues.from_nominal(nom, n_p=3)
 

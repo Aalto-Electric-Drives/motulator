@@ -16,9 +16,6 @@ from math import pi
 
 from motulator.grid import control, model, utils
 
-# %%
-# Compute base values based on the nominal values.
-
 nom = utils.NominalValues(U=400, I=18, f=50, P=12.5e3)
 base = utils.BaseValues.from_nominal(nom)
 
@@ -70,7 +67,7 @@ ctrl.set_power_ref(lambda t: (t > 0.1) * nom.P)
 # )
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=0.8)

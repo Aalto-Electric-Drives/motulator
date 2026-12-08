@@ -28,9 +28,6 @@ from motulator.grid import control as grid_control
 from motulator.grid import model as grid_model
 from motulator.grid import utils as grid_utils
 
-# %%
-# Compute base values based on the nominal values of the machine and the grid converter.
-
 nom_m = drive_utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
 base_m = drive_utils.BaseValues.from_nominal(nom_m, n_p=3)
 nom_g = grid_utils.NominalValues(U=400, I=5, f=50, P=2.2e3)
