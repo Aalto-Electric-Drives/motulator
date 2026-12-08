@@ -3,7 +3,7 @@
 Synchronous-frame two-degrees-of-freedom (2DOF) proportional-integral (PI) current control can be used in grid converters {cite}`Har2015`. This control structure allows compensating for the cross-coupling originating from rotating coordinates as well as improving disturbance rejection. A 2DOF PI current controller is available in the {class}`motulator.grid.control.CurrentController` class, whose base class is {class}`motulator.common.control.ComplexPIController`.
 
 ```{note}
-This controller design assumes an L filter, but it can also be applied with LCL filters (see the {doc}`/grid_examples/grid_following/plot_10kva_lcl_gfl` example). If LCL-resonance damping and very low sampling frequencies are needed, the controller could be designed directly in the discrete-time domain taking the LCL filter dynamics into account {cite}`Rah2021`.
+This controller design assumes an L filter, but it can also be applied with LCL filters (see the {doc}`/grid_examples/grid_following/plot_10kva_lcl_gfl` example).
 ```
 
 [Figure 1](fig:gfl_ctrl) shows grid-following control, implemented in the {class}`motulator.grid.control.CurrentVectorController` class. The current reference is computed from the active-power and reactive-power references. The PLL, see {doc}`/control/grid/pll`, provides the feedback signals for the current controller, which is considered in the following.
@@ -21,7 +21,7 @@ alt: Grid-following control
 
 ## 2DOF PI Controller
 
-The design of synchronous-frame 2DOF PI current control is considered in the continuous-time domain, even though the actual implementation is discrete. Two typical gain selections for this control type are known as the internal-model-control (IMC) design {cite}`Har1998` and the complex-vector design {cite}`Bri1999`. Here, only the complex-vector design is considered, see {ref}`complex-vector-2dof-pi-controller`, which is compatible with the {class}`motulator.common.control.ComplexPIController` base class. The controller can be expressed in a state-space form as
+The controller is designed in the continuous-time domain with the complex-vector design {cite}`Bri2000`, see {ref}`complex-vector-2dof-pi-controller`, and implemented in discrete time. In state-space form, it is
 
 ```{math}
 ---
@@ -96,13 +96,4 @@ label: Gc_Yc_grid
 
 It can be seen that this design results in the first-order reference-tracking dynamics. Furthermore, one pole is placed at the real axis at $s = -\alphac$ and another pole at $s= -\alphai - \jj\omegag$. This gain selection is used in the {class}`motulator.grid.control.CurrentController` class.
 
-The converter output voltage is limited in practice due to the limited DC-bus voltage of the converter. Consequently, the realized (limited) voltage reference is
-
-```{math}
----
-label: limited_voltage_grid
----
-    \ucreflim = \mathrm{sat}(\ucref)
-```
-
-where $\mathrm{sat}(\cdot)$ is the saturation function. The limited voltage can be obtained from a pulse-width modulation (PWM) algorithm (see the {class}`motulator.common.control.PWM` class). The anti-windup of the integrator is included in the implementation of the {class}`motulator.common.control.ComplexPIController` base class.
+The pulse-width modulator ({class}`motulator.common.control.PWM`) limits the converter voltage, and the anti-windup of {class}`motulator.common.control.ComplexPIController` uses the realized voltage.

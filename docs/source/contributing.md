@@ -8,9 +8,7 @@ We follow the [Style Guide for Python Code PEP8](https://peps.python.org/pep-000
 
 ## Install Optional Dependencies
 
-We recommend to install the `dev` dependencies (see also {doc}`/installation`) as well as the VS Code extensions recommended in the [extensions.json](https://github.com/Aalto-Electric-Drives/motulator/blob/main/.vscode/extensions.json) file. These extensions ensure consistent code style, proper type checking, and an efficient development workflow when contributing to this project.
-
-If you aim to work with the documentation, install also the `doc` dependencies. For previewing the documentation in VS Code, you can install the [Esbonio extension](https://marketplace.visualstudio.com/items?itemName=swyddfa.esbonio). Alternatively, you can build the documentation locally using the command `make html` in the `docs` directory. The documentation will be built in the `docs/build` directory.
+Install the package with the `dev` and `doc` dependencies, see {doc}`/installation`, and the VS Code extensions recommended in the [extensions.json](https://github.com/Aalto-Electric-Drives/motulator/blob/main/.vscode/extensions.json) file. The documentation is built with `make html` in the `docs` directory, into `docs/build`.
 
 ## Figures
 
@@ -22,13 +20,7 @@ docs/source/inkscape_textext_preamble.sty
 
 ## Submitting a Bug Report or a Feature Request
 
-If you have found bugs or have feature requests, please submit them to the [issue tracker](https://github.com/Aalto-Electric-Drives/motulator/issues). If you are reporting a bug, please include the following in your report:
-
-- Name and version of your operating system.
-- Any relevant details about your local setup, such as the Python interpreter version and installed libraries.
-- A short reproducible code snippet, so that anyone can reproduce the bug easily.
-- Try to be specific about what functions are involved and the shape of the data, especially when including a code snippet is not feasible.
-- Provide the full traceback to any exceptions that were raised.
+If you have found a bug or have a feature request, please submit it to the [issue tracker](https://github.com/Aalto-Electric-Drives/motulator/issues). A bug report should include the versions of the operating system, Python, and *motulator*, a short script that reproduces the bug, and the full traceback.
 
 ## Workflow for Contributing
 
@@ -42,4 +34,4 @@ When contributing code, please follow this workflow:
 
 Once a pull request has been created, it will be reviewed, and changes might be suggested, which you can make by simply adding new commits to your branch. After the successful review, we will merge your changes into the main repository.
 
-We aim to keep the codebase clean and maintainable. Therefore, we may not be able to accept all contributions (even if they are well-written and feasible). For this reason, it is advisable to discuss possible contributions beforehand in an issue. Larger contributions, such as new control methods, are best published as separate packages, see {doc}`/related_packages`.
+We aim to keep the codebase clean and maintainable, so we may not be able to accept all contributions, even if they are well written and feasible. Larger contributions, such as new control methods, are best published as separate packages, see {doc}`/related_packages`.

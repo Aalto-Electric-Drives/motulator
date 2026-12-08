@@ -13,7 +13,7 @@ label: vhz_linear
     \usref = \jj\omegas\psi_\mathrm{s}^\mathrm{nom}
 ```
 
-where $\psi_\mathrm{s}^\mathrm{nom}$ is the nominal stator flux linkage. In the steady state, the stator voltage equation in {eq}`im_voltages` is $\us = \Rs\is + \jj\omegas\psis$ in these coordinates. Hence, the curve {eq}`vhz_linear` gives the nominal stator flux linkage, if the resistive voltage drop is negligible. At low frequencies, the resistive voltage drop reduces the flux linkage. At no load, the stator current is $\is = \psis/\Ls$, where $\Ls$ is the stator inductance, and the curve
+where $\psi_\mathrm{s}^\mathrm{nom}$ is the nominal stator flux linkage. In the steady state, this curve gives the nominal stator flux linkage if the resistive voltage drop is negligible. At low frequencies, the resistive voltage drop reduces the flux linkage. At no load, the stator current is $\is = \psis/\Ls$, where $\Ls$ is the stator inductance, and the curve
 
 ```{math}
 ---
@@ -43,7 +43,7 @@ The {class}`motulator.drive.control.im.OpenLoopVHzController` class takes the V/
 
   where $\alpha_\mathrm{f}$ is the bandwidth of the filter. The reference generation limits this reference, see {doc}`/control/drive/reference_gen`.
 
-The torque reference thus equals the torque estimate in the steady state, and the torque control error is the high-pass-filtered torque estimate with the opposite sign, $\tauMref - \hattauM = -[s/(s + \alpha_\mathrm{f})]\hattauM$. The stator flux magnitude is controlled as in flux-vector control.
+The torque reference thus equals the torque estimate in the steady state, and the torque control error is the high-pass-filtered torque estimate with the opposite sign, $\tauMref - \hattauM = -[s/(s + \alpha_\mathrm{f})]\hattauM$.
 
 ```{figure} ../figs/vhz_ctrl.svg
 ---
@@ -53,7 +53,7 @@ width: 100%
 align: center
 alt: Observer-based V/Hz control
 ---
-*Figure 1:* Observer-based V/Hz control. For induction machines, the reference generation uses the estimates $\hatomegas$ and $\hatabspsiR$ from the observer instead of $\omegamref$. The flux and torque controller uses the stator flux linkage and torque estimates shown in the figure as well as other estimates from the observer, such as the stator current and the angular speed of the coordinate system. The PWM realizes the limited voltage reference $\ussreflim$ in stationary coordinates, which the observer gets with the computational delay of one sampling period.
+*Figure 1:* Observer-based V/Hz control. For induction machines, the reference generation uses the estimates $\hatomegas$ and $\hatabspsiR$ from the observer instead of $\omegamref$. The PWM realizes the limited voltage reference $\ussreflim$ in stationary coordinates, which the observer gets with the computational delay of one sampling period.
 ```
 
 See the examples in {doc}`/drive_examples/vhz/index`.

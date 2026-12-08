@@ -1,7 +1,5 @@
 # Synchronous Machines
 
-This document describes continuous-time synchronous machine models of the {mod}`motulator.drive.model` package.
-
 (synchronous_machine)=
 
 ## Synchronous Machine Model
@@ -70,10 +68,6 @@ align: center
 alt: Synchronous machine model seen from stator coordinates
 ---
 *Figure 3:* Synchronous machine model seen from stator coordinates.
-```
-
-```{note}
-Due to the spatial harmonics, the stator current $\is = \isfcn(\psis, \thetam)$ and the electromagnetic torque $\tauM = \tauM(\psis,\thetam)$ also depend on the angle $\thetam$, see {ref}`sm_field_energy`. This effect is typically omitted in dynamic models, but it can optionally be included in the machine model using the {class}`motulator.drive.model.SpatialSaturatedSynchronousMachinePars` class, see the example {doc}`/drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_fem_harm`.
 ```
 
 ## Magnetic Model
@@ -154,7 +148,7 @@ label: sm_torque_harmonics
     \tauM = \frac{3\np}{2}\left(\IM \left\{\is \psis^* \right\} - \frac{\partial W}{\partial \thetam}\right)
 ```
 
-If the machine is symmetric about the d axis, reversing the signs of $\psiq$ and $\thetam$ reverses the sign of $\iq$ and leaves $\id$ unchanged {cite}`Boj2026`.
+Such a map, including the torque, can be given using the {class}`motulator.drive.model.SpatialSaturatedSynchronousMachinePars` class. If the machine is symmetric about the d axis, reversing the signs of $\psiq$ and $\thetam$ reverses the sign of $\iq$ and leaves $\id$ unchanged {cite}`Boj2026`.
 
 GradNet magnetic models {cite}`Li2026` are based on gradient networks {cite}`Cha2025`, i.e., neural networks that model the current map or the flux map directly as a gradient. Due to their structure, the maps are always lossless, invertible, and symmetric about the d axis, regardless of the training data. With spatial harmonics, the same network also gives the torque {eq}`sm_torque_harmonics`. The networks are evaluated by the {mod}`motulator.drive.gradnet` package and trained from measured or finite-element data with the related package [motulator-gradnet](https://aalto-electric-drives.github.io/motulator-gradnet/), see the examples {doc}`/drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_meas` and {doc}`/drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_fem_harm`.
 
@@ -162,20 +156,7 @@ GradNet magnetic models {cite}`Li2026` are based on gradient networks {cite}`Cha
 
 ## Core Losses
 
-Eddy-current core losses can be optionally modeled by means of a constant core-loss conductance $\Gc$, connected between the stator resistance and the magnetic model, similarly as in the {ref}`induction machine model <im_core_losses>` {cite}`Qu2012`. In this case, the current given by {eq}`sm_current` is denoted by $\isp$ and the stator current becomes
-
-```{math}
----
-label: sm_core_loss
----
-    \is = \isp + \Gc(\us - \Rs\is) = \frac{\isp + \Gc\us}{1 + \Gc\Rs}
-```
-
-where $\us - \Rs\is$ is the voltage across the core-loss conductance. The corresponding core losses are $(3/2)\Gc|\us - \Rs\is|^2$. Notice that the torque {eq}`sm_torque` is produced by the current $\isp$, i.e., the core-loss current does not contribute to the torque. By default, $\Gc = 0$, i.e., the core losses are omitted.
-
-```{note}
-For notational simplicity, $\Gc = 0$ is assumed elsewhere in this documentation, i.e., $\is = \isp$. Otherwise, the magnetic model and the expressions derived from it hold as such, if the current $\isp$ is used in place of $\is$.
-```
+Eddy-current core losses can be optionally modeled by means of a constant core-loss conductance $\Gc$, connected between the stator resistance and the magnetic model, in the same way as in the {ref}`induction machine model <im_core_losses>`.
 
 (mtpa_mtpv)=
 
@@ -223,7 +204,7 @@ label: sm_mtpa_aux
 
 The flux linkage $\psis$ as well as the incremental inductances $\Ldd = \partial \psid/\partial \id$, $\Lqq = \partial \psiq/\partial \iq$, and $\Ldq = \partial \psid/\partial \iq = \partial \psiq/\partial \id$ are obtained from the flux map $\psisfcn(\is)$.
 
-The conditions in {eq}`sm_mtpv` and {eq}`sm_mtpa` are realized in the class {class}`motulator.drive.utils.ControlLoci` that provides methods for computing the MTPA, MTPV, and constant-current loci for magnetically linear as well as saturated machines. The class {class}`motulator.drive.utils.MachineCharacteristics` provides methods for visualizing these loci. See also the examples {doc}`/drive_examples/flux_vector/plot_6kw_pmsyrm_sat_fvc`, {doc}`/drive_examples/flux_vector/plot_7kw_syrm_sat_fvc`, and {doc}`/drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc`.
+The conditions in {eq}`sm_mtpv` and {eq}`sm_mtpa` are realized in the class {class}`motulator.drive.utils.ControlLoci` that provides methods for computing the MTPA, MTPV, and constant-current loci for magnetically linear as well as saturated machines. The class {class}`motulator.drive.utils.MachineCharacteristics` provides methods for visualizing these loci.
 
 ```{note}
 The auxiliary vectors follow {cite}`Hin2018` conventions and are rotated 90° relative to {cite}`Var2022`.

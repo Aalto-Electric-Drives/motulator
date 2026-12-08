@@ -1,6 +1,6 @@
 # Phase-Locked Loop
 
-A phase-locked loop (PLL) is commonly used in grid-following converters to synchronize the converter output with the grid {cite}`Kau1997`. Here, we represent the PLL using the disturbance observer structure {cite}`Fra1998`, which may be simpler to extend than the classical PLL. Furthermore, this structure shows the links to synchronization methods used in grid-forming converters, see {cite}`Nur2024`.
+A phase-locked loop (PLL) is commonly used in grid-following converters to synchronize the converter output with the grid {cite}`Kau1997`. Here, the PLL is represented as a disturbance observer {cite}`Fra1998`, which shows its link to the synchronization of grid-forming converters {cite}`Nur2024`.
 
 ## Disturbance Model
 
@@ -13,19 +13,7 @@ label: disturbance
     \frac{\D\ug}{\D t} = \jj(\omegag - \omegac)\ug
 ```
 
-where $\omegag$ is the grid angular frequency. If needed, this disturbance model could be extended, e.g., with a negative-sequence component, so that the PLL can be designed for unbalanced grids.
-
-```{note}
-The disturbance model in {eq}`disturbance` can be equivalently expressed in polar form as
-
-\begin{align}
-    \frac{\D \absug}{\D t} &= 0 \\
-    \frac{\D \delta_\mathrm{g}}{\D t} &= \omegag - \omegac \\
-    \ug &= \absug \e^{\jj\delta_\mathrm{g}}
-\end{align}
-
-where $\delta_\mathrm{g} = \thetag - \vartheta_\mathrm{c}$ is the angle of the grid voltage in general coordinates and the last equation is the output equation.
-```
+where $\omegag$ is the grid angular frequency.
 
 ## PLL in General Coordinates
 
@@ -47,7 +35,7 @@ label: frequency_tracking
     \frac{\D\hatomegag}{\D t} = k_\upomega\IM\left\{ \frac{\ugmeas - \hatug}{\hatug} \right\}
 ```
 
-where $k_\upomega$ is the frequency-tracking gain. Notice that {eq}`pll` and {eq}`frequency_tracking` are both driven by the estimation error $\ugmeas - \hatug$ of the PCC voltage.
+where $k_\upomega$ is the frequency-tracking gain.
 
 ## PLL in Estimated PCC Voltage Coordinates
 
