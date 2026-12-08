@@ -67,7 +67,7 @@ class ReferenceGeneratorBase:
 
     def compute_current_ref(self, tau_M_ref: float) -> complex:
         """
-        Get the current reference, needed only for current-vector control.
+        Get the current reference.
 
         Parameters
         ----------
@@ -117,7 +117,7 @@ class ReferenceGenerator(ReferenceGeneratorBase):
     limits are taken into account. This class can be used also for a saturated machine
     model. The flux and torque references are computed using precomputed lookup tables
     [#Mey2006]_, [#Awa2018]_. The current reference is generated dynamically using a
-    tracking law [#Sar2026]_, needed only for current-vector control.
+    tracking law [#Sar2026]_.
 
     Parameters
     ----------
@@ -242,11 +242,9 @@ class ReferenceGeneratorOnline(ReferenceGeneratorBase):
     """
     Optimal feedforward online reference generator for synchronous machines.
 
-    This class tracks online in a feedforward manner the optimal flux, limited torque,
-    and current references from a given torque reference [#Sar2026]_. The MTPA locus as
-    well as the current, voltage, and MTPV limits are taken into account. This class can
-    be used also for a saturated machine model. The current reference is only needed for
-    current-vector control.
+    This class computes the same references as `ReferenceGenerator`, but it tracks the
+    MTPA, MTPV, and current-limit operating points online by tracking laws [#Sar2026]_
+    instead of using precomputed lookup tables.
 
     Parameters
     ----------
@@ -349,19 +347,19 @@ class ReferenceGeneratorOnline(ReferenceGeneratorBase):
             Flux and torque reference signals.
 
         """
-        # MTPA flux, cached for reuse in the MTPA tracker update
+        # MTPA flux
         self._mtpa_state = self._evaluate(self.i_s_mtpa)
         psi_s_abs_ref = clip(abs(self._mtpa_state[0]), *self.psi_s_limits)
 
         # Maximum flux (field weakening)
         psi_s_abs_ref = min(psi_s_abs_ref, self._get_max_flux(w_m, u_dc))
 
-        # Current limit, cached for reuse in the current-limit tracker update
+        # Current limit
         self._cl_state = self._evaluate(self._i_s_cl)
         tau_M_cl = abs(self._cl_state[1])
         tau_M_ref = min(tau_M_cl, abs(tau_M_ref)) * sign(tau_M_ref)
 
-        # MTPV limit, cached for reuse in the MTPV tracker update
+        # MTPV limit
         if self.has_mtpv:
             self._mtpv_state = self._evaluate(self.i_s_mtpv)
             tau_M_mtpv = abs(self._mtpv_state[1])

@@ -87,10 +87,10 @@ class MagneticModel:
     psi_s_dq : np.ndarray
         Complex array of stator flux linkage (Vs).
     lookup_fcn : Callable[[complex | np.ndarray], complex | np.ndarray], optional
-        Function that evaluates the map at arbitrary points. Takes complex inputs (d +
-        j*q) and returns the output values. For flux maps, maps i_s_dq → psi_s_dq; for
-        current maps, maps psi_s_dq → i_s_dq. If not given, a linear interpolation
-        function, which extrapolates outside the map range, is created from the data.
+        Function that evaluates the map at arbitrary complex inputs (d + j*q), i_s_dq →
+        psi_s_dq for flux maps and psi_s_dq → i_s_dq for current maps. If not given, a
+        linear interpolation function, which extrapolates outside the map range, is
+        created from the data.
     tau_M : np.ndarray, optional
         Array of electromagnetic torque (Nm).
     type : Literal["current_map", "flux_map"], optional
@@ -144,14 +144,12 @@ class MagneticModel:
         Parameters
         ----------
         d_range : np.ndarray | None, optional
-            Range for the d axis. If None, the range is determined from the data,
-            defaults to None.
+            Range for the d axis. If None, the range is determined from the data.
         q_range : np.ndarray | None, optional
-            Range for the q axis. If None, the range is determined from the data,
-            defaults to None.
+            Range for the q axis. If None, the range is determined from the data.
         num : int | None, optional
             Number of points in each axis. If None, uses the maximum dimension from the
-            original map to preserve resolution, defaults to None.
+            original map to preserve resolution.
         invert : bool, optional
             Invert the map (swap input and output), defaults to False.
 
@@ -231,14 +229,12 @@ class MagneticModel:
         Parameters
         ----------
         d_range : np.ndarray | None, optional
-            Range for the d axis. If None, the range is determined from the data,
-            defaults to None.
+            Range for the d axis. If None, the range is determined from the data.
         q_range : np.ndarray | None, optional
-            Range for the q axis. If None, the range is determined from the data,
-            defaults to None.
+            Range for the q axis. If None, the range is determined from the data.
         num : int | None, optional
             Number of points in each axis. If None, uses the maximum dimension from the
-            original map to preserve resolution, defaults to None.
+            original map to preserve resolution.
 
         Returns
         -------

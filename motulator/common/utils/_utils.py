@@ -150,21 +150,7 @@ class SequenceGenerator:
 
 # %%
 def wrap(theta: Any) -> Any:
-    """
-    Limit the angle into the range [-pi, pi).
-
-    Parameters
-    ----------
-    theta : float | ndarray
-        Angle (rad).
-
-    Returns
-    -------
-    float | ndarray
-        Limited angle.
-
-    """
-
+    """Wrap the angle (rad) into [-pi, pi)."""
     return (theta + pi) % (2 * pi) - pi
 
 
@@ -291,22 +277,7 @@ class BaseValues:
 
 # %%
 def get_value(u: Any | Callable[[Any], Any], x: Any) -> Any:
-    """
-    Helper to get the value of an object that is either callable or float.
-
-    Parameters
-    ----------
-    u : Any | Callable[[Any], Any]
-        Input object.
-    x : Any
-        Argument to the callable object.
-
-    Returns
-    -------
-    Any
-        Values of `u(x)` if callable, otherwise `u`.
-
-    """
+    """Return `u(x)` if `u` is callable, otherwise `u`."""
     return u(x) if callable(u) else u
 
 

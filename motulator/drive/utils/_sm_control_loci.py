@@ -54,9 +54,8 @@ class ControlLoci:
 
     Notes
     -----
-    The MTPA and MTPV conditions are expressed in terms of the auxiliary flux and the
-    auxiliary current, respectively [#Var2022]_, allowing a compact representation of
-    the conditions. The auxiliary vectors are rotated by 90° compared to [#Var2022]_.
+    The MTPA and MTPV conditions are expressed by the auxiliary flux and the auxiliary
+    current, respectively, which are rotated by 90° compared to [#Var2022]_.
 
     The d axis is assumed to be aligned with the PM flux, in which case `L_q >= L_d`,
     or, in machines without PMs, with the maximum inductance, i.e., `L_d > L_q`.

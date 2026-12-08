@@ -14,19 +14,19 @@ from motulator.common.utils._utils import get_value, wrap
 
 # %%
 class References(Protocol):
-    """Protocol defining the interface for reference signals."""
+    """Reference signals of a control system."""
 
     T_s: float  # Sampling period for next control cycle
 
 
 class ConverterReferences(References, Protocol):
-    """Protocol defining the reference signals of converter control systems."""
+    """Reference signals of a converter control system."""
 
     d_abc: Sequence[float]  # Duty ratios
 
 
 class ConverterFeedbacks(Protocol):
-    """Protocol defining the feedback signals used in the modulation."""
+    """Feedback signals used in the modulation."""
 
     w_c: float  # Angular speed of the coordinate system
     theta_c: float  # Angular position of the coordinate system
@@ -58,20 +58,10 @@ class TimeSeries:
 
 def rotate_coordinates(ts: TimeSeries, theta: np.ndarray) -> None:
     """
-    Transform the controller time series to rotated coordinates.
+    Transform the controller time series to the coordinates rotated by `theta`.
 
-    All complex signals of the feedback and reference groups are transformed from the
-    controller coordinates to the coordinates rotated by `theta`, and the angle
-    `fbk.theta_c` is updated to the angle of the new coordinates. Hence, the stationary
-    signals are still obtained as, e.g., `exp(1j*fbk.theta_c)*fbk.i_c`. The angular
-    speed `fbk.w_c` is not changed.
-
-    Parameters
-    ----------
-    ts : TimeSeries
-        Controller time series.
-    theta : ndarray
-        Angle of the new coordinates in the controller coordinates (rad).
+    The complex signals of `fbk` and `ref` are transformed, and `fbk.theta_c` is updated
+    to the angle of the new coordinates.
 
     """
     T = np.exp(-1j * theta)
@@ -91,10 +81,8 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
     the sampling period and the command to the converter, see `get_command`. The signals
     of each step are saved and converted into time series by `post_process`.
 
-    The gates of the converter can be blocked with `set_enable`. While the gates are
-    blocked, the control system runs its control loop with `compute_standby_output` in
-    place of `compute_output`, so that its observers keep running, and the model holds
-    the switches open.
+    The gates of the converter can be blocked with `set_enable`, see
+    `compute_standby_output`.
 
     """
 
@@ -152,13 +140,7 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
                 group.setdefault(key, []).append(value)
 
     def run_control_loop(self, mdl: Mdl) -> tuple[float, Any]:
-        """
-        Run the default control loop, can be overridden.
-
-        An override uses the gate enable `enabled`, which the call of the control system
-        has set for the sampling instant, and does not evaluate `get_enable` again.
-
-        """
+        """Run the control loop with the gate enable `enabled` set by `__call__`."""
         meas = self.get_measurement(mdl)
         fbk = self.get_feedback(meas)
         if self.enabled:
@@ -207,7 +189,7 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
 
 # %%
 class InnerController(Protocol):
-    """Protocol defining the interface shared by the inner controllers."""
+    """Interface of the inner controllers."""
 
     k_comp: float  # Angle-advance factor, see ConverterControlSystem
 
@@ -280,8 +262,7 @@ class ConverterControlSystem[C: InnerController](ControlSystem):
         Compute the duty ratios from the voltage reference.
 
         The reference is in the controller coordinates. Its angle is advanced by
-        `k_comp*T_s*w_c`. Subclasses can override this method, e.g., to control an
-        output filter.
+        `k_comp*T_s*w_c`.
 
         """
         u_ab_ref = exp(1j * fbk.theta_c) * u_ref

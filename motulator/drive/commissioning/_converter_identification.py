@@ -112,11 +112,10 @@ def get_dc_step_data(ts: TimeSeries) -> DCStepData:
 
     The DC current and the DC voltage of a current step with a nonzero reference are the
     means over the second half of the step. The step must be long enough for the voltage
-    to settle before its second half, e.g., about seven rotor time constants in the case
-    of an induction machine, and the DC current must be within 10% of its reference. For
-    each current magnitude, the results are averaged over the steps of each direction
-    and then over the directions, the signs of the negative results being reversed,
-    which mitigates the effect of an offset of the current measurement.
+    to settle before its second half, and the DC current must be within 10% of its
+    reference. For each current magnitude, the results are averaged over the steps of
+    each direction and then over the directions, the signs of the negative results being
+    reversed, which mitigates the effect of an offset of the current measurement.
 
     Parameters
     ----------
@@ -166,9 +165,7 @@ def fit_converter_voltage_error(
     resistance and of the slope of the voltage error is observable, to high currents,
     where the voltage error approaches `u_delta`. An error is raised if the measurements
     do not identify the threshold current, i.e., if a range of threshold currents fits
-    them equally well. This is the case, e.g., if the DC voltages are proportional to
-    the currents, or if the current direction is constant at all the phase currents,
-    as with a saturating `shape` above the threshold current.
+    them equally well.
 
     Parameters
     ----------

@@ -25,15 +25,12 @@ class InverterNonlinearity:
     """
     Duty-ratio error due to the dead time and the threshold voltages.
 
-    The dead time blanks a leg for `t_d` after each switching instant, and the current
-    direction determines the leg state during the blanking. Away from the duty-ratio
-    limits, the resulting error is `sign(i)*t_d/(2*T_half)`, where `T_half` is the half
-    carrier period. Pulses shorter than the dead time are suppressed, and clamped legs
-    have no dead-time error. The threshold voltage `u_th` of the power semiconductor
-    devices, assumed equal for the switches and the diodes, causes the voltage drop
-    `sign(i)*u_th` in each phase, i.e., the duty-ratio error `sign(i)*u_th/u_dc`, also
-    in the clamped legs. The realized duty ratios are `d_abc - d_err`. This model is
-    consistent with `motulator.common.model.VoltageSourceConverter`.
+    Away from the duty-ratio limits, the dead time `t_d` causes the duty-ratio error
+    `sign(i)*t_d/(2*T_half)`, where `T_half` is the half carrier period, and the
+    threshold voltage `u_th` of the power semiconductor devices the error
+    `sign(i)*u_th/u_dc`. The realized duty ratios are `d_abc - d_err`, consistent with
+    `motulator.common.model.VoltageSourceConverter`. The model is averaged over a
+    carrier period.
 
     Parameters
     ----------
@@ -44,12 +41,6 @@ class InverterNonlinearity:
     sign : Callable[[np.ndarray], np.ndarray], optional
         Current-direction function, defaults to `np.sign`. A smooth function may be
         used, matching the converter model, see `motulator.common.utils.SmoothSign`.
-
-    Notes
-    -----
-    This switching-cycle averaged model assumes constant duty ratios and currents over a
-    carrier period. It does not include transients due to changes in the switching
-    commands.
 
     """
 
@@ -101,29 +92,14 @@ class PWM:
     reconstructed from the duty ratios and the measured DC-bus voltage, taking into
     account the computational delay of one sampling period.
 
-    In DPWM, one leg at a time is clamped to the positive or negative DC rail, so that
-    each leg stops switching for 120° of the fundamental period in the linear modulation
-    range, and the average switching frequency is about 2/3 of the carrier frequency.
-    The leg is clamped after the overmodulation, so the voltage is the same as in
-    space-vector PWM. The switching losses are minimized if the clamped leg conducts the
-    largest current: DPWM1 suits a current in phase with the voltage, DPWM2 a current
-    lagging by about 30°, DPWM0 a current leading by about 30°, and DPWM3 a nearly
-    reactive current. At the same average switching frequency, DPWM gives a lower
-    current ripple than space-vector PWM only in the high modulation range [#Hav1998]_.
+    In DPWM [#Hav1998]_, each leg is clamped to a DC rail for 120° of the fundamental
+    period in the linear modulation range, which reduces the average switching frequency
+    to about 2/3 of the carrier frequency. The voltage is the same as in space-vector
+    PWM.
 
-    Optionally, the duty-ratio error `d_err` caused by the inverter nonlinearities, such
-    as the dead time and the threshold voltages of the power semiconductor devices, is
-    taken into account. The realized voltage is corrected for the error using the
-    measured currents. By default, the error is also compensated for by feedforward
-    using the predicted currents. In DPWM, the clamped leg stays at the rail, and its
-    error is compensated for by shifting the other legs.
-
-    Optionally, the duty ratio of a switching leg is limited to the range
-    `[d_min, 1 - d_min]`, e.g., due to the gate drivers [#Wel2006]_. A duty ratio in the
-    range `(0, d_min)` is rounded to 0 or `d_min`, and in the range `(1 - d_min, 1)` to
-    `1 - d_min` or 1, whichever gives the realized duty ratio nearer to that of the
-    voltage reference. The limited voltage reference and the realized voltage include
-    the minimum pulses.
+    The realized voltage is corrected for the duty-ratio error `d_err` using the
+    measured currents. In DPWM, the error of the clamped leg is compensated for by
+    shifting the other legs.
 
     Parameters
     ----------
@@ -152,13 +128,13 @@ class PWM:
         Compensate for `d_err` in the duty ratios, defaults to True.
     k_pred : float, optional
         Prediction factor of the currents for the feedforward compensation, defaults to
-        1.5, which corresponds to the middle of the sampling period in which the duty
-        ratios are applied after the computational delay of one sampling period.
+        1.5 (the middle of the sampling period in which the duty ratios are applied).
     d_min : float, optional
-        Minimum duty ratio of a switching leg, in the range [0, 0.5), defaults to 0 (no
-        limit). The duty ratio applies to a half carrier period, so the shortest pulse
-        is `d_min` times the half carrier period when a leg starts or stops switching
-        and about twice that otherwise.
+        Minimum duty ratio of a switching leg, e.g., due to the gate drivers
+        [#Wel2006]_, in the range [0, 0.5), defaults to 0 (no limit). A duty ratio in
+        the range `(0, d_min)` is rounded to 0 or `d_min`, and in the range
+        `(1 - d_min, 1)` to `1 - d_min` or 1, whichever gives the realized duty ratio
+        nearer to that of the voltage reference.
     single_update : bool, optional
         Duty ratios are updated once per carrier period, i.e., the half carrier period
         is `T_s/2`, defaults to False (twice per carrier period, the half carrier period
@@ -428,10 +404,8 @@ class PWM:
         This method is to be called at the sampling instant before the next duty ratios
         are computed, and a computational delay of one sampling period is assumed. The
         voltages are reconstructed from the duty ratios of the previous and the ongoing
-        sampling periods and the measured DC-bus voltage, i.e., the variations of the
-        DC-bus voltage and of the currents within the periods are not known. The
-        measured currents are also stored for the feedforward compensation of the next
-        duty ratios, so this method is called also while the gates are blocked.
+        sampling periods and the measured DC-bus voltage. The measured currents are also
+        stored for the feedforward compensation.
 
         Parameters
         ----------

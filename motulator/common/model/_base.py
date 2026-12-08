@@ -18,25 +18,15 @@ if TYPE_CHECKING:
 # %%
 class Subsystem(Protocol):
     """
-    Protocol defining the interface for all subsystems.
+    Interface of the subsystems.
 
     A subsystem has the inputs `inp`, the outputs `out`, and the states `state`,
-    typically dataclasses, whose attributes the model reads by name: the connections
-    pass the outputs to the inputs (see `Model`), and the states are gathered into the
-    state vector of the solver in their declaration order. A state is a complex number
-    or, for a variable number of states (e.g., a ladder circuit), a one-dimensional
-    complex array. The class provides methods for getting and setting states, setting
-    outputs, and computing state derivatives. It also provides methods for extending the
-    state history and creating the time-series representation of the subsystem, which
-    the model names in the results (see `ModelTimeSeries`). A subsystem whose outputs
-    depend directly on some of its inputs lists these inputs in `feedthrough`, from
-    which the model derives the evaluation order of the outputs. The angle states listed
-    in `angles` are kept within [-pi, pi) in the subsystem, but not in the state vector
-    of the solver, which therefore sees no discontinuity. The state history is a dict of
-    lists, keyed by the names of the state fields, with one item (a number or a nonempty
-    array) per solution point. The model initializes it by `init_state_history` and
-    extends it by `extend_state_history`. A subclass can keep its other signals in the
-    history as well, under other keys, as a converter does (see `Converter`).
+    typically dataclasses. The model connects the outputs to the inputs by their field
+    names, see `Model`, and gathers the states into the state vector of the solver in
+    their declaration order. A state is a complex number or, for a variable number of
+    states (e.g., a ladder circuit), a one-dimensional complex array. A subsystem lists
+    in `feedthrough` the inputs its outputs depend on directly and in `angles` the angle
+    states, which are kept within [-pi, pi).
 
     """
 
@@ -114,25 +104,15 @@ class Subsystem(Protocol):
 
 class Converter(Subsystem, Protocol):
     """
-    Protocol defining the interface for converters.
+    Interface of the converters.
 
     In addition to the subsystem interface, a converter provides its internal DC
     current, which a DC bus draws (see `DCBus`), and the states of its diodes. While
-    only the diodes conduct (`blocked` is True), the converter voltage `out.u_c_ab` is
-    determined by the AC port of the load `ac_load` and the states of the diodes, see
-    `ACPort`. A current-fed converter (e.g., a diode bridge with a DC choke) also solves
-    its DC voltage from the DC port of its DC load `dc_load`, see `DCPort`, and the
-    model evaluates the DC load after the converter. The simulation locates the
-    transitions of the diode states as events, using the margin of the states, and
-    updates the states at the transitions. Since the voltage varies within the
-    integration interval, the model evaluates the signals given by `sample` (the voltage
-    by default) at the solution points and passes them to `extend_history`, which also
-    saves the other signals of the converter that are not states.
-
-    The diodes and the DC bus are optional capabilities: by default, the gates are never
-    blocked, so there are no diode-state transitions, and the converter cannot be fed
-    from a DC bus. A converter subclassing this protocol implements only the
-    capabilities it has.
+    only the diodes conduct (`blocked`), the converter voltage follows from the AC port
+    of the load `ac_load`, see `ACPort`. A current-fed converter (e.g., a diode bridge
+    with a DC choke) solves its DC voltage from the DC port of its DC load `dc_load`,
+    see `DCPort`. The diodes and the DC bus are optional capabilities: by default, the
+    gates are never blocked, and the converter cannot be fed from a DC bus.
 
     """
 
@@ -172,18 +152,15 @@ class Converter(Subsystem, Protocol):
 @runtime_checkable
 class ControlledConverter(Protocol):
     """
-    Protocol defining the gate control of converters.
+    Interface of the gate control of the converters.
 
     A controlled converter is a converter (see `Converter`) whose switches are driven by
-    a control system. Its modulator converts the command of the control system (e.g.,
-    the duty ratios) into the gate states and their durations within the sampling
-    period, see `Modulator`. The simulation sets the gate states at the switching
-    instants, from which the converter resolves its switching state (e.g., from the gate
-    signals and the phase currents during the blanking). The format of the command and
-    the gate states is up to the converter and its modulator. The simulation applies the
-    gate enable of the control system through `set_enable` at its sampling instants (see
-    `ControlSystem.set_enable`), and only the diodes conduct while the gates are blocked
-    (see `Converter.blocked`). By default, blocking the gates is not supported.
+    a control system. Its modulator converts the command (e.g., the duty ratios) into
+    the gate states and their durations, see `Modulator`. The format of the command and
+    the gate states is up to the converter and its modulator. The simulation sets the
+    gate states at the switching instants and applies the gate enable of the control
+    system through `set_enable`, see `ControlSystem.set_enable`. By default, blocking
+    the gates is not supported.
 
     """
 
@@ -217,25 +194,13 @@ class Model[C: Converter | None]:
     """
     Base class for continuous-time system models.
 
-    A model consists of named subsystems and connections between them. The outputs are
-    computed in an order that respects the direct dependencies of the subsystems (see
-    `Subsystem.feedthrough`) and passed to the connected inputs immediately, so that the
-    outputs are consistent with the inputs of the same evaluation. The order follows the
-    order of the subsystems where the dependencies allow, and a loop of direct
-    dependencies is rejected. The voltage of a blocked converter depends on the port of
-    its load, which depends on the inputs of the load, so the converter is evaluated
-    after the sources of these inputs. A subsystem without states whose outputs are not
-    connected to other subsystems, such as a sensor without dynamics, does not affect
-    the integration, so its outputs are computed only when all the outputs are requested
-    (`set_outputs`), e.g., at the sampling instants, and not at every evaluation of the
-    state derivatives (`rhs`). The names of the subsystems name their time series in the
-    results, see `ModelTimeSeries`.
-
-    A model can have a converter, either a passive one (e.g., `DiodeBridge`) or a
-    controlled one (see `ControlledConverter`), which is driven by a control system, see
-    `Simulation`. The modulator of the controlled converter includes the computational
-    delay and the PWM model, see `Modulator`. The control system can also block the
-    gates of the converter, see `ControlSystem.set_enable`.
+    A model consists of named subsystems and the connections between them. The outputs
+    are evaluated in the order of the direct dependencies of the subsystems (see
+    `Subsystem.feedthrough`), otherwise in the given order, and a loop of direct
+    dependencies is rejected. The names of the subsystems name their time series in the
+    results, see `ModelTimeSeries`. A model can have a converter, either a passive one
+    (e.g., `DiodeBridge`) or a controlled one (see `ControlledConverter`), which is
+    driven by a control system, see `Simulation`.
 
     Parameters
     ----------
@@ -248,10 +213,9 @@ class Model[C: Converter | None]:
         Connections as `{(target, input_name): (source, output_name)}`, where `target`
         and `source` are the names of the subsystems.
     dc_bus : DCBus, optional
-        DC bus feeding the converter. The DC bus is added to the subsystems under the
-        name `dc_bus`, and the converter is connected to it, see `DCBus.connect`. The DC
-        bus can be shared with other models, see `CompositeModel`. Defaults to None, in
-        which case the converter has a constant DC-bus voltage.
+        DC bus feeding the converter, added to the subsystems as `dc_bus`. It can be
+        shared with other models, see `CompositeModel`. Defaults to None, i.e., a
+        constant DC-bus voltage.
 
     """
 

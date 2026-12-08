@@ -36,8 +36,7 @@ class CurrentVectorControllerCfg:
         used if `discrete` is True.
     alpha_o : float | None, optional
         Speed estimation poles (rad/s). Defaults to 2*pi*50 if `sensorless` is True,
-        otherwise 2*pi*400. If `J` is given, the default is divided by sqrt(3), which
-        keeps the speed estimation gain approximately the same.
+        otherwise 2*pi*400, divided by sqrt(3) if `J` is given.
     alpha_ref : float, optional
         Reference generation bandwidth (rad/s), defaults to 2*pi*100.
     k_o : Callable[[float], float] | None, optional
@@ -52,7 +51,7 @@ class CurrentVectorControllerCfg:
         Scaling factor of the q-axis flux linkage of the model in the position error
         signal of sensorless operation, in the range 0 < c_q <= 1, defaults to 1. A
         value slightly below 1 gives a margin against an overestimated q-axis
-        inductance, see `FluxObserver`.
+        inductance.
     psi_s_min : float | None, optional
         Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for
         machines without PMs.
@@ -167,9 +166,8 @@ class CurrentVectorController:
             self.observer, self.sensorless, u_s_ab, i_s_ab, theta_M_meas
         )
         if fbk.caught:
-            # In standby, the states tracked the speed estimate held by the observer, so
-            # they restart from the zero-torque operating point of the caught speed
-            # (zero current, since the catch requires magnets)
+            # After a flying start (PM machines only), restart from zero current at the
+            # back-EMF voltage of the caught speed
             self.reference_gen.i_s_ref = 0j
             self.current_ctrl.preset(1j * fbk.w_m * fbk.psi_f, fbk.w_c)
         return fbk

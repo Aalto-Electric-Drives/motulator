@@ -34,10 +34,7 @@ class OpenLoopVHzController:
     The stator voltage reference, in coordinates rotating at the stator angular
     frequency ``w_s = n_p*w_M_ref``, is given by a V/Hz curve `u_s_ref` as a function of
     `w_s`, where `w_M_ref` is the rate-limited speed reference. The slip is not
-    compensated for. The linear curve ``1j*w_s*psi_s_nom`` gives the stator flux linkage
-    `psi_s_nom` if the resistive voltage drop is negligible. With the stator inductance
-    `L_s`, the curve ``(R_s/L_s + 1j*w_s)*psi_s_nom`` also includes the resistive
-    voltage drop at no load.
+    compensated for.
 
     Parameters
     ----------

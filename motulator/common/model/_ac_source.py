@@ -32,8 +32,7 @@ class ThreePhaseSource(Subsystem):
 
     The frequency, phase shift, and magnitude can be given either as constants or
     functions of time. An unbalanced source can be modeled by specifying a
-    negative-sequence component. The zero-sequence component is not included in this
-    model.
+    negative-sequence component.
 
     Parameters
     ----------
@@ -48,11 +47,6 @@ class ThreePhaseSource(Subsystem):
         Peak-valued magnitude (V) of the negative-sequence component, defaults to 0.
     phi_neg : float | Callable[[float], float], optional
         Phase shift (rad) of negative-sequence component, defaults to 0.
-
-    Notes
-    -----
-    This model is typically used to represent a voltage source, but it can be configured
-    to represent, e.g., a current source as well.
 
     """
 
@@ -81,9 +75,7 @@ class ThreePhaseSource(Subsystem):
         phi = get_value(self.phi, t)
         e_g_neg = get_value(self.e_g_neg, t)
         phi_neg = get_value(self.phi_neg, t)
-        # Space vector in stationary coordinates
         e_g_ab = e_g * exp_j_theta_g * np.exp(1j * phi)
-        # Add possible negative sequence component
         e_g_ab += e_g_neg * np.conj(exp_j_theta_g * np.exp(1j * phi_neg))
         return e_g_ab
 

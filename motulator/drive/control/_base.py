@@ -20,7 +20,7 @@ from motulator.drive.model._drive import Drive
 
 # %%
 class Feedbacks(ConverterFeedbacks, Protocol):
-    """Protocol defining the required fields for feedback signals."""
+    """Required fields of the feedback signals."""
 
     w_M: float  # Mechanical angular speed
     u_s: complex  # Stator voltage (controller coordinates) for the control laws
@@ -48,7 +48,7 @@ class Measurements:
 # %%
 class VectorController(InnerController, Protocol):
     """
-    Protocol defining the interface for vector controllers.
+    Interface of the vector controllers.
 
     The attribute `sensorless` is True if the rotor speed and angle are estimated
     instead of measured.
@@ -74,7 +74,7 @@ class VectorController(InnerController, Protocol):
 
 class VHzController(InnerController, Protocol):
     """
-    Protocol defining the interface for V/Hz controllers.
+    Interface of the V/Hz controllers.
 
     The attribute `T_s` is the sampling period (s), which the rate limiter of the speed
     reference uses.
@@ -105,7 +105,7 @@ class DriveControlSystem[C: InnerController](ConverterControlSystem[C]):
 
     This class extends `ConverterControlSystem` with the parts common to the drive
     control systems: the measurements, the feedback signals, the speed reference, and
-    the standby. Subclasses implement the hooks `_get_inner_feedback`,
+    the standby. Subclasses implement the methods `_get_inner_feedback`,
     `_compute_inner_output`, and `_compute_inner_standby_output`.
 
     While the gates are blocked (see `set_enable`), the control system is in standby.
@@ -203,11 +203,10 @@ class VectorControlSystem(DriveControlSystem[VectorController]):
     reference, either directly or from the speed controller.
 
     In standby, the inner controller computes its output for zero torque, and the speed
-    controller is not updated. A sensorless drive stays in standby with the zero voltage
-    vector also at the first sampling instant after the release of the gates. Due to the
-    computational delay, the first two sampling periods are then zero-voltage periods,
-    and the observer of a synchronous machine catches the rotating machine from the
-    current response to the first one (a flying start).
+    controller is not updated. After the release of the gates, the first two sampling
+    periods of a sensorless drive are zero-voltage periods, and the observer of a
+    synchronous machine catches a rotating machine from the current response to the
+    first one (flying start).
 
     Parameters
     ----------

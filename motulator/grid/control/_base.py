@@ -18,13 +18,7 @@ from motulator.grid.model import GridConverterSystem, VoltageSourceConverter
 
 # %%
 class Feedbacks(ConverterFeedbacks, Protocol):
-    """
-    Protocol defining the feedback signals of the grid converter control system.
-
-    In addition to the signals of `ConverterFeedbacks`, the feedback signals include the
-    converter voltage `u_c` for the control laws, in the controller coordinates.
-
-    """
+    """Feedback signals of the grid converter control system."""
 
     u_c: complex  # Converter voltage (controller coordinates) for the control laws
 
@@ -51,7 +45,7 @@ class Measurements:
 # %%
 class GridController(InnerController, Protocol):
     """
-    Protocol defining the interface for the inner controllers of grid converters.
+    Interface of the inner controllers of grid converters.
 
     The attribute `grid_forming` is True if the controller takes the AC voltage
     reference and False if it takes the reactive-power reference. The attribute
@@ -93,10 +87,7 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
     Parameters
     ----------
     inner_ctrl : GridController
-        Inner controller. A grid-forming controller takes the AC voltage reference and a
-        grid-following controller the reactive-power reference. A DC-bus-forming
-        controller takes the DC-bus voltage reference instead of the active power
-        reference.
+        Inner controller, e.g., grid-following or grid-forming control.
     dc_bus_voltage_ctrl : DCBusVoltageController, optional
         DC-bus voltage controller, which gives the active-power reference. If not given,
         the active-power reference is set externally, unless the inner controller is
@@ -192,10 +183,8 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
     def get_feedback(self, meas: Measurements) -> Feedbacks:
         """Get feedback signals."""
         u_c_ab_zoh, u_c_ab = self.pwm.get_realized_voltages(meas.i_c_ab, meas.u_dc)
-        # With blocked gates, once the current has decayed, the converter voltage equals
-        # the measured PCC voltage with an L filter and approximately with an LCL
-        # filter, in which it equals the filter capacitor voltage, so both feedback
-        # voltages are the measured PCC voltage
+        # With blocked gates, the converter voltage approximately equals the measured
+        # PCC voltage once the current has decayed
         if not self.enabled:
             u_c_ab_zoh = u_c_ab = meas.u_g_ab
         fbk = self.inner_ctrl.get_feedback(u_c_ab_zoh, meas)

@@ -105,17 +105,8 @@ class PowerReferenceLimiter:
 
     The maximum active power is computed from the voltage reference and the currents,
     prioritizing the reactive current and the negative-sequence current, and it is
-    low-pass filtered.
-
-    Parameters
-    ----------
-    i_d_max : float
-        Maximum active current (A), peak value.
-    alpha_l : float
-        Bandwidth of the low-pass filter (rad/s).
-    u_nom : float
-        Nominal grid voltage (V), line-to-neutral peak value, which gives the initial
-        maximum active power.
+    low-pass filtered with the bandwidth `alpha_l`. The nominal voltage `u_nom` gives
+    the initial limit.
 
     """
 
@@ -133,18 +124,8 @@ class PowerReferenceLimiter:
         """
         Update the maximum active power.
 
-        Parameters
-        ----------
-        T_s : float
-            Sampling period (s).
-        u_c : complex
-            Converter voltage reference (V), its positive-sequence component in
-            unbalanced conditions.
-        i_c : complex
-            Converter current (A), its positive-sequence component in unbalanced
-            conditions.
-        i_cn : complex, optional
-            Negative-sequence converter current (A), defaults to 0.
+        In unbalanced conditions, the voltage reference `u_c` and the current `i_c` are
+        the positive-sequence components, and `i_cn` is the negative-sequence current.
 
         """
         # Of the current left by the negative sequence, the reactive current q/abs(u_c)

@@ -20,12 +20,8 @@ class CompositeModel(Model[None]):
     Composite of models sharing subsystems.
 
     The models are coupled through shared subsystem objects, e.g., a DC bus given to the
-    models of a grid converter and a drive. Each model keeps its converter, whose
-    modulator includes the PWM model and the computational delay, and the model of a
-    controlled converter is driven by its own control system in the simulation, see
-    `Simulation`. A shared subsystem is evaluated once, whatever its names in the models
-    (the composite names the subsystems `model.subsystem` after their first occurrence),
-    in the order derived from the direct dependencies, see `Model`.
+    models of a grid converter and a drive. The model of each controlled converter is
+    driven by its own control system, see `Simulation`.
 
     Parameters
     ----------

@@ -39,10 +39,9 @@ class SinusoidalStep:
     """
     Sinusoidal voltage superimposed on the DC voltage.
 
-    The current controller is held, and the sinusoidal voltage is added to its integral
-    state, i.e., to the DC voltage that keeps the current of the preceding current step.
-    Unlike the controller output, the integral state filters the measurement noise. The
-    period is rounded to an integer number of sampling periods.
+    The current controller is held, and the sinusoidal voltage is added to the DC
+    voltage of the preceding current step. The period is rounded to an integer number of
+    sampling periods.
 
     Parameters
     ----------
@@ -81,22 +80,13 @@ class SingleAxisTestController(StandstillTestController):
     """
     Sequence of single-axis tests at standstill.
 
-    This controller runs the steps along the axis of the tests at the angle `theta` in
-    stationary coordinates. In the current steps, the current of the perpendicular axis
-    is controlled to zero. For an induction machine, the steps are the tests of the
-    standstill identification method [#Mol2021]_. The excitation of one axis produces no
-    torque, so the rotor stays at standstill. For a synchronous machine, a current step
-    moves a free rotor such that its d axis aligns with the axis of the tests (parking),
-    and the DC voltages of current steps give the stator resistance [#Hin2017]_.
-
-    The current is controlled by means of a PI controller, which is tuned using a rough
-    estimate of the inductance. The bandwidth should be low to ensure stability. The
-    integral of the current error over a current step is the change of the DC voltage
-    divided by the integral gain, which keeps the error of the flux-integration test
-    small. The reference signal `step` gives the ongoing step. For a sinusoidal step,
-    `f` gives the realized frequency, and `dft` marks the samples of its last `N`
-    periods. The characteristics are identified afterwards, see
-    `get_flux_integration_data` and `get_impedance_data`.
+    This controller runs the steps along the axis at the angle `theta` in stationary
+    coordinates. In the current steps, the current is controlled by a PI controller,
+    which is tuned using a rough estimate of the inductance, and the current of the
+    perpendicular axis is controlled to zero. For an induction machine, the steps are
+    the tests of the standstill identification method [#Mol2021]_. The results are
+    computed afterwards, see `get_dc_step_data`, `get_flux_integration_data`, and
+    `get_impedance_data`.
 
     Parameters
     ----------
@@ -200,14 +190,9 @@ def _steps(ts: TimeSeries) -> list[np.ndarray]:
 
 def _average_directions(results: list[tuple[float, Sequence[complex]]]) -> np.ndarray:
     """
-    Average the results of the steps for each current magnitude.
-
-    Each item is the current reference of a step and its results, which change their
-    signs with the current. The results are averaged over the steps of each direction
-    and then over the directions, the signs of the negative results being reversed.
-    Since an offset of the current measurement changes the results of both directions
-    equally, steps in both directions mitigate its effect. The rows of the returned
-    array are in the order of the current magnitudes.
+    Average the results for each current magnitude, in ascending order of the
+    magnitudes, over the steps of each direction and then over the directions, the signs
+    of the negative results being reversed.
 
     """
     groups: dict[float, tuple[list, list]] = {}

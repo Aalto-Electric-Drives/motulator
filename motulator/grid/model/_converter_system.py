@@ -65,8 +65,8 @@ class GridConverterSystem[C: DiodeBridge](Model[C]):
     dc_bus_load : Subsystem, optional
         Load connected to the DC bus, e.g., a battery or an electrolyzer, named
         `dc_bus_load` in the results. Its input `u_dc` is the DC-bus voltage and its
-        output `i_dc` the current fed to the DC bus (negative when drawn), which
-        replaces the external current of the DC bus. Defaults to None.
+        output `i_dc` the current fed to the DC bus (negative when drawn). Defaults to
+        None.
     sensors : GridConverterSensors, optional
         Sensors, which the control system samples, defaults to ideal sensors. They are
         the subsystems `i_c_sensor`, `u_g_sensor`, `u_dc_sensor`, and, if given,

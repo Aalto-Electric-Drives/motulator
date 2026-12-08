@@ -69,32 +69,27 @@ def get_pulse_test_data(
     """
     Compute the current and flux linkage samples of the pulse tests.
 
-    The flux linkage is the integral of the induced voltage from the beginning of each
-    test [#Hin2017]_, where the current is zero and the flux linkage equals the PM-flux
-    linkage. The induced voltage is the voltage minus the resistive voltage drop. The
-    voltage is constant over each sampling period, and the current is linear between the
-    samples. The voltage error of the converter should be compensated for in the tests,
-    see `fit_converter_voltage_error`, which also gives the resistance.
+    The flux linkage is the integral of the voltage minus the resistive voltage drop
+    from the beginning of each test [#Hin2017]_, where the current is zero and the flux
+    linkage equals the PM-flux linkage. The voltage error of the converter should be
+    compensated for in the tests, see `fit_converter_voltage_error`, which also gives
+    the resistance.
 
     The integration offset of the q axis, and of the d axis if `psi_f` is zero, is
     removed such that the flux linkage is zero at the zero crossings of the current,
     since the characteristics of these axes are symmetric about the origin.
 
-    The rotor is assumed to stay at the angle of the tests. If the inertia is given, the
-    rotor angle is instead solved from the equation of motion of a free rotor without
-    friction, the torque being computed from the current and the flux linkage, and the
-    samples are transformed to rotor coordinates. The equation of motion is solved until
-    the end of the time series, since after the tests, the current induced by the PMs of
-    a rotating rotor produces torque. The rotor angle at the end of the time series can
-    initialize the rotor angle estimate of the control system that takes over.
+    If the inertia is given, the rotor angle is solved from the equation of motion of a
+    free rotor without friction, and the samples are transformed to rotor coordinates.
+    The rotor angle at the end of the time series can initialize the rotor angle
+    estimate of the control system that takes over.
 
     Parameters
     ----------
     ts : TimeSeries
         Time series of the control system, see `StandstillTestControlSystem`.
     R_s : float
-        Stator resistance (Ω). It can be zero in tests at low currents, where the
-        resistive voltage drop is negligible, e.g., in the tests for `estimate_d_axis`.
+        Stator resistance (Ω).
     psi_f : float, optional
         PM-flux linkage (Vs), defaults to 0 (no PMs). It induces no voltage at
         standstill, so it has to be known.
@@ -163,17 +158,14 @@ def estimate_d_axis(data: PulseTestData, pm: bool = False) -> float:
     Estimate the direction of the d axis from the saliency.
 
     The tests excite two perpendicular axes, e.g., ``PulseTest(u_d=...)`` and
-    ``PulseTest(u_q=...)``, with currents small enough that the characteristics are
-    linear and that the torque leaves the rotor practically still, e.g., with current
-    limits of a few percent of the base current for a rotor of low inertia. The inverse
-    ``G`` of the incremental inductance matrix in the coordinates of the tests is fitted
-    to the samples by means of linear least squares, ``i_s = G psi_s``. The direction of
-    the minimum incremental inductance, i.e., the eigenvector of the larger eigenvalue
-    of ``G``, is at the angle ``atan2(G[0, 1] + G[1, 0], G[0, 0] - G[1, 1])/2``
-    [#Oga1998]_. The d axis is the direction of the maximum inductance in a SyRM and the
-    direction of the minimum inductance in a machine with PMs along the d axis. The
-    saliency determines the direction modulo π, which suffices for a SyRM. For a machine
-    with PMs, see `resolve_pm_polarity`.
+    ``PulseTest(u_q=...)``, at currents low enough for the characteristics to be linear
+    and for the rotor to stay practically still. The inverse of the incremental
+    inductance matrix is fitted to the samples by means of linear least squares, and the
+    direction of the minimum incremental inductance is computed from it [#Oga1998]_. The
+    d axis is the direction of the maximum inductance in a SyRM and the direction of the
+    minimum inductance in a machine with PMs along the d axis. The saliency determines
+    the direction modulo π, which suffices for a SyRM. For a machine with PMs, see
+    `resolve_pm_polarity`.
 
     Parameters
     ----------
@@ -208,13 +200,11 @@ def resolve_pm_polarity(
     """
     Resolve the direction of the PMs from the rotation of a free rotor.
 
-    Between the two estimates of `estimate_d_axis`, the current is fed along the axis
-    at ``theta_1 + pi/2`` as a positive and an equally long negative step, e.g., by
-    means of `SingleAxisTestController`. The current is perpendicular to the estimated
-    d axis, so the reluctance torque is zero at the start. If the d axis at `theta_1`
-    points to the PMs, the PM torque turns the rotor in the positive direction,
-    otherwise in the negative direction. The rotation should be small compared with
-    π/2, e.g., a few degrees, but larger than the errors of the estimates.
+    Between the two estimates of `estimate_d_axis`, a positive and an equally long
+    negative current step are fed along the axis at ``theta_1 + pi/2``, e.g., by means
+    of `SingleAxisTestController`. If the d axis at `theta_1` points to the PMs, the PM
+    torque turns the rotor in the positive direction, otherwise in the negative
+    direction.
 
     Parameters
     ----------
@@ -280,8 +270,8 @@ def fit_saturation_model(
     The coefficients of `SaturationModelSyRM` are solved from all the samples by means
     of linear least squares for each candidate set of the exponents, and the set giving
     the smallest sum of the squared residuals is selected [#Hin2017]_. The coefficients
-    are constrained to be nonnegative, so that the self-axis characteristics are
-    monotonic.
+    are constrained to be nonnegative, so that the current of each axis increases with
+    its flux linkage.
 
     Parameters
     ----------
@@ -333,10 +323,7 @@ def fit_pmsyrm_saturation_model(
 
     The parameters are constrained to be nonnegative. Furthermore, the exponents are at
     most 10, and `psi_n` is at most 1.5 times the maximum magnitude of the flux linkage
-    samples. These upper bounds keep the fit away from steep bridge saturation far
-    outside the range of the samples. The flux linkage samples include the PM-flux
-    linkage (see `get_pulse_test_data`), and the current of the fitted model is
-    approximately zero at it.
+    samples.
 
     Parameters
     ----------

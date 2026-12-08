@@ -1,16 +1,4 @@
-"""
-Modulators of the converter models.
-
-A modulator converts the command of the control system into the gate states of the
-converter and their durations within the sampling period, including the computational
-delay. The command and the gate states are specific to the converter type. For a
-voltage-source converter, the command consists of the duty ratios of the legs. The gate
-state of a leg is the gate signal `q` of its upper switch and the blanking signal `b`,
-which is one when neither of the switches conducts due to the dead time. The converter
-then resolves the leg state from the current direction. In the averaged model, `q` and
-`b` are the fractions of the half carrier period.
-
-"""
+"""Modulators of the converter models."""
 
 from collections.abc import Sequence
 from typing import Any
@@ -77,14 +65,12 @@ class Modulator[Cmd]:
         of the control system equals the carrier period, defaults to False (double
         update, the sampling period is half the carrier period).
     sampling_delay : float, optional
-        Delay (s) of the sampling instant from the carrier extremum, defaults to 0. The
-        command is loaded at the carrier extrema as without the delay, so the gate
-        states returned at a sampling instant consist of the rest of the half carrier
-        period started at the preceding extremum and the beginning of the next one. This
-        models, e.g., sampling after the anti-aliasing filters of the current
-        measurement have settled, while the control systems assume sampling at the
-        extrema. The delay must be shorter than a half carrier period and requires a
-        computational delay, and the sampling period must be constant.
+        Delay (s) of the sampling instant from the carrier extremum, e.g., to sample
+        after the anti-aliasing filters of the current measurement have settled,
+        defaults to 0. The command is loaded at the carrier extrema, which the control
+        systems assume as the sampling instants. The delay must be shorter than a half
+        carrier period, and it requires a computational delay and a constant sampling
+        period.
 
     """
 
@@ -112,21 +98,9 @@ class Modulator[Cmd]:
 
     def initial_command(self, command: Cmd) -> Any:
         """
-        Command assumed before the first command is loaded.
+        Command assumed before the first command is loaded, zeros by default.
 
-        The computational delay starts with this command, zeros of the shape of the
-        command by default. A subclass whose command is not an array overrides this
-        method.
-
-        Parameters
-        ----------
-        command : Cmd
-            First command given to the modulator.
-
-        Returns
-        -------
-        Any
-            Initial command.
+        A subclass whose command is not an array overrides this method.
 
         """
         try:
@@ -232,8 +206,7 @@ class ZOH(TwoLevelModulator[Sequence[float]]):
     `t_d/(2*T_half)`, leaving the leg blanked for the fraction `t_d/T_half` of the half
     carrier period `T_half`, unless the leg does not switch. Short pulses are
     suppressed, and the blanking fraction is computed from the remaining on-times of
-    both switches. This is a switching-cycle averaged model, not a model of switching
-    transients.
+    both switches.
 
     Parameters
     ----------
@@ -291,11 +264,8 @@ class CarrierComparison(TwoLevelModulator[Sequence[float]]):
     """
     Carrier comparison of a voltage-source converter.
 
-    This computes the gate signals and their durations based on the duty ratios. Instead
-    of searching for zero crossings, the switching instants are explicitly computed in
-    the beginning of each half carrier period, allowing faster simulations. The dead
-    time delays the turn-on of the switches, i.e., each leg is blanked for `t_d` after
-    its switching instant.
+    The dead time delays the turn-on of the switches, i.e., each leg is blanked for
+    `t_d` after its switching instant.
 
     Parameters
     ----------
@@ -387,17 +357,9 @@ class CarrierComparison(TwoLevelModulator[Sequence[float]]):
         Returns
         -------
         t_steps : SwitchingTimes, shape (N,)
-            Durations of the intervals (s).
+            Durations of the intervals (s), whose number varies.
         gates : GateStates, shape (N, 2, n_legs)
             Gate signals of the upper switches and blanking signals in each interval.
-
-        Notes
-        -----
-        Simultaneous switching instants are merged, so the number of intervals varies.
-        Blanking continues across half carrier periods, including changes in their
-        length. A reversed command cancels a pending turn-on and starts a new blanking
-        interval. On the first call, the initial commanded state is assumed to already
-        conduct.
 
         """
         d = np.round(self.N * np.asarray(command)) / self.N

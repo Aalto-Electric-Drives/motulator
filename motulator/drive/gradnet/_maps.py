@@ -1,11 +1,4 @@
-"""
-Trained GradNets as NumPy functions and the magnetic maps based on them.
-
-A trained network is evaluated in double precision with NumPy. The class
-`GradNetFunction` holds the parameters of the network, and it is saved to and loaded
-from an npz file. The networks are trained with the related package motulator-gradnet.
-
-"""
+"""GradNet magnetic maps evaluated with NumPy."""
 
 from collections.abc import Callable
 from dataclasses import dataclass, fields
@@ -76,7 +69,7 @@ def algebraic_sigmoid(
     return z / r, _diag(beta / r**3) if jacobian else None
 
 
-# Activations by name, the contract with the related package motulator-gradnet
+# Activations by name, the interface with the related package motulator-gradnet
 ACTIVATIONS: dict[str, Activation] = {
     "Softmax": softmax,
     "PNormGradient": pnorm_gradient,
@@ -196,7 +189,7 @@ def load_gradnet(model_path: Path | str) -> GradNetFunction:
 # %%
 class CurrentMap(SaturationModelBase):
     """
-    Callable wrapper for GradNet current map models.
+    GradNet current map.
 
     The map returns the stator current (A) at the given stator flux linkage (Vs). It is
     symmetrized about the d axis. The map can be sampled on a grid by
@@ -267,7 +260,7 @@ class CurrentMap(SaturationModelBase):
 # %%
 class FluxMap(CurrentMap):
     """
-    Callable wrapper for GradNet flux map models.
+    GradNet flux map.
 
     The map returns the stator flux linkage (Vs) at the given stator current (A). It is
     symmetrized about the d axis.
@@ -289,7 +282,7 @@ class FluxMap(CurrentMap):
 # %%
 class CurrentMapWithHarmonics:
     """
-    Callable wrapper for GradNet current maps with spatial harmonics.
+    GradNet current map with spatial harmonics.
 
     The map returns the stator current (A) and the electromagnetic torque (Nm) per pole
     pair at the given stator flux linkage (Vs) and electrical rotor angle, as needed by
@@ -309,7 +302,6 @@ class CurrentMapWithHarmonics:
         self.i_base, self.psi_base = self.fcn.i_base, self.fcn.psi_base
         self.tau_base = 1.5 * self.psi_base * self.i_base
         self.in_base, self.out_base = self.psi_base, self.i_base
-        # Harmonic order
         self.k = k
 
     def _torque(
@@ -338,7 +330,7 @@ class CurrentMapWithHarmonics:
             torque (Nm) per pole pair.
 
         """
-        # Per-unit input and the rotor-position input exp(j*k*theta_m) as (d, q, cos,
+        # Normalized input and the rotor-position input exp(j*k*theta_m) as (d, q, cos,
         # sin), evaluated together with their conjugates
         x, exp_j_k_theta = np.broadcast_arrays(
             np.asarray(x_dq) / self.in_base, np.asarray(exp_j_theta_m) ** self.k
@@ -366,7 +358,7 @@ class CurrentMapWithHarmonics:
 # %%
 class FluxMapWithHarmonics(CurrentMapWithHarmonics):
     """
-    Callable wrapper for GradNet flux maps with spatial harmonics.
+    GradNet flux map with spatial harmonics.
 
     The map returns the stator flux linkage (Vs) and the electromagnetic torque (Nm) per
     pole pair at the given stator current (A) and electrical rotor angle. It is

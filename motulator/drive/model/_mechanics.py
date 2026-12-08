@@ -44,9 +44,8 @@ class MechanicalSystem(Subsystem):
     J : float
         Total moment of inertia (kgm²).
     B_L : float | Callable[[float], float], optional
-        Friction coefficient (Nm/(rad/s)) that can be constant, corresponding to viscous
-        friction, or an arbitrary function of the rotor speed. For example, choosing
-        ``B_L = lambda w_M: k*abs(w_M)`` gives the quadratic load torque
+        Friction coefficient (Nm/(rad/s)), constant or a function of the rotor speed.
+        For example, ``B_L = lambda w_M: k*abs(w_M)`` gives the quadratic load torque
         ``k*abs(w_M)*w_M``. Defaults to 0.
 
     """
@@ -149,9 +148,8 @@ class TwoMassMechanicalSystem(Subsystem):
     C_S : float
         Shaft torsional damping (Nm/(rad/s)).
     B_L : float | Callable[[float], float], optional
-        Friction coefficient (Nm/(rad/s)) that can be constant, corresponding to viscous
-        friction, or an arbitrary function of the load speed. For example, choosing
-        ``B_L = lambda w_L: k*abs(w_L)`` gives the quadratic load torque
+        Friction coefficient (Nm/(rad/s)), constant or a function of the load speed. For
+        example, ``B_L = lambda w_L: k*abs(w_L)`` gives the quadratic load torque
         ``k*abs(w_L)*w_L``. Defaults to 0.
 
     """
@@ -263,8 +261,7 @@ class ExternalRotorSpeed(Subsystem):
     """
     Externally given rotor speed.
 
-    The speed is given externally instead of being determined by the torque dynamics,
-    and the rotor angle is integrated from the speed. The electromagnetic torque is an
+    The rotor angle is integrated from the given speed. The electromagnetic torque is an
     input, as in the other mechanical systems, but it does not affect the speed.
 
     Parameters
@@ -286,7 +283,6 @@ class ExternalRotorSpeed(Subsystem):
 
     def set_outputs(self, t: float) -> None:
         """Set output variables."""
-        # External rotor speed is fed directly to the output
         self.out.w_M = get_value(self.w_M, t)
         self.out.theta_M = self.state.theta_M.real
 

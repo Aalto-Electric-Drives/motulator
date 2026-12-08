@@ -94,8 +94,8 @@ class StatorInductance:
             Flux linkage (Vs).
 
         """
-        # Newton's method from min(L_su*|i|, c*(L_su*|i|/c)**(1/(S + 1))), where the
-        # convex magnetizing current exceeds |i| and decreases monotonically to it
+        # Newton's method, started at or above the solution in magnitude, from where it
+        # converges without overshoot
         psi_u = np.asarray(self.L_su * i, dtype=float)
         psi = psi_u / np.maximum(1.0, np.abs(psi_u) / self.c) ** (self.S / (self.S + 1))
         for _ in range(12):

@@ -80,31 +80,22 @@ def get_flux_integration_data(ts: TimeSeries) -> FluxIntegrationData:
     """
     Compute the results of the flux-integration tests.
 
-    A flux-integration test [#Mol2021]_ is a current step from zero, i.e., from the
-    beginning of the tests or from a zero-current step, to a nonzero DC current that is
-    not followed by a sinusoidal step, for which it would set the DC bias. Its duration
-    is ``2*tau``, where the integration time `tau` is long enough for the flux linkage
-    to settle. The integral gives the change of the flux linkage, so the flux linkage
-    must be zero at the start of a test. A zero-current step before a test must thus be
-    long enough for the flux linkage to decay, e.g., ``2*tau``. The first step is also
-    evaluated as a test, so the tests must begin with such a step unless the flux
-    linkage is zero at the beginning of the tests.
+    A flux-integration test [#Mol2021]_ is a current step to a nonzero DC current that
+    begins the tests or follows a zero-current step and is not followed by a sinusoidal
+    step. Its duration is ``2*tau``, where the integration time `tau` is long enough for
+    the flux linkage to settle. The flux linkage must be zero at the start of a test, so
+    a zero-current step before a test must be long enough for the flux linkage to decay,
+    e.g., ``2*tau``. The tests must also begin with such a step unless the flux linkage
+    is zero at the beginning of the tests.
 
-    The DC voltage and the DC current are the means over the second half of the step,
-    where the voltage consists of the voltage drop caused by the resistance and the
-    converter. The flux linkage at the DC current is the integral of the voltage minus
-    the voltage drop over the first half, the voltage drop being proportional to the
-    current, with the ratio of the DC voltage to the DC current. If the current reached
-    the DC current immediately, the flux linkage would equal the integral of the voltage
-    over the first half minus that over the second half, which is the robust
-    flux-integration test [#Ert2019]_. The voltage of each sampling period is paired
-    with the mean of the currents at its ends. The DC current of each test must be
-    within 10% of its reference.
-
-    For each current magnitude, the results are averaged over the tests of each
-    direction and then over the directions, the signs of the negative results being
-    reversed. Since an offset of the current measurement changes the results of both
-    directions equally, tests in both directions mitigate its effect.
+    The DC voltage and the DC current are the means over the second half of the step.
+    The flux linkage at the DC current is computed similarly to the robust
+    flux-integration test [#Ert2019]_, as the integral of the voltage minus the voltage
+    drop over the first half, the voltage drop being proportional to the current with
+    the ratio of the DC voltage to the DC current. The DC current must be within 10% of
+    its reference. For each current magnitude, the results are averaged over the tests
+    of each direction and then over the directions, the signs of the negative results
+    being reversed, which mitigates the effect of an offset of the current measurement.
 
     Parameters
     ----------
@@ -151,11 +142,8 @@ def get_impedance_data(ts: TimeSeries) -> ImpedanceData:
     Compute the stator impedances of the sinusoidal steps.
 
     The voltage and current phasors are computed by means of the discrete Fourier
-    transform over the samples marked for it, which span an integer number of periods.
-    The voltage of each sampling period is paired with the mean of the currents at its
-    ends, so that both represent the same interval. The magnitude of the current phasor
-    must exceed three times the RMS value of its error caused by the measurement noise,
-    which is estimated from the deviations of the current from the sinusoid.
+    transform over an integer number of periods. An error is raised if the sinusoidal
+    current cannot be distinguished from the measurement noise.
 
     Parameters
     ----------
@@ -213,8 +201,8 @@ def fit_stator_resistance(i_s: np.ndarray, u_s: np.ndarray) -> float:
     is the voltage error of the converter. This model holds above the lowest currents.
     The resistance is the slope of the voltage, i.e., the effective stator resistance
     seen by the control system, which includes the incremental resistance of the
-    converter [#Mol2021]_. The slope requires currents of at least two magnitudes that
-    differ by more than 1% of the largest one.
+    converter [#Mol2021]_. The slope requires currents of at least two different
+    magnitudes.
 
     Parameters
     ----------
@@ -242,13 +230,12 @@ def fit_stator_inductance(
     """
     Fit the saturable stator inductance to the flux linkages.
 
-    The current ``psi_s/L_s(psi_s)`` of `StatorInductance` is linear in the
-    coefficients ``1/L_su`` and ``1/(L_su*c**S)`` for a given exponent `S`. The
-    coefficients are solved by means of nonnegative least squares for each candidate
-    exponent, and the exponent giving the smallest sum of the squared residuals is
-    selected. The coefficients require flux linkages of at least two magnitudes that
-    differ by more than 1% of the largest one, and the selection of the exponent
-    among several candidates requires at least three.
+    The current ``psi_s/L_s(psi_s)`` of `StatorInductance` is linear in the coefficients
+    ``1/L_su`` and ``1/(L_su*c**S)`` for a given exponent `S`. The coefficients are
+    solved by means of nonnegative least squares for each candidate exponent, and the
+    exponent giving the smallest sum of the squared residuals is selected. The fit
+    requires flux linkages of at least three different magnitudes, or two for a single
+    candidate exponent.
 
     Parameters
     ----------
@@ -391,11 +378,9 @@ def get_leakage_data(
 
     The leakage inductance of each step is solved from the rotor-branch impedance by
     subtracting the cage impedance and dividing the imaginary part by the angular
-    frequency [#Mol2020]_. A step of a small amplitude gives the incremental leakage
-    inductance at the DC bias, and a step of a large amplitude the equivalent inductance
-    of the fundamental component at the amplitude of the rotor current. The amplitude of
-    the rotor current is solved from the amplitude of the stator current by the current
-    division between the stator inductance and the rotor branch.
+    frequency [#Mol2020]_. The amplitude of the rotor current is solved from that of the
+    stator current by the current division between the stator inductance and the rotor
+    branch.
 
     Parameters
     ----------

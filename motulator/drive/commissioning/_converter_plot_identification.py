@@ -27,9 +27,7 @@ def plot_converter_voltage_error(
 
     The components of the DC voltages along the current minus the resistive voltage
     drops are plotted as points and the same component of the fitted voltage error as a
-    line. This component differs from the voltage error of a phase. E.g., along an axis
-    perpendicular to the axis of a phase, it approaches ``2/sqrt(3)*u_delta`` at high
-    currents.
+    line. This component differs from the voltage error of a phase.
 
     Parameters
     ----------

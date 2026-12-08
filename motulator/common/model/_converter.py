@@ -1,12 +1,4 @@
-"""
-Continuous-time models for converters and DC buses.
-
-A three-phase six-pulse diode bridge and a three-phase voltage-source converter are
-modeled, along with a capacitive DC bus that can be shared by several converters.
-Complex space vectors are used also for duty ratios and switching states, wherever
-applicable.
-
-"""
+"""Converter and DC-bus models."""
 
 from collections.abc import Callable, Sequence
 from dataclasses import InitVar, dataclass, field
@@ -66,20 +58,13 @@ class DiodeBridge(Converter):
     """
     Three-phase six-pulse diode bridge.
 
-    The diodes conduct according to the currents of the load `ac_load`: a leg carrying
-    current is clamped to a rail, and a leg without current floats at the voltage
-    keeping its current at zero. The voltage is computed from the AC port of the load,
-    see `ACPort`. The diode states are updated at their transitions, which the
-    simulation locates as events, see `Simulation`. Hence, the commutation of the
-    current between the legs follows from the inductance of the load, e.g., an AC filter
-    and the grid. Each conducting diode has the voltage drop `u_th`. The DC-bus voltage
-    is the input `u_dc`, which is constant unless a DC-bus model is connected to it (see
-    `DCBus` and `Model`). Alternatively, the bridge feeds a DC load `dc_load` (e.g., an
-    EMF through a DC choke), whose DC port gives the relation between the DC current and
-    the voltage, see `DCPort`. The bridge then solves its DC voltage together with the
-    leg voltages, and the DC current is its output `i_dc`. The devices of the legs can
-    be gated through `gated`, which models thyristors: a floating leg is clamped to a
-    rail only by a gated device.
+    The diodes conduct according to the currents of the load `ac_load`. A leg without
+    current floats, and its voltage follows from the AC port of the load, see `ACPort`.
+    The DC-bus voltage is the input `u_dc`, which is constant unless a DC-bus model is
+    connected to it, see `DCBus`. Alternatively, the bridge feeds the DC current `i_dc`
+    to a DC load `dc_load`, e.g., an EMF through a DC choke, see `DCPort`. Setting the
+    gate signals `gated` of the upper and lower devices, shape (2, 3), models a
+    thyristor bridge.
 
     Parameters
     ----------
@@ -254,22 +239,13 @@ class VoltageSourceConverter(DiodeBridge, ControlledConverter):
     Three-phase voltage-source converter.
 
     The modulator converts the duty ratios of the control system into the gate states of
-    the legs, i.e., the gate signals of the upper switches and the blanking signals,
-    including the computational delay and the dead time, see `ZOH` and
-    `CarrierComparison`. The switches are ideal, except for the dead time and the
-    threshold voltage. When a leg is blanked, i.e., neither of its switches conducts,
-    the current direction determines which diode conducts. The leg state is then
-    `(1 - sign(i))/2`, where `i` is the phase current in the beginning of the blanking
-    interval. The threshold voltage of the conducting device, assumed equal for the
-    switches and the diodes, reduces each phase voltage by `u_th*sign(i)`, where the
-    current direction is also determined at the latest switching instant. A current
-    within the tolerance of the diode-state transitions has no direction, see
-    `current_direction`. The DC-bus voltage is the input `u_dc`, which is constant
-    unless a DC-bus model is connected to it (see `DCBus` and `Model`).
-
-    When the gates are blocked (`inp.enabled` is False), all the switches are open, and
-    the converter operates as a diode bridge, see `DiodeBridge`. The diode states are
-    latched from the current directions when the gates are blocked.
+    the legs, see `ZOH` and `CarrierComparison`. The switches are ideal, except for the
+    dead time and the threshold voltage. While a leg is blanked, i.e., neither of its
+    switches conducts, the leg state is `(1 - sign(i))/2`. The threshold voltage,
+    assumed equal for the switches and the diodes, reduces each phase voltage by
+    `u_th*sign(i)`. Here, `i` is the phase current at the latest switching instant. When
+    the gates are blocked (`inp.enabled` is False), all the switches are open, and the
+    converter operates as a diode bridge, see `DiodeBridge`.
 
     Parameters
     ----------
@@ -439,9 +415,9 @@ class DCBus(Subsystem):
     Capacitive DC bus feeding converters.
 
     The DC bus feeds the converters of the models it is given to, see `Model`, and draws
-    their DC currents, computed from their switching states and AC currents. The DC bus
-    can be shared by the converters of several models, see `CompositeModel`. An external
-    current, e.g., from a battery or a braking chopper, can also be fed to the DC bus.
+    their DC currents. The DC bus can be shared by the converters of several models, see
+    `CompositeModel`. An external current, e.g., from a battery or a braking chopper,
+    can also be fed to the DC bus.
 
     Parameters
     ----------
