@@ -68,10 +68,14 @@ def im_sat_par() -> model.InductionMachinePars:
 BASE = BaseValues.from_nominal(NominalValues(U=400, I=5, f=50, P=2.2e3))
 
 
+# Per-unit parameters L_su, L_ellu, alpha, beta, gamma, and a of the mutual saturation
+# model (12) of [Tuo2010], fitted to the data of the 2.2-kW machine (Table I)
+TUO2010 = (2.28, 0.216, 0.383, 0.511, 3.20, 7.5)
+
+
 def mutual_saturation_map(psi_s: Any, psi_r: Any) -> tuple[Any, Any]:
-    """Mutual saturation model (12) of [Tuo2010], with the per-unit parameters fitted to
-    the experimental data of the 2.2-kW machine (Table I)."""
-    L_su, L_ellu, alpha, beta, gamma, a = 2.28, 0.216, 0.383, 0.511, 3.20, 7.5
+    """Mutual saturation model (12) of [Tuo2010]."""
+    L_su, L_ellu, alpha, beta, gamma, a = TUO2010
     psi_ell = psi_r - psi_s
     x, y = np.abs(psi_s) / BASE.psi, np.abs(psi_ell) / BASE.psi
     k_m = 1 + alpha * x**a + gamma * L_su / 2 * x * y**2
@@ -88,6 +92,21 @@ def im_mutual_par() -> model.SaturatedInductionMachinePars:
         R_s=0.0628 * BASE.Z,
         R_r=0.0433 * BASE.Z,
         current_map_fcn=mutual_saturation_map,
+    )
+
+
+def im_mutual_gamma_par() -> model.InductionMachinePars:
+    """Γ-model parameters of `im_mutual_par` for the control. The stator inductance is
+    given by the no-load curve of the map, and the leakage inductance is that at no load
+    at the base flux."""
+    L_su, L_ellu, alpha, _, gamma, a = TUO2010
+    par = im_mutual_par()
+    return model.InductionMachinePars(
+        n_p=par.n_p,
+        R_s=par.R_s,
+        R_r=par.R_r,
+        L_ell=L_ellu / (1 + gamma * L_ellu / 3) * BASE.L,
+        L_s=StatorInductance(L_su=L_su * BASE.L, c=alpha ** (-1 / a) * BASE.psi, S=a),
     )
 
 
@@ -112,10 +131,11 @@ def im_rect_bar_par(N: int = 6) -> model.InductionMachinePars:
 
 
 def op_par(
-    par: im_control.BaseInductionMachineControlPars, i_s: complex, psi_r: complex
+    par: im_control.BaseInductionMachineControlPars, psi_s: float
 ) -> im_control.InductionMachineInvGammaPars:
-    """Inverse-Γ parameters of the control systems at an operating point."""
-    return inv_gamma_pars(par, par.cage, psi_r, par.linearize_hybrid_map(i_s, psi_r))
+    """Inverse-Γ parameters of the control systems at the stator flux magnitude."""
+    gamma_par = par.gamma_pars()
+    return inv_gamma_pars(gamma_par, gamma_par.cage, psi_s)
 
 
 def position_sensor() -> model.DriveSensors:

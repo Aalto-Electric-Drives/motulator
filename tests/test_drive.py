@@ -21,6 +21,7 @@ import pytest
 from helpers import (
     im_deep_bar_par,
     im_drive,
+    im_mutual_gamma_par,
     im_mutual_par,
     im_par,
     im_rect_bar_par,
@@ -571,16 +572,17 @@ def test_im_flux_observer_at_low_sampling_rate() -> None:
     ],
 )
 def test_im_vector_control_with_saturation(magnetics: str, controller: str) -> None:
-    """With the saturation model of the machine in the control parameters, sensorless
-    vector control estimates the speed without a steady-state error, with the main-flux
-    saturation in field weakening and with the mutual saturation of `im_mutual_par`
-    under load."""
+    """Sensorless vector control with the Γ-model parameters tracks the speed and
+    estimates the speed and the torque under load, with the main-flux saturation in
+    field weakening and with the mutual saturation of the current map of
+    `im_mutual_par` in the machine model."""
     # Speed reference, load torque, and tolerance of the speed estimate
     if magnetics == "gamma":
-        par, w_M_ref, tau_L, tol = im_sat_par(), 300.0, 3.5, 0.1
+        par = im_sat_par()
+        mdl, w_M_ref, tau_L, tol = im_drive(par), 300.0, 3.5, 0.1
     else:
-        par, w_M_ref, tau_L, tol = im_mutual_par(), 100.0, 7.0, 0.02
-    mdl = im_drive(par)
+        par = im_mutual_gamma_par()
+        mdl, w_M_ref, tau_L, tol = im_drive(im_mutual_par()), 100.0, 7.0, 0.1
     vector_ctrl: im_control.FluxVectorController | im_control.CurrentVectorController
     if controller == "fvc":
         cfg = im_control.FluxVectorControllerCfg(
@@ -597,11 +599,14 @@ def test_im_vector_control_with_saturation(magnetics: str, controller: str) -> N
     mdl.mechanics.set_external_load_torque(lambda t: (t > T_LOAD) * tau_L)
     res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=T_STOP)
 
-    end = res.mdl.t > T_STOP - 0.05
+    end, end_ctrl = res.mdl.t > T_STOP - 0.05, res.ctrl.t > T_STOP - 0.05
     w_M = np.mean(res.mdl.machine.w_M[end])
-    w_M_est = np.mean(res.ctrl.fbk.w_M[res.ctrl.t > T_STOP - 0.05])
     assert w_M == pytest.approx(w_M_ref, rel=0.01)
-    assert w_M_est == pytest.approx(w_M, abs=tol)
+    assert np.mean(res.ctrl.fbk.w_M[end_ctrl]) == pytest.approx(w_M, abs=tol)
+    # Torque estimation error at the sampling instants
+    tau_M = np.interp(res.ctrl.t, res.mdl.t, res.mdl.machine.tau_M)
+    e_tau = (res.ctrl.fbk.tau_M - tau_M)[end_ctrl]
+    assert np.sqrt(np.mean(e_tau**2)) < 0.02 * tau_L
 
 
 def test_im_current_model_with_deep_bars() -> None:
@@ -695,7 +700,7 @@ def test_im_flux_observer_unknown_voltage_with_deep_bars() -> None:
     out = observer.compute_output(None, 1.0, 0.0)
     T_s = 1e-9
     observer.update(T_s, out)
-    psi_s = par.hybrid_map(out.i_s, observer._psi_r_pred)[0]
+    psi_s = par.psi_s(out.i_s, observer._psi_r_pred)
     u_s = par.R_s * out.i_s + (psi_s - out.psi_s) / T_s
     assert out.u_s_zoh == pytest.approx(u_s, rel=1e-3)
 
@@ -705,37 +710,35 @@ def test_im_flux_observer_current_model() -> None:
     par = im_control.InductionMachineInvGammaPars(
         n_p=2, R_s=0, R_R=2.1, L_sgm=0.021, L_M=0.224
     )
+    gamma = par.L_M / (par.L_M + par.L_sgm)
     observer = im_control.FluxObserver(par, lambda w_m, alpha: 1)
     T_s, i_s = [1e-3, 2e-3, 0.5e-3, 1e-3] * 5, 5.0
     psi_r = []
     for T in T_s:
         # At zero speed and with zero voltage, the voltage model keeps the flux constant
         out = observer.compute_output(0j, i_s, 0, 0, 1)
-        psi_r.append(out.psi_r)
+        psi_r.append(gamma * out.psi_r)  # Rotor flux of the inverse-Γ model
         observer.update(T, out)
     for k in range(len(T_s) - 1):
         cm = psi_r[k] + T_s[k] * (par.R_R * i_s - par.alpha * psi_r[k])
         assert psi_r[k + 1] == pytest.approx(cm)
 
 
-@pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma", "mutual"])
+@pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma"])
 def test_im_fvc_at_zero_rotor_flux(magnetics: str) -> None:
     """In sensorless operation at standstill, the rotor flux estimate and the slip
     angular frequency estimate are zero at the first sample with a stator current, and
     the voltage reference of the flux-vector control does not depend on the torque
     reference."""
-    par = {"inv_gamma": im_par(), "gamma": im_sat_par(), "mutual": im_mutual_par()}[
-        magnetics
-    ]
+    par = {"inv_gamma": im_par(), "gamma": im_sat_par()}[magnetics]
     cfg = im_control.FluxVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
     vector_ctrl = im_control.FluxVectorController(par, cfg)
     observer = vector_ctrl.observer.flux_observer
     for u_s, i_s in [(0j, 0j), (100 + 300j, 0j), (100 + 300j, 3j)]:
         fbk = observer.compute_output(u_s, i_s, 0)
         observer.update(125e-6, fbk)
-    lin = par.linearize_hybrid_map(fbk.i_s, fbk.psi_r)
     u_s_ref = [
-        vector_ctrl.flux_torque_ctrl.compute_output(1.04, tau_M_ref, fbk, lin)
+        vector_ctrl.flux_torque_ctrl.compute_output(1.04, tau_M_ref, fbk)
         for tau_M_ref in (0.0, 14.6)
     ]
 
@@ -843,19 +846,17 @@ def test_im_noisy_start_with_resistance_adaptation() -> None:
     assert abs(res.mdl.machine.psi_r_dq[-1]) > 0.5
 
 
-@pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma", "mutual"])
+@pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma"])
 def test_im_reference_generators_at_operating_point(magnetics: str) -> None:
     """At an operating point on the current limit, the limited torque reference of the
     flux-vector control equals the torque. Given the torque of the operating point and
     its flux-producing current, the current reference of the current-vector control
     equals the current. Both hold also with magnetic saturation."""
-    par = {"inv_gamma": im_par(), "gamma": im_sat_par(), "mutual": im_mutual_par()}[
-        magnetics
-    ]
+    par = {"inv_gamma": im_par(), "gamma": im_sat_par()}[magnetics]
     i_s, psi_r = 4 + 9j, 0.9 + 0j
-    psi_s = par.hybrid_map(i_s, psi_r)[0]
+    psi_s = par.gamma_pars().psi_s(i_s, psi_r)
     tau_M = 1.5 * par.n_p * (i_s * psi_s.conjugate()).imag
-    inv = op_par(par, i_s, psi_r)
+    inv = op_par(par, abs(psi_s))
     fbk = im_control.ObserverOutputs(i_s=i_s, psi_s=psi_s, psi_r=psi_r, u_dc=540)
 
     ref_gen = im_control.ReferenceGenerator(abs(psi_s), abs(i_s), inf, 0.9, 0.9)

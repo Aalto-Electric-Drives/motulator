@@ -1,6 +1,6 @@
 """Tests for the machine models."""
 
-from dataclasses import astuple, replace
+from dataclasses import astuple
 from math import pi
 from typing import Any
 
@@ -49,8 +49,8 @@ def assert_ac_port(machine: model.InductionMachine) -> None:
 
 
 def test_im_gamma_and_inverse_gamma_models() -> None:
-    """The Γ parameters and their inverse-Γ parameters give the same machine model and
-    the same hybrid map, whose rotor quantities are scaled as in the parameters."""
+    """The Γ parameters and their inverse-Γ parameters give the same machine model, and
+    the inverse-Γ parameters are converted back to the Γ parameters."""
     par = model.InductionMachinePars(
         n_p=2, R_s=3.7, R_r=2.5, L_ell=0.023, L_s=0.245, G_c=0.02
     )
@@ -70,15 +70,12 @@ def test_im_gamma_and_inverse_gamma_models() -> None:
     assert mdl.out.i_r_dq * gamma == pytest.approx(ref.out.i_r_dq)
     d_psi_s, d_psi_r, d_theta_m = ref.rhs(0.0)
     assert mdl.rhs(0.0) == pytest.approx([d_psi_s, gamma * d_psi_r, d_theta_m])
-    psi_s, i_r = par.hybrid_map(3 - 2j, 0.6 + 0.7j)
-    psi_s_inv, i_r_inv = par_inv.hybrid_map(3 - 2j, gamma * (0.6 + 0.7j))
-    assert psi_s_inv == pytest.approx(psi_s)
-    assert i_r_inv * gamma == pytest.approx(i_r)
+    assert astuple(par_inv.gamma_pars()) == pytest.approx(astuple(par))
 
 
 def test_im_current_map_of_scalar_inductances() -> None:
-    """A current map built of the scalar inductances gives the same machine model and
-    the same hybrid map as the Γ-model parameters."""
+    """A current map built of the scalar inductances gives the same machine model as the
+    Γ-model parameters."""
 
     def L_s(psi: float) -> float:
         return 0.34 / (1 + (0.84 * psi) ** 7)
@@ -101,13 +98,6 @@ def test_im_current_map_of_scalar_inductances() -> None:
     port, port_ref = mdl.compute_ac_port(), ref.compute_ac_port()
     assert port.e == pytest.approx(port_ref.e, rel=1e-6)
     assert port.Y == pytest.approx(port_ref.Y, rel=1e-6)
-    for i_s, psi_r in [(3 - 2j, 0.6 + 0.7j), (0j, 0j), (2 + 1j, 0j)]:
-        ref_map, map_ = (p.hybrid_map(i_s, psi_r) for p in pars)
-        assert map_ == pytest.approx(ref_map, rel=1e-9, abs=1e-14)
-        ref_lin, lin = (p.linearize_hybrid_map(i_s, psi_r) for p in pars)
-        assert lin[:2] == pytest.approx(ref_map, rel=1e-9, abs=1e-14)
-        for M_ref, M in zip(ref_lin[2:], lin[2:], strict=True):
-            assert M == pytest.approx(M_ref, rel=1e-7, abs=1e-9 * np.abs(M_ref).max())
 
 
 def test_im_current_map_with_mutual_saturation() -> None:
@@ -140,86 +130,31 @@ def test_im_current_map_with_mutual_saturation() -> None:
     assert ts.psi_c.shape == (res.mdl.t.size, 0)  # The cage is a resistance
 
 
-@pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma", "mutual"])
-def test_im_hybrid_map(magnetics: str) -> None:
-    """The hybrid map inverts the magnetic map with respect to the stator variables. Its
-    partial derivatives equal the central differences, and they are reciprocal, since
-    the magnetic models are lossless."""
-    par = {"inv_gamma": im_par(), "gamma": im_sat_par(), "mutual": im_mutual_par()}[
-        magnetics
-    ]
-    h = 1e-6
-    for i_s, psi_r in [(3 - 2j, 0.6 + 0.7j), (6 + 4j, -1.1j), (2 + 1j, 0j)]:
-        psi_s, i_r = par.hybrid_map(i_s, psi_r)
-        i_s_map, i_r_map, _ = par.magnetic_map(psi_s, psi_r, 1)
-        assert (i_s_map, i_r_map) == pytest.approx((i_s, i_r), rel=1e-9)
-        # Central differences in the real directions of the arguments
-        steps = [(h, 0), (1j * h, 0), (0, h), (0, 1j * h)]
-        columns = []
-        for d_i_s, d_psi_r in steps:
-            plus = par.hybrid_map(i_s + d_i_s, psi_r + d_psi_r)
-            minus = par.hybrid_map(i_s - d_i_s, psi_r - d_psi_r)
-            d = [(x - y) / (2 * h) for x, y in zip(plus, minus, strict=True)]
-            columns.append([d[0].real, d[0].imag, d[1].real, d[1].imag])
-        J = np.array(columns).T
-        lin_psi_s, lin_i_r, L_t, S, G_r = par.linearize_hybrid_map(i_s, psi_r)
-        assert (lin_psi_s, lin_i_r) == pytest.approx((psi_s, i_r), rel=1e-12)
-        tol = 1e-6 * np.abs(J).max()
-        assert np.block([[L_t, S], [-S.T, G_r]]) == pytest.approx(J, abs=tol)
-        assert L_t == pytest.approx(L_t.T, abs=tol)
-        assert G_r == pytest.approx(G_r.T, abs=tol)
-
-
-def test_im_hybrid_map_at_rounding_error() -> None:
-    """The hybrid map is solved at small currents and fluxes, where the residual of the
-    current map stays at its rounding error, here of the mutual saturation map shifted
-    to zero at a nonzero flux."""
-    i_0 = mutual_saturation_map(0.5, 0.5)
-
-    def current_map(psi_s: Any, psi_r: Any) -> tuple[Any, Any]:
-        i_s, i_r = mutual_saturation_map(psi_s + 0.5, psi_r + 0.5)
-        return i_s - i_0[0], i_r - i_0[1]
-
-    par = replace(im_mutual_par(), current_map_fcn=current_map)
-    for scale in (1e-14, 1e-12, 1e-10):
-        i_s, psi_r = scale * (1.3 + 0.7j), scale * (0.4 - 0.9j)
-        psi_s, _ = par.hybrid_map(i_s, psi_r)
-        assert complex(current_map(psi_s, psi_r)[0]) == pytest.approx(i_s, abs=1e-14)
+@pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma"])
+def test_im_control_flux_maps(magnetics: str) -> None:
+    """The stator flux of the control systems, as a function of the stator current and
+    the rotor flux, inverts the magnetic map. The rotor flux as a function of the stator
+    current and the stator flux inverts it in turn."""
+    par = {"inv_gamma": im_par(), "gamma": im_sat_par()}[magnetics].gamma_pars()
+    for i_s, psi_r in [(3 - 2j, 0.6 + 0.7j), (6 + 4j, -1.1j), (2 + 1j, 0j), (0j, 0j)]:
+        psi_s = par.psi_s(i_s, psi_r)
+        i_s_map, _, _ = par.magnetic_map(psi_s, psi_r, 1)
+        assert i_s_map == pytest.approx(i_s, rel=1e-9)
+        assert par.psi_r(i_s, psi_s) == pytest.approx(psi_r, rel=1e-9)
 
 
 def test_im_inv_gamma_pars() -> None:
-    """At no load, the inverse-Γ parameters of the saturated Γ model are its chord
-    parameters at the stator flux. The parameters do not depend on the scaling of the
-    rotor quantities, also with mutual saturation under load."""
+    """The inverse-Γ parameters of the saturated Γ model are its chord parameters at the
+    stator flux magnitude."""
     par = im_sat_par()
     L_ell, R_r, L_s = par.L_ell, par.R_r, par.L_s
     assert callable(L_s) and not isinstance(R_r, model.CageImpedance)
     for psi in (0.3, 1.0, 1.3):
-        # At no load, the rotor current is zero, and the rotor flux equals the stator
-        # flux in the Γ model
-        inv = op_par(par, psi / L_s(psi) + 0j, psi + 0j)
+        inv = op_par(par, psi)
         gamma = L_s(psi) / (L_s(psi) + L_ell)
         assert inv.L_sgm == pytest.approx(gamma * L_ell, rel=1e-12)
         assert inv.L_M == pytest.approx(gamma * L_s(psi), rel=1e-12)
         assert inv.R_R == pytest.approx(gamma**2 * R_r, rel=1e-12)
-
-    k = 40.0  # Rotor scaling, e.g., by a turns ratio
-
-    def scaled_map(psi_s: Any, psi_r: Any) -> tuple[Any, Any]:
-        i_s, i_r = mutual_saturation_map(psi_s, psi_r / k)
-        return i_s, i_r / k
-
-    pars = [
-        model.SaturatedInductionMachinePars(
-            n_p=2, R_s=3.7, R_r=k_r**2 * R_r, current_map_fcn=map_
-        )
-        for k_r, map_ in [(1, mutual_saturation_map), (k, scaled_map)]
-    ]
-    i_s, psi_r = 4 + 5j, 0.8 - 0.3j
-    ref, scaled = (
-        op_par(p, i_s, k_r * psi_r) for p, k_r in zip(pars, [1, k], strict=True)
-    )
-    assert astuple(scaled) == pytest.approx(astuple(ref), rel=1e-6)
 
 
 def test_im_cage_impedance() -> None:
@@ -332,7 +267,7 @@ def test_im_deep_bars() -> None:
     par_dc = model.InductionMachinePars(
         n_p=2, R_s=R_s, R_r=R_dc, L_ell=L_ell + L_dc, L_s=L_s
     )
-    inv_gamma, inv_dc = (op_par(p, 3 - 2j, 0.6 + 0.7j) for p in (par_gamma, par_dc))
+    inv_gamma, inv_dc = (op_par(p, 0.9) for p in (par_gamma, par_dc))
     assert astuple(inv_gamma) == pytest.approx(astuple(inv_dc))
     machine_gamma = model.InductionMachine(par_gamma)
     state = [0.9 + 0.5j, 0.6 + 0.7j, 0.4, 1e-3 - 2e-3j, 3e-3 + 1e-3j]

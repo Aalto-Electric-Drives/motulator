@@ -34,7 +34,7 @@ A `Model` (e.g., `drive.model.Drive`, `grid.model.GridConverterSystem`) is a dic
 
 ### Machine models (`drive/model/_machine.py`)
 
-`SynchronousMachine` and `InductionMachine` are internally in rotor coordinates, with the electrical rotor angle as a state, and their interfaces are in stator coordinates. They read the machine from a parameter object through a protocol (`BaseSynchronousMachinePars`, `BaseInductionMachinePars` in `drive/utils/_parameters.py`). The controllers take their parameters through the protocols `BaseSynchronousMachineControlPars` (flux map `psi_s_dq`) and `BaseInductionMachineControlPars` (hybrid map `hybrid_map(i_s, psi_r) -> (psi_s, i_r)`). The parameter objects hold no controller state.
+`SynchronousMachine` and `InductionMachine` are internally in rotor coordinates, with the electrical rotor angle as a state, and their interfaces are in stator coordinates. They read the machine from a parameter object through a protocol (`BaseSynchronousMachinePars`, `BaseInductionMachinePars` in `drive/utils/_parameters.py`). The controllers take their parameters through the protocols `BaseSynchronousMachineControlPars` (flux map `psi_s_dq`) and `BaseInductionMachineControlPars` (Γ-model parameters `gamma_pars()`, with the flux map `psi_s(i_s, psi_r)`). The parameter objects hold no controller state.
 
 ### Control systems (`common/control/_base.py`)
 
