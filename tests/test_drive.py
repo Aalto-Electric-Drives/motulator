@@ -1022,6 +1022,36 @@ def test_im_stator_resistance_adaptation(controller: str) -> None:
     assert abs(tau_M_err) < 0.1
 
 
+def test_im_noisy_start_with_resistance_adaptation() -> None:
+    """In a sensorless start of the 5.6-kW deep-bar machine of [Mol2021] with
+    current-measurement noise, the stator resistance estimate does not follow the noise
+    while the rotor flux builds up."""
+    par = im_deep_bar_par()
+    mdl = model.Drive(
+        model.InductionMachine(par),
+        model.MechanicalSystem(J=0.1),
+        model.VoltageSourceConverter(u_dc=650),
+        sensors=model.DriveSensors(
+            i_c=model.Sensor(std=0.13, rng=np.random.default_rng(0))
+        ),
+    )
+    cfg = im_control.CurrentVectorControllerCfg(
+        psi_s_nom=1.0,
+        i_s_max=20,
+        R_s_adaptation=im_control.StatorResistanceAdaptation(),
+    )
+    est_par = replace(par, R_s=0.9 * par.R_s)
+    ctrl = im_control.VectorControlSystem(
+        im_control.CurrentVectorController(est_par, cfg),
+        im_control.SpeedController(J=0.1, alpha_s=2 * pi * 4),
+    )
+    ctrl.set_speed_ref(0.0)
+    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.3)
+
+    assert np.max(np.abs(res.ctrl.fbk.R_s / par.R_s - 0.9)) < 0.02
+    assert abs(res.mdl.machine.psi_r_dq[-1]) > 0.5
+
+
 @pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma", "mutual"])
 def test_im_reference_generators_at_operating_point(magnetics: str) -> None:
     """At an operating point on the current limit, the limited torque reference of the

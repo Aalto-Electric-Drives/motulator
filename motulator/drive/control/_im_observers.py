@@ -16,6 +16,7 @@ from motulator.drive.utils._parameters import (
     HybridMapLinearization,
     mat_solve,
     mat_vec,
+    no_load_point,
     perpendicular,
 )
 
@@ -221,6 +222,10 @@ class FluxObserver:
     R_s_adaptation : StatorResistanceAdaptation | None, optional
         Stator resistance adaptation, defaults to None, i.e., the stator resistance
         estimate is `par.R_s`.
+    psi_r_min : float, optional
+        Rotor flux magnitude (Vs) below which the stator resistance estimate is held,
+        since the error signal of the adaptation is unreliable at a low flux, defaults
+        to 0.
 
     Notes
     -----
@@ -249,10 +254,12 @@ class FluxObserver:
         par: BaseInductionMachineControlPars,
         k_o: Callable[[float, float], complex],
         R_s_adaptation: StatorResistanceAdaptation | None = None,
+        psi_r_min: float = 0.0,
     ) -> None:
         self.par = par
         self.k_o = k_o
         self.R_s_adaptation = R_s_adaptation
+        self.psi_r_min = psi_r_min
         self._cage = _RotorCage(par.cage)
         self.psi_s: complex = 0j
         self.theta_c: float = 0.0
@@ -365,7 +372,7 @@ class FluxObserver:
         eps_o = -e_r.imag / par.n_p
         out.eps = h * eps_ext + (1 - h) * eps_o
         self._d_R_s = 0.0
-        if self.R_s_adaptation is not None:
+        if self.R_s_adaptation is not None and abs(out.psi_r) >= self.psi_r_min:
             kappa = (1 - h) * self.R_s_adaptation.rate(
                 alpha, out.w_m, out.w_s, 2 * k_o1
             )
@@ -414,6 +421,9 @@ class SpeedFluxObserver:
         mechanical system model is not used.
     R_s_adaptation : StatorResistanceAdaptation | None, optional
         Stator resistance adaptation, see :class:`FluxObserver`.
+    psi_r_min : float, optional
+        Rotor flux magnitude (Vs) below which the stator resistance estimate is held,
+        see :class:`FluxObserver`.
 
     """
 
@@ -425,6 +435,7 @@ class SpeedFluxObserver:
         k_o: Callable[[float, float], complex],
         J: float | None = None,
         R_s_adaptation: StatorResistanceAdaptation | None = None,
+        psi_r_min: float = 0.0,
     ) -> None:
         # Configure observer gains for critically damped dynamics
         alpha_o = matched_pole(alpha_o, T_s)
@@ -436,7 +447,7 @@ class SpeedFluxObserver:
             k_tau = J * alpha_o**2
         # Create component observers
         self.speed_observer = SpeedObserver(k_w, k_tau, J)
-        self.flux_observer = FluxObserver(par, k_o, R_s_adaptation)
+        self.flux_observer = FluxObserver(par, k_o, R_s_adaptation, psi_r_min)
 
     @property
     def w_M(self) -> float:
@@ -531,7 +542,8 @@ def create_speed_flux_observer(
     k_o: Callable[[float, float], complex] | None,
     sensorless: bool,
     J: float | None,
-    R_s_adaptation: StatorResistanceAdaptation | None = None,
+    R_s_adaptation: StatorResistanceAdaptation | None,
+    psi_s_nom: float,
 ) -> SpeedFluxObserver:
     """Create the observer, with the defaults of the controller configurations."""
     if alpha_o is None:
@@ -540,4 +552,9 @@ def create_speed_flux_observer(
         alpha_o = alpha_o if J is None else 0.5 * alpha_o
     if k_o is None:
         k_o = sensorless_k_o if sensorless else _sensored_k_o
-    return SpeedFluxObserver(par, alpha_o, T_s, k_o, J, R_s_adaptation)
+    # The stator resistance adaptation is held below half of the rotor flux at no load
+    # at the nominal stator flux (a tuning choice)
+    psi_r_min = 0.0
+    if R_s_adaptation is not None:
+        psi_r_min = 0.5 * no_load_point(par, psi_s_nom)[1]
+    return SpeedFluxObserver(par, alpha_o, T_s, k_o, J, R_s_adaptation, psi_r_min)
