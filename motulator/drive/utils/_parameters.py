@@ -342,8 +342,8 @@ class SaturatedSynchronousMachinePars(
         i_s0 = (psi_s_dq.real - self.psi_f) / L[0, 0] + 1j * psi_s_dq.imag / L[1, 1]
         sol = root(error, [i_s0.real, i_s0.imag], jac=jac, method="hybr")
         # The residual is checked instead of sol.success, since the solver reports no
-        # progress at the rounding error, e.g., of single-precision maps. A NaN
-        # residual, e.g., outside the domain of the map, fails the check.
+        # progress at the rounding error. A NaN residual, e.g., outside the domain of
+        # the map, fails the check.
         if not np.hypot(*sol.fun) <= 1e-5 * max(abs(psi_s_dq), 0.1):
             raise ValueError(f"Flux linkage {psi_s_dq} not invertible: {sol.message}")
         return sol.x[0] + 1j * sol.x[1]

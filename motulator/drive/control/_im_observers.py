@@ -63,10 +63,7 @@ class _RotorCage:
 
     def voltage(self, i_r: complex) -> complex:
         """Voltage across the cage."""
-        u_c = self.R_0 * i_r
-        if not self._branches:
-            return u_c
-        return u_c + sum(
+        return self.R_0 * i_r + sum(
             R * (i_r - psi / L)
             for (R, L), psi in zip(self._branches, self._psi, strict=True)
         )
@@ -80,9 +77,6 @@ class _RotorCage:
     ) -> complex:
         """Predict the rotor flux and the branch states."""
         Phi, Gamma = hold_equivalent(T_s, w)
-        if not self._branches:
-            return Phi * psi_r - Gamma * self.R_0 * i_r
-
         # The DC resistance alone drives the cage flux.
         psi_c = Phi * self.flux(psi_r) - Gamma * self.R_0 * i_r
         for n, (R, L) in enumerate(self._branches):
@@ -156,33 +150,16 @@ class StatorResistanceAdaptation:
         if not 0 < self.r < 1:
             raise ValueError("r must be in the range (0, 1)")
 
-    def rate(self, alpha: float, w_m: float, w_s: float, G: complex) -> float:
+    def _rate(self, alpha: float, w_m: float, w_s: float, k: complex) -> float:
         """
-        Adaptation rate (1/s) at the operating point.
-
-        Parameters
-        ----------
-        alpha : float
-            Inverse rotor time constant (1/s).
-        w_m : float
-            Electrical angular speed of the rotor (rad/s).
-        w_s : float
-            Stator angular frequency (rad/s).
-        G : complex
-            Observer gain acting on the error component along the rotor flux, i.e.,
-            ``2*k_o1`` in sensorless operation of `FluxObserver`.
-
-        Returns
-        -------
-        float
-            Adaptation rate (1/s).
-
+        Adaptation rate (1/s) at the operating point, where `k` is the observer gain
+        acting on the error component along the rotor flux (``2*k_o1`` when sensorless).
         """
         w_r = w_s - w_m
         kappa = self.k_R * max(1 - abs(w_s) / self.w_D, 0.0) * abs(w_r)
         # Coefficients of the characteristic polynomial s**2 + b*s + c of the
         # estimation-error dynamics without the adaptation
-        x = G * (alpha - 1j * w_m)
+        x = k * (alpha - 1j * w_m)
         b, c = x.real, w_s * (x.imag + w_s)
         if kappa == 0 or b <= 0 or c <= 0:
             return 0.0
@@ -373,7 +350,7 @@ class FluxObserver:
         out.eps = h * eps_ext + (1 - h) * eps_o
         self._d_R_s = 0.0
         if self.R_s_adaptation is not None and abs(out.psi_r) >= self.psi_r_min:
-            kappa = (1 - h) * self.R_s_adaptation.rate(
+            kappa = (1 - h) * self.R_s_adaptation._rate(
                 alpha, out.w_m, out.w_s, 2 * k_o1
             )
             # Magnetizing inductance of the inverse-Γ parameters at the operating point

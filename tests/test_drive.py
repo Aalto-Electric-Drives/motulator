@@ -972,7 +972,7 @@ def test_im_stator_resistance_adaptation_is_stabilizing() -> None:
         for w_r in np.linspace(-20, 20, 8):
             w_s = w_m + w_r
             G = 2 * (0.5 * alpha + 0.2 * abs(w_m)) / (alpha - 1j * w_m)
-            k_R = adaptation.rate(alpha, w_m, w_s, G)
+            k_R = adaptation._rate(alpha, w_m, w_s, G)
             if k_R == 0:
                 continue
             assert k_R * w_s * w_r < 0

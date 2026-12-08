@@ -47,16 +47,6 @@ class FluxTorqueController(FluxTorqueControllerBase):
 
     """
 
-    def __init__(
-        self,
-        par: BaseInductionMachineControlPars,
-        alpha_psi: float,
-        alpha_tau: float,
-        alpha_i: float = 0.0,
-    ) -> None:
-        super().__init__(par, alpha_psi, alpha_tau, alpha_i)
-        self.par = par
-
     def compute_output(
         self,
         psi_s_ref: float,

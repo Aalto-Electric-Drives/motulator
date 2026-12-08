@@ -9,6 +9,7 @@ from scipy.integrate import cumulative_trapezoid
 from scipy.optimize import least_squares, nnls
 
 from motulator.common.control._base import TimeSeries
+from motulator.drive.commissioning._single_axis_test import _steps
 from motulator.drive.utils._sm_flux_maps import (
     SaturationModelPMSyRM,
     SaturationModelSyRM,
@@ -108,12 +109,9 @@ def get_pulse_test_data(
     if J is not None and n_p is None:
         raise ValueError("n_p is needed with J")
     # Samples of each test, from its beginning to the end of its pause
-    tests = [np.flatnonzero(ts.ref.test == n) for n in np.unique(ts.ref.test) if n >= 0]
+    tests = _steps(ts.ref.test, "Test")
     if not tests:
         raise ValueError("No tests were run")
-    for n, k in enumerate(tests):
-        if k[-1] + 1 == ts.ref.test.size:
-            raise ValueError(f"Test {n} was not completed")
     T_s, u_s, i_s = ts.ref.T_s, ts.fbk.u_s_zoh, ts.fbk.i_s
     i_mean = 0.5 * (i_s + np.roll(i_s, -1))  # Mean current of each sampling period
     d_psi_s = T_s * (u_s - R_s * i_mean)

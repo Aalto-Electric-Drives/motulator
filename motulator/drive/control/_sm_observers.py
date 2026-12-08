@@ -422,12 +422,12 @@ def compute_feedback(
 
 # The default gains are module-level functions, possibly with bound arguments, so that
 # the observers can be pickled (e.g., for parallel simulations)
-def _sensorless_k_o(sigma0: float, w_m: float) -> float:
-    return sigma0 + 0.2 * abs(w_m)
+def _sensorless_k_o(sigma0: float, w_m: float, zeta_inf: float = 0.2) -> float:
+    return sigma0 + zeta_inf * abs(w_m)
 
 
-def _sensored_k_o(w_m: float) -> float:
-    return 2 * pi * 15
+def _sensored_k_o(w_m: float, sigma: float = 2 * pi * 15) -> float:
+    return sigma
 
 
 def zero_k_f(w_m: float) -> float:

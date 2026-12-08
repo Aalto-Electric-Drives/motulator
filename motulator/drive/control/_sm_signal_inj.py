@@ -101,11 +101,11 @@ class SignalInjectionObserver:
         # matched to the sampling period
         alpha_o = matched_pole(alpha_o, T_s)
         if J is None:
-            self.k_theta = 2 * par.n_p * alpha_o
+            self.k_theta = 2 * alpha_o
             k_w = alpha_o**2
             k_tau = 0.0
         else:
-            self.k_theta = 3 * par.n_p * alpha_o
+            self.k_theta = 3 * alpha_o
             k_w = 3 * alpha_o**2
             k_tau = J * alpha_o**3
 
@@ -153,7 +153,7 @@ class SignalInjectionObserver:
             out.eps = 0.0
 
         # Coordinate system angular frequency
-        out.w_c = out.w_m + self.k_theta * out.eps
+        out.w_c = out.w_m + self.k_theta * par.n_p * out.eps
 
         # Torque estimate based on the measured current and the flux map
         out.tau_M = 1.5 * par.n_p * (out.i_s * psi_s.conjugate()).imag

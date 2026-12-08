@@ -63,15 +63,14 @@ class _GridInterpolator:
 
     def __call__(self, dq_input: complex | np.ndarray) -> complex | np.ndarray:
         """Interpolate at the input point(s) given in complex form (d + j*q)."""
-        if np.isscalar(dq_input):
-            # Handle scalar complex input
-            x, y = dq_input.real, dq_input.imag  # type: ignore
-            if self.fast:
-                return _interp_bilinear(self.d_grid, self.q_grid, self.values, x, y)
-            return complex(self.interpolator(np.array([[x, y]]))[0])
-        # Handle arrays of complex inputs, the output having the shape of the input
-        points = np.stack((np.real(dq_input), np.imag(dq_input)), axis=-1)
-        return np.array(self.interpolator(points))
+        if isinstance(dq_input, np.ndarray):
+            # Arrays of complex inputs, the output having the shape of the input
+            points = np.stack((np.real(dq_input), np.imag(dq_input)), axis=-1)
+            return np.array(self.interpolator(points))
+        x, y = dq_input.real, dq_input.imag
+        if self.fast:
+            return _interp_bilinear(self.d_grid, self.q_grid, self.values, x, y)
+        return complex(self.interpolator(np.array([[x, y]]))[0])
 
 
 # %%

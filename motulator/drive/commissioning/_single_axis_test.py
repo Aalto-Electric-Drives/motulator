@@ -3,10 +3,10 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from math import cos, pi
+from typing import Any
 
 import numpy as np
 
-from motulator.common.control._base import TimeSeries
 from motulator.common.control._controllers import ComplexPIController
 from motulator.drive.commissioning._standstill_test import (
     StandstillTestController,
@@ -179,13 +179,24 @@ class SingleAxisTestController(StandstillTestController):
             self._n, self._k = self._n + 1, 0
 
 
-def _steps(ts: TimeSeries) -> list[np.ndarray]:
-    """Samples of each completed step."""
-    steps = [np.flatnonzero(ts.ref.step == n) for n in np.unique(ts.ref.step) if n >= 0]
+def _steps(index: np.ndarray, name: str = "Step") -> list[np.ndarray]:
+    """Samples of each completed step, given the step index of each sample."""
+    steps = [np.flatnonzero(index == n) for n in np.unique(index) if n >= 0]
     for n, k in enumerate(steps):
-        if k[-1] + 1 == ts.ref.step.size:
-            raise ValueError(f"Step {n} was not completed")
+        if k[-1] + 1 == index.size:
+            raise ValueError(f"{name} {n} was not completed")
     return steps
+
+
+def _dc_values(
+    u: np.ndarray, i: np.ndarray, i_ref: float, k: np.ndarray, n: int
+) -> tuple[Any, Any]:
+    """DC voltage and current of step `n`, the means over the second half of `k`."""
+    k_2 = k[k.size // 2 :]
+    u_dc, i_dc = np.mean(u[k_2]), np.mean(i[k_2])
+    if not abs(i_dc - i_ref) <= 0.1 * abs(i_ref):
+        raise ValueError(f"The current of step {n} did not reach its reference")
+    return u_dc, i_dc
 
 
 def _average_directions(results: list[tuple[float, Sequence[complex]]]) -> np.ndarray:
