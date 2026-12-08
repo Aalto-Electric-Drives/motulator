@@ -544,10 +544,7 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">voltage</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i_r</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Voltage across the cage."""</span>
-        <span class="n">u_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_0</span> <span class="o">*</span> <span class="n">i_r</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_branches</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">u_c</span>
-        <span class="k">return</span> <span class="n">u_c</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_0</span> <span class="o">*</span> <span class="n">i_r</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span>
             <span class="n">R</span> <span class="o">*</span> <span class="p">(</span><span class="n">i_r</span> <span class="o">-</span> <span class="n">psi</span> <span class="o">/</span> <span class="n">L</span><span class="p">)</span>
             <span class="k">for</span> <span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">L</span><span class="p">),</span> <span class="n">psi</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_branches</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_psi</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="p">)</span>
@@ -561,9 +558,6 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Predict the rotor flux and the branch states."""</span>
         <span class="n">Phi</span><span class="p">,</span> <span class="n">Gamma</span> <span class="o">=</span> <span class="n">hold_equivalent</span><span class="p">(</span><span class="n">T_s</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_branches</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">Phi</span> <span class="o">*</span> <span class="n">psi_r</span> <span class="o">-</span> <span class="n">Gamma</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_0</span> <span class="o">*</span> <span class="n">i_r</span>
-
         <span class="c1"># The DC resistance alone drives the cage flux.</span>
         <span class="n">psi_c</span> <span class="o">=</span> <span class="n">Phi</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux</span><span class="p">(</span><span class="n">psi_r</span><span class="p">)</span> <span class="o">-</span> <span class="n">Gamma</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_0</span> <span class="o">*</span> <span class="n">i_r</span>
         <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">L</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_branches</span><span class="p">):</span>
@@ -603,17 +597,9 @@
 <span class="sd">    Stator resistance adaptation of the flux observer.</span>
 
 <span class="sd">    The stator resistance estimate is adapted with the component of the estimation</span>
-<span class="sd">    error along the rotor flux estimate [#Hin2010]_::</span>
-
-<span class="sd">        dR_s/dt = kappa*L_M*real(e_o/psi_r)</span>
-
-<span class="sd">    where `L_M` is the magnetizing inductance of the inverse-Γ parameters at the</span>
-<span class="sd">    operating point. For stability, the adaptation rate `kappa` is negative if</span>
-<span class="sd">    ``w_s*w_r &gt; 0`` (motoring and plugging) and positive otherwise (regenerating). Its</span>
-<span class="sd">    magnitude is ``k_R*(1 - abs(w_s)/w_D)*abs(w_r)`` below the stator angular frequency</span>
-<span class="sd">    `w_D` and zero above it, which fades the adaptation out near no load and at high</span>
-<span class="sd">    speeds, and it is limited to `r` times the stability limit at the operating point</span>
-<span class="sd">    [#Hin2010]_.</span>
+<span class="sd">    error along the rotor flux estimate [#Hin2010]_. The adaptation rate fades out near</span>
+<span class="sd">    no load and toward the stator angular frequency `w_D`, and it is limited to the</span>
+<span class="sd">    fraction `r` of the stability limit.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -623,7 +609,7 @@
 <span class="sd">        Stator angular frequency (rad/s) above which the adaptation is off, defaults to</span>
 <span class="sd">        2*pi*12.5.</span>
 <span class="sd">    r : float, optional</span>
-<span class="sd">        Stability margin factor, 0 &lt; r &lt; 1, defaults to 0.2.</span>
+<span class="sd">        Fraction of the stability limit, 0 &lt; r &lt; 1, defaults to 0.2.</span>
 
 <span class="sd">    """</span>
 
@@ -639,35 +625,16 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"r must be in the range (0, 1)"</span><span class="p">)</span>
 
-<div class="viewcode-block" id="StatorResistanceAdaptation.rate">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.StatorResistanceAdaptation.rate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">rate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_m</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">G</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_rate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_m</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Adaptation rate (1/s) at the operating point.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        alpha : float</span>
-<span class="sd">            Inverse rotor time constant (1/s).</span>
-<span class="sd">        w_m : float</span>
-<span class="sd">            Electrical angular speed of the rotor (rad/s).</span>
-<span class="sd">        w_s : float</span>
-<span class="sd">            Stator angular frequency (rad/s).</span>
-<span class="sd">        G : complex</span>
-<span class="sd">            Observer gain acting on the error component along the rotor flux, i.e.,</span>
-<span class="sd">            ``2*k_o1`` in sensorless operation of `FluxObserver`.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        float</span>
-<span class="sd">            Adaptation rate (1/s).</span>
-
+<span class="sd">        Adaptation rate (1/s) at the operating point, where `k` is the observer gain</span>
+<span class="sd">        acting on the error component along the rotor flux (``2*k_o1`` when sensorless).</span>
 <span class="sd">        """</span>
         <span class="n">w_r</span> <span class="o">=</span> <span class="n">w_s</span> <span class="o">-</span> <span class="n">w_m</span>
         <span class="n">kappa</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_R</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">w_s</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">w_D</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">w_r</span><span class="p">)</span>
         <span class="c1"># Coefficients of the characteristic polynomial s**2 + b*s + c of the</span>
         <span class="c1"># estimation-error dynamics without the adaptation</span>
-        <span class="n">x</span> <span class="o">=</span> <span class="n">G</span> <span class="o">*</span> <span class="p">(</span><span class="n">alpha</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_m</span><span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">k</span> <span class="o">*</span> <span class="p">(</span><span class="n">alpha</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_m</span><span class="p">)</span>
         <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">w_s</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">imag</span> <span class="o">+</span> <span class="n">w_s</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">kappa</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">b</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">c</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">return</span> <span class="mf">0.0</span>
@@ -681,7 +648,6 @@
             <span class="k">if</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">root</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
                 <span class="n">kappa</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">kappa</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">root</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">kappa</span></div>
-</div>
 
 
 
@@ -691,15 +657,11 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Reduced-order flux observer.</span>
 
-<span class="sd">    The observer structure is similar to [#Hin2010]_. The voltage model gives the stator</span>
-<span class="sd">    flux linkage and the current model the rotor flux linkage, related by the hybrid map</span>
-<span class="sd">    at the measured stator current. The estimation error is the difference between their</span>
-<span class="sd">    rotor flux predictions. The estimates are corrected at the sampling instant, which</span>
-<span class="sd">    gives the outputs, and predicted with a hold-equivalent discrete-time model, cf.</span>
-<span class="sd">    [#Bot1993]_, [#Hin2018]_. The weight `h` selects between the model-based rotor</span>
-<span class="sd">    speed error signal (`h = 0`, sensorless) and an external one (`h = 1`, e.g., from</span>
-<span class="sd">    the speed measurement). In sensorless operation, the stator resistance estimate can</span>
-<span class="sd">    be adapted.</span>
+<span class="sd">    The observer structure is similar to [#Hin2010]_. It is implemented in discrete time</span>
+<span class="sd">    with hold-equivalent predictions, cf. [#Bot1993]_, [#Hin2018]_. The weight `h`</span>
+<span class="sd">    selects between the model-based rotor speed error signal (`h = 0`, sensorless) and</span>
+<span class="sd">    an external one (`h = 1`, e.g., from the speed measurement). In sensorless</span>
+<span class="sd">    operation, the stator resistance estimate can be adapted.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -715,12 +677,6 @@
 <span class="sd">        Rotor flux magnitude (Vs) below which the stator resistance estimate is held,</span>
 <span class="sd">        since the error signal of the adaptation is unreliable at a low flux, defaults</span>
 <span class="sd">        to 0.</span>
-
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    The pure voltage model corresponds to ``k_o = lambda w_m, alpha: 0``, resulting in</span>
-<span class="sd">    the marginally stable estimation-error dynamics. The current model is obtained by</span>
-<span class="sd">    setting ``k_o = lambda w_m, alpha: 1`` together with `h = 1`.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -864,7 +820,7 @@
         <span class="n">out</span><span class="o">.</span><span class="n">eps</span> <span class="o">=</span> <span class="n">h</span> <span class="o">*</span> <span class="n">eps_ext</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">h</span><span class="p">)</span> <span class="o">*</span> <span class="n">eps_o</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_d_R_s</span> <span class="o">=</span> <span class="mf">0.0</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_s_adaptation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">psi_r</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_r_min</span><span class="p">:</span>
-            <span class="n">kappa</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">h</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_s_adaptation</span><span class="o">.</span><span class="n">rate</span><span class="p">(</span>
+            <span class="n">kappa</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">h</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_s_adaptation</span><span class="o">.</span><span class="n">_rate</span><span class="p">(</span>
                 <span class="n">alpha</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">w_m</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">w_s</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k_o1</span>
             <span class="p">)</span>
             <span class="c1"># Magnetizing inductance of the inverse-Γ parameters at the operating point</span>
@@ -898,10 +854,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Flux observer with speed estimation.</span>
 
-<span class="sd">    This class implements a reduced-order flux observer for induction machines with</span>
-<span class="sd">    speed estimation. If the inertia of the mechanical system is provided, the observer</span>
-<span class="sd">    also estimates the load torque, to avoid the lag in the speed estimate. The rotor</span>
-<span class="sd">    speed error signal is defined in :class:`FluxObserver`.</span>
+<span class="sd">    The rotor speed error signal is defined in :class:`FluxObserver`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -910,8 +863,7 @@
 <span class="sd">    alpha_o : float</span>
 <span class="sd">        Speed estimation pole (rad/s).</span>
 <span class="sd">    T_s : float</span>
-<span class="sd">        Sampling period (s). The poles of the ideal sensored estimation-error dynamics</span>
-<span class="sd">        are placed at ``exp(-alpha_o*T_s)``.</span>
+<span class="sd">        Sampling period (s).</span>
 <span class="sd">    k_o : Callable[[float, float], complex]</span>
 <span class="sd">        Observer gain, see :class:`FluxObserver`.</span>
 <span class="sd">    J : float | None, optional</span>
@@ -943,7 +895,6 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">k_w</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">alpha_o</span>
             <span class="n">k_tau</span> <span class="o">=</span> <span class="n">J</span> <span class="o">*</span> <span class="n">alpha_o</span><span class="o">**</span><span class="mi">2</span>
-        <span class="c1"># Create component observers</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">speed_observer</span> <span class="o">=</span> <span class="n">SpeedObserver</span><span class="p">(</span><span class="n">k_w</span><span class="p">,</span> <span class="n">k_tau</span><span class="p">,</span> <span class="n">J</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">flux_observer</span> <span class="o">=</span> <span class="n">FluxObserver</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">k_o</span><span class="p">,</span> <span class="n">R_s_adaptation</span><span class="p">,</span> <span class="n">psi_r_min</span><span class="p">)</span>
 

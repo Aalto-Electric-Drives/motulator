@@ -1876,16 +1876,14 @@ Module Contents
 
    .. rubric:: Notes
 
-   The magnetic model is lossless if the current is the gradient of `W` with respect to
-   the real and imaginary parts of the flux linkage, where `W` is the field energy
-   multiplied by 2/3. The current map then fulfills the reciprocity condition
-   ``di_d/dpsi_q = di_q/dpsi_d``. Similarly, the flux map is the gradient of the
-   co-energy with respect to the real and imaginary parts of the current. These
-   conditions are not checked. The maps in `motulator.drive.gradnet` fulfill them.
+   The maps should be lossless, i.e., the current should be the gradient of the field
+   energy multiplied by 2/3 with respect to the real and imaginary parts of the flux
+   linkage, see :doc:`/model/drive/synchronous_machine`. This is not checked. The maps
+   in `motulator.drive.gradnet` are lossless.
 
-   The PM-flux linkage `psi_f` is the d-axis flux linkage at zero current, computed
-   from the map. A value below 1 mVs is set to zero, and the control methods then
-   treat the machine as one without permanent magnets.
+   The PM-flux linkage `psi_f` is computed from the map as the d-axis flux linkage at
+   zero current. A negligible value is set to zero, and the machine is then treated as
+   one without permanent magnets.
 
 
 
@@ -1955,11 +1953,9 @@ Module Contents
    .. py:method:: iterate_i_s_dq(psi_s_dq)
 
       
-      Compute the current from the flux linkage.
+      Current (A) as a function of the flux linkage (Vs), given by the current map if
+      available, otherwise solved iteratively from the flux map.
 
-      The current map is used if available. Otherwise, the current is computed
-      iteratively from the flux map using a root-finding algorithm, which is less
-      efficient but may be convenient in some special cases.
 
 
 

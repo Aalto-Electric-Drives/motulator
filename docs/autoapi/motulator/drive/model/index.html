@@ -889,12 +889,10 @@ pole pair.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Z</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">=</span> <span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="n">s</span><span class="o">*</span><span class="n">L</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="n">s</span><span class="o">*</span><span class="n">L</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="o">...</span><span class="p">)))</span>
 </pre></div>
 </div>
-<p>i.e., a ladder of series resistances and shunt inductances, terminated with the last
-resistance <a class="footnote-reference brackets" href="#mol2020" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Hence, <code class="docutils literal notranslate"><span class="pre">R[0]</span></code> is the DC resistance and <code class="docutils literal notranslate"><span class="pre">L[0]</span></code> is the DC
-inductance of the cage. The ladder models the deep-bar effect, i.e., the rotor
-resistance increasing and the rotor leakage inductance decreasing with the frequency
-of the rotor current. Without inductances, the impedance is the resistance <code class="docutils literal notranslate"><span class="pre">R[0]</span></code>.
-The flux linkages of the inductances are the states.</p>
+<p>where <code class="docutils literal notranslate"><span class="pre">R[0]</span></code> is the DC resistance and <code class="docutils literal notranslate"><span class="pre">L[0]</span></code> is the DC inductance of the cage.
+The ladder models the deep-bar effect <a class="footnote-reference brackets" href="#mol2020" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Without inductances, the
+impedance is the resistance <code class="docutils literal notranslate"><span class="pre">R[0]</span></code>. The flux linkages of the inductances are the
+states.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -941,8 +939,7 @@ Energy Convers., 2020, <a class="reference external" href="https://doi.org/10.11
 </div>
 <p>i.e., the DC resistance in series with the parallel connections of the
 resistances <cite>R_f</cite> and the inductances <cite>L_f</cite>, one branch for each inductance of
-the ladder. A branch whose elements round to zero is left out. The inductances
-<cite>L_f</cite> sum up to the DC inductance <code class="docutils literal notranslate"><span class="pre">L[0]</span></code>.</p>
+the ladder. The inductances <cite>L_f</cite> sum up to the DC inductance <code class="docutils literal notranslate"><span class="pre">L[0]</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><ul class="simple">
@@ -1766,8 +1763,7 @@ functions of the stator and rotor flux linkages), which can include the saturati
 of the main flux and of the leakage flux as well as their mutual effects. The
 machine model uses the current map. The control systems use the hybrid map (see
 <cite>BaseInductionMachineControlPars</cite>), which the class solves from the current map
-iteratively at each evaluation. A class of its own that implements the hybrid map
-directly is faster.</p>
+iteratively at each evaluation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1784,17 +1780,11 @@ magnetic model, defaults to 0 (no core losses).</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The magnetic model is lossless if the currents are the gradients of <cite>W</cite>, i.e., the
-stator current is <code class="docutils literal notranslate"><span class="pre">dW/dpsi_sd</span> <span class="pre">+</span> <span class="pre">1j*dW/dpsi_sq</span></code> and the rotor current is
-<code class="docutils literal notranslate"><span class="pre">dW/dpsi_rd</span> <span class="pre">+</span> <span class="pre">1j*dW/dpsi_rq</span></code>, where <cite>W</cite> is the field energy multiplied by 2/3 and
-the flux linkages are <code class="docutils literal notranslate"><span class="pre">psi_s</span> <span class="pre">=</span> <span class="pre">psi_sd</span> <span class="pre">+</span> <span class="pre">1j*psi_sq</span></code> and <code class="docutils literal notranslate"><span class="pre">psi_r</span> <span class="pre">=</span> <span class="pre">psi_rd</span> <span class="pre">+</span>
-<span class="pre">1j*psi_rq</span></code>. Furthermore, <cite>W</cite> should depend only on the magnitudes of the flux
-linkages and on the angle between them, so that the map is the same in any
-coordinates. These conditions are not checked. As an example, the Γ model with
-constant inductances corresponds to:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">W</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_s</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">L_s</span><span class="p">)</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_r</span> <span class="o">-</span> <span class="n">psi_s</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">L_ell</span><span class="p">)</span>
-</pre></div>
-</div>
+<p>The map should be lossless and without spatial harmonics, i.e., the currents should
+be the gradients of the field energy multiplied by 2/3 with respect to the real and
+imaginary parts of the flux linkages, and the energy should depend only on the
+magnitudes of the flux linkages and on the angle between them, see
+<a class="reference internal" href="../../../../model/drive/induction_machine.html"><span class="doc">Induction Machines</span></a>. These conditions are not checked.</p>
 <p class="rubric">Examples</p>
 <p>The mutual saturation model in <a class="footnote-reference brackets" href="#tuo2010" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a> fulfills the above conditions. Its
 per-unit parameters below are fitted to the experimental data of a 2.2-kW machine,
@@ -1919,15 +1909,13 @@ magnetic model, defaults to 0 (no core losses).</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The magnetic model is lossless if the current is the gradient of <cite>W</cite> with respect to
-the real and imaginary parts of the flux linkage, where <cite>W</cite> is the field energy
-multiplied by 2/3. The current map then fulfills the reciprocity condition
-<code class="docutils literal notranslate"><span class="pre">di_d/dpsi_q</span> <span class="pre">=</span> <span class="pre">di_q/dpsi_d</span></code>. Similarly, the flux map is the gradient of the
-co-energy with respect to the real and imaginary parts of the current. These
-conditions are not checked. The maps in <cite>motulator.drive.gradnet</cite> fulfill them.</p>
-<p>The PM-flux linkage <cite>psi_f</cite> is the d-axis flux linkage at zero current, computed
-from the map. A value below 1 mVs is set to zero, and the control methods then
-treat the machine as one without permanent magnets.</p>
+<p>The maps should be lossless, i.e., the current should be the gradient of the field
+energy multiplied by 2/3 with respect to the real and imaginary parts of the flux
+linkage, see <a class="reference internal" href="../../../../model/drive/synchronous_machine.html"><span class="doc">Synchronous Machines</span></a>. This is not checked. The maps
+in <cite>motulator.drive.gradnet</cite> are lossless.</p>
+<p>The PM-flux linkage <cite>psi_f</cite> is computed from the map as the d-axis flux linkage at
+zero current. A negligible value is set to zero, and the machine is then treated as
+one without permanent magnets.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.model.SaturatedSynchronousMachinePars.i_s_dq">
 <span class="sig-name descname"><span class="pre">i_s_dq</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi_s_dq</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/utils/_parameters.html#SaturatedSynchronousMachinePars.i_s_dq"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.model.SaturatedSynchronousMachinePars.i_s_dq" title="Link to this definition">#</a></dt>
@@ -1959,10 +1947,8 @@ treat the machine as one without permanent magnets.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.model.SaturatedSynchronousMachinePars.iterate_i_s_dq">
 <span class="sig-name descname"><span class="pre">iterate_i_s_dq</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi_s_dq</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/utils/_parameters.html#SaturatedSynchronousMachinePars.iterate_i_s_dq"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.model.SaturatedSynchronousMachinePars.iterate_i_s_dq" title="Link to this definition">#</a></dt>
-<dd><p>Compute the current from the flux linkage.</p>
-<p>The current map is used if available. Otherwise, the current is computed
-iteratively from the flux map using a root-finding algorithm, which is less
-efficient but may be convenient in some special cases.</p>
+<dd><p>Current (A) as a function of the flux linkage (Vs), given by the current map if
+available, otherwise solved iteratively from the flux map.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>psi_s_dq</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p>
@@ -2244,14 +2230,9 @@ magnetic model, defaults to 0 (no core losses).</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The magnetic model is lossless if the currents are the gradients of <cite>W</cite>, i.e., the
-stator current is <code class="docutils literal notranslate"><span class="pre">dW/dpsi_sd</span> <span class="pre">+</span> <span class="pre">1j*dW/dpsi_sq</span></code> and the rotor current is
-<code class="docutils literal notranslate"><span class="pre">dW/dpsi_rd</span> <span class="pre">+</span> <span class="pre">1j*dW/dpsi_rq</span></code>, and the torque per pole pair is:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tau_m</span> <span class="o">=</span> <span class="mi">3</span><span class="o">/</span><span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">imag</span><span class="p">(</span><span class="n">i_s</span><span class="o">*</span><span class="n">conj</span><span class="p">(</span><span class="n">psi_s</span><span class="p">))</span> <span class="o">-</span> <span class="n">dW</span><span class="o">/</span><span class="n">dtheta_m</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>where <cite>W</cite> is the field energy multiplied by 2/3, as a function of the flux linkages
-and the electrical rotor angle <cite>theta_m</cite>. These conditions are not checked.</p>
+<p>The map should be lossless, i.e., the currents and the torque should follow from the
+field energy as a function of the flux linkages and the electrical rotor angle, see
+<a class="reference internal" href="../../../../model/drive/induction_machine.html"><span class="doc">Induction Machines</span></a>. This is not checked.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="motulator.drive.model.SpatialSaturatedInductionMachinePars.cage">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cage</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance"><span class="pre">CageImpedance</span></a></span><a class="headerlink" href="#motulator.drive.model.SpatialSaturatedInductionMachinePars.cage" title="Link to this definition">#</a></dt>
@@ -2305,14 +2286,10 @@ magnetic model, defaults to 0 (no core losses).</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The magnetic model is lossless if the current is the gradient of <cite>W</cite> with respect to
-the real and imaginary parts of the flux linkage and the torque per pole pair is:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tau_m</span> <span class="o">=</span> <span class="mi">3</span><span class="o">/</span><span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">imag</span><span class="p">(</span><span class="n">i_s</span><span class="o">*</span><span class="n">conj</span><span class="p">(</span><span class="n">psi_s</span><span class="p">))</span> <span class="o">-</span> <span class="n">dW</span><span class="o">/</span><span class="n">dtheta_m</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>where <cite>W</cite> is the field energy multiplied by 2/3, as a function of the flux linkage
-and the electrical rotor angle <cite>theta_m</cite>. These conditions are not checked. The maps
-with harmonics in <cite>motulator.drive.gradnet</cite> fulfill them.</p>
+<p>The map should be lossless, i.e., the current and the torque should follow from the
+field energy as a function of the flux linkage and the electrical rotor angle, see
+<a class="reference internal" href="../../../../model/drive/synchronous_machine.html"><span class="doc">Synchronous Machines</span></a>. This is not checked. The maps with
+harmonics in <cite>motulator.drive.gradnet</cite> are lossless.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.model.SpatialSaturatedSynchronousMachinePars.magnetic_map">
 <span class="sig-name descname"><span class="pre">magnetic_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi_s_dq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exp_j_theta_m</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/utils/_parameters.html#SpatialSaturatedSynchronousMachinePars.magnetic_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.model.SpatialSaturatedSynchronousMachinePars.magnetic_map" title="Link to this definition">#</a></dt>

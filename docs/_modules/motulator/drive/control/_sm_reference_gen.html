@@ -678,12 +678,10 @@
         <span class="n">cl</span> <span class="o">=</span> <span class="n">loci</span><span class="o">.</span><span class="n">compute_const_current_locus</span><span class="p">(</span><span class="n">i_s_max</span><span class="p">,</span> <span class="p">(</span><span class="n">gamma1</span><span class="p">,</span> <span class="n">gamma2</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_cl</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">,</span> <span class="n">xp</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">cl</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">),</span> <span class="n">fp</span><span class="o">=</span><span class="n">cl</span><span class="o">.</span><span class="n">tau_M</span><span class="p">)</span>
 
-        <span class="c1"># Current-reference state, initialized at the zero-torque operating point of the</span>
-        <span class="c1"># minimum flux</span>
+        <span class="c1"># Zero torque: on the d axis at the minimum flux without PMs, zero current with</span>
+        <span class="c1"># PMs</span>
         <span class="k">if</span> <span class="n">par</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">psi_s_min</span> <span class="o">/</span> <span class="n">par</span><span class="o">.</span><span class="n">incr_ind_mat</span><span class="p">(</span><span class="mi">0</span><span class="n">j</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">mtpa</span><span class="o">.</span><span class="n">tau_M</span><span class="p">,</span> <span class="n">mtpa</span><span class="o">.</span><span class="n">i_s_dq</span><span class="p">))</span>
 
 <div class="viewcode-block" id="ReferenceGenerator.compute_flux_and_torque_refs">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGenerator.compute_flux_and_torque_refs">[docs]</a>

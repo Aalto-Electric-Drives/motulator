@@ -1947,15 +1947,13 @@ magnetic model, defaults to 0 (no core losses).</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The magnetic model is lossless if the current is the gradient of <cite>W</cite> with respect to
-the real and imaginary parts of the flux linkage, where <cite>W</cite> is the field energy
-multiplied by 2/3. The current map then fulfills the reciprocity condition
-<code class="docutils literal notranslate"><span class="pre">di_d/dpsi_q</span> <span class="pre">=</span> <span class="pre">di_q/dpsi_d</span></code>. Similarly, the flux map is the gradient of the
-co-energy with respect to the real and imaginary parts of the current. These
-conditions are not checked. The maps in <cite>motulator.drive.gradnet</cite> fulfill them.</p>
-<p>The PM-flux linkage <cite>psi_f</cite> is the d-axis flux linkage at zero current, computed
-from the map. A value below 1 mVs is set to zero, and the control methods then
-treat the machine as one without permanent magnets.</p>
+<p>The maps should be lossless, i.e., the current should be the gradient of the field
+energy multiplied by 2/3 with respect to the real and imaginary parts of the flux
+linkage, see <a class="reference internal" href="../../../../../model/drive/synchronous_machine.html"><span class="doc">Synchronous Machines</span></a>. This is not checked. The maps
+in <cite>motulator.drive.gradnet</cite> are lossless.</p>
+<p>The PM-flux linkage <cite>psi_f</cite> is computed from the map as the d-axis flux linkage at
+zero current. A negligible value is set to zero, and the machine is then treated as
+one without permanent magnets.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.control.sm.SaturatedSynchronousMachinePars.i_s_dq">
 <span class="sig-name descname"><span class="pre">i_s_dq</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi_s_dq</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#SaturatedSynchronousMachinePars.i_s_dq"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.sm.SaturatedSynchronousMachinePars.i_s_dq" title="Link to this definition">#</a></dt>
@@ -1987,10 +1985,8 @@ treat the machine as one without permanent magnets.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.control.sm.SaturatedSynchronousMachinePars.iterate_i_s_dq">
 <span class="sig-name descname"><span class="pre">iterate_i_s_dq</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi_s_dq</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#SaturatedSynchronousMachinePars.iterate_i_s_dq"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.sm.SaturatedSynchronousMachinePars.iterate_i_s_dq" title="Link to this definition">#</a></dt>
-<dd><p>Compute the current from the flux linkage.</p>
-<p>The current map is used if available. Otherwise, the current is computed
-iteratively from the flux map using a root-finding algorithm, which is less
-efficient but may be convenient in some special cases.</p>
+<dd><p>Current (A) as a function of the flux linkage (Vs), given by the current map if
+available, otherwise solved iteratively from the flux map.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>psi_s_dq</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p>

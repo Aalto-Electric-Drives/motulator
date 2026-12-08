@@ -501,13 +501,7 @@
 
 <span class="c1"># %%</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_solve_pm_flux</span><span class="p">(</span><span class="n">i_d</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Solve the PM-flux linkage from i_d(psi_f) = 0.</span>
-
-<span class="sd">    The root is bracketed by doubling the upper bound, starting from 1 mVs, and found by</span>
-<span class="sd">    Brent's method.</span>
-
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""Solve the PM-flux linkage from i_d(psi_f) = 0."""</span>
     <span class="n">i_lo</span> <span class="o">=</span> <span class="n">i_d</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">i_lo</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># No permanent magnets</span>
         <span class="k">return</span> <span class="mf">0.0</span>
@@ -771,16 +765,14 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The magnetic model is lossless if the current is the gradient of `W` with respect to</span>
-<span class="sd">    the real and imaginary parts of the flux linkage, where `W` is the field energy</span>
-<span class="sd">    multiplied by 2/3. The current map then fulfills the reciprocity condition</span>
-<span class="sd">    ``di_d/dpsi_q = di_q/dpsi_d``. Similarly, the flux map is the gradient of the</span>
-<span class="sd">    co-energy with respect to the real and imaginary parts of the current. These</span>
-<span class="sd">    conditions are not checked. The maps in `motulator.drive.gradnet` fulfill them.</span>
+<span class="sd">    The maps should be lossless, i.e., the current should be the gradient of the field</span>
+<span class="sd">    energy multiplied by 2/3 with respect to the real and imaginary parts of the flux</span>
+<span class="sd">    linkage, see :doc:`/model/drive/synchronous_machine`. This is not checked. The maps</span>
+<span class="sd">    in `motulator.drive.gradnet` are lossless.</span>
 
-<span class="sd">    The PM-flux linkage `psi_f` is the d-axis flux linkage at zero current, computed</span>
-<span class="sd">    from the map. A value below 1 mVs is set to zero, and the control methods then</span>
-<span class="sd">    treat the machine as one without permanent magnets.</span>
+<span class="sd">    The PM-flux linkage `psi_f` is computed from the map as the d-axis flux linkage at</span>
+<span class="sd">    zero current. A negligible value is set to zero, and the machine is then treated as</span>
+<span class="sd">    one without permanent magnets.</span>
 
 <span class="sd">    """</span>
 
@@ -846,12 +838,8 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.control.im.SaturatedSynchronousMachinePars.iterate_i_s_dq">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">iterate_i_s_dq</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">psi_s_dq</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Compute the current from the flux linkage.</span>
-
-<span class="sd">        The current map is used if available. Otherwise, the current is computed</span>
-<span class="sd">        iteratively from the flux map using a root-finding algorithm, which is less</span>
-<span class="sd">        efficient but may be convenient in some special cases.</span>
-
+<span class="sd">        Current (A) as a function of the flux linkage (Vs), given by the current map if</span>
+<span class="sd">        available, otherwise solved iteratively from the flux map.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_s_dq_fcn</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="nb">complex</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_dq</span><span class="p">(</span><span class="n">psi_s_dq</span><span class="p">))</span>
@@ -869,8 +857,8 @@
         <span class="n">i_s0</span> <span class="o">=</span> <span class="p">(</span><span class="n">psi_s_dq</span><span class="o">.</span><span class="n">real</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span><span class="p">)</span> <span class="o">/</span> <span class="n">L</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">psi_s_dq</span><span class="o">.</span><span class="n">imag</span> <span class="o">/</span> <span class="n">L</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
         <span class="n">sol</span> <span class="o">=</span> <span class="n">root</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="p">[</span><span class="n">i_s0</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">i_s0</span><span class="o">.</span><span class="n">imag</span><span class="p">],</span> <span class="n">jac</span><span class="o">=</span><span class="n">jac</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"hybr"</span><span class="p">)</span>
         <span class="c1"># The residual is checked instead of sol.success, since the solver reports no</span>
-        <span class="c1"># progress at the rounding error, e.g., of single-precision maps. A NaN</span>
-        <span class="c1"># residual, e.g., outside the domain of the map, fails the check.</span>
+        <span class="c1"># progress at the rounding error. A NaN residual, e.g., outside the domain of</span>
+        <span class="c1"># the map, fails the check.</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="o">*</span><span class="n">sol</span><span class="o">.</span><span class="n">fun</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-5</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">psi_s_dq</span><span class="p">),</span> <span class="mf">0.1</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Flux linkage </span><span class="si">{</span><span class="n">psi_s_dq</span><span class="si">}</span><span class="s2"> not invertible: </span><span class="si">{</span><span class="n">sol</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span></div>
@@ -916,14 +904,10 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The magnetic model is lossless if the current is the gradient of `W` with respect to</span>
-<span class="sd">    the real and imaginary parts of the flux linkage and the torque per pole pair is::</span>
-
-<span class="sd">        tau_m = 3/2*(imag(i_s*conj(psi_s)) - dW/dtheta_m)</span>
-
-<span class="sd">    where `W` is the field energy multiplied by 2/3, as a function of the flux linkage</span>
-<span class="sd">    and the electrical rotor angle `theta_m`. These conditions are not checked. The maps</span>
-<span class="sd">    with harmonics in `motulator.drive.gradnet` fulfill them.</span>
+<span class="sd">    The map should be lossless, i.e., the current and the torque should follow from the</span>
+<span class="sd">    field energy as a function of the flux linkage and the electrical rotor angle, see</span>
+<span class="sd">    :doc:`/model/drive/synchronous_machine`. This is not checked. The maps with</span>
+<span class="sd">    harmonics in `motulator.drive.gradnet` are lossless.</span>
 
 <span class="sd">    """</span>
 
@@ -965,12 +949,10 @@
 
 <span class="sd">        Z(s) = R[0] + 1/(1/(s*L[0]) + 1/(R[1] + 1/(1/(s*L[1]) + ...)))</span>
 
-<span class="sd">    i.e., a ladder of series resistances and shunt inductances, terminated with the last</span>
-<span class="sd">    resistance [#Mol2020]_. Hence, ``R[0]`` is the DC resistance and ``L[0]`` is the DC</span>
-<span class="sd">    inductance of the cage. The ladder models the deep-bar effect, i.e., the rotor</span>
-<span class="sd">    resistance increasing and the rotor leakage inductance decreasing with the frequency</span>
-<span class="sd">    of the rotor current. Without inductances, the impedance is the resistance ``R[0]``.</span>
-<span class="sd">    The flux linkages of the inductances are the states.</span>
+<span class="sd">    where ``R[0]`` is the DC resistance and ``L[0]`` is the DC inductance of the cage.</span>
+<span class="sd">    The ladder models the deep-bar effect [#Mol2020]_. Without inductances, the</span>
+<span class="sd">    impedance is the resistance ``R[0]``. The flux linkages of the inductances are the</span>
+<span class="sd">    states.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1065,8 +1047,7 @@
 
 <span class="sd">        i.e., the DC resistance in series with the parallel connections of the</span>
 <span class="sd">        resistances `R_f` and the inductances `L_f`, one branch for each inductance of</span>
-<span class="sd">        the ladder. A branch whose elements round to zero is left out. The inductances</span>
-<span class="sd">        `L_f` sum up to the DC inductance ``L[0]``.</span>
+<span class="sd">        the ladder. The inductances `L_f` sum up to the DC inductance ``L[0]``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1231,10 +1212,7 @@
 
 <span class="sd">    The control systems use the stator resistance, the rotor cage, and the hybrid map of</span>
 <span class="sd">    the magnetic model, which gives the stator flux linkage and the rotor current as</span>
-<span class="sd">    functions of the stator current and the rotor flux linkage. The hybrid map plays the</span>
-<span class="sd">    role of the flux map of a synchronous machine: it is evaluated at the measured</span>
-<span class="sd">    stator current and at the rotor flux linkage, which changes slowly. The rotor</span>
-<span class="sd">    quantities can be scaled freely, as in `BaseInductionMachinePars`.</span>
+<span class="sd">    functions of the stator current and the rotor flux linkage.</span>
 
 <span class="sd">    """</span>
 
@@ -1488,9 +1466,9 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">callable</span><span class="p">(</span><span class="n">L_s</span><span class="p">):</span>
             <span class="n">L_t</span> <span class="o">=</span> <span class="n">L_s</span> <span class="o">*</span> <span class="n">L_ell</span> <span class="o">/</span> <span class="p">(</span><span class="n">L_s</span> <span class="o">+</span> <span class="n">L_ell</span><span class="p">)</span> <span class="o">*</span> <span class="n">_EYE</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># The magnetizing current p/L_s(p), extended to an odd function of p, has</span>
-            <span class="c1"># the conductance 1/L_s(p) tangentially and its derivative radially. The</span>
-            <span class="c1"># leakage conductance 1/L_ell adds to both.</span>
+            <span class="c1"># Inverse incremental inductances along psi_s (g_t, the derivative of the</span>
+            <span class="c1"># magnetizing current p/L_s(p), extended to an odd function of p) and</span>
+            <span class="c1"># perpendicular to it (g_c = 1/L_s(p)), both plus 1/L_ell</span>
             <span class="n">p</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_s</span><span class="p">),</span> <span class="n">H_PSI</span>
             <span class="n">g_c</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">L_s</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">L_ell</span>
             <span class="n">g_t</span> <span class="o">=</span> <span class="p">((</span><span class="n">p</span> <span class="o">+</span> <span class="n">h</span><span class="p">)</span> <span class="o">/</span> <span class="n">L_s</span><span class="p">(</span><span class="n">p</span> <span class="o">+</span> <span class="n">h</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">h</span><span class="p">)</span> <span class="o">/</span> <span class="n">L_s</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">h</span><span class="p">)))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">h</span><span class="p">)</span>
@@ -1519,8 +1497,7 @@
 <span class="sd">    of the main flux and of the leakage flux as well as their mutual effects. The</span>
 <span class="sd">    machine model uses the current map. The control systems use the hybrid map (see</span>
 <span class="sd">    `BaseInductionMachineControlPars`), which the class solves from the current map</span>
-<span class="sd">    iteratively at each evaluation. A class of its own that implements the hybrid map</span>
-<span class="sd">    directly is faster.</span>
+<span class="sd">    iteratively at each evaluation.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1541,16 +1518,11 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The magnetic model is lossless if the currents are the gradients of `W`, i.e., the</span>
-<span class="sd">    stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is</span>
-<span class="sd">    ``dW/dpsi_rd + 1j*dW/dpsi_rq``, where `W` is the field energy multiplied by 2/3 and</span>
-<span class="sd">    the flux linkages are ``psi_s = psi_sd + 1j*psi_sq`` and ``psi_r = psi_rd +</span>
-<span class="sd">    1j*psi_rq``. Furthermore, `W` should depend only on the magnitudes of the flux</span>
-<span class="sd">    linkages and on the angle between them, so that the map is the same in any</span>
-<span class="sd">    coordinates. These conditions are not checked. As an example, the Γ model with</span>
-<span class="sd">    constant inductances corresponds to::</span>
-
-<span class="sd">        W = abs(psi_s)**2/(2*L_s) + abs(psi_r - psi_s)**2/(2*L_ell)</span>
+<span class="sd">    The map should be lossless and without spatial harmonics, i.e., the currents should</span>
+<span class="sd">    be the gradients of the field energy multiplied by 2/3 with respect to the real and</span>
+<span class="sd">    imaginary parts of the flux linkages, and the energy should depend only on the</span>
+<span class="sd">    magnitudes of the flux linkages and on the angle between them, see</span>
+<span class="sd">    :doc:`/model/drive/induction_machine`. These conditions are not checked.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1708,14 +1680,9 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The magnetic model is lossless if the currents are the gradients of `W`, i.e., the</span>
-<span class="sd">    stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is</span>
-<span class="sd">    ``dW/dpsi_rd + 1j*dW/dpsi_rq``, and the torque per pole pair is::</span>
-
-<span class="sd">        tau_m = 3/2*(imag(i_s*conj(psi_s)) - dW/dtheta_m)</span>
-
-<span class="sd">    where `W` is the field energy multiplied by 2/3, as a function of the flux linkages</span>
-<span class="sd">    and the electrical rotor angle `theta_m`. These conditions are not checked.</span>
+<span class="sd">    The map should be lossless, i.e., the currents and the torque should follow from the</span>
+<span class="sd">    field energy as a function of the flux linkages and the electrical rotor angle, see</span>
+<span class="sd">    :doc:`/model/drive/induction_machine`. This is not checked.</span>
 
 <span class="sd">    """</span>
 
@@ -1755,23 +1722,9 @@
     <span class="n">lin</span><span class="p">:</span> <span class="n">HybridMapLinearization</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InductionMachineInvGammaPars</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Inverse-Γ model parameters at an operating point, as used by the control systems.</span>
-
-<span class="sd">    A lossless magnetic model without spatial harmonics and without a preferred</span>
-<span class="sd">    direction of rotation can be written in the form::</span>
-
-<span class="sd">        psi_s = L_sgm*i_s + k*psi_r</span>
-<span class="sd">        i_r = psi_r/L_r - k*i_s</span>
-
-<span class="sd">    where `L_sgm`, `k`, and `L_r` are real coefficients that depend on the operating</span>
-<span class="sd">    point. They are approximated by the partial derivatives of the hybrid map `lin` for</span>
-<span class="sd">    changes perpendicular to the rotor flux linkage `psi_r`, which give them exactly if</span>
-<span class="sd">    the stator current is parallel to the rotor flux linkage, e.g., at no load. The cage</span>
-<span class="sd">    `cage` of the machine is approximated by its low-frequency equivalent, i.e., the DC</span>
-<span class="sd">    resistance in series with the DC inductance, which is added to the rotor side. The</span>
-<span class="sd">    model is then transformed to the inverse-Γ form. The core losses are omitted, as in</span>
-<span class="sd">    the control systems.</span>
-
+<span class="sd">    Inverse-Γ model parameters at the operating point, from the partial derivatives of</span>
+<span class="sd">    the hybrid map perpendicular to `psi_r`, with the cage approximated by ``R[0] +</span>
+<span class="sd">    s*L[0]``.</span>
 <span class="sd">    """</span>
     <span class="n">L_sgm</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">G</span> <span class="o">=</span> <span class="p">(</span><span class="n">perpendicular</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">)</span> <span class="k">for</span> <span class="n">M</span> <span class="ow">in</span> <span class="p">(</span><span class="n">lin</span><span class="o">.</span><span class="n">L_t</span><span class="p">,</span> <span class="n">lin</span><span class="o">.</span><span class="n">S</span><span class="p">,</span> <span class="n">lin</span><span class="o">.</span><span class="n">G_r</span><span class="p">))</span>
     <span class="c1"># DC inductance of the cage on the rotor side, which reduces the coupling by c</span>

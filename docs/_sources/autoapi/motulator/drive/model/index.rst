@@ -227,12 +227,10 @@ Package Contents
 
        Z(s) = R[0] + 1/(1/(s*L[0]) + 1/(R[1] + 1/(1/(s*L[1]) + ...)))
 
-   i.e., a ladder of series resistances and shunt inductances, terminated with the last
-   resistance [#Mol2020]_. Hence, ``R[0]`` is the DC resistance and ``L[0]`` is the DC
-   inductance of the cage. The ladder models the deep-bar effect, i.e., the rotor
-   resistance increasing and the rotor leakage inductance decreasing with the frequency
-   of the rotor current. Without inductances, the impedance is the resistance ``R[0]``.
-   The flux linkages of the inductances are the states.
+   where ``R[0]`` is the DC resistance and ``L[0]`` is the DC inductance of the cage.
+   The ladder models the deep-bar effect [#Mol2020]_. Without inductances, the
+   impedance is the resistance ``R[0]``. The flux linkages of the inductances are the
+   states.
 
    :param R: Series resistances (Ω), one more than the inductances. The first one is
              nonnegative and the others are positive.
@@ -303,8 +301,7 @@ Package Contents
 
       i.e., the DC resistance in series with the parallel connections of the
       resistances `R_f` and the inductances `L_f`, one branch for each inductance of
-      the ladder. A branch whose elements round to zero is left out. The inductances
-      `L_f` sum up to the DC inductance ``L[0]``.
+      the ladder. The inductances `L_f` sum up to the DC inductance ``L[0]``.
 
       :returns: * **R_f** (*ndarray*) -- Resistances (Ω) of the branches.
                 * **L_f** (*ndarray*) -- Inductances (H) of the branches.
@@ -1655,8 +1652,7 @@ Package Contents
    of the main flux and of the leakage flux as well as their mutual effects. The
    machine model uses the current map. The control systems use the hybrid map (see
    `BaseInductionMachineControlPars`), which the class solves from the current map
-   iteratively at each evaluation. A class of its own that implements the hybrid map
-   directly is faster.
+   iteratively at each evaluation.
 
    :param n_p: Number of pole pairs.
    :type n_p: int
@@ -1675,16 +1671,11 @@ Package Contents
 
    .. rubric:: Notes
 
-   The magnetic model is lossless if the currents are the gradients of `W`, i.e., the
-   stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is
-   ``dW/dpsi_rd + 1j*dW/dpsi_rq``, where `W` is the field energy multiplied by 2/3 and
-   the flux linkages are ``psi_s = psi_sd + 1j*psi_sq`` and ``psi_r = psi_rd +
-   1j*psi_rq``. Furthermore, `W` should depend only on the magnitudes of the flux
-   linkages and on the angle between them, so that the map is the same in any
-   coordinates. These conditions are not checked. As an example, the Γ model with
-   constant inductances corresponds to::
-
-       W = abs(psi_s)**2/(2*L_s) + abs(psi_r - psi_s)**2/(2*L_ell)
+   The map should be lossless and without spatial harmonics, i.e., the currents should
+   be the gradients of the field energy multiplied by 2/3 with respect to the real and
+   imaginary parts of the flux linkages, and the energy should depend only on the
+   magnitudes of the flux linkages and on the angle between them, see
+   :doc:`/model/drive/induction_machine`. These conditions are not checked.
 
    .. rubric:: Examples
 
@@ -1863,16 +1854,14 @@ Package Contents
 
    .. rubric:: Notes
 
-   The magnetic model is lossless if the current is the gradient of `W` with respect to
-   the real and imaginary parts of the flux linkage, where `W` is the field energy
-   multiplied by 2/3. The current map then fulfills the reciprocity condition
-   ``di_d/dpsi_q = di_q/dpsi_d``. Similarly, the flux map is the gradient of the
-   co-energy with respect to the real and imaginary parts of the current. These
-   conditions are not checked. The maps in `motulator.drive.gradnet` fulfill them.
+   The maps should be lossless, i.e., the current should be the gradient of the field
+   energy multiplied by 2/3 with respect to the real and imaginary parts of the flux
+   linkage, see :doc:`/model/drive/synchronous_machine`. This is not checked. The maps
+   in `motulator.drive.gradnet` are lossless.
 
-   The PM-flux linkage `psi_f` is the d-axis flux linkage at zero current, computed
-   from the map. A value below 1 mVs is set to zero, and the control methods then
-   treat the machine as one without permanent magnets.
+   The PM-flux linkage `psi_f` is computed from the map as the d-axis flux linkage at
+   zero current. A negligible value is set to zero, and the machine is then treated as
+   one without permanent magnets.
 
 
 
@@ -1942,11 +1931,9 @@ Package Contents
    .. py:method:: iterate_i_s_dq(psi_s_dq)
 
       
-      Compute the current from the flux linkage.
+      Current (A) as a function of the flux linkage (Vs), given by the current map if
+      available, otherwise solved iteratively from the flux map.
 
-      The current map is used if available. Otherwise, the current is computed
-      iteratively from the flux map using a root-finding algorithm, which is less
-      efficient but may be convenient in some special cases.
 
 
 
@@ -2366,14 +2353,9 @@ Package Contents
 
    .. rubric:: Notes
 
-   The magnetic model is lossless if the currents are the gradients of `W`, i.e., the
-   stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is
-   ``dW/dpsi_rd + 1j*dW/dpsi_rq``, and the torque per pole pair is::
-
-       tau_m = 3/2*(imag(i_s*conj(psi_s)) - dW/dtheta_m)
-
-   where `W` is the field energy multiplied by 2/3, as a function of the flux linkages
-   and the electrical rotor angle `theta_m`. These conditions are not checked.
+   The map should be lossless, i.e., the currents and the torque should follow from the
+   field energy as a function of the flux linkages and the electrical rotor angle, see
+   :doc:`/model/drive/induction_machine`. This is not checked.
 
 
 
@@ -2468,14 +2450,10 @@ Package Contents
 
    .. rubric:: Notes
 
-   The magnetic model is lossless if the current is the gradient of `W` with respect to
-   the real and imaginary parts of the flux linkage and the torque per pole pair is::
-
-       tau_m = 3/2*(imag(i_s*conj(psi_s)) - dW/dtheta_m)
-
-   where `W` is the field energy multiplied by 2/3, as a function of the flux linkage
-   and the electrical rotor angle `theta_m`. These conditions are not checked. The maps
-   with harmonics in `motulator.drive.gradnet` fulfill them.
+   The map should be lossless, i.e., the current and the torque should follow from the
+   field energy as a function of the flux linkage and the electrical rotor angle, see
+   :doc:`/model/drive/synchronous_machine`. This is not checked. The maps with
+   harmonics in `motulator.drive.gradnet` are lossless.
 
 
 

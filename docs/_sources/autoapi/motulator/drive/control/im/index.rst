@@ -63,10 +63,7 @@ Module Contents
 
    The control systems use the stator resistance, the rotor cage, and the hybrid map of
    the magnetic model, which gives the stator flux linkage and the rotor current as
-   functions of the stator current and the rotor flux linkage. The hybrid map plays the
-   role of the flux map of a synchronous machine: it is evaluated at the measured
-   stator current and at the rotor flux linkage, which changes slowly. The rotor
-   quantities can be scaled freely, as in `BaseInductionMachinePars`.
+   functions of the stator current and the rotor flux linkage.
 
 
 
@@ -182,19 +179,9 @@ Module Contents
    The d component `i_sd_ref` of the current reference sets the magnetization and the
    q component `i_sq_ref` the torque. The components are in the coordinates of the
    inverse-Γ rotor flux linkage ``psi_R = psi_s - L_sgm*i_s`` at the operating point,
-   and the reference is returned in the coordinates of the feedback signals::
-
-       i_s_ref = (i_sd_ref + 1j*i_sq_ref)*psi_R/abs(psi_R)
-
-   If the component of `psi_R` along the rotor flux estimate `psi_r` is not positive,
-   the reference is in the coordinates of `psi_r` and `i_sq_ref` is zero. This is the
-   case at the start of the magnetization of a machine with deep rotor bars, whose
-   `L_sgm` includes the inductance of the cage at low frequencies. At ``psi_r = 0``,
-   the reference is not rotated. In the coordinates of `psi_R`, the torque is
-   ``1.5*n_p*abs(psi_R)*i_sq``, where `i_sq` is the q component of the stator current,
-   also with magnetic saturation. In the base-speed region, `i_sd_ref` is the stator
-   current at no load at the nominal stator flux, solved from the hybrid map. In field
-   weakening::
+   where the torque is ``3/2*n_p*abs(psi_R)*i_sq`` with the q component `i_sq` of the
+   stator current. In the base-speed region, `i_sd_ref` is the stator current at no
+   load at the nominal stator flux. In field weakening::
 
        i_sd_ref = (k_fw/s)*(u_s_max - abs(u_s_ref))
 
@@ -310,13 +297,11 @@ Module Contents
    
    Current-vector controller for induction machine drives.
 
-   The reference and measured currents are mapped by the hybrid map of the machine to
-   the stator flux linkages at the rotor flux estimate, relative to the stator flux
-   linkage at zero current, i.e., to the leakage flux linkages ``L_sgm*i_s`` of the
-   inverse-Γ model. These flux linkages are controlled by the 2DOF PI controller or, if
-   `discrete` is True, by the direct discrete-time controller. The magnetic saturation
-   is thus taken into account as in the flux-linkage-based current control of
-   synchronous machines [#Awa2019a]_.
+   The currents are mapped by the hybrid map at the rotor flux estimate to the stator
+   flux linkages relative to that at zero current, which are controlled by the 2DOF PI
+   controller or, if `discrete` is True, by the direct discrete-time controller. The
+   magnetic saturation is thus taken into account as in [#Awa2019a]_, see
+   :doc:`/control/drive/current_ctrl`.
 
    :param par: Machine model parameters.
    :type par: BaseInductionMachineControlPars
@@ -457,8 +442,7 @@ Module Contents
                    used if `discrete` is True.
    :type alpha_i: float | None, optional
    :param alpha_o: Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
-                   otherwise 2*pi*400. If `J` is given, the default is halved, which keeps the
-                   speed estimation gain approximately the same.
+                   otherwise 2*pi*400, halved if `J` is given.
    :type alpha_o: float | None, optional
    :param k_o: Observer gain as a function of the electrical rotor angular speed and the
                inverse rotor time constant at the operating point. If None, defaults to
@@ -696,15 +680,11 @@ Module Contents
    
    Reduced-order flux observer.
 
-   The observer structure is similar to [#Hin2010]_. The voltage model gives the stator
-   flux linkage and the current model the rotor flux linkage, related by the hybrid map
-   at the measured stator current. The estimation error is the difference between their
-   rotor flux predictions. The estimates are corrected at the sampling instant, which
-   gives the outputs, and predicted with a hold-equivalent discrete-time model, cf.
-   [#Bot1993]_, [#Hin2018]_. The weight `h` selects between the model-based rotor
-   speed error signal (`h = 0`, sensorless) and an external one (`h = 1`, e.g., from
-   the speed measurement). In sensorless operation, the stator resistance estimate can
-   be adapted.
+   The observer structure is similar to [#Hin2010]_. It is implemented in discrete time
+   with hold-equivalent predictions, cf. [#Bot1993]_, [#Hin2018]_. The weight `h`
+   selects between the model-based rotor speed error signal (`h = 0`, sensorless) and
+   an external one (`h = 1`, e.g., from the speed measurement). In sensorless
+   operation, the stator resistance estimate can be adapted.
 
    :param par: Machine model parameters.
    :type par: BaseInductionMachineControlPars
@@ -718,12 +698,6 @@ Module Contents
                      since the error signal of the adaptation is unreliable at a low flux, defaults
                      to 0.
    :type psi_r_min: float, optional
-
-   .. rubric:: Notes
-
-   The pure voltage model corresponds to ``k_o = lambda w_m, alpha: 0``, resulting in
-   the marginally stable estimation-error dynamics. The current model is obtained by
-   setting ``k_o = lambda w_m, alpha: 1`` together with `h = 1`.
 
    .. rubric:: References
 
@@ -969,8 +943,7 @@ Module Contents
    :param alpha_i: Integral-action bandwidth (rad/s), defaults to `alpha_tau`.
    :type alpha_i: float | None, optional
    :param alpha_o: Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
-                   otherwise 2*pi*400. If `J` is given, the default is halved, which keeps the
-                   speed estimation gain approximately the same.
+                   otherwise 2*pi*400, halved if `J` is given.
    :type alpha_o: float | None, optional
    :param k_o: Observer gain as a function of the electrical rotor angular speed and the
                inverse rotor time constant at the operating point. If None, defaults to
@@ -2158,10 +2131,7 @@ Module Contents
    Reference generator for flux-vector control and observer-based V/Hz control.
 
    The current and breakdown torque limits are computed with the inverse-Γ model
-   parameters at the operating point. The rotor flux magnitude ``psi_R = abs(psi_s -
-   L_sgm*i_s)`` is computed from the estimates with the same leakage inductance, which
-   makes the current limit exact at the operating points on the limit, also with
-   magnetic saturation.
+   parameters at the operating point, see :doc:`/control/drive/reference_gen`.
 
    :param psi_s_nom: Nominal stator flux linkage (Vs).
    :type psi_s_nom: float
@@ -2260,8 +2230,7 @@ Module Contents
    of the main flux and of the leakage flux as well as their mutual effects. The
    machine model uses the current map. The control systems use the hybrid map (see
    `BaseInductionMachineControlPars`), which the class solves from the current map
-   iteratively at each evaluation. A class of its own that implements the hybrid map
-   directly is faster.
+   iteratively at each evaluation.
 
    :param n_p: Number of pole pairs.
    :type n_p: int
@@ -2280,16 +2249,11 @@ Module Contents
 
    .. rubric:: Notes
 
-   The magnetic model is lossless if the currents are the gradients of `W`, i.e., the
-   stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is
-   ``dW/dpsi_rd + 1j*dW/dpsi_rq``, where `W` is the field energy multiplied by 2/3 and
-   the flux linkages are ``psi_s = psi_sd + 1j*psi_sq`` and ``psi_r = psi_rd +
-   1j*psi_rq``. Furthermore, `W` should depend only on the magnitudes of the flux
-   linkages and on the angle between them, so that the map is the same in any
-   coordinates. These conditions are not checked. As an example, the Γ model with
-   constant inductances corresponds to::
-
-       W = abs(psi_s)**2/(2*L_s) + abs(psi_r - psi_s)**2/(2*L_ell)
+   The map should be lossless and without spatial harmonics, i.e., the currents should
+   be the gradients of the field energy multiplied by 2/3 with respect to the real and
+   imaginary parts of the flux linkages, and the energy should depend only on the
+   magnitudes of the flux linkages and on the angle between them, see
+   :doc:`/model/drive/induction_machine`. These conditions are not checked.
 
    .. rubric:: Examples
 
@@ -2479,17 +2443,13 @@ Module Contents
    
    Flux observer with speed estimation.
 
-   This class implements a reduced-order flux observer for induction machines with
-   speed estimation. If the inertia of the mechanical system is provided, the observer
-   also estimates the load torque, to avoid the lag in the speed estimate. The rotor
-   speed error signal is defined in :class:`FluxObserver`.
+   The rotor speed error signal is defined in :class:`FluxObserver`.
 
    :param par: Machine model parameters.
    :type par: BaseInductionMachineControlPars
    :param alpha_o: Speed estimation pole (rad/s).
    :type alpha_o: float
-   :param T_s: Sampling period (s). The poles of the ideal sensored estimation-error dynamics
-               are placed at ``exp(-alpha_o*T_s)``.
+   :param T_s: Sampling period (s).
    :type T_s: float
    :param k_o: Observer gain, see :class:`FluxObserver`.
    :type k_o: Callable[[float, float], complex]
@@ -2710,24 +2670,16 @@ Module Contents
    Stator resistance adaptation of the flux observer.
 
    The stator resistance estimate is adapted with the component of the estimation
-   error along the rotor flux estimate [#Hin2010]_::
-
-       dR_s/dt = kappa*L_M*real(e_o/psi_r)
-
-   where `L_M` is the magnetizing inductance of the inverse-Γ parameters at the
-   operating point. For stability, the adaptation rate `kappa` is negative if
-   ``w_s*w_r > 0`` (motoring and plugging) and positive otherwise (regenerating). Its
-   magnitude is ``k_R*(1 - abs(w_s)/w_D)*abs(w_r)`` below the stator angular frequency
-   `w_D` and zero above it, which fades the adaptation out near no load and at high
-   speeds, and it is limited to `r` times the stability limit at the operating point
-   [#Hin2010]_.
+   error along the rotor flux estimate [#Hin2010]_. The adaptation rate fades out near
+   no load and toward the stator angular frequency `w_D`, and it is limited to the
+   fraction `r` of the stability limit.
 
    :param k_R: Adaptation rate relative to the slip angular frequency, defaults to 0.25.
    :type k_R: float, optional
    :param w_D: Stator angular frequency (rad/s) above which the adaptation is off, defaults to
                2*pi*12.5.
    :type w_D: float, optional
-   :param r: Stability margin factor, 0 < r < 1, defaults to 0.2.
+   :param r: Fraction of the stability limit, 0 < r < 1, defaults to 0.2.
    :type r: float, optional
 
 
@@ -2746,42 +2698,6 @@ Module Contents
 
    ..
        !! processed by numpydoc !!
-
-   .. py:method:: rate(alpha, w_m, w_s, G)
-
-      
-      Adaptation rate (1/s) at the operating point.
-
-      :param alpha: Inverse rotor time constant (1/s).
-      :type alpha: float
-      :param w_m: Electrical angular speed of the rotor (rad/s).
-      :type w_m: float
-      :param w_s: Stator angular frequency (rad/s).
-      :type w_s: float
-      :param G: Observer gain acting on the error component along the rotor flux, i.e.,
-                ``2*k_o1`` in sensorless operation of `FluxObserver`.
-      :type G: complex
-
-      :returns: Adaptation rate (1/s).
-      :rtype: float
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
 
 .. py:class:: VHzControlSystem(inner_ctrl, slew_rate = inf, pwm = None)
 

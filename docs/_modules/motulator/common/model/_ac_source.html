@@ -501,7 +501,6 @@
 <span class="w">    </span><span class="sd">"""Output variables."""</span>
 
     <span class="n">e_g_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">exp_j_theta_g</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="ThreePhaseSource">
@@ -567,8 +566,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Set output variables."""</span>
         <span class="n">exp_j_theta_g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">theta_g</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">e_g_ab</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">generate_space_vector</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">exp_j_theta_g</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">exp_j_theta_g</span> <span class="o">=</span> <span class="n">exp_j_theta_g</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">e_g_ab</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">generate_space_vector</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">exp_j_theta_g</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="ThreePhaseSource.rhs">

@@ -930,12 +930,12 @@
 
 <span class="c1"># The default gains are module-level functions, possibly with bound arguments, so that</span>
 <span class="c1"># the observers can be pickled (e.g., for parallel simulations)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_sensorless_k_o</span><span class="p">(</span><span class="n">sigma0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_m</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">sigma0</span> <span class="o">+</span> <span class="mf">0.2</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">w_m</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sensorless_k_o</span><span class="p">(</span><span class="n">sigma0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_m</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">zeta_inf</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">sigma0</span> <span class="o">+</span> <span class="n">zeta_inf</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">w_m</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_sensored_k_o</span><span class="p">(</span><span class="n">w_m</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-    <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">15</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sensored_k_o</span><span class="p">(</span><span class="n">w_m</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">sigma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">15</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">sigma</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">zero_k_f</span><span class="p">(</span><span class="n">w_m</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>

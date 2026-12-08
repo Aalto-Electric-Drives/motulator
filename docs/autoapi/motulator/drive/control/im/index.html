@@ -642,10 +642,7 @@
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedObserver.update"><code class="docutils literal notranslate"><span class="pre">SpeedObserver.update()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.StatorResistanceAdaptation"><code class="docutils literal notranslate"><span class="pre">StatorResistanceAdaptation</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.StatorResistanceAdaptation.rate"><code class="docutils literal notranslate"><span class="pre">StatorResistanceAdaptation.rate()</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.StatorResistanceAdaptation"><code class="docutils literal notranslate"><span class="pre">StatorResistanceAdaptation</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.VHzControlSystem"><code class="docutils literal notranslate"><span class="pre">VHzControlSystem</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.VHzController"><code class="docutils literal notranslate"><span class="pre">VHzController</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.VHzController.compute_output"><code class="docutils literal notranslate"><span class="pre">VHzController.compute_output()</span></code></a></li>
@@ -796,10 +793,7 @@
 <p>Base class for induction machine parameters, as used by the control systems.</p>
 <p>The control systems use the stator resistance, the rotor cage, and the hybrid map of
 the magnetic model, which gives the stator flux linkage and the rotor current as
-functions of the stator current and the rotor flux linkage. The hybrid map plays the
-role of the flux map of a synchronous machine: it is evaluated at the measured
-stator current and at the rotor flux linkage, which changes slowly. The rotor
-quantities can be scaled freely, as in <cite>BaseInductionMachinePars</cite>.</p>
+functions of the stator current and the rotor flux linkage.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="motulator.drive.control.im.BaseInductionMachineControlPars.cage">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cage</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../../model/index.html#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance"><span class="pre">CageImpedance</span></a></span><a class="headerlink" href="#motulator.drive.control.im.BaseInductionMachineControlPars.cage" title="Link to this definition">#</a></dt>
@@ -861,19 +855,9 @@ arguments.</p>
 <p>The d component <cite>i_sd_ref</cite> of the current reference sets the magnetization and the
 q component <cite>i_sq_ref</cite> the torque. The components are in the coordinates of the
 inverse-Γ rotor flux linkage <code class="docutils literal notranslate"><span class="pre">psi_R</span> <span class="pre">=</span> <span class="pre">psi_s</span> <span class="pre">-</span> <span class="pre">L_sgm*i_s</span></code> at the operating point,
-and the reference is returned in the coordinates of the feedback signals:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="p">(</span><span class="n">i_sd_ref</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">i_sq_ref</span><span class="p">)</span><span class="o">*</span><span class="n">psi_R</span><span class="o">/</span><span class="nb">abs</span><span class="p">(</span><span class="n">psi_R</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>If the component of <cite>psi_R</cite> along the rotor flux estimate <cite>psi_r</cite> is not positive,
-the reference is in the coordinates of <cite>psi_r</cite> and <cite>i_sq_ref</cite> is zero. This is the
-case at the start of the magnetization of a machine with deep rotor bars, whose
-<cite>L_sgm</cite> includes the inductance of the cage at low frequencies. At <code class="docutils literal notranslate"><span class="pre">psi_r</span> <span class="pre">=</span> <span class="pre">0</span></code>,
-the reference is not rotated. In the coordinates of <cite>psi_R</cite>, the torque is
-<code class="docutils literal notranslate"><span class="pre">1.5*n_p*abs(psi_R)*i_sq</span></code>, where <cite>i_sq</cite> is the q component of the stator current,
-also with magnetic saturation. In the base-speed region, <cite>i_sd_ref</cite> is the stator
-current at no load at the nominal stator flux, solved from the hybrid map. In field
-weakening:</p>
+where the torque is <code class="docutils literal notranslate"><span class="pre">3/2*n_p*abs(psi_R)*i_sq</span></code> with the q component <cite>i_sq</cite> of the
+stator current. In the base-speed region, <cite>i_sd_ref</cite> is the stator current at no
+load at the nominal stator flux. In field weakening:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">i_sd_ref</span> <span class="o">=</span> <span class="p">(</span><span class="n">k_fw</span><span class="o">/</span><span class="n">s</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">u_s_max</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">u_s_ref</span><span class="p">))</span>
 </pre></div>
 </div>
@@ -950,13 +934,11 @@ limited torque reference (Nm).</p>
 <dt class="sig sig-object py" id="motulator.drive.control.im.CurrentVectorController">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">CurrentVectorController</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_current_vector.html#CurrentVectorController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.CurrentVectorController" title="Link to this definition">#</a></dt>
 <dd><p>Current-vector controller for induction machine drives.</p>
-<p>The reference and measured currents are mapped by the hybrid map of the machine to
-the stator flux linkages at the rotor flux estimate, relative to the stator flux
-linkage at zero current, i.e., to the leakage flux linkages <code class="docutils literal notranslate"><span class="pre">L_sgm*i_s</span></code> of the
-inverse-Γ model. These flux linkages are controlled by the 2DOF PI controller or, if
-<cite>discrete</cite> is True, by the direct discrete-time controller. The magnetic saturation
-is thus taken into account as in the flux-linkage-based current control of
-synchronous machines <a class="footnote-reference brackets" href="#awa2019a" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
+<p>The currents are mapped by the hybrid map at the rotor flux estimate to the stator
+flux linkages relative to that at zero current, which are controlled by the 2DOF PI
+controller or, if <cite>discrete</cite> is True, by the direct discrete-time controller. The
+magnetic saturation is thus taken into account as in <a class="footnote-reference brackets" href="#awa2019a" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, see
+<a class="reference internal" href="../../../../../control/drive/current_ctrl.html"><span class="doc">Current Control</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1056,8 +1038,7 @@ saturated synchronous motors,” IEEE Trans. Ind. Appl., 2019,
 <li><p><strong>alpha_i</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Current-control integral-action bandwidth (rad/s), defaults to <cite>alpha_c</cite>. Not
 used if <cite>discrete</cite> is True.</p></li>
 <li><p><strong>alpha_o</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Speed estimation poles (rad/s). Defaults to 2*pi*60 if <cite>sensorless</cite> is True,
-otherwise 2*pi*400. If <cite>J</cite> is given, the default is halved, which keeps the
-speed estimation gain approximately the same.</p></li>
+otherwise 2*pi*400, halved if <cite>J</cite> is given.</p></li>
 <li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Observer gain as a function of the electrical rotor angular speed and the
 inverse rotor time constant at the operating point. If None, defaults to
 <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">alpha:</span> <span class="pre">(0.5*alpha</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m))/(alpha</span> <span class="pre">-</span> <span class="pre">1j*w_m)</span></code> if
@@ -1183,15 +1164,11 @@ its observer, if any, runs on its open-circuit model.</p>
 <dt class="sig sig-object py" id="motulator.drive.control.im.FluxObserver">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">FluxObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s_adaptation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#FluxObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.FluxObserver" title="Link to this definition">#</a></dt>
 <dd><p>Reduced-order flux observer.</p>
-<p>The observer structure is similar to <a class="footnote-reference brackets" href="#hin2010" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The voltage model gives the stator
-flux linkage and the current model the rotor flux linkage, related by the hybrid map
-at the measured stator current. The estimation error is the difference between their
-rotor flux predictions. The estimates are corrected at the sampling instant, which
-gives the outputs, and predicted with a hold-equivalent discrete-time model, cf.
-<a class="footnote-reference brackets" href="#bot1993" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, <a class="footnote-reference brackets" href="#hin2018" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. The weight <cite>h</cite> selects between the model-based rotor
-speed error signal (<cite>h = 0</cite>, sensorless) and an external one (<cite>h = 1</cite>, e.g., from
-the speed measurement). In sensorless operation, the stator resistance estimate can
-be adapted.</p>
+<p>The observer structure is similar to <a class="footnote-reference brackets" href="#hin2010" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. It is implemented in discrete time
+with hold-equivalent predictions, cf. <a class="footnote-reference brackets" href="#bot1993" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, <a class="footnote-reference brackets" href="#hin2018" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. The weight <cite>h</cite>
+selects between the model-based rotor speed error signal (<cite>h = 0</cite>, sensorless) and
+an external one (<cite>h = 1</cite>, e.g., from the speed measurement). In sensorless
+operation, the stator resistance estimate can be adapted.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1206,15 +1183,11 @@ to 0.</p></li>
 </ul>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>The pure voltage model corresponds to <code class="docutils literal notranslate"><span class="pre">k_o</span> <span class="pre">=</span> <span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">alpha:</span> <span class="pre">0</span></code>, resulting in
-the marginally stable estimation-error dynamics. The current model is obtained by
-setting <code class="docutils literal notranslate"><span class="pre">k_o</span> <span class="pre">=</span> <span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">alpha:</span> <span class="pre">1</span></code> together with <cite>h = 1</cite>.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="hin2010" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id16">2</a>,<a role="doc-backlink" href="#id17">3</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id16">2</a>)</span>
 <p>Hinkkanen, Harnefors, Luomi, “Reduced-order flux observers with
 stator-resistance adaptation for speed-sensorless induction motor drives,” IEEE
 Trans. Power Electron., 2010, <a class="reference external" href="https://doi.org/10.1109/TPEL.2009.2039650">https://doi.org/10.1109/TPEL.2009.2039650</a></p>
@@ -1384,8 +1357,7 @@ framework: An extension for induction machines,” IEEE Trans. Ind. Electron.,
 <li><p><strong>alpha_psi</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Flux-control bandwidth (rad/s), defaults to <cite>alpha_tau</cite>.</p></li>
 <li><p><strong>alpha_i</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Integral-action bandwidth (rad/s), defaults to <cite>alpha_tau</cite>.</p></li>
 <li><p><strong>alpha_o</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Speed estimation poles (rad/s). Defaults to 2*pi*60 if <cite>sensorless</cite> is True,
-otherwise 2*pi*400. If <cite>J</cite> is given, the default is halved, which keeps the
-speed estimation gain approximately the same.</p></li>
+otherwise 2*pi*400, halved if <cite>J</cite> is given.</p></li>
 <li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Observer gain as a function of the electrical rotor angular speed and the
 inverse rotor time constant at the operating point. If None, defaults to
 <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">w_m,</span> <span class="pre">alpha:</span> <span class="pre">(0.5*alpha</span> <span class="pre">+</span> <span class="pre">0.2*abs(w_m))/(alpha</span> <span class="pre">-</span> <span class="pre">1j*w_m)</span></code> if
@@ -2149,10 +2121,7 @@ inverters in the overmodulation range,” IEEE Trans. Ind. Appl., 1997,
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">ReferenceGenerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi_s_nom</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_s_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_M_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_u</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_b</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_flux_vector.html#ReferenceGenerator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.ReferenceGenerator" title="Link to this definition">#</a></dt>
 <dd><p>Reference generator for flux-vector control and observer-based V/Hz control.</p>
 <p>The current and breakdown torque limits are computed with the inverse-Γ model
-parameters at the operating point. The rotor flux magnitude <code class="docutils literal notranslate"><span class="pre">psi_R</span> <span class="pre">=</span> <span class="pre">abs(psi_s</span> <span class="pre">-</span>
-<span class="pre">L_sgm*i_s)</span></code> is computed from the estimates with the same leakage inductance, which
-makes the current limit exact at the operating points on the limit, also with
-magnetic saturation.</p>
+parameters at the operating point, see <a class="reference internal" href="../../../../../control/drive/reference_gen.html"><span class="doc">Reference Generation</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2203,8 +2172,7 @@ functions of the stator and rotor flux linkages), which can include the saturati
 of the main flux and of the leakage flux as well as their mutual effects. The
 machine model uses the current map. The control systems use the hybrid map (see
 <cite>BaseInductionMachineControlPars</cite>), which the class solves from the current map
-iteratively at each evaluation. A class of its own that implements the hybrid map
-directly is faster.</p>
+iteratively at each evaluation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2221,17 +2189,11 @@ magnetic model, defaults to 0 (no core losses).</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The magnetic model is lossless if the currents are the gradients of <cite>W</cite>, i.e., the
-stator current is <code class="docutils literal notranslate"><span class="pre">dW/dpsi_sd</span> <span class="pre">+</span> <span class="pre">1j*dW/dpsi_sq</span></code> and the rotor current is
-<code class="docutils literal notranslate"><span class="pre">dW/dpsi_rd</span> <span class="pre">+</span> <span class="pre">1j*dW/dpsi_rq</span></code>, where <cite>W</cite> is the field energy multiplied by 2/3 and
-the flux linkages are <code class="docutils literal notranslate"><span class="pre">psi_s</span> <span class="pre">=</span> <span class="pre">psi_sd</span> <span class="pre">+</span> <span class="pre">1j*psi_sq</span></code> and <code class="docutils literal notranslate"><span class="pre">psi_r</span> <span class="pre">=</span> <span class="pre">psi_rd</span> <span class="pre">+</span>
-<span class="pre">1j*psi_rq</span></code>. Furthermore, <cite>W</cite> should depend only on the magnitudes of the flux
-linkages and on the angle between them, so that the map is the same in any
-coordinates. These conditions are not checked. As an example, the Γ model with
-constant inductances corresponds to:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">W</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_s</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">L_s</span><span class="p">)</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_r</span> <span class="o">-</span> <span class="n">psi_s</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">L_ell</span><span class="p">)</span>
-</pre></div>
-</div>
+<p>The map should be lossless and without spatial harmonics, i.e., the currents should
+be the gradients of the field energy multiplied by 2/3 with respect to the real and
+imaginary parts of the flux linkages, and the energy should depend only on the
+magnitudes of the flux linkages and on the angle between them, see
+<a class="reference internal" href="../../../../../model/drive/induction_machine.html"><span class="doc">Induction Machines</span></a>. These conditions are not checked.</p>
 <p class="rubric">Examples</p>
 <p>The mutual saturation model in <a class="footnote-reference brackets" href="#tuo2010" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a> fulfills the above conditions. Its
 per-unit parameters below are fitted to the experimental data of a 2.2-kW machine,
@@ -2353,17 +2315,13 @@ estimate.</p>
 <dt class="sig sig-object py" id="motulator.drive.control.im.SpeedFluxObserver">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">SpeedFluxObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s_adaptation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_r_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#SpeedFluxObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.SpeedFluxObserver" title="Link to this definition">#</a></dt>
 <dd><p>Flux observer with speed estimation.</p>
-<p>This class implements a reduced-order flux observer for induction machines with
-speed estimation. If the inertia of the mechanical system is provided, the observer
-also estimates the load torque, to avoid the lag in the speed estimate. The rotor
-speed error signal is defined in <a class="reference internal" href="#motulator.drive.control.im.FluxObserver" title="motulator.drive.control.im.FluxObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">FluxObserver</span></code></a>.</p>
+<p>The rotor speed error signal is defined in <a class="reference internal" href="#motulator.drive.control.im.FluxObserver" title="motulator.drive.control.im.FluxObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">FluxObserver</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>par</strong> (<a class="reference internal" href="#motulator.drive.control.im.BaseInductionMachineControlPars" title="motulator.drive.control.im.BaseInductionMachineControlPars"><em>BaseInductionMachineControlPars</em></a>) – Machine model parameters.</p></li>
 <li><p><strong>alpha_o</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Speed estimation pole (rad/s).</p></li>
-<li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Sampling period (s). The poles of the ideal sensored estimation-error dynamics
-are placed at <code class="docutils literal notranslate"><span class="pre">exp(-alpha_o*T_s)</span></code>.</p></li>
+<li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Sampling period (s).</p></li>
 <li><p><strong>k_o</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>]</em>) – Observer gain, see <a class="reference internal" href="#motulator.drive.control.im.FluxObserver" title="motulator.drive.control.im.FluxObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">FluxObserver</span></code></a>.</p></li>
 <li><p><strong>J</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Inertia of the mechanical system (kgm²). Defaults to None, which means the
 mechanical system model is not used.</p></li>
@@ -2493,50 +2451,19 @@ all-digital, AC servo drives,” IEEE Trans. Ind. Appl., 1991,
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.im.</span></span><span class="sig-name descname"><span class="pre">StatorResistanceAdaptation</span></span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#StatorResistanceAdaptation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.StatorResistanceAdaptation" title="Link to this definition">#</a></dt>
 <dd><p>Stator resistance adaptation of the flux observer.</p>
 <p>The stator resistance estimate is adapted with the component of the estimation
-error along the rotor flux estimate <a class="footnote-reference brackets" href="#hin2010" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">dR_s</span><span class="o">/</span><span class="n">dt</span> <span class="o">=</span> <span class="n">kappa</span><span class="o">*</span><span class="n">L_M</span><span class="o">*</span><span class="n">real</span><span class="p">(</span><span class="n">e_o</span><span class="o">/</span><span class="n">psi_r</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>where <cite>L_M</cite> is the magnetizing inductance of the inverse-Γ parameters at the
-operating point. For stability, the adaptation rate <cite>kappa</cite> is negative if
-<code class="docutils literal notranslate"><span class="pre">w_s*w_r</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> (motoring and plugging) and positive otherwise (regenerating). Its
-magnitude is <code class="docutils literal notranslate"><span class="pre">k_R*(1</span> <span class="pre">-</span> <span class="pre">abs(w_s)/w_D)*abs(w_r)</span></code> below the stator angular frequency
-<cite>w_D</cite> and zero above it, which fades the adaptation out near no load and at high
-speeds, and it is limited to <cite>r</cite> times the stability limit at the operating point
-<a class="footnote-reference brackets" href="#hin2010" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.</p>
+error along the rotor flux estimate <a class="footnote-reference brackets" href="#hin2010" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The adaptation rate fades out near
+no load and toward the stator angular frequency <cite>w_D</cite>, and it is limited to the
+fraction <cite>r</cite> of the stability limit.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>k_R</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Adaptation rate relative to the slip angular frequency, defaults to 0.25.</p></li>
 <li><p><strong>w_D</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Stator angular frequency (rad/s) above which the adaptation is off, defaults to
 2*pi*12.5.</p></li>
-<li><p><strong>r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Stability margin factor, 0 &lt; r &lt; 1, defaults to 0.2.</p></li>
+<li><p><strong>r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Fraction of the stability limit, 0 &lt; r &lt; 1, defaults to 0.2.</p></li>
 </ul>
 </dd>
 </dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="motulator.drive.control.im.StatorResistanceAdaptation.rate">
-<span class="sig-name descname"><span class="pre">rate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">G</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_im_observers.html#StatorResistanceAdaptation.rate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.im.StatorResistanceAdaptation.rate" title="Link to this definition">#</a></dt>
-<dd><p>Adaptation rate (1/s) at the operating point.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>alpha</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Inverse rotor time constant (1/s).</p></li>
-<li><p><strong>w_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Electrical angular speed of the rotor (rad/s).</p></li>
-<li><p><strong>w_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Stator angular frequency (rad/s).</p></li>
-<li><p><strong>G</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>) – Observer gain acting on the error component along the rotor flux, i.e.,
-<code class="docutils literal notranslate"><span class="pre">2*k_o1</span></code> in sensorless operation of <cite>FluxObserver</cite>.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Adaptation rate (1/s).</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
-</dd>
-</dl>
-</dd></dl>
-
 </dd></dl>
 
 <dl class="py class">
@@ -2935,10 +2862,7 @@ instead of measured.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.SpeedObserver.update"><code class="docutils literal notranslate"><span class="pre">SpeedObserver.update()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.StatorResistanceAdaptation"><code class="docutils literal notranslate"><span class="pre">StatorResistanceAdaptation</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.StatorResistanceAdaptation.rate"><code class="docutils literal notranslate"><span class="pre">StatorResistanceAdaptation.rate()</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.StatorResistanceAdaptation"><code class="docutils literal notranslate"><span class="pre">StatorResistanceAdaptation</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.VHzControlSystem"><code class="docutils literal notranslate"><span class="pre">VHzControlSystem</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.VHzController"><code class="docutils literal notranslate"><span class="pre">VHzController</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.control.im.VHzController.compute_output"><code class="docutils literal notranslate"><span class="pre">VHzController.compute_output()</span></code></a></li>
