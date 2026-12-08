@@ -23,7 +23,6 @@ class ThreePhaseSourceOutputs:
     """Output variables."""
 
     e_g_ab: complex = complex(1)
-    exp_j_theta_g: complex = complex(1)
 
 
 class ThreePhaseSource(Subsystem):
@@ -83,7 +82,6 @@ class ThreePhaseSource(Subsystem):
         """Set output variables."""
         exp_j_theta_g = np.exp(1j * self.state.theta_g.real)
         self.out.e_g_ab = self.generate_space_vector(t, exp_j_theta_g)
-        self.out.exp_j_theta_g = exp_j_theta_g
 
     def rhs(self, t) -> list[complex]:
         """Compute the state derivative."""

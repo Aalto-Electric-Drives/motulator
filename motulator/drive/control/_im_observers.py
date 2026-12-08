@@ -63,10 +63,7 @@ class _RotorCage:
 
     def voltage(self, i_r: complex) -> complex:
         """Voltage across the cage."""
-        u_c = self.R_0 * i_r
-        if not self._branches:
-            return u_c
-        return u_c + sum(
+        return self.R_0 * i_r + sum(
             R * (i_r - psi / L)
             for (R, L), psi in zip(self._branches, self._psi, strict=True)
         )
@@ -80,9 +77,6 @@ class _RotorCage:
     ) -> complex:
         """Predict the rotor flux and the branch states."""
         Phi, Gamma = hold_equivalent(T_s, w)
-        if not self._branches:
-            return Phi * psi_r - Gamma * self.R_0 * i_r
-
         # The DC resistance alone drives the cage flux.
         psi_c = Phi * self.flux(psi_r) - Gamma * self.R_0 * i_r
         for n, (R, L) in enumerate(self._branches):
@@ -120,17 +114,9 @@ class StatorResistanceAdaptation:
     Stator resistance adaptation of the flux observer.
 
     The stator resistance estimate is adapted with the component of the estimation
-    error along the rotor flux estimate [#Hin2010]_::
-
-        dR_s/dt = kappa*L_M*real(e_o/psi_r)
-
-    where `L_M` is the magnetizing inductance of the inverse-Γ parameters at the
-    operating point. For stability, the adaptation rate `kappa` is negative if
-    ``w_s*w_r > 0`` (motoring and plugging) and positive otherwise (regenerating). Its
-    magnitude is ``k_R*(1 - abs(w_s)/w_D)*abs(w_r)`` below the stator angular frequency
-    `w_D` and zero above it, which fades the adaptation out near no load and at high
-    speeds, and it is limited to `r` times the stability limit at the operating point
-    [#Hin2010]_.
+    error along the rotor flux estimate [#Hin2010]_. The adaptation rate fades out near
+    no load and toward the stator angular frequency `w_D`, and it is limited to the
+    fraction `r` of the stability limit.
 
     Parameters
     ----------
@@ -140,7 +126,7 @@ class StatorResistanceAdaptation:
         Stator angular frequency (rad/s) above which the adaptation is off, defaults to
         2*pi*12.5.
     r : float, optional
-        Stability margin factor, 0 < r < 1, defaults to 0.2.
+        Fraction of the stability limit, 0 < r < 1, defaults to 0.2.
 
     """
 
@@ -156,33 +142,16 @@ class StatorResistanceAdaptation:
         if not 0 < self.r < 1:
             raise ValueError("r must be in the range (0, 1)")
 
-    def rate(self, alpha: float, w_m: float, w_s: float, G: complex) -> float:
+    def _rate(self, alpha: float, w_m: float, w_s: float, k: complex) -> float:
         """
-        Adaptation rate (1/s) at the operating point.
-
-        Parameters
-        ----------
-        alpha : float
-            Inverse rotor time constant (1/s).
-        w_m : float
-            Electrical angular speed of the rotor (rad/s).
-        w_s : float
-            Stator angular frequency (rad/s).
-        G : complex
-            Observer gain acting on the error component along the rotor flux, i.e.,
-            ``2*k_o1`` in sensorless operation of `FluxObserver`.
-
-        Returns
-        -------
-        float
-            Adaptation rate (1/s).
-
+        Adaptation rate (1/s) at the operating point, where `k` is the observer gain
+        acting on the error component along the rotor flux (``2*k_o1`` when sensorless).
         """
         w_r = w_s - w_m
         kappa = self.k_R * max(1 - abs(w_s) / self.w_D, 0.0) * abs(w_r)
         # Coefficients of the characteristic polynomial s**2 + b*s + c of the
         # estimation-error dynamics without the adaptation
-        x = G * (alpha - 1j * w_m)
+        x = k * (alpha - 1j * w_m)
         b, c = x.real, w_s * (x.imag + w_s)
         if kappa == 0 or b <= 0 or c <= 0:
             return 0.0
@@ -202,15 +171,11 @@ class FluxObserver:
     """
     Reduced-order flux observer.
 
-    The observer structure is similar to [#Hin2010]_. The voltage model gives the stator
-    flux linkage and the current model the rotor flux linkage, related by the hybrid map
-    at the measured stator current. The estimation error is the difference between their
-    rotor flux predictions. The estimates are corrected at the sampling instant, which
-    gives the outputs, and predicted with a hold-equivalent discrete-time model, cf.
-    [#Bot1993]_, [#Hin2018]_. The weight `h` selects between the model-based rotor
-    speed error signal (`h = 0`, sensorless) and an external one (`h = 1`, e.g., from
-    the speed measurement). In sensorless operation, the stator resistance estimate can
-    be adapted.
+    The observer structure is similar to [#Hin2010]_. It is implemented in discrete time
+    with hold-equivalent predictions, cf. [#Bot1993]_, [#Hin2018]_. The weight `h`
+    selects between the model-based rotor speed error signal (`h = 0`, sensorless) and
+    an external one (`h = 1`, e.g., from the speed measurement). In sensorless
+    operation, the stator resistance estimate can be adapted.
 
     Parameters
     ----------
@@ -226,12 +191,6 @@ class FluxObserver:
         Rotor flux magnitude (Vs) below which the stator resistance estimate is held,
         since the error signal of the adaptation is unreliable at a low flux, defaults
         to 0.
-
-    Notes
-    -----
-    The pure voltage model corresponds to ``k_o = lambda w_m, alpha: 0``, resulting in
-    the marginally stable estimation-error dynamics. The current model is obtained by
-    setting ``k_o = lambda w_m, alpha: 1`` together with `h = 1`.
 
     References
     ----------
@@ -373,7 +332,7 @@ class FluxObserver:
         out.eps = h * eps_ext + (1 - h) * eps_o
         self._d_R_s = 0.0
         if self.R_s_adaptation is not None and abs(out.psi_r) >= self.psi_r_min:
-            kappa = (1 - h) * self.R_s_adaptation.rate(
+            kappa = (1 - h) * self.R_s_adaptation._rate(
                 alpha, out.w_m, out.w_s, 2 * k_o1
             )
             # Magnetizing inductance of the inverse-Γ parameters at the operating point
@@ -400,10 +359,7 @@ class SpeedFluxObserver:
     """
     Flux observer with speed estimation.
 
-    This class implements a reduced-order flux observer for induction machines with
-    speed estimation. If the inertia of the mechanical system is provided, the observer
-    also estimates the load torque, to avoid the lag in the speed estimate. The rotor
-    speed error signal is defined in :class:`FluxObserver`.
+    The rotor speed error signal is defined in :class:`FluxObserver`.
 
     Parameters
     ----------
@@ -412,8 +368,7 @@ class SpeedFluxObserver:
     alpha_o : float
         Speed estimation pole (rad/s).
     T_s : float
-        Sampling period (s). The poles of the ideal sensored estimation-error dynamics
-        are placed at ``exp(-alpha_o*T_s)``.
+        Sampling period (s).
     k_o : Callable[[float, float], complex]
         Observer gain, see :class:`FluxObserver`.
     J : float | None, optional
@@ -445,7 +400,6 @@ class SpeedFluxObserver:
         else:
             k_w = 2 * alpha_o
             k_tau = J * alpha_o**2
-        # Create component observers
         self.speed_observer = SpeedObserver(k_w, k_tau, J)
         self.flux_observer = FluxObserver(par, k_o, R_s_adaptation, psi_r_min)
 

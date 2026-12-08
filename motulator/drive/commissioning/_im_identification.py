@@ -7,7 +7,11 @@ import numpy as np
 from scipy.optimize import least_squares, nnls
 
 from motulator.common.control._base import TimeSeries
-from motulator.drive.commissioning._single_axis_test import _average_directions, _steps
+from motulator.drive.commissioning._single_axis_test import (
+    _average_directions,
+    _dc_values,
+    _steps,
+)
 from motulator.drive.utils._im_saturation import StatorInductance
 from motulator.drive.utils._parameters import CageImpedance
 
@@ -119,17 +123,15 @@ def get_flux_integration_data(ts: TimeSeries) -> FluxIntegrationData:
     u_s, i_s = np.real(ts.fbk.u_s_zoh), np.real(ts.fbk.i_s)
     i_mean = 0.5 * (i_s + np.roll(i_s, -1))  # Mean current of each sampling period
     results = []
-    steps = _steps(ts)
+    steps = _steps(ts.ref.step)
     for n, k in enumerate(steps):
         # The previous step, or the beginning of the tests, is at zero current
         from_zero = n == 0 or not (f[steps[n - 1][0]] or i_ref[steps[n - 1][0]])
         bias = n + 1 < len(steps) and f[steps[n + 1][0]]
         if not from_zero or bias or f[k[0]] or not i_ref[k[0]]:
             continue
-        k_1, k_2 = k[: k.size // 2], k[k.size // 2 :]
-        u_dc, i_dc = np.mean(u_s[k_2]), np.mean(i_s[k_2])
-        if not abs(i_dc - i_ref[k[0]]) <= 0.1 * abs(i_ref[k[0]]):
-            raise ValueError(f"The current of step {n} did not reach its reference")
+        u_dc, i_dc = _dc_values(u_s, i_s, i_ref[k[0]], k, n)
+        k_1 = k[: k.size // 2]
         psi = np.sum(ts.ref.T_s[k_1] * (u_s[k_1] - u_dc / i_dc * i_mean[k_1]))
         results.append((i_ref[k[0]], (i_dc, psi, u_dc)))
     if not results:
@@ -159,7 +161,7 @@ def get_impedance_data(ts: TimeSeries) -> ImpedanceData:
     u_s, i_s = np.real(ts.fbk.u_s_zoh), np.real(ts.fbk.i_s)
     i_mean = 0.5 * (i_s + np.roll(i_s, -1))  # Mean current of each sampling period
     data = []
-    for n, k_step in enumerate(_steps(ts)):
+    for n, k_step in enumerate(_steps(ts.ref.step)):
         f = ts.ref.f[k_step[0]]
         if not f:
             continue

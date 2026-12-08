@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from helpers import im_par, ipmsm_par
+from helpers import im_par, ipmsm_par, sm_drive, speed_control
 
 import motulator.drive.control.im as im_control
 import motulator.drive.control.sm as sm_control
@@ -54,14 +54,8 @@ def test_invalid_sensors() -> None:
     for alpha in (0.0, -100.0, float("nan")):
         with pytest.raises(ValueError):
             Sensor(alpha=alpha)
-    par = ipmsm_par()
     with pytest.raises(ValueError):
-        model.Drive(
-            model.SynchronousMachine(par),
-            model.MechanicalSystem(J=0.015),
-            model.VoltageSourceConverter(u_dc=540),
-            sensors=model.DriveSensors(theta_M=Sensor(alpha=1e3)),
-        )
+        sm_drive(sensors=model.DriveSensors(theta_M=Sensor(alpha=1e3)))
 
 
 def test_converter_current_is_measured_with_lc_filter() -> None:
@@ -137,18 +131,12 @@ def test_drive_sensors() -> None:
         w_M=Sensor(gain=gain),
         theta_M=Sensor(),
     )
-    mdl = model.Drive(
-        model.SynchronousMachine(par),
-        model.MechanicalSystem(J=0.015),
-        model.VoltageSourceConverter(u_dc=u_dc),
-        sensors=sensors,
+    mdl = sm_drive(
+        par, converter=model.VoltageSourceConverter(u_dc=u_dc), sensors=sensors
     )
     est_par = ipmsm_par()
     cfg = sm_control.FluxVectorControllerCfg(i_s_max=6.5, sensorless=False)
-    ctrl = sm_control.VectorControlSystem(
-        sm_control.FluxVectorController(est_par, cfg),
-        sm_control.SpeedController(J=0.015, alpha_s=2 * pi * 4),
-    )
+    ctrl = speed_control(sm_control.FluxVectorController(est_par, cfg))
     w_M_ref = 50.0
     ctrl.set_speed_ref(w_M_ref)
     res = Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.4)
@@ -156,9 +144,7 @@ def test_drive_sensors() -> None:
 
     # The measured current is the filtered current with the offset
     t, y = res.mdl.t, res.mdl.i_c_sensor.y
-    i_c_meas_ab = np.interp(res.ctrl.t, t, y.real) + 1j * np.interp(
-        res.ctrl.t, t, y.imag
-    )
+    i_c_meas_ab = np.interp(res.ctrl.t, t, y)
     i_s_ab_ctrl = np.exp(1j * res.ctrl.fbk.theta_c) * res.ctrl.fbk.i_s
     expected = i_c_meas_ab + abc2complex(offset)
     assert i_s_ab_ctrl == pytest.approx(expected, abs=1e-3 * np.max(np.abs(y)))

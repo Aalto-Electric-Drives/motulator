@@ -1,17 +1,12 @@
-"""
-Tests for the defaults of the converter protocol.
-
-A converter without diodes and without a DC-bus model implements only the subsystem
-interface and the gate control, which the simulation needs from it.
-
-"""
+"""Tests for the defaults of the converter protocol."""
 
 from dataclasses import InitVar, dataclass, field
-from math import inf, pi
+from math import inf
 from typing import Any
 
 import numpy as np
 import pytest
+from helpers import grid_source
 
 from motulator.common.model import (
     ZOH,
@@ -128,11 +123,7 @@ def test_converter_without_diodes_and_dc_bus() -> None:
     with pytest.raises(TypeError):  # A DC bus would draw the current
         converter.compute_internal_dc_current(converter.inp)
 
-    mdl = GridSystem(
-        converter,
-        model.LFilter(L_f=10e-3),
-        ThreePhaseSource(w_g=2 * pi * 50, e_g=np.sqrt(2 / 3) * 400),
-    )
+    mdl = GridSystem(converter, model.LFilter(L_f=10e-3), grid_source())
     cfg = control.CurrentVectorControllerCfg(i_max=20.0, L=10e-3, T_s=100e-6)
     ctrl = control.GridConverterControlSystem(control.CurrentVectorController(cfg))
     ctrl.set_power_ref(5e3)

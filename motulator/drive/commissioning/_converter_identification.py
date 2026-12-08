@@ -10,7 +10,11 @@ from motulator.common.control._base import TimeSeries
 from motulator.common.utils._dead_time import SmoothSign
 from motulator.common.utils._utils import abc2complex, complex2abc
 from motulator.drive.commissioning._im_identification import _count_magnitudes
-from motulator.drive.commissioning._single_axis_test import _average_directions, _steps
+from motulator.drive.commissioning._single_axis_test import (
+    _average_directions,
+    _dc_values,
+    _steps,
+)
 
 
 # %%
@@ -131,13 +135,10 @@ def get_dc_step_data(ts: TimeSeries) -> DCStepData:
     i_ref, f = np.real(ts.ref.i_s), ts.ref.f
     u_s, i_s = ts.fbk.u_s_zoh, ts.fbk.i_s
     results = []
-    for n, k in enumerate(_steps(ts)):
+    for n, k in enumerate(_steps(ts.ref.step)):
         if f[k[0]] or not i_ref[k[0]]:
             continue
-        k_2 = k[k.size // 2 :]
-        u_dc, i_dc = np.mean(u_s[k_2]), np.mean(i_s[k_2])
-        if not abs(i_dc - i_ref[k[0]]) <= 0.1 * abs(i_ref[k[0]]):
-            raise ValueError(f"The current of step {n} did not reach its reference")
+        u_dc, i_dc = _dc_values(u_s, i_s, i_ref[k[0]], k, n)
         results.append((i_ref[k[0]], (i_dc, u_dc)))
     if not results:
         raise ValueError("No current steps with a nonzero reference were run")

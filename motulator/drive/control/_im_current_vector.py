@@ -31,19 +31,9 @@ class CurrentReferenceGenerator:
     The d component `i_sd_ref` of the current reference sets the magnetization and the
     q component `i_sq_ref` the torque. The components are in the coordinates of the
     inverse-Γ rotor flux linkage ``psi_R = psi_s - L_sgm*i_s`` at the operating point,
-    and the reference is returned in the coordinates of the feedback signals::
-
-        i_s_ref = (i_sd_ref + 1j*i_sq_ref)*psi_R/abs(psi_R)
-
-    If the component of `psi_R` along the rotor flux estimate `psi_r` is not positive,
-    the reference is in the coordinates of `psi_r` and `i_sq_ref` is zero. This is the
-    case at the start of the magnetization of a machine with deep rotor bars, whose
-    `L_sgm` includes the inductance of the cage at low frequencies. At ``psi_r = 0``,
-    the reference is not rotated. In the coordinates of `psi_R`, the torque is
-    ``1.5*n_p*abs(psi_R)*i_sq``, where `i_sq` is the q component of the stator current,
-    also with magnetic saturation. In the base-speed region, `i_sd_ref` is the stator
-    current at no load at the nominal stator flux, solved from the hybrid map. In field
-    weakening::
+    where the torque is ``3/2*n_p*abs(psi_R)*i_sq`` with the q component `i_sq` of the
+    stator current. In the base-speed region, `i_sd_ref` is the stator current at no
+    load at the nominal stator flux. In field weakening::
 
         i_sd_ref = (k_fw/s)*(u_s_max - abs(u_s_ref))
 
@@ -188,8 +178,7 @@ class CurrentVectorControllerCfg:
         used if `discrete` is True.
     alpha_o : float | None, optional
         Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
-        otherwise 2*pi*400. If `J` is given, the default is halved, which keeps the
-        speed estimation gain approximately the same.
+        otherwise 2*pi*400, halved if `J` is given.
     k_o : Callable[[float, float], complex] | None, optional
         Observer gain as a function of the electrical rotor angular speed and the
         inverse rotor time constant at the operating point. If None, defaults to
@@ -239,13 +228,11 @@ class CurrentVectorController:
     """
     Current-vector controller for induction machine drives.
 
-    The reference and measured currents are mapped by the hybrid map of the machine to
-    the stator flux linkages at the rotor flux estimate, relative to the stator flux
-    linkage at zero current, i.e., to the leakage flux linkages ``L_sgm*i_s`` of the
-    inverse-Γ model. These flux linkages are controlled by the 2DOF PI controller or, if
-    `discrete` is True, by the direct discrete-time controller. The magnetic saturation
-    is thus taken into account as in the flux-linkage-based current control of
-    synchronous machines [#Awa2019a]_.
+    The currents are mapped by the hybrid map at the rotor flux estimate to the stator
+    flux linkages relative to that at zero current, which are controlled by the 2DOF PI
+    controller or, if `discrete` is True, by the direct discrete-time controller. The
+    magnetic saturation is thus taken into account as in [#Awa2019a]_, see
+    :doc:`/control/drive/current_ctrl`.
 
     Parameters
     ----------

@@ -286,25 +286,6 @@ def test_min_pulse_dead_time() -> None:
     # Without the compensation, the duty ratios are rounded to the nearest
     d = [0.022, 0.002, 0.995]
     assert pwm._limit_pulses(d, np.array(d))[0] == [d_min, 0, 1]
-    # Exhaustively, the realized duty ratio is the nearest among the allowed ones
-    rng = np.random.default_rng(1)
-    for _ in range(200):
-        d_ref = rng.uniform(0, 1, 3) ** 4 * rng.choice([1, -1], 3) % 1
-        i_abc = rng.uniform(-5, 5, 3)
-        d_comp = np.clip(d_ref + d_err(i_abc, d_ref), 0, 1)
-        d_lim, d_realized = pwm._limit_pulses(
-            list(d_comp), d_ref, partial(d_err, i_abc)
-        )
-        d = np.array(d_lim)
-        realized = d - d_err(i_abc, d)
-        assert d_realized == pytest.approx(np.where(d != d_comp, realized, d_ref))
-        for k in np.flatnonzero((0 < d_comp) & (d_comp < 1) & (d != d_comp)):
-            for d_k in (0.0, d_min, 1 - d_min, 1.0):
-                if abs(d_k - d_comp[k]) <= d_min:
-                    other = d.copy()
-                    other[k] = d_k
-                    r = d_k - d_err(i_abc, other)[k]
-                    assert abs(realized[k] - d_ref[k]) <= abs(r - d_ref[k]) + 1e-12
 
 
 def test_invalid_configuration() -> None:

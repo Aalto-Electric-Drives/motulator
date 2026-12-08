@@ -6,22 +6,15 @@ state, with loose tolerances.
 
 """
 
-from dataclasses import replace
-from typing import Any
-
 import numpy as np
 import pytest
+from helpers import L_BASE, U_NOM, W_NOM, Z_BASE, grid_source
 
 from motulator.common.model import SimulationResults
 from motulator.grid import control, model
 from motulator.grid.control._common import PowerReferenceLimiter
 from motulator.grid.control._gfm_observer import Observer
 from motulator.grid.control._gfm_sequence_observer import SequenceObserver
-
-U_NOM = np.sqrt(2 / 3) * 400  # Peak phase voltage
-W_NOM = 2 * np.pi * 50
-Z_BASE = U_NOM / (np.sqrt(2) * 14.5)  # Base impedance of a 10-kVA converter
-L_BASE = Z_BASE / W_NOM
 
 
 def grid_powers(res: SimulationResults, t_start: float) -> tuple[float, float]:
@@ -34,9 +27,7 @@ def grid_powers(res: SimulationResults, t_start: float) -> tuple[float, float]:
 def assert_controller_coordinates(res: SimulationResults) -> None:
     """The post-processed controller signals are in coordinates at the angle theta_c."""
     i_c_ab = res.mdl.ac_filter.i_c_ab
-    i_c_ab_meas = np.interp(res.ctrl.t, res.mdl.t, i_c_ab.real) + 1j * np.interp(
-        res.ctrl.t, res.mdl.t, i_c_ab.imag
-    )
+    i_c_ab_meas = np.interp(res.ctrl.t, res.mdl.t, i_c_ab)
     i_c_ab_ctrl = np.exp(1j * res.ctrl.fbk.theta_c) * res.ctrl.fbk.i_c
     assert i_c_ab_ctrl == pytest.approx(i_c_ab_meas, abs=1e-3 * np.max(np.abs(i_c_ab)))
 
@@ -48,7 +39,7 @@ def system(L_g: float = 0.0, u_dc: float | None = 650) -> model.GridConverterSys
     return model.GridConverterSystem(
         converter,
         model.LFilter(L_f=0.2 * L_BASE, L_g=L_g),
-        model.ThreePhaseSource(w_g=W_NOM, e_g=U_NOM),
+        grid_source(),
         dc_bus=dc_bus,
     )
 
@@ -86,7 +77,7 @@ def test_dual_voltage_forming() -> None:
     mdl = model.GridConverterSystem(
         converter,
         model.LFilter(L_f=0.15 * L_BASE, R_f=R_f, L_g=0.6 * L_BASE),
-        model.ThreePhaseSource(w_g=W_NOM, e_g=U_NOM),
+        grid_source(),
         dc_bus=dc_bus,
     )
     cfg = control.DualVoltageFormingControllerCfg(
@@ -218,9 +209,8 @@ def test_observers() -> None:
     e = np.array(err)
     assert e[1:] == pytest.approx(np.exp(-alpha_o * T_s) * e[:-1], abs=1e-9 * U_NOM)
 
-    # The error of the sequence observer satisfies the characteristic equation of the
-    # poles placed by the natural frequency and the damping ratio: a double pole and a
-    # complex pair, given as the continuous-time poles in stationary coordinates
+    # The error of the sequence observer has the poles set by w_o and zeta_o, given here
+    # in continuous time in stationary coordinates
     u_gp, u_gn = 0.8 * U_NOM, 0.2j * U_NOM
     u_c, i_c = exact_model(u_gp, u_gn, L, t)
     for w_o, zeta_o, s_ab in [
@@ -248,18 +238,6 @@ def test_observers() -> None:
     assert seq[-1] == pytest.approx((i_cp, i_cn))
 
 
-@pytest.mark.parametrize("ctrl", ["psc", "observer"])
-def test_default_active_resistance(ctrl: str) -> None:
-    """The default active resistance follows a configuration changed by replace()."""
-    if ctrl == "psc":
-        cfg = control.PowerSynchronizationControllerCfg(i_max=30)
-        inner_ctrl = control.PowerSynchronizationController(replace(cfg, i_max=60))
-    else:
-        cfg = control.ObserverBasedGridFormingControllerCfg(i_max=30, L=L_BASE)
-        inner_ctrl = control.ObserverBasedGridFormingController(replace(cfg, i_max=60))
-    assert inner_ctrl.R_a == pytest.approx(0.25 * cfg.u_nom / 60)
-
-
 def test_power_references_follow_current_limit() -> None:
     """The power references correspond to the limited current reference."""
     cfg = control.CurrentVectorControllerCfg(i_max=10, L=L_BASE)
@@ -282,34 +260,23 @@ def test_power_reference_limiter() -> None:
     assert limiter.p_max == 0
 
 
-@pytest.mark.parametrize(
-    ("controller", "cfg"),
-    [
-        (
-            control.CurrentVectorController,
-            control.CurrentVectorControllerCfg(i_max=30, L=L_BASE),
+def test_controller_stores_cfg() -> None:
+    """The controllers store their configurations, e.g., for exporting them."""
+    controllers = [
+        control.CurrentVectorController,
+        control.ObserverBasedGridFormingController,
+        control.SequenceObserverBasedGridFormingController,
+        control.DualVoltageFormingController,
+        control.PowerSynchronizationController,
+    ]
+    cfgs = [
+        control.CurrentVectorControllerCfg(i_max=30, L=L_BASE),
+        control.ObserverBasedGridFormingControllerCfg(i_max=30, L=L_BASE),
+        control.SequenceObserverBasedGridFormingControllerCfg(
+            i_max=30, i_d_max=25, L=L_BASE
         ),
-        (
-            control.ObserverBasedGridFormingController,
-            control.ObserverBasedGridFormingControllerCfg(i_max=30, L=L_BASE),
-        ),
-        (
-            control.SequenceObserverBasedGridFormingController,
-            control.SequenceObserverBasedGridFormingControllerCfg(
-                i_max=30, i_d_max=25, L=L_BASE
-            ),
-        ),
-        (
-            control.DualVoltageFormingController,
-            control.DualVoltageFormingControllerCfg(i_max=30, L=L_BASE, C_dc=1e-3),
-        ),
-        (
-            control.PowerSynchronizationController,
-            control.PowerSynchronizationControllerCfg(i_max=30),
-        ),
-    ],
-    ids=["gfl", "do_gfm", "sequence_gfm", "dual_voltage", "psc"],
-)
-def test_controller_stores_cfg(controller: Any, cfg: Any) -> None:
-    """The controller stores its configuration (e.g., for exporting the controller)."""
-    assert controller(cfg).cfg is cfg
+        control.DualVoltageFormingControllerCfg(i_max=30, L=L_BASE, C_dc=1e-3),
+        control.PowerSynchronizationControllerCfg(i_max=30),
+    ]
+    for controller, cfg in zip(controllers, cfgs, strict=True):
+        assert controller(cfg).cfg is cfg

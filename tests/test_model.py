@@ -1,12 +1,4 @@
-"""
-Tests for the model base class with custom subsystems.
-
-The model checks its wiring at construction, the names of the subsystems name their
-results, the evaluation order of the outputs follows the declared direct dependencies,
-and the signals derived from the connected inputs are computed from the time series of
-the inputs.
-
-"""
+"""Tests for the model base class with custom subsystems."""
 
 from dataclasses import dataclass
 from math import pi
@@ -162,15 +154,14 @@ def test_direct_dependencies_order_the_evaluation() -> None:
         Model(None, {"a": a, "b": b}, {("a", "x"): ("b", "x"), ("b", "x"): ("a", "x")})
 
 
-@pytest.mark.parametrize("G_c", [0.0, 0.01])
-def test_listing_order_does_not_affect_results(G_c: float) -> None:
-    """A machine listed before the voltage source, which its current depends on
-    directly, gives the same results as listed after it, in the simulation and in the
-    post-processing."""
+def test_listing_order_does_not_affect_results() -> None:
+    """A machine with core losses listed before the voltage source, which its current
+    depends on directly, gives the same results as listed after it, in the simulation
+    and in the post-processing."""
 
     def simulate(machine_first: bool) -> Any:
         par = SynchronousMachinePars(
-            n_p=2, R_s=1.0, L_d=0.01, L_q=0.02, psi_f=0.1, G_c=G_c
+            n_p=2, R_s=1.0, L_d=0.01, L_q=0.02, psi_f=0.1, G_c=0.01
         )
         machine = SynchronousMachine(par)
         ac_source = ThreePhaseSource(w_g=2 * pi * 50, e_g=100.0)

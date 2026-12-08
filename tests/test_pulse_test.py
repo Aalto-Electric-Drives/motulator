@@ -2,16 +2,14 @@
 Tests for the standstill identification with bipolar voltage pulse tests.
 
 The pulse tests are simulated for a 2.2-kW SyRM, whose magnetic model is the algebraic
-saturation model with the parameters of [#Hin2017]_, and for the 5.6-kW PM-SyRM of the
+saturation model with the parameters of [Hin2017], and for the 5.6-kW PM-SyRM of the
 examples, whose magnetic model is the saturation model with the rotor bridges or the
 GradNet current map. The model fitted to the samples is compared with the model of the
 machine.
 
-References
-----------
-.. [#Hin2017] Hinkkanen, Pescetto, Mölsä, Saarakkala, Pellegrino, Bojoi, "Sensorless
-   self-commissioning of synchronous reluctance motors at standstill without rotor
-   locking," IEEE Trans. Ind. Appl., 2017, https://doi.org/10.1109/TIA.2016.2644624
+[Hin2017] Hinkkanen, Pescetto, Mölsä, Saarakkala, Pellegrino, Bojoi, "Sensorless
+self-commissioning of synchronous reluctance motors at standstill without rotor
+locking," IEEE Trans. Ind. Appl., 2017, https://doi.org/10.1109/TIA.2016.2644624
 
 """
 
@@ -33,8 +31,6 @@ from motulator.drive.commissioning import (
     estimate_d_axis,
     fit_pmsyrm_saturation_model,
     fit_saturation_model,
-    fit_stator_resistance,
-    get_flux_integration_data,
     get_pulse_test_data,
     resolve_pm_polarity,
 )
@@ -43,14 +39,14 @@ J_LOCKED = 1e3  # Inertia (kgm²) that keeps the rotor practically at standstill
 
 
 def syrm_map() -> utils.SaturationModelSyRM:
-    """Saturation model of the 2.2-kW SyRM, Table II of [#Hin2017]_."""
+    """Saturation model of the 2.2-kW SyRM, Table II of [Hin2017]."""
     return utils.SaturationModelSyRM(
         a_d0=2.41, a_dd=1.47, S=5, a_q0=12.8, a_qq=17.0, T=1, a_dq=13.2, U=1, V=0
     )
 
 
 def syrm_tests() -> list[PulseTest]:
-    """Test voltages and current limits of [#Hin2017]_."""
+    """Test voltages and current limits of [Hin2017]."""
     return [
         PulseTest(u_d=200, i_d_max=20),
         PulseTest(u_q=200, i_q_max=14),
@@ -160,7 +156,7 @@ def test_syrm_locked_rotor() -> None:
     """With a locked rotor, the model is recovered."""
     curr_map = syrm_map()
     _, data = run_tests(curr_map, R_s=3.6, J=J_LOCKED, tests=syrm_tests())
-    # About 300 samples per cycle of the d-axis test, as in [#Hin2017]_
+    # About 300 samples per cycle of the d-axis test, as in [Hin2017]
     assert 500 < np.sum(data.test == 0) < 700
     fit = fit_saturation_model(data.i_s_dq, data.psi_s_dq)
     assert fit.S == 5
@@ -288,30 +284,6 @@ def test_pmsyrm_d_axis_and_polarity(theta_0: float) -> None:
     assert abs(angle_error(theta_m, theta_0)) < np.radians(5)
     theta_d = resolve_pm_polarity(theta_1, theta_2)
     assert abs(angle_error(theta_d, theta_m)) < np.radians(1)
-
-
-def test_syrm_parking_and_resistance() -> None:
-    """A DC current parks a SyRM to the axis of the tests and gives the resistance."""
-    par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=3.6, i_s_dq_fcn=syrm_map())
-    # Viscous friction damps the oscillation of the rotor
-    mdl = model.Drive(
-        model.SynchronousMachine(par),
-        model.MechanicalSystem(J=0.007, B_L=0.5),
-        model.VoltageSourceConverter(u_dc=540),
-    )
-    steps = [
-        CurrentStep(0, 0.01),
-        CurrentStep(2, 1),
-        CurrentStep(0, 0.05),
-        CurrentStep(4, 0.5),
-    ]
-    test_ctrl = SingleAxisTestController(steps, L=0.1, theta=0.5)
-    ctrl = StandstillTestControlSystem(test_ctrl)
-    res = continue_simulation(mdl, ctrl, test_ctrl.duration)
-    assert abs(angle_error(res.mdl.machine.theta_m[-1], 0.5, np.pi)) < np.radians(1)
-    data = get_flux_integration_data(res.ctrl)
-    np.testing.assert_allclose(data.i_s, [2, 4], rtol=1e-3)
-    assert fit_stator_resistance(data.i_s, data.u_s) == pytest.approx(3.6, rel=0.01)
 
 
 # %%

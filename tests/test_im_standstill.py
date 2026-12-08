@@ -1,21 +1,7 @@
 """
-Tests for the standstill identification of induction machines.
-
-The tests of [#Mol2021]_ are simulated for the 5.6-kW induction machine of [#Mol2021]_,
-with the saturable stator inductance and the cage impedance, and for a 2.2-kW induction
-machine, whose parameters are based on the measured data in [#Qu2012]_ and whose rotor
-time constant is shorter. The fitting functions are tested with exact samples.
-
-References
-----------
-.. [#Mol2021] Mölsä, Tiitinen, Saarakkala, Peretti, Hinkkanen, "Standstill
-   identification of an induction motor model including deep-bar and saturation
-   characteristics," IEEE Trans. Ind. Appl., 2021,
-   https://doi.org/10.1109/TIA.2021.3089458
-
-.. [#Qu2012] Qu, Ranta, Hinkkanen, Luomi, "Loss-minimizing flux level control of
-   induction motor drives," IEEE Trans. Ind. Appl., 2012,
-   https://doi.org/10.1109/TIA.2012.2190818
+Tests for the standstill identification of induction machines, simulated for the
+machines of `im_deep_bar_par` and `im_sat_par`. The fitting functions are tested with
+exact samples.
 
 """
 
@@ -24,6 +10,7 @@ from math import pi
 
 import numpy as np
 import pytest
+from helpers import im_deep_bar_par, im_sat_par
 
 from motulator.drive import model, utils
 from motulator.drive.commissioning import (
@@ -41,20 +28,24 @@ from motulator.drive.commissioning import (
     rotor_branch_impedance,
 )
 
-# 5.6-kW machine of [#Mol2021]_
 BASE_6KW = utils.BaseValues.from_nominal(
     utils.NominalValues(U=460, I=9.5, f=60, P=5.6e3, tau=5.6e3 / (2 * pi * 1770 / 60)),
     n_p=2,
 )
-L_S_6KW = utils.StatorInductance(L_su=0.1857, c=1.4, S=6)
-CAGE_6KW = model.CageImpedance(R=[0.64, 2.1], L=[3.6e-3])
-L_ELL_6KW = 12.4e-3
-
-# 2.2-kW machine of [#Qu2012]_
 BASE_2KW = utils.BaseValues.from_nominal(
     utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6), n_p=2
 )
-L_S_2KW = utils.StatorInductance(L_su=0.34, c=1 / 0.84, S=7)
+
+
+def deep_bar_model() -> tuple[utils.StatorInductance, model.CageImpedance, float]:
+    """Stator inductance, cage, and leakage inductance of `im_deep_bar_par`."""
+    par = im_deep_bar_par()
+    assert isinstance(par.L_s, utils.StatorInductance)
+    assert isinstance(par.R_r, model.CageImpedance)
+    return par.L_s, par.R_r, par.L_ell
+
+
+L_S_6KW, CAGE_6KW, L_ELL_6KW = deep_bar_model()
 
 
 def simulate(
@@ -81,9 +72,9 @@ def simulate(
 # %%
 def test_flux_integration() -> None:
     """The flux linkage and the resistance are identified despite the dead time."""
-    base = BASE_2KW
-    par = model.InductionMachinePars(n_p=2, R_s=3.7, R_r=2.5, L_ell=0.023, L_s=L_S_2KW)
-
+    base, par = BASE_2KW, im_sat_par()
+    L_s = par.L_s
+    assert isinstance(L_s, utils.StatorInductance)
     converter = model.VoltageSourceConverter(
         u_dc=540,
         modulator=model.ZOH(t_d=2e-6),
@@ -96,16 +87,17 @@ def test_flux_integration() -> None:
     assert np.max(np.abs(res.mdl.mechanics.w_M)) == 0
     data = get_flux_integration_data(res.ctrl)
     np.testing.assert_allclose(data.i_s, [0.5 * base.i, base.i], rtol=1e-3)
-    np.testing.assert_allclose(data.psi_s, L_S_2KW.flux(data.i_s), rtol=0.01)
+    np.testing.assert_allclose(data.psi_s, L_s.flux(data.i_s), rtol=0.01)
     # The incremental resistance of the converter is small at these currents
     R_s = fit_stator_resistance(data.i_s, data.u_s)
-    assert R_s == pytest.approx(3.7, rel=0.03)
+    assert R_s == pytest.approx(par.R_s, rel=0.03)
 
 
 def test_current_offset() -> None:
     """The tests in both directions cancel the effect of a current offset."""
-    base = BASE_2KW
-    par = model.InductionMachinePars(n_p=2, R_s=3.7, R_r=2.5, L_ell=0.023, L_s=L_S_2KW)
+    base, par = BASE_2KW, im_sat_par()
+    L_s = par.L_s
+    assert isinstance(L_s, utils.StatorInductance)
     # Offset of 0.02 p.u. in phase a, i.e., of 0.0133 p.u. along the axis of the tests
     sensors = model.DriveSensors(i_c=model.Sensor(offset=[0.02 * base.i, 0, 0]))
     steps = [CurrentStep(0, 0.2)]
@@ -114,15 +106,12 @@ def test_current_offset() -> None:
     res = simulate(par, steps, 0.2 * base.L, sensors=sensors)
     data = get_flux_integration_data(res.ctrl)
     np.testing.assert_allclose(data.i_s, [base.i], rtol=1e-3)
-    np.testing.assert_allclose(data.psi_s, L_S_2KW.flux(data.i_s), rtol=0.005)
+    np.testing.assert_allclose(data.psi_s, L_s.flux(data.i_s), rtol=0.005)
 
 
 def test_rotor_impedance() -> None:
     """The cage impedance and the leakage inductance are identified."""
-    base = BASE_6KW
-    par = model.InductionMachinePars(
-        n_p=2, R_s=0.93, R_r=CAGE_6KW, L_ell=L_ELL_6KW, L_s=L_S_6KW
-    )
+    base, par = BASE_6KW, im_deep_bar_par()
     steps: list[CurrentStep | SinusoidalStep] = [
         CurrentStep(0, 0.01),
         CurrentStep(0.4 * base.i, 1.6),
@@ -138,7 +127,7 @@ def test_rotor_impedance() -> None:
     data = get_impedance_data(res.ctrl)
     np.testing.assert_allclose(data.f, [10, 40, 100])
     np.testing.assert_allclose(data.i_s, 0.4 * base.i, rtol=0.01)
-    Z_0 = rotor_branch_impedance(data, 0.93, L_S_6KW)
+    Z_0 = rotor_branch_impedance(data, par.R_s, L_S_6KW)
     w = 2 * pi * data.f
     np.testing.assert_allclose(Z_0, CAGE_6KW.Z(1j * w) + 1j * w * L_ELL_6KW, rtol=0.01)
     cage, L_ell = fit_rotor_impedance(data.f, Z_0)

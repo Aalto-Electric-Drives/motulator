@@ -23,13 +23,7 @@ _EYE.flags.writeable = False
 
 # %%
 def _solve_pm_flux(i_d: Callable[[float], float]) -> float:
-    """
-    Solve the PM-flux linkage from i_d(psi_f) = 0.
-
-    The root is bracketed by doubling the upper bound, starting from 1 mVs, and found by
-    Brent's method.
-
-    """
+    """Solve the PM-flux linkage from i_d(psi_f) = 0."""
     i_lo = i_d(0.0)
     if i_lo >= 0:  # No permanent magnets
         return 0.0
@@ -255,16 +249,14 @@ class SaturatedSynchronousMachinePars(
 
     Notes
     -----
-    The magnetic model is lossless if the current is the gradient of `W` with respect to
-    the real and imaginary parts of the flux linkage, where `W` is the field energy
-    multiplied by 2/3. The current map then fulfills the reciprocity condition
-    ``di_d/dpsi_q = di_q/dpsi_d``. Similarly, the flux map is the gradient of the
-    co-energy with respect to the real and imaginary parts of the current. These
-    conditions are not checked. The maps in `motulator.drive.gradnet` fulfill them.
+    The maps should be lossless, i.e., the current should be the gradient of the field
+    energy multiplied by 2/3 with respect to the real and imaginary parts of the flux
+    linkage, see :doc:`/model/drive/synchronous_machine`. This is not checked. The maps
+    in `motulator.drive.gradnet` are lossless.
 
-    The PM-flux linkage `psi_f` is the d-axis flux linkage at zero current, computed
-    from the map. A value below 1 mVs is set to zero, and the control methods then
-    treat the machine as one without permanent magnets.
+    The PM-flux linkage `psi_f` is computed from the map as the d-axis flux linkage at
+    zero current. A negligible value is set to zero, and the machine is then treated as
+    one without permanent magnets.
 
     """
 
@@ -319,12 +311,8 @@ class SaturatedSynchronousMachinePars(
 
     def iterate_i_s_dq(self, psi_s_dq: complex) -> complex:
         """
-        Compute the current from the flux linkage.
-
-        The current map is used if available. Otherwise, the current is computed
-        iteratively from the flux map using a root-finding algorithm, which is less
-        efficient but may be convenient in some special cases.
-
+        Current (A) as a function of the flux linkage (Vs), given by the current map if
+        available, otherwise solved iteratively from the flux map.
         """
         if self.i_s_dq_fcn is not None:
             return complex(self.i_s_dq(psi_s_dq))
@@ -342,8 +330,8 @@ class SaturatedSynchronousMachinePars(
         i_s0 = (psi_s_dq.real - self.psi_f) / L[0, 0] + 1j * psi_s_dq.imag / L[1, 1]
         sol = root(error, [i_s0.real, i_s0.imag], jac=jac, method="hybr")
         # The residual is checked instead of sol.success, since the solver reports no
-        # progress at the rounding error, e.g., of single-precision maps. A NaN
-        # residual, e.g., outside the domain of the map, fails the check.
+        # progress at the rounding error. A NaN residual, e.g., outside the domain of
+        # the map, fails the check.
         if not np.hypot(*sol.fun) <= 1e-5 * max(abs(psi_s_dq), 0.1):
             raise ValueError(f"Flux linkage {psi_s_dq} not invertible: {sol.message}")
         return sol.x[0] + 1j * sol.x[1]
@@ -382,14 +370,10 @@ class SpatialSaturatedSynchronousMachinePars(BaseSynchronousMachinePars):
 
     Notes
     -----
-    The magnetic model is lossless if the current is the gradient of `W` with respect to
-    the real and imaginary parts of the flux linkage and the torque per pole pair is::
-
-        tau_m = 3/2*(imag(i_s*conj(psi_s)) - dW/dtheta_m)
-
-    where `W` is the field energy multiplied by 2/3, as a function of the flux linkage
-    and the electrical rotor angle `theta_m`. These conditions are not checked. The maps
-    with harmonics in `motulator.drive.gradnet` fulfill them.
+    The map should be lossless, i.e., the current and the torque should follow from the
+    field energy as a function of the flux linkage and the electrical rotor angle, see
+    :doc:`/model/drive/synchronous_machine`. This is not checked. The maps with
+    harmonics in `motulator.drive.gradnet` are lossless.
 
     """
 
@@ -425,12 +409,10 @@ class CageImpedance:
 
         Z(s) = R[0] + 1/(1/(s*L[0]) + 1/(R[1] + 1/(1/(s*L[1]) + ...)))
 
-    i.e., a ladder of series resistances and shunt inductances, terminated with the last
-    resistance [#Mol2020]_. Hence, ``R[0]`` is the DC resistance and ``L[0]`` is the DC
-    inductance of the cage. The ladder models the deep-bar effect, i.e., the rotor
-    resistance increasing and the rotor leakage inductance decreasing with the frequency
-    of the rotor current. Without inductances, the impedance is the resistance ``R[0]``.
-    The flux linkages of the inductances are the states.
+    where ``R[0]`` is the DC resistance and ``L[0]`` is the DC inductance of the cage.
+    The ladder models the deep-bar effect [#Mol2020]_. Without inductances, the
+    impedance is the resistance ``R[0]``. The flux linkages of the inductances are the
+    states.
 
     Parameters
     ----------
@@ -517,8 +499,7 @@ class CageImpedance:
 
         i.e., the DC resistance in series with the parallel connections of the
         resistances `R_f` and the inductances `L_f`, one branch for each inductance of
-        the ladder. A branch whose elements round to zero is left out. The inductances
-        `L_f` sum up to the DC inductance ``L[0]``.
+        the ladder. The inductances `L_f` sum up to the DC inductance ``L[0]``.
 
         Returns
         -------
@@ -667,10 +648,7 @@ class BaseInductionMachineControlPars(Protocol):
 
     The control systems use the stator resistance, the rotor cage, and the hybrid map of
     the magnetic model, which gives the stator flux linkage and the rotor current as
-    functions of the stator current and the rotor flux linkage. The hybrid map plays the
-    role of the flux map of a synchronous machine: it is evaluated at the measured
-    stator current and at the rotor flux linkage, which changes slowly. The rotor
-    quantities can be scaled freely, as in `BaseInductionMachinePars`.
+    functions of the stator current and the rotor flux linkage.
 
     """
 
@@ -895,9 +873,9 @@ class InductionMachinePars(BaseInductionMachinePars, BaseInductionMachineControl
         if not callable(L_s):
             L_t = L_s * L_ell / (L_s + L_ell) * _EYE
         else:
-            # The magnetizing current p/L_s(p), extended to an odd function of p, has
-            # the conductance 1/L_s(p) tangentially and its derivative radially. The
-            # leakage conductance 1/L_ell adds to both.
+            # Inverse incremental inductances along psi_s (g_t, the derivative of the
+            # magnetizing current p/L_s(p), extended to an odd function of p) and
+            # perpendicular to it (g_c = 1/L_s(p)), both plus 1/L_ell
             p, h = abs(psi_s), H_PSI
             g_c = 1 / L_s(p) + 1 / L_ell
             g_t = ((p + h) / L_s(p + h) - (p - h) / L_s(abs(p - h))) / (2 * h)
@@ -922,8 +900,7 @@ class SaturatedInductionMachinePars(
     of the main flux and of the leakage flux as well as their mutual effects. The
     machine model uses the current map. The control systems use the hybrid map (see
     `BaseInductionMachineControlPars`), which the class solves from the current map
-    iteratively at each evaluation. A class of its own that implements the hybrid map
-    directly is faster.
+    iteratively at each evaluation.
 
     Parameters
     ----------
@@ -944,16 +921,11 @@ class SaturatedInductionMachinePars(
 
     Notes
     -----
-    The magnetic model is lossless if the currents are the gradients of `W`, i.e., the
-    stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is
-    ``dW/dpsi_rd + 1j*dW/dpsi_rq``, where `W` is the field energy multiplied by 2/3 and
-    the flux linkages are ``psi_s = psi_sd + 1j*psi_sq`` and ``psi_r = psi_rd +
-    1j*psi_rq``. Furthermore, `W` should depend only on the magnitudes of the flux
-    linkages and on the angle between them, so that the map is the same in any
-    coordinates. These conditions are not checked. As an example, the Γ model with
-    constant inductances corresponds to::
-
-        W = abs(psi_s)**2/(2*L_s) + abs(psi_r - psi_s)**2/(2*L_ell)
+    The map should be lossless and without spatial harmonics, i.e., the currents should
+    be the gradients of the field energy multiplied by 2/3 with respect to the real and
+    imaginary parts of the flux linkages, and the energy should depend only on the
+    magnitudes of the flux linkages and on the angle between them, see
+    :doc:`/model/drive/induction_machine`. These conditions are not checked.
 
     Examples
     --------
@@ -1099,14 +1071,9 @@ class SpatialSaturatedInductionMachinePars(BaseInductionMachinePars):
 
     Notes
     -----
-    The magnetic model is lossless if the currents are the gradients of `W`, i.e., the
-    stator current is ``dW/dpsi_sd + 1j*dW/dpsi_sq`` and the rotor current is
-    ``dW/dpsi_rd + 1j*dW/dpsi_rq``, and the torque per pole pair is::
-
-        tau_m = 3/2*(imag(i_s*conj(psi_s)) - dW/dtheta_m)
-
-    where `W` is the field energy multiplied by 2/3, as a function of the flux linkages
-    and the electrical rotor angle `theta_m`. These conditions are not checked.
+    The map should be lossless, i.e., the currents and the torque should follow from the
+    field energy as a function of the flux linkages and the electrical rotor angle, see
+    :doc:`/model/drive/induction_machine`. This is not checked.
 
     """
 
@@ -1142,23 +1109,9 @@ def inv_gamma_pars(
     lin: HybridMapLinearization,
 ) -> InductionMachineInvGammaPars:
     """
-    Inverse-Γ model parameters at an operating point, as used by the control systems.
-
-    A lossless magnetic model without spatial harmonics and without a preferred
-    direction of rotation can be written in the form::
-
-        psi_s = L_sgm*i_s + k*psi_r
-        i_r = psi_r/L_r - k*i_s
-
-    where `L_sgm`, `k`, and `L_r` are real coefficients that depend on the operating
-    point. They are approximated by the partial derivatives of the hybrid map `lin` for
-    changes perpendicular to the rotor flux linkage `psi_r`, which give them exactly if
-    the stator current is parallel to the rotor flux linkage, e.g., at no load. The cage
-    `cage` of the machine is approximated by its low-frequency equivalent, i.e., the DC
-    resistance in series with the DC inductance, which is added to the rotor side. The
-    model is then transformed to the inverse-Γ form. The core losses are omitted, as in
-    the control systems.
-
+    Inverse-Γ model parameters at the operating point, from the partial derivatives of
+    the hybrid map perpendicular to `psi_r`, with the cage approximated by ``R[0] +
+    s*L[0]``.
     """
     L_sgm, k, G = (perpendicular(M, psi_r) for M in (lin.L_t, lin.S, lin.G_r))
     # DC inductance of the cage on the rotor side, which reduces the coupling by c

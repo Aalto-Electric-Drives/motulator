@@ -189,12 +189,10 @@ class ReferenceGenerator(ReferenceGeneratorBase):
         cl = loci.compute_const_current_locus(i_s_max, (gamma1, gamma2))
         self.tau_M_cl = partial(np.interp, xp=abs(cl.psi_s_dq), fp=cl.tau_M)
 
-        # Current-reference state, initialized at the zero-torque operating point of the
-        # minimum flux
+        # Zero torque: on the d axis at the minimum flux without PMs, zero current with
+        # PMs
         if par.psi_f == 0:
             self.i_s_ref = complex(psi_s_min / par.incr_ind_mat(0j)[0, 0])
-        else:
-            self.i_s_ref = complex(np.interp(0.0, mtpa.tau_M, mtpa.i_s_dq))
 
     def compute_flux_and_torque_refs(
         self, tau_M_ref: float, w_m: float, u_dc: float

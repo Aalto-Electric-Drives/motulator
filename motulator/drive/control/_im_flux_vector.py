@@ -47,16 +47,6 @@ class FluxTorqueController(FluxTorqueControllerBase):
 
     """
 
-    def __init__(
-        self,
-        par: BaseInductionMachineControlPars,
-        alpha_psi: float,
-        alpha_tau: float,
-        alpha_i: float = 0.0,
-    ) -> None:
-        super().__init__(par, alpha_psi, alpha_tau, alpha_i)
-        self.par = par
-
     def compute_output(
         self,
         psi_s_ref: float,
@@ -98,10 +88,7 @@ class ReferenceGenerator:
     Reference generator for flux-vector control and observer-based V/Hz control.
 
     The current and breakdown torque limits are computed with the inverse-Γ model
-    parameters at the operating point. The rotor flux magnitude ``psi_R = abs(psi_s -
-    L_sgm*i_s)`` is computed from the estimates with the same leakage inductance, which
-    makes the current limit exact at the operating points on the limit, also with
-    magnetic saturation.
+    parameters at the operating point, see :doc:`/control/drive/reference_gen`.
 
     Parameters
     ----------
@@ -153,15 +140,12 @@ class ReferenceGenerator:
         """
         # Rotor flux magnitude of the inverse-Γ model
         psi_R = abs(fbk.psi_s - op_par.L_sgm * fbk.i_s)
-        # Field-weakening
         u_s_max = self.k_u * fbk.u_dc / sqrt(3)
         psi_s_max = u_s_max / abs(fbk.w_s) if fbk.w_s != 0 else inf
         # Current limit
         psi_s_cl = op_par.L_sgm * self.i_s_max + psi_R
-        # Stator flux reference
         psi_s_ref = min(psi_s_max, self.psi_s_nom, psi_s_cl)
 
-        # Torque reference limiting
         # Breakdown torque limit
         k = self.k_b * op_par.L_M / (op_par.L_M + op_par.L_sgm)
         tau_b = 0.75 * op_par.n_p * k * psi_s_ref**2 / op_par.L_sgm
@@ -175,7 +159,6 @@ class ReferenceGenerator:
             )
             psi_sq = sqrt(max(psi_s_ref**2 - max(psi_sd, 0) ** 2, 0))
             tau_M_cl = 1.5 * op_par.n_p * psi_R * psi_sq / op_par.L_sgm
-        # Limited torque reference
         tau_M_ref = min(abs(tau_M_ref), self.tau_M_max, tau_b, tau_M_cl) * sign(
             tau_M_ref
         )
@@ -202,8 +185,7 @@ class FluxVectorControllerCfg:
         Integral-action bandwidth (rad/s), defaults to `alpha_tau`.
     alpha_o : float | None, optional
         Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
-        otherwise 2*pi*400. If `J` is given, the default is halved, which keeps the
-        speed estimation gain approximately the same.
+        otherwise 2*pi*400, halved if `J` is given.
     k_o : Callable[[float, float], complex] | None, optional
         Observer gain as a function of the electrical rotor angular speed and the
         inverse rotor time constant at the operating point. If None, defaults to

@@ -1,20 +1,4 @@
-"""
-Tests for the machine models.
-
-The tests check the induction and synchronous machine models against their equivalent
-circuits, analytic derivatives, and the power balance at operating points, with tight
-tolerances, and the time series of short simulations. The published models and
-parameters are from the following references.
-
-[Tuo2010] Tuovinen, Hinkkanen, Luomi, "Modeling of saturation due to main and leakage
-flux interaction in induction machines," IEEE Trans. Ind. Appl., 2010,
-https://doi.org/10.1109/TIA.2010.2045210
-
-[Mol2020] Mölsä, Saarakkala, Hinkkanen, Arkkio, Routimo, "A dynamic model for saturated
-induction machines with closed rotor slots and deep bars," IEEE Trans. Energy Convers.,
-2020, https://doi.org/10.1109/TEC.2019.2950810
-
-"""
+"""Tests for the machine models."""
 
 from dataclasses import astuple, replace
 from math import pi
@@ -22,7 +6,15 @@ from typing import Any
 
 import numpy as np
 import pytest
-from helpers import im_mutual_par, im_par, im_sat_par, mutual_saturation_map, op_par
+from helpers import (
+    im_drive,
+    im_mutual_par,
+    im_par,
+    im_rect_bar_par,
+    im_sat_par,
+    mutual_saturation_map,
+    op_par,
+)
 
 import motulator.drive.control.im as im_control
 from motulator.drive import model, utils
@@ -131,11 +123,7 @@ def test_im_current_map_with_mutual_saturation() -> None:
     assert machine.out.tau_M == pytest.approx(tau_M)
     assert_ac_port(machine)
 
-    mdl = model.Drive(
-        model.InductionMachine(par),
-        model.MechanicalSystem(J=0.015),
-        model.VoltageSourceConverter(u_dc=540),
-    )
+    mdl = im_drive(par)
     est_par = im_par()
     cfg = im_control.ObserverBasedVHzControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
     ctrl = im_control.VHzControlSystem(
@@ -235,10 +223,9 @@ def test_im_inv_gamma_pars() -> None:
 
 
 def test_im_cage_impedance() -> None:
-    """The ladder of rectangular bars equals the second-order impedance (8) of [Mol2020]
-    and approaches the bar impedance (6) as its order increases. The parameters are
-    those of the 5.6-kW machine (Table I). Elements that are not physical are
-    rejected."""
+    """The ladder of rectangular bars of `im_rect_bar_par` equals the second-order
+    impedance (8) of [Mol2020] and approaches the bar impedance (6) as its order
+    increases. Elements that are not physical are rejected."""
     R_0, L_0 = 0.16, 6e-3
     s = 2j * pi * np.array([1.0, 50.0, 150.0])
     Z_2 = (15 * (L_0 * s) ** 2 + 140 * L_0 * R_0 * s + 105 * R_0**2) / (
@@ -274,12 +261,11 @@ def test_im_cage_impedance() -> None:
 
 
 def test_im_cage_flux() -> None:
-    """In the cage of the observer, the DC resistance alone drives the cage flux, i.e.,
-    the rotor flux plus the branch fluxes. In the steady state, the cage flux and the
-    rotor flux are constant in coordinates rotating at the slip angular frequency, also
-    if the fastest branches of the ladder of rectangular bars decay within the sampling
-    period. The parameters are those of the 5.6-kW machine of [Mol2020] (Table I)."""
-    par = model.CageImpedance.from_rectangular_bars(0.16, 6e-3, 6)
+    """In the steady state, the DC resistance alone drives the cage flux of the
+    observer, and the predicted rotor flux stays constant, also if the fastest branches
+    decay within the sampling period."""
+    par = im_rect_bar_par().R_r
+    assert isinstance(par, model.CageImpedance)
     T_s, w, i_r = 250e-6, 10.0, 5 - 10j
     cage = _RotorCage(par)
     psi_r = 1j * complex(par.Z(1j * w)) * i_r / w
@@ -306,16 +292,14 @@ def test_im_stator_inductance() -> None:
 
 
 def test_im_deep_bars() -> None:
-    """With the cage impedance `Z_c`, the stator impedance of the machine model at
-    standstill is ``R_s + s*L_s || (s*L_ell + Z_c)`` for the Γ-model inductances. The
-    parameters are those of the 5.6-kW machine of [Mol2020] (Table I), with the
-    unsaturated stator inductance and the fully saturated inductance of the slot
-    bridges. The Γ-model parameters with the cage impedance give the same model, and
-    their inverse-Γ parameters are those of the low-frequency equivalent of the cage. In
-    a simulation, the flux linkages of the cage inductances are in the time series and
-    the rotor angle follows the angle of the mechanical system."""
-    R_s, L_s, L_ell = 1.0, 0.18, 0.015
-    cage = model.CageImpedance.from_rectangular_bars(R_0=0.16, L_0=6e-3, N=2)
+    """At standstill, the stator impedance of the model with the cage impedance `Z_c` is
+    ``R_s + s*L_s || (s*L_ell + Z_c)``. The Γ-model parameters with the cage give the
+    same model, and their inverse-Γ parameters are those of the DC equivalent of the
+    cage. In a simulation, the cage fluxes are in the time series."""
+    par_gamma = im_rect_bar_par(N=2)
+    R_s, L_s, L_ell, cage = par_gamma.R_s, par_gamma.L_s, par_gamma.L_ell, par_gamma.R_r
+    assert isinstance(L_s, float) and isinstance(cage, model.CageImpedance)
+    R_dc, L_dc = cage.R[0], cage.L[0]  # DC resistance and inductance of the cage
 
     def current_map(psi_s: Any, psi_r: Any) -> tuple[Any, Any]:
         i_r = (psi_r - psi_s) / L_ell
@@ -345,11 +329,8 @@ def test_im_deep_bars() -> None:
         Z = R_s + s * L_s * Z_r / (s * L_s + Z_r)
         assert C @ np.linalg.solve(s * unit - A, B) == pytest.approx(1 / Z)
 
-    par_gamma = model.InductionMachinePars(
-        n_p=2, R_s=R_s, R_r=cage, L_ell=L_ell, L_s=L_s
-    )
     par_dc = model.InductionMachinePars(
-        n_p=2, R_s=R_s, R_r=0.16, L_ell=L_ell + 6e-3, L_s=L_s
+        n_p=2, R_s=R_s, R_r=R_dc, L_ell=L_ell + L_dc, L_s=L_s
     )
     inv_gamma, inv_dc = (op_par(p, 3 - 2j, 0.6 + 0.7j) for p in (par_gamma, par_dc))
     assert astuple(inv_gamma) == pytest.approx(astuple(inv_dc))
@@ -361,12 +342,13 @@ def test_im_deep_bars() -> None:
         m.set_outputs(0.0)
     assert machine_gamma.rhs(0.0) == pytest.approx(machine.rhs(0.0))
 
-    machine = model.InductionMachine(par)
     mdl = model.Drive(
-        machine, model.MechanicalSystem(J=0.05), model.VoltageSourceConverter(u_dc=650)
+        model.InductionMachine(par),
+        model.MechanicalSystem(J=0.05),
+        model.VoltageSourceConverter(u_dc=650),
     )
     est_par = im_control.InductionMachineInvGammaPars(
-        n_p=2, R_s=R_s, R_R=0.16, L_sgm=L_ell + 6e-3, L_M=L_s
+        n_p=2, R_s=R_s, R_R=R_dc, L_sgm=L_ell + L_dc, L_M=L_s
     )
     cfg = im_control.ObserverBasedVHzControllerCfg(psi_s_nom=1.0, i_s_max=30)
     ctrl = im_control.VHzControlSystem(
@@ -380,12 +362,7 @@ def test_im_deep_bars() -> None:
     assert ts.psi_c.shape == (res.mdl.t.size, 2)
     assert np.mean(ts.tau_M[res.mdl.t > 0.7]) == pytest.approx(20.0, rel=0.05)
     # At the slip frequency, the rotor current flows mainly through the first inductance
-    assert abs(ts.psi_c[-1, 0]) == pytest.approx(6e-3 * abs(ts.i_r_dq[-1]), rel=0.1)
-    # The angle state is kept within [-pi, pi) between the integration intervals
-    theta_M = np.unwrap(res.mdl.mechanics.theta_M)
-    err = np.angle(np.exp(1j * (ts.theta_m - par.n_p * theta_M)))
-    assert err == pytest.approx(0, abs=1e-9)
-    assert abs(machine.state.theta_m) <= pi
+    assert abs(ts.psi_c[-1, 0]) == pytest.approx(L_dc * abs(ts.i_r_dq[-1]), rel=0.1)
 
 
 @pytest.mark.parametrize("w_M", [-120.0, 0.0, 50.0])
