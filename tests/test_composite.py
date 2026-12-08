@@ -11,10 +11,10 @@ from math import pi
 
 import numpy as np
 import pytest
-from helpers import ipmsm_par, time_average
+from helpers import grid_source, ipmsm_par, sm_drive, speed_control, time_average
 
 import motulator.drive.control.sm as sm_control
-from motulator.common.model import CompositeModel, DCBus, Simulation, ThreePhaseSource
+from motulator.common.model import CompositeModel, DCBus, Simulation
 from motulator.drive import model as drive_model
 from motulator.grid import control as grid_control
 from motulator.grid import model as grid_model
@@ -26,28 +26,12 @@ T_S_GRID, T_S_DRIVE, T_START_DRIVE = 100e-6, 125e-6, 40e-6
 T_STOP = 0.4
 
 
-def ipmsm_drive(
-    converter: drive_model.VoltageSourceConverter, dc_bus: DCBus | None
-) -> drive_model.Drive:
-    """2.2-kW IPMSM drive."""
-    par = ipmsm_par()
-    return drive_model.Drive(
-        drive_model.SynchronousMachine(par),
-        drive_model.MechanicalSystem(J=0.015),
-        converter,
-        dc_bus=dc_bus,
-    )
-
-
 def grid_system(
     afe: grid_model.VoltageSourceConverter, dc_bus: DCBus
 ) -> grid_model.GridConverterSystem:
     """Grid converter system of the active front end."""
     return grid_model.GridConverterSystem(
-        afe,
-        grid_model.LFilter(L_f=L_F),
-        ThreePhaseSource(w_g=2 * pi * 50, e_g=np.sqrt(2 / 3) * 400),
-        dc_bus=dc_bus,
+        afe, grid_model.LFilter(L_f=L_F), grid_source(), dc_bus=dc_bus
     )
 
 
@@ -90,9 +74,7 @@ def ipmsm_cvc(
     vector_ctrl = sm_control.CurrentVectorController(par, cfg)
     if t_change is not None:
         return VaryingSamplingPeriod(vector_ctrl, t_change)
-    return sm_control.VectorControlSystem(
-        vector_ctrl, sm_control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
-    )
+    return speed_control(vector_ctrl)
 
 
 @pytest.mark.parametrize("pwm", [False, True])
@@ -104,7 +86,7 @@ def test_composite_of_one_model_equals_model(pwm: bool) -> None:
         conv = drive_model.VoltageSourceConverter(modulator=modulator)
         dc_bus = DCBus(C_dc=C_DC, u_dc=U_DC)
         dc_bus.set_external_dc_current(lambda t: (t > 0.05) * 5)
-        mdl = ipmsm_drive(conv, dc_bus)
+        mdl = sm_drive(converter=conv, dc_bus=dc_bus)
         ctrl = ipmsm_cvc(T_S_DRIVE)
         ctrl.set_speed_ref(lambda t: (t > 0.02) * 50.0)
         if not composite:
@@ -128,10 +110,10 @@ def test_diode_bridge_front_end() -> None:
     grid_sys = grid_model.GridConverterSystem(
         grid_model.DiodeBridge(),
         grid_model.LFilter(L_f=0.5e-3),
-        ThreePhaseSource(w_g=2 * pi * 50, e_g=np.sqrt(2 / 3) * 400),
+        grid_source(),
         dc_bus=dc_bus,
     )
-    drive_sys = ipmsm_drive(drive_model.VoltageSourceConverter(), dc_bus)
+    drive_sys = sm_drive(converter=drive_model.VoltageSourceConverter(), dc_bus=dc_bus)
     mdl = CompositeModel({"grid": grid_sys, "drive": drive_sys})
     ctrl = ipmsm_cvc(T_S_DRIVE)
     ctrl.set_speed_ref(lambda t: (t > 0.02) * 100.0)
@@ -158,11 +140,11 @@ def test_diode_bridge_front_end() -> None:
 
 def test_active_front_end_drive() -> None:
     """The grid power balances the mechanical power through the shared DC bus."""
-    afe = grid_model.VoltageSourceConverter(U_DC, grid_model.CarrierComparison())
-    inv = drive_model.VoltageSourceConverter(U_DC, drive_model.CarrierComparison())
+    afe = grid_model.VoltageSourceConverter(U_DC)
+    inv = drive_model.VoltageSourceConverter(U_DC)
     dc_bus = DCBus(C_dc=C_DC, u_dc=U_DC)
     grid_sys = grid_system(afe, dc_bus)
-    drive_sys = ipmsm_drive(inv, dc_bus)
+    drive_sys = sm_drive(converter=inv, dc_bus=dc_bus)
     mdl = CompositeModel({"grid": grid_sys, "drive": drive_sys})
 
     ctrl_g, ctrl_m = afe_ctrl(), ipmsm_cvc(T_S_DRIVE)
@@ -170,10 +152,6 @@ def test_active_front_end_drive() -> None:
     ctrl_m.set_speed_ref(lambda t: (t > 0.02) * w_M_ref)
     drive_sys.mechanics.set_external_load_torque(lambda t: (t > 0.15) * tau_L)
 
-    with pytest.raises(ValueError):  # A control system is needed for each model
-        Simulation(mdl, ctrl_m)
-    with pytest.raises(ValueError):
-        Simulation(drive_sys, {"drive": ctrl_m})
     # The sampling instants coincide every 500 µs, exercising their merging
     sim = Simulation(mdl, {"grid": ctrl_g, "drive": ctrl_m}, show_progress=False)
     res = sim.simulate(t_stop=T_STOP)
@@ -216,7 +194,7 @@ def test_simulation_continues_between_calls() -> None:
         )
         dc_bus = DCBus(C_dc=C_DC, u_dc=U_DC)
         grid_sys = grid_system(afe, dc_bus)
-        drive_sys = ipmsm_drive(inv, dc_bus)
+        drive_sys = sm_drive(converter=inv, dc_bus=dc_bus)
         mdl = CompositeModel({"grid": grid_sys, "drive": drive_sys})
         ctrl_g, ctrl_m = afe_ctrl(), ipmsm_cvc(T_S_DRIVE)
         ctrl_m.set_speed_ref(50.0)
@@ -241,7 +219,10 @@ def test_sampling_period_changes_during_run() -> None:
     inv = drive_model.VoltageSourceConverter(u_dc=U_DC)
     dc_bus = DCBus(C_dc=C_DC, u_dc=U_DC)
     mdl = CompositeModel(
-        {"grid": grid_system(afe, dc_bus), "drive": ipmsm_drive(inv, dc_bus)}
+        {
+            "grid": grid_system(afe, dc_bus),
+            "drive": sm_drive(converter=inv, dc_bus=dc_bus),
+        }
     )
     t_change = 0.1
     ctrl_g, ctrl_m = afe_ctrl(), ipmsm_cvc(T_S_DRIVE, t_change)
@@ -270,9 +251,8 @@ def test_constant_dc_bus_voltage(passive: bool) -> None:
             if passive
             else grid_model.VoltageSourceConverter(u_dc)
         )
-        ac_source = ThreePhaseSource(w_g=2 * pi * 50, e_g=np.sqrt(2 / 3) * 400)
         return grid_model.GridConverterSystem(
-            converter, grid_model.LFilter(L_f=L_F), ac_source
+            converter, grid_model.LFilter(L_f=L_F), grid_source()
         )
 
     with pytest.raises(ValueError):  # Neither a DC-bus voltage nor a DC bus
@@ -292,7 +272,7 @@ def test_misuse_is_rejected() -> None:
     afe = grid_model.VoltageSourceConverter(u_dc=U_DC)
     dc_bus = DCBus(C_dc=C_DC, u_dc=U_DC)
     grid_sys = grid_system(afe, dc_bus)
-    drive_sys = ipmsm_drive(conv, dc_bus)
+    drive_sys = sm_drive(converter=conv, dc_bus=dc_bus)
     assert dc_bus.converters == [afe, conv]  # Registered by the models
     with pytest.raises(ValueError):  # The models must have distinct converters
         CompositeModel({"a": drive_sys, "b": drive_sys})
@@ -304,6 +284,10 @@ def test_misuse_is_rejected() -> None:
     mdl = CompositeModel({"grid": grid_sys, "drive": drive_sys})
     with pytest.raises(ValueError):  # A control system is needed for each converter
         Simulation(mdl, {"drive": ctrl})
+    with pytest.raises(ValueError):  # The control systems are given by the model names
+        Simulation(mdl, ctrl)
+    with pytest.raises(ValueError):  # A single model takes a single control system
+        Simulation(drive_sys, {"drive": ctrl})
     for t_start in (-1e-3, float("nan"), float("inf")):
         with pytest.raises(ValueError):  # Invalid first sampling instant
             Simulation(

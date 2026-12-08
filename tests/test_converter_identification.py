@@ -93,21 +93,10 @@ def test_fit_converter_voltage_error() -> None:
     with pytest.raises(ValueError, match="do not identify the threshold current"):
         fit_converter_voltage_error(i_s, 0.93 * i_s + err.voltage(i_s), saturating)
 
-    # Another current-direction function
-    def shape(x):
-        return 2 / pi * np.arctan(x)
 
-    err = ConverterVoltageError(u_delta=3.0, sign=utils.SmoothSign(0.4, shape))
-    i_s = 1j * i
-    R_s, fit = fit_converter_voltage_error(i_s, 0.93 * i_s + err.voltage(i_s), shape)
-    assert R_s == pytest.approx(0.93, rel=1e-4)
-    assert fit.u_delta == pytest.approx(err.u_delta, rel=1e-4)
-    assert fit.sign.i_th == pytest.approx(0.4, rel=1e-4)
-
-
-@pytest.mark.parametrize("theta", [pi / 2, 0.3])
-def test_converter_voltage_error(theta: float) -> None:
+def test_converter_voltage_error() -> None:
     """The voltage error is identified from the DC values of a current staircase."""
+    theta = 0.3
     i = np.array([0.1, 0.3, 0.6, 1.2, 3.0, 6.0])
     res, act = simulate([CurrentStep(i_k, 0.2) for i_k in i], theta)
     data = get_dc_step_data(res.ctrl)

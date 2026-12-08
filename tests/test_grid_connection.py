@@ -1,14 +1,5 @@
-"""
-Tests for models without control systems.
-
-The tests check the direct-on-line start of an induction machine against its
-steady-state equivalent circuit, the functions of time of the source in the time series,
-and the commutation of a diode bridge against the classical overlap formula, with loose
-tolerances, and that a diode bridge in a composite model is simulated as if alone. A
-current-fed diode bridge, feeding an EMF through a DC choke, is checked against the same
-formula, and the gating of its devices is checked to block the conduction.
-
-"""
+"""Tests for models without control systems: a grid-connected induction machine and
+diode bridges."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field

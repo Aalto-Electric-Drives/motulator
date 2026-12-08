@@ -5,17 +5,27 @@ Machine parameters and helper functions shared by the tests.
 flux interaction in induction machines," IEEE Trans. Ind. Appl., 2010,
 https://doi.org/10.1109/TIA.2010.2045210
 
+[Qu2012] Qu, Ranta, Hinkkanen, Luomi, "Loss-minimizing flux level control of induction
+motor drives," IEEE Trans. Ind. Appl., 2012, https://doi.org/10.1109/TIA.2012.2190818
+
+[Mol2020] Mölsä, Saarakkala, Hinkkanen, Arkkio, Routimo, "A dynamic model for saturated
+induction machines with closed rotor slots and deep bars," IEEE Trans. Energy Convers.,
+2020, https://doi.org/10.1109/TEC.2019.2950810
+
 [Mol2021] Mölsä, Tiitinen, Saarakkala, Peretti, Hinkkanen, "Standstill identification of
 an induction motor model including deep-bar and saturation characteristics," IEEE Trans.
 Ind. Appl., 2021, https://doi.org/10.1109/TIA.2021.3089458
 
 """
 
+from math import pi
 from typing import Any
 
 import numpy as np
 from scipy.integrate import trapezoid
 
+import motulator.drive.control.sm as sm_control
+from motulator.common.model import Subsystem, ThreePhaseSource
 from motulator.drive import model
 from motulator.drive.control import im as im_control
 from motulator.drive.utils import BaseValues, NominalValues, StatorInductance
@@ -29,6 +39,13 @@ def ipmsm_par(G_c: float = 0.0) -> model.SynchronousMachinePars:
     )
 
 
+def syrm_par() -> model.SynchronousMachinePars:
+    """Parameters of the 6.7-kW SyRM of the example plot_7kw_syrm_cvc.py."""
+    return model.SynchronousMachinePars(
+        n_p=2, R_s=0.54, L_d=41.5e-3, L_q=6.2e-3, psi_f=0
+    )
+
+
 def im_par(G_c: float = 0.0) -> model.InductionMachineInvGammaPars:
     """Inverse-Γ parameters of the 2.2-kW induction machine."""
     return model.InductionMachineInvGammaPars(
@@ -38,7 +55,7 @@ def im_par(G_c: float = 0.0) -> model.InductionMachineInvGammaPars:
 
 def im_sat_par() -> model.InductionMachinePars:
     """Γ-model parameters of the 2.2-kW induction machine with the main-flux saturation
-    of the examples."""
+    of the examples, based on the measured data in [Qu2012]."""
     return model.InductionMachinePars(
         n_p=2,
         R_s=3.7,
@@ -63,18 +80,6 @@ def mutual_saturation_map(psi_s: Any, psi_r: Any) -> tuple[Any, Any]:
     return k_m * psi_s / (L_su * BASE.L) - i_r, i_r
 
 
-def im_deep_bar_par() -> model.InductionMachinePars:
-    """Parameters of the 5.6-kW deep-bar induction machine of [Mol2021], as in the
-    example plot_6kw_im_deep_bars_dol.py."""
-    return model.InductionMachinePars(
-        n_p=2,
-        R_s=0.93,
-        R_r=model.CageImpedance(R=[0.64, 2.1], L=[3.6e-3]),
-        L_ell=12.4e-3,
-        L_s=lambda psi: 0.1857 / (1 + (psi / 1.4) ** 6),
-    )
-
-
 def im_mutual_par() -> model.SaturatedInductionMachinePars:
     """Parameters of the 2.2-kW induction machine with the mutual saturation model, as
     in the example of `SaturatedInductionMachinePars`."""
@@ -86,11 +91,99 @@ def im_mutual_par() -> model.SaturatedInductionMachinePars:
     )
 
 
+def im_deep_bar_par() -> model.InductionMachinePars:
+    """Parameters of the 5.6-kW deep-bar induction machine of [Mol2021], as in the
+    example plot_6kw_im_deep_bars_dol.py."""
+    return model.InductionMachinePars(
+        n_p=2,
+        R_s=0.93,
+        R_r=model.CageImpedance(R=[0.64, 2.1], L=[3.6e-3]),
+        L_ell=12.4e-3,
+        L_s=StatorInductance(L_su=0.1857, c=1.4, S=6),
+    )
+
+
+def im_rect_bar_par(N: int = 6) -> model.InductionMachinePars:
+    """Parameters of the 5.6-kW induction machine of [Mol2020] (Table I), with the
+    ladder of `N` rectangular bars, the unsaturated stator inductance, and the fully
+    saturated inductance of the slot bridges."""
+    cage = model.CageImpedance.from_rectangular_bars(R_0=0.16, L_0=6e-3, N=N)
+    return model.InductionMachinePars(n_p=2, R_s=1.0, R_r=cage, L_ell=15e-3, L_s=0.18)
+
+
 def op_par(
     par: im_control.BaseInductionMachineControlPars, i_s: complex, psi_r: complex
 ) -> im_control.InductionMachineInvGammaPars:
     """Inverse-Γ parameters of the control systems at an operating point."""
     return inv_gamma_pars(par, par.cage, psi_r, par.linearize_hybrid_map(i_s, psi_r))
+
+
+def position_sensor() -> model.DriveSensors:
+    """Sensors of a sensored synchronous machine drive."""
+    return model.DriveSensors(theta_M=model.Sensor())
+
+
+def sm_drive(
+    par: model.SynchronousMachinePars | None = None,
+    mechanics: Subsystem | None = None,
+    converter: model.VoltageSourceConverter | None = None,
+    **kwargs: Any,
+) -> model.Drive:
+    """Drive of the synchronous machine of `par`, by default the 2.2-kW IPMSM, with the
+    inertia of 0.015 kgm² and the DC-bus voltage of 540 V unless `mechanics` and
+    `converter` are given. The keyword arguments, e.g., the sensors and the DC bus, are
+    passed to `Drive`."""
+    return model.Drive(
+        model.SynchronousMachine(par or ipmsm_par()),
+        mechanics or model.MechanicalSystem(J=0.015),
+        converter or model.VoltageSourceConverter(u_dc=540),
+        **kwargs,
+    )
+
+
+def im_drive(
+    par: model.BaseInductionMachinePars | None = None, **kwargs: Any
+) -> model.Drive:
+    """Drive of the induction machine of `par`, by default the 2.2-kW machine of
+    `im_par`, with the inertia of 0.015 kgm² and the DC-bus voltage of 540 V. The
+    keyword arguments, e.g., the sensors, are passed to `Drive`."""
+    return model.Drive(
+        model.InductionMachine(par or im_par()),
+        model.MechanicalSystem(J=0.015),
+        model.VoltageSourceConverter(u_dc=540),
+        **kwargs,
+    )
+
+
+def speed_control(
+    vector_ctrl: sm_control.VectorController, J: float = 0.015
+) -> sm_control.VectorControlSystem:
+    """Vector control system with the speed controller of the bandwidth 2*pi*4 rad/s
+    for the inertia `J` (kgm²)."""
+    return sm_control.VectorControlSystem(
+        vector_ctrl, sm_control.SpeedController(J=J, alpha_s=2 * pi * 4)
+    )
+
+
+def ipmsm_cvc(
+    sensorless: bool = True, discrete: bool = False, T_s: float = 125e-6
+) -> sm_control.VectorControlSystem:
+    """Current-vector control of the 2.2-kW IPMSM with the speed controller."""
+    cfg = sm_control.CurrentVectorControllerCfg(
+        i_s_max=6.5, sensorless=sensorless, discrete=discrete, T_s=T_s
+    )
+    return speed_control(sm_control.CurrentVectorController(ipmsm_par(), cfg))
+
+
+U_NOM = np.sqrt(2 / 3) * 400  # Peak phase voltage of the grid
+W_NOM = 2 * pi * 50
+Z_BASE = U_NOM / (np.sqrt(2) * 14.5)  # Base impedance of a 10-kVA converter
+L_BASE = Z_BASE / W_NOM
+
+
+def grid_source() -> ThreePhaseSource:
+    """Voltage source of the 400-V, 50-Hz grid."""
+    return ThreePhaseSource(w_g=W_NOM, e_g=U_NOM)
 
 
 def time_average(x: np.ndarray, t: np.ndarray, t_start: float) -> float:
