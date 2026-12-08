@@ -136,8 +136,6 @@ mathjax3_config = {
             "psiq": "\\psi_\\mathrm{q}",
             "id": "i_\\mathrm{d}",
             "iq": "i_\\mathrm{q}",
-            "tildepsisd": "\\tilde{\\psi}_\\mathrm{sd}",
-            "tildepsisq": "\\tilde{\\psi}_\\mathrm{sq}",
             # Resistances and inductances
             "Rs": "R_\\mathrm{s}",
             "Rr": "R_\\mathrm{r}",
@@ -267,8 +265,6 @@ mathjax3_config = {
             "alphai": "\\alpha_\\mathrm{i}",
             "ui": "u_\\mathrm{i}",
             "uff": "u_\\mathrm{ff}",
-            "kd": "k_\\mathrm{d}",
-            "kq": "k_\\mathrm{q}",
             "kotheta": "k_{\\mathrm{o}\\upvartheta}",
             "koomega": "k_{\\mathrm{o}\\upomega}",
             "kotau": "k_{\\mathrm{o}\\uptau}",
