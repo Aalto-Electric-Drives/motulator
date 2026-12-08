@@ -37,11 +37,9 @@ ctrl = control.GridConverterControlSystem(inner_ctrl, dc_bus_voltage_ctrl)
 # %%
 # Set the time-dependent reference and disturbance signals.
 
-# Set the references for DC-bus voltage and reactive power
 ctrl.set_dc_bus_voltage_ref(lambda t: 600 + (t > 0.02) * 50)
 ctrl.set_reactive_power_ref(lambda t: (t > 0.04) * 4e3)
 
-# Set the external current fed to the DC bus
 dc_bus.set_external_dc_current(lambda t: (t > 0.06) * 10)
 
 # %%

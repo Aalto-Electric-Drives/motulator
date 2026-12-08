@@ -99,9 +99,8 @@ ctrl_m.set_speed_ref(lambda t: (t > 0.1) * base_m.w_M - (t > 0.7) * 2 * base_m.w
 mechanics.set_external_load_torque(lambda t: (t > 0.4) * nom_m.tau)
 
 # %%
-# Create the simulation object and simulate. The clocks of the two control systems are
-# not synchronized: the machine-side control starts 40 µs after the grid-side control.
-# The results of each model and its control system are available by the model names.
+# Simulate the system. The machine-side control starts 40 µs after the grid-side
+# control.
 
 sim = Simulation(mdl, {"grid": ctrl_g, "drive": ctrl_m}, t_start={"drive": 40e-6})
 res = sim.simulate(t_stop=1)
@@ -109,20 +108,16 @@ res_drive = drive_model.SimulationResults(res.mdl.drive, res.ctrl.drive)
 res_grid = grid_model.SimulationResults(res.mdl.grid, res.ctrl.grid)
 
 # %%
-# Plot the drive and grid-side results in per-unit values. The active power reference
-# shown is the equivalent reference formed by the dual-voltage-forming controller from
-# the estimated external power and the DC-bus energy error.
+# Plot the drive and grid-side results in per-unit values.
 
 # sphinx_gallery_thumbnail_number = 3
 drive_utils.plot(res_drive, base_m)
 grid_utils.plot_control_signals(res_grid, base_g)
 
 # %%
-# Plot the DC-bus voltage and the power balance: the estimated external power fed to the
-# DC bus (the estimated disturbance power plus the grid power and the resistive losses
-# of the filter) follows the mechanical power plus the losses (mainly the stator
-# resistive losses), and the power drawn from the grid follows it with the delay of the
-# current dynamics in the weak grid.
+# Plot the DC-bus voltage and the power balance. The estimated external power fed to the
+# DC bus follows the mechanical power plus the losses, and the power drawn from the grid
+# follows it with the delay of the current dynamics in the weak grid.
 
 ctrl_ts = res.ctrl.grid
 p_loss = 1.5 * cfg_g.R * abs(ctrl_ts.fbk.i_c) ** 2

@@ -31,22 +31,18 @@ mdl = model.Drive(machine, mechanics, converter)
 # %%
 # Configure the control system, including the saturation model.
 
-# Compute a rectilinear flux map. The grid covers the MTPV locus, which the reference
-# generator computes up to the MTPA flux at the maximum current.
+# Compute the flux map on a grid that covers the MTPV locus.
 psi_d_range = np.linspace(-1.5 * base.psi, 1.5 * base.psi, 256)
 psi_q_range = np.linspace(-base.psi, base.psi, 256)
 flux_map = curr_map.as_magnetic_model(psi_d_range, psi_q_range).invert()
 
-# Plot the flux maps
 utils.plot_map(flux_map, "d", base, lims={"x": (-2, 2), "y": (-2, 2)})
 utils.plot_map(flux_map, "q", base, lims={"x": (-2, 2), "y": (-2, 2), "z": (-0.5, 0.5)})
 
-# Parameter estimates
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.54, psi_s_dq_fcn=flux_map
 )
 
-# Configure the controller
 cfg = control.FluxVectorControllerCfg(
     i_s_max=2 * base.i, psi_s_min=0.5 * base.psi, sensorless=True
 )
@@ -57,7 +53,6 @@ ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 # %%
 # Plot the control loci.
 
-# sphinx_gallery_thumbnail_number = 1
 i_s_vals = [1, 1.5, 2]  # Current values for the plots
 mc = utils.MachineCharacteristics(est_par, i_s_vals, base)
 mc.plot_flux_vs_torque()

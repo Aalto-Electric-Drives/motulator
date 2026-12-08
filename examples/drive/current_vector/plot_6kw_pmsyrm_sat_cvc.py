@@ -26,19 +26,16 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 # %%
 # Configure the system model.
 
-# Load the measured flux map data used to parametrize the machine model
 p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 meas_data = np.load(p.parent / "data" / "baldor_400rpm_map.npz")
 i_s_dq_map = meas_data["i_s_dq"]
 psi_s_dq_map = meas_data["psi_s_dq"]
 
-# Create the flux map from the measured data and invert it to get the current map
 meas_flux_map = utils.MagneticModel(
     i_s_dq=i_s_dq_map, psi_s_dq=psi_s_dq_map, type="flux_map"
 )
 meas_curr_map = meas_flux_map.invert()
 
-# Create the drive model
 par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0.63, i_s_dq_fcn=meas_curr_map)
 machine = model.SynchronousMachine(par)
 mechanics = model.MechanicalSystem(J=0.05)
@@ -46,11 +43,9 @@ converter = model.VoltageSourceConverter(u_dc=540)
 mdl = model.Drive(machine, mechanics, converter)
 
 # %%
-# Configure the control system. The factor `c_q = 0.95` scales the q-axis flux linkage
-# of the saturation model in the angle estimation, which gives a margin against an
+# Configure the control system. The factor `c_q = 0.95` gives a margin against an
 # overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-# Create a saturation model for the controller
 est_current_map = utils.SaturationModelPMSyRM(
     a_d0=3.96,
     a_dd=28.5,
@@ -68,7 +63,6 @@ est_current_map = utils.SaturationModelPMSyRM(
     W=2,
 )
 
-# Generate the estimated flux map
 est_current_map = est_current_map.as_magnetic_model(
     d_range=np.linspace(-0.1 * base.psi, base.psi, 256),
     q_range=np.linspace(-1.4 * base.psi, 1.4 * base.psi, 256),

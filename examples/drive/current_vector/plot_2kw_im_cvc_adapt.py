@@ -36,7 +36,6 @@ mdl = model.Drive(machine, mechanics, converter)
 # %%
 # Configure the control system.
 
-# Stator resistance estimate is 90% of the actual value
 est_par = model.InductionMachineInvGammaPars(
     n_p=2, R_s=0.9 * 3.7, R_R=2.1, L_sgm=0.021, L_M=0.224
 )

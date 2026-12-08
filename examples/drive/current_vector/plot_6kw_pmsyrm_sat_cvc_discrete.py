@@ -65,9 +65,7 @@ est_par = control.SaturatedSynchronousMachinePars(
 )
 
 # %%
-# Simulate the drive in torque-control mode at the constant speed of 1.5 p.u. The
-# discrete-time design includes the delays, so the control system does not advance the
-# angle of its voltage reference (`k_comp = 0`).
+# Simulate the drive in torque-control mode at the constant speed of 1.5 p.u.
 
 
 def simulate(discrete: bool):

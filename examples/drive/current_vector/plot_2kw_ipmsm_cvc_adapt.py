@@ -32,7 +32,6 @@ mdl = model.Drive(machine, mechanics, converter)
 # %%
 # Configure the control system.
 
-# PM-flux estimate is about 73% of the actual value
 est_par = model.SynchronousMachinePars(n_p=3, R_s=3.6, L_d=0.036, L_q=0.051, psi_f=0.4)
 # Gain `k_f` enables the PM-flux estimation at speeds above 0.2 p.u.
 cfg = control.CurrentVectorControllerCfg(

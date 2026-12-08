@@ -22,11 +22,9 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 
 # %%
 # The dead time and the threshold voltage of the power semiconductor devices cause a
-# duty-ratio error that depends on the direction of the phase current. The phase current
-# charges the output capacitance of the converter leg during the dead time, which
-# reduces the error at low currents [#Bed2015]_. This effect is modeled by a smooth
-# current-direction function, whose threshold current is chosen as 0.03 p.u. for this
-# simulation.
+# duty-ratio error that depends on the direction of the phase current, see
+# :doc:`/model/common/converters`. The current direction is modeled by a smooth
+# function, whose threshold current is chosen as 0.03 p.u.
 
 t_d = 2e-6  # Dead time (s)
 u_th = 1.0  # Threshold voltage (V)
@@ -35,13 +33,10 @@ sign = utils.SmoothSign(0.03 * base.i)
 
 
 # %%
-# Configure the system model. The Γ model with main-flux saturation is used. The
-# parameters are based on the measured data of a 2.2-kW machine [#Qu2012]_. The dead
-# time is a parameter of the modulator of the converter and the threshold voltage of the
-# converter itself. The duty ratios are updated once per carrier period (single update),
-# which is common in practice. The sampling period then equals the carrier period, i.e.,
-# the switching frequency is 8 kHz, and the computational delay of one sampling period
-# (the default) is two half carrier periods.
+# Configure the system model. The Γ model with main-flux saturation is used, with the
+# parameters based on the measured data of a 2.2-kW machine [#Qu2012]_. The duty ratios
+# are updated once per carrier period (single update), so the switching frequency is
+# 8 kHz.
 
 par = model.InductionMachinePars(
     n_p=2, R_s=3.7, R_r=2.5, L_ell=0.023, L_s=lambda psi: 0.34 / (1 + (0.84 * psi) ** 7)
@@ -61,9 +56,8 @@ def create_model():
 
 
 # %%
-# Configure the control system. If the duty-ratio error is given, the PWM compensates
-# for it, and the realized voltage fed to the observer includes it. The speed reference
-# is reversed under the load torque, leading to the regenerating mode.
+# Configure the control system. The speed reference is reversed under the load torque,
+# leading to the regenerating mode.
 
 
 def create_control_system(pwm=None):
@@ -88,9 +82,8 @@ res = sim.simulate(t_stop=2.4)
 utils.plot(res, base)
 
 # %%
-# Simulate with the compensation, using the same duty-ratio error model as in the system
-# model. The PWM of the control system is also configured for single update, so that the
-# dead-time error is evaluated per half carrier period, `T_s/2`.
+# Simulate with the compensation, using the same duty-ratio error model and single
+# update as in the system model.
 
 d_err = control.InverterNonlinearity(t_d, u_th, sign=sign)
 pwm = control.PWM(d_err=d_err, single_update=True)
@@ -102,10 +95,6 @@ utils.plot(res, base)
 
 # %%
 # .. rubric:: References
-#
-# .. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter dead-time
-#    compensation by multiple linear regression based on a physical model," IEEE Trans.
-#    Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
 #
 # .. [#Hin2010] Hinkkanen, Harnefors, Luomi, "Reduced-order flux observers with
 #    stator-resistance adaptation for speed-sensorless induction motor drives," IEEE

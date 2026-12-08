@@ -19,7 +19,6 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 # %%
 # Configure the system model.
 
-# Parametrize the machine model using its inverse-Γ parameters
 par = model.InductionMachineInvGammaPars(
     n_p=2, R_s=3.7, R_R=2.1, L_sgm=0.021, L_M=0.224
 )

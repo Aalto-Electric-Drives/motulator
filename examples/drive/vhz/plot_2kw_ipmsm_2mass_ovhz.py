@@ -40,11 +40,10 @@ ctrl = control.VHzControlSystem(vhz_ctrl)
 # %%
 # Set the speed reference and the external load torque.
 
-# Speed reference
 times = np.array([0, 0.1, 0.2, 1])
 values = np.array([0, 0, 1, 1]) * 0.5 * base.w_M
 ctrl.set_speed_ref(utils.SequenceGenerator(times, values))
-# External load torque
+
 times = np.array([0, 0.4, 0.4, 1])
 values = np.array([0, 0, 1, 1]) * nom.tau
 mdl.mechanics.set_external_load_torque(utils.SequenceGenerator(times, values))

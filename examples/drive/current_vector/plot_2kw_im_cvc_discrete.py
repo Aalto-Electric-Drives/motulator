@@ -30,9 +30,7 @@ par = model.InductionMachineInvGammaPars(
 est_par = par  # Assume accurate model parameter estimates
 
 # %%
-# Simulate the drive in torque-control mode at the constant speed of 0.5 p.u. The
-# discrete-time design includes the delays, so the control system does not advance the
-# angle of its voltage reference (`k_comp = 0`).
+# Simulate the drive in torque-control mode at the constant speed of 0.5 p.u.
 
 
 def simulate(discrete: bool):

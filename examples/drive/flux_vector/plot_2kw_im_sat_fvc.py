@@ -33,8 +33,7 @@ mdl = model.Drive(machine, mechanics, converter)
 # %%
 # Configure the control system. Since the inertia estimate `J` is given, the
 # mechanical-model-based speed observer is used, and the integral action of the flux and
-# torque controller is not needed. Without `J` (or with `J=None`), the mechanical model
-# is not used in the speed observer.
+# torque controller is not needed.
 
 est_par = par  # Assume the machine model is perfectly known
 cfg = control.FluxVectorControllerCfg(

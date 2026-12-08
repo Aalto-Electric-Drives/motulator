@@ -9,12 +9,11 @@ machine, known as THOR, are from the SyR-e project:
     https://github.com/SyR-e/syre_public
 
 The SyR-e project has been licensed under the Apache License, Version 2.0. We
-acknowledge the developers of the SyR-e project. The flux maps from other sources can be
-used in a similar manner.
+acknowledge the developers of the SyR-e project.
 
 The control system takes the saturation into account. This example also demonstrates the
-mechanical-model-based speed observer [#Lor1991]_. The lag of the speed estimate in
-accelerations is avoided, which allows a higher speed-control bandwidth.
+mechanical-model-based speed observer [#Lor1991]_, which avoids the lag of the speed
+estimate in accelerations.
 
 """
 
@@ -40,7 +39,6 @@ utils.plot_map(fem_flux_map, "q", base, lims={"x": (-2, 2), "y": (-2, 2)})
 # %%
 # Configure the system model.
 
-# Create the machine model
 fem_curr_map = fem_flux_map.invert()
 par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0.2, i_s_dq_fcn=fem_curr_map)
 machine = model.SynchronousMachine(par)

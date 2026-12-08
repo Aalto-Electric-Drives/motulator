@@ -3,12 +3,11 @@
 =====================
 
 This example simulates the start-up of a grid-following converter with DC-bus voltage
-control. The converter gates are blocked at first. The DC bus is charged from its
-initial voltage of 500 V through the antiparallel diodes toward the peak line-to-line
-voltage of the grid, while the phase-locked loop synchronizes with the grid and the
-current controller tracks the measured grid voltage. The gates are released at 40 ms,
-after which the DC-bus voltage controller raises the voltage to 650 V, with the power
-limited to 1 p.u. A reactive-power reference step follows.
+control. While the gates are blocked, the DC bus is charged through the diodes from
+500 V toward the peak line-to-line voltage of the grid, and the control system
+synchronizes with the grid. The gates are released at 40 ms, after which the DC-bus
+voltage controller raises the voltage to 650 V, with the power limited to 1 p.u. A
+reactive-power reference step follows.
 
 """
 
@@ -57,8 +56,8 @@ utils.plot_grid_waveforms(res, base)
 
 # %%
 # Plot the DC-bus voltage and the DC current of the converter, the interval with blocked
-# gates shaded. The diodes charge the DC bus toward the peak line-to-line voltage of the
-# grid, the current pulses shrinking as the voltage approaches it.
+# gates shaded. The current pulses shrink as the voltage approaches the peak
+# line-to-line voltage.
 
 t_on = res.ctrl.t[np.flatnonzero(res.ctrl.ref.enabled)[0]]
 fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)

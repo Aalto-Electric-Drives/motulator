@@ -25,15 +25,12 @@ nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
 base = utils.BaseValues.from_nominal(nom, n_p=3)
 
 # %%
-# The currents are sampled twice per carrier period. At the carrier extrema, the actual
-# current is close to its average over the sampling period, so sampling at the extrema
-# removes most of the switching ripple from the feedback. The current sensors with the
-# bandwidth `alpha` delay the measured current by about the time constant `1/alpha` and
-# distort the sampled ripple. The sampling instants can be delayed from the carrier
-# extrema by `sampling_delay` of the modulator, while the duty ratios are still loaded
-# at the extrema. The drive is simulated without and with the sampling delay equal to
-# the time constant of the sensors. The rotor speed is constant, and the measured rotor
-# angle is used, so that the results depend only on the current measurement.
+# The currents are sampled twice per carrier period. Sampling at the carrier extrema
+# removes most of the switching ripple from the feedback, but the current sensors with
+# the bandwidth `alpha` delay the measured current by about `1/alpha`. The drive is
+# simulated without and with the sampling delay `1/alpha` of the modulator. The rotor
+# speed is constant, and the measured rotor angle is used, so that the results depend
+# only on the current measurement.
 
 par = model.SynchronousMachinePars(n_p=3, R_s=3.6, L_d=0.036, L_q=0.051, psi_f=0.545)
 alpha = 2 * pi * 10e3  # Bandwidth of the current sensors
@@ -83,11 +80,10 @@ for delay, res, err in zip(DELAYS, results, errors, strict=True):
     print(f"Sampling delay {1e6 * delay:.1f} µs: RMS sampling error {rms:.4f} p.u.")
 
 # %%
-# Plot the sampling error of phase a over one fundamental period (c). Plot also the
-# current of phase a over four sampling periods around the largest sampling error (a)
-# without and (b) with the sampling delay, shaded in (c). In (a) and (b), the time is
-# measured from a carrier extremum, and the ticks are at the carrier extrema. The
-# samples are plotted at the carrier extrema, whose currents they should represent.
+# Plot the current of phase a over four sampling periods around the largest sampling
+# error (a) without and (b) with the sampling delay, and the sampling error of phase a
+# over one fundamental period (c), with the window of (a) and (b) shaded. In (a) and
+# (b), the ticks and the samples are at the carrier extrema.
 
 T_s = results[0].ctrl.ref.T_s[0]  # Sampling period
 T_1 = 2 * pi / (par.n_p * base.w_M)  # Fundamental period

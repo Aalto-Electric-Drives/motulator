@@ -22,7 +22,6 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 # %%
 # Configure the system model.
 
-# Use analytical saturation model
 curr_map = utils.SaturationModelSyRM(
     a_d0=17.4, a_dd=373, S=5, a_q0=52.1, a_qq=658, T=1, a_dq=1120, U=1, V=0
 )
@@ -35,8 +34,7 @@ mdl = model.Drive(machine, mechanics, converter)
 # %%
 # Configure the control system.
 
-# Compute rectilinear current and flux maps. The grid covers the MTPV locus, which the
-# reference generator computes up to the MTPA flux at the maximum current.
+# Compute the current and flux maps on a grid that covers the MTPV locus.
 psi_d_range = np.linspace(-1.5 * base.psi, 1.5 * base.psi, 32)
 psi_q_range = np.linspace(-base.psi, base.psi, 64)
 curr_map = curr_map.as_magnetic_model(psi_d_range, psi_q_range)

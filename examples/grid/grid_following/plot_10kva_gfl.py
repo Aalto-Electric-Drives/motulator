@@ -17,7 +17,6 @@ base = utils.BaseValues.from_nominal(nom)
 # %%
 # Configure the system model.
 
-# Filter and grid
 ac_filter = model.LFilter(L_f=0.2 * base.L)
 ac_source = model.ThreePhaseSource(w_g=base.w, e_g=base.u)
 converter = model.VoltageSourceConverter(u_dc=650)

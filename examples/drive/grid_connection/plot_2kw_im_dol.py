@@ -28,8 +28,8 @@ ac_source = model.ThreePhaseSource(w_g=base.w, e_g=base.u)
 mdl = model.GridConnectedMachine(machine, mechanics, ac_source)
 
 # %%
-# Create the simulation object, simulate, and plot the results in per-unit values. The
-# currents and voltages are plotted as the magnitudes of their space vectors.
+# Simulate and plot the results in per-unit values. The currents and voltages are
+# plotted as the magnitudes of their space vectors.
 
 sim = model.Simulation(mdl)
 res = sim.simulate(t_stop=0.5)

@@ -50,11 +50,9 @@ mdl = model.Drive(machine, mechanics, converter, sensors=sensors)
 # %%
 # Configure the control system.
 
-# Load the GradNet flux map trained on the FEM data for the estimated machine model
 path = "trained_models/baldor_fem_flux_map_pnorm_d12_sub20.npz"
 est_flux_map = gn.FluxMap(gn.load_gradnet(p / path))
 
-# Parametrize the estimated machine model and the control system
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
 )

@@ -46,7 +46,7 @@ ctrl.set_speed_ref(lambda t: (t > 0.2) * base.w_M)
 mdl.mechanics.set_external_load_torque(lambda t: (t > 0.6) * nom.tau)
 
 # %%
-# Create the simulation object, simulate, and plot results in per-unit values.
+# Simulate and plot the results in per-unit values.
 
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1)

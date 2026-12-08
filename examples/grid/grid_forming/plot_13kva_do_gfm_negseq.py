@@ -3,11 +3,9 @@
 =========================================
 
 This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM)
-converter, connected to a weak grid. The control method is designed to take into account
-negative-sequence grid voltage. The positive-sequence converter output voltage and the
-positive-sequence active power are directly controlled. Grid synchronization is provided
-by the disturbance observer. A transparent current controller is included for current
-limitation.
+converter, connected to a weak grid, during an unbalanced fault. The positive-sequence
+converter output voltage and active power are controlled, while the negative-sequence
+converter voltage is suppressed.
 
 """
 
