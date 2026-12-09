@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, NamedTuple, Protocol, cast
+from typing import Any, Protocol, cast
 
 import numpy as np
 from scipy.optimize import brentq, root, root_scalar
@@ -11,14 +11,9 @@ from motulator.common.utils._utils import get_value
 
 # Step (A) of the finite differences of the currents in the synchronous machine maps
 H_I: float = 1e-3
-# Step (Vs) of the finite differences of the flux linkages in the induction machine maps
-H_PSI: float = 1e-6
 # PM-flux linkage (Vs) below which a synchronous machine has no permanent magnets, e.g.,
 # for a map fitted to data with a small offset at zero current
 PSI_F_MIN: float = 1e-3
-# Read-only identity matrix for the partial derivatives of the hybrid maps
-_EYE: np.ndarray = np.eye(2)
-_EYE.flags.writeable = False
 
 
 # %%
@@ -46,23 +41,6 @@ def mat_vec(M: np.ndarray, x: complex) -> complex:
     """Product ``M @ x`` of a real 2x2 matrix and a complex number as a vector."""
     (a, b), (c, d) = M.tolist()
     return complex(a * x.real + b * x.imag, c * x.real + d * x.imag)
-
-
-def perpendicular(M: np.ndarray, x: complex) -> float:
-    """Component of ``M @ u`` along `u`, where `u` is the unit vector perpendicular to
-    `x` and `M` is a real 2x2 matrix."""
-    (a, b), (c, d) = M.tolist()
-    if x == 0:
-        return d
-    # Quadratic form of M with the unit vector (-x.imag, x.real)/abs(x)
-    return (a * x.imag**2 - (b + c) * x.real * x.imag + d * x.real**2) / abs(x) ** 2
-
-
-def mat_solve(M: np.ndarray, x: complex) -> complex:
-    """Solution ``y`` of ``M @ y = x`` for a real 2x2 matrix and a complex number."""
-    (a, b), (c, d) = M.tolist()
-    det = a * d - b * c
-    return complex(d * x.real - b * x.imag, a * x.imag - c * x.real) / det
 
 
 def aux_flux(i_s: complex, psi_s: complex, L_s: np.ndarray) -> complex:
@@ -609,94 +587,26 @@ def _cage_impedance(R_r: float | CageImpedance) -> CageImpedance:
 
 
 # %%
-class HybridMapLinearization(NamedTuple):
-    """
-    Hybrid map and its partial derivatives at an operating point.
-
-    The matrices act on the real and imaginary parts of the space vectors. For a
-    lossless magnetic model, `L_t` and `G_r` are symmetric, and the partial derivative
-    of the rotor current with respect to the stator current is ``-S.T``.
-
-    Parameters
-    ----------
-    psi_s : complex
-        Stator flux linkage (Vs).
-    i_r : complex
-        Rotor current (A).
-    L_t : ndarray, shape (2, 2)
-        Incremental transient inductance matrix (H), i.e., the partial derivative of the
-        stator flux linkage with respect to the stator current.
-    S : ndarray, shape (2, 2)
-        Partial derivative of the stator flux linkage with respect to the rotor flux
-        linkage.
-    G_r : ndarray, shape (2, 2)
-        Partial derivative (1/H) of the rotor current with respect to the rotor flux
-        linkage.
-
-    """
-
-    psi_s: complex
-    i_r: complex
-    L_t: np.ndarray
-    S: np.ndarray
-    G_r: np.ndarray
-
-
 class BaseInductionMachineControlPars(Protocol):
     """
     Base class for induction machine parameters, as used by the control systems.
 
-    The control systems use the stator resistance, the rotor cage, and the hybrid map of
-    the magnetic model, which gives the stator flux linkage and the rotor current as
-    functions of the stator current and the rotor flux linkage.
+    The control systems use the Γ model with a constant leakage inductance, see
+    `InductionMachinePars`.
 
     """
 
     n_p: int
     R_s: float
 
-    @property
-    def cage(self) -> CageImpedance:
-        """Impedance of the rotor cage."""
-        ...
-
-    def hybrid_map(self, i_s: complex, psi_r: complex) -> tuple[complex, complex]:
+    def gamma_pars(self) -> "InductionMachinePars":
         """
-        Hybrid map as a function of the stator current and the rotor flux linkage.
-
-        Parameters
-        ----------
-        i_s : complex
-            Stator current (A).
-        psi_r : complex
-            Rotor flux linkage (Vs).
+        Γ-model parameters.
 
         Returns
         -------
-        tuple[complex, complex]
-            Stator flux linkage (Vs) and rotor current (A), in the coordinates of the
-            arguments.
-
-        """
-        ...
-
-    def linearize_hybrid_map(
-        self, i_s: complex, psi_r: complex
-    ) -> HybridMapLinearization:
-        """
-        Hybrid map and its partial derivatives.
-
-        Parameters
-        ----------
-        i_s : complex
-            Stator current (A).
-        psi_r : complex
-            Rotor flux linkage (Vs).
-
-        Returns
-        -------
-        HybridMapLinearization
-            Hybrid map and its partial derivatives, in the coordinates of the arguments.
+        InductionMachinePars
+            Γ-model parameters, which the control systems use.
 
         """
         ...
@@ -769,17 +679,17 @@ class InductionMachineInvGammaPars(
         i_r_dq = psi_r_dq / self.L_M - i_s_dq
         return i_s_dq, i_r_dq, _torque(i_s_dq, psi_s_dq)
 
-    def hybrid_map(self, i_s: complex, psi_r: complex) -> tuple[complex, complex]:
-        """Hybrid map, the rotor quantities being `psi_R` and `i_R`."""
-        return self.L_sgm * i_s + psi_r, psi_r / self.L_M - i_s
-
-    def linearize_hybrid_map(
-        self, i_s: complex, psi_r: complex
-    ) -> HybridMapLinearization:
-        """Hybrid map and its partial derivatives, which are constant."""
-        psi_s, i_r = self.hybrid_map(i_s, psi_r)
-        return HybridMapLinearization(
-            psi_s, i_r, self.L_sgm * _EYE, _EYE, _EYE / self.L_M
+    def gamma_pars(self) -> "InductionMachinePars":
+        """Γ-model parameters, which give the same machine model."""
+        L_s = self.L_sgm + self.L_M
+        gamma = self.L_M / L_s
+        return InductionMachinePars(
+            n_p=self.n_p,
+            R_s=self.R_s,
+            R_r=self.R_R / gamma**2,
+            L_ell=self.L_sgm / gamma,
+            L_s=L_s,
+            G_c=self.G_c,
         )
 
 
@@ -846,8 +756,27 @@ class InductionMachinePars(BaseInductionMachinePars, BaseInductionMachineControl
         i_s_dq = psi_s_dq / get_value(self.L_s, abs(psi_s_dq)) - i_r_dq
         return i_s_dq, i_r_dq, _torque(i_s_dq, psi_s_dq)
 
-    def _psi_s(self, i_s: complex, psi_r: complex) -> complex:
-        """Stator flux linkage as a function of the stator current and rotor flux."""
+    def gamma_pars(self) -> "InductionMachinePars":
+        """Γ-model parameters, i.e., these parameters."""
+        return self
+
+    def psi_s(self, i_s: complex, psi_r: complex) -> complex:
+        """
+        Stator flux linkage as a function of the stator current and the rotor flux.
+
+        Parameters
+        ----------
+        i_s : complex
+            Stator current (A).
+        psi_r : complex
+            Rotor flux linkage (Vs).
+
+        Returns
+        -------
+        complex
+            Stator flux linkage (Vs), in the coordinates of the arguments.
+
+        """
         # The stator flux linkage is parallel to psi = psi_r + L_ell*i_s, and its
         # magnitude p solves p*(1 + L_ell/L_s(p)) = abs(psi)
         psi, L_s = psi_r + self.L_ell * i_s, self.L_s
@@ -859,48 +788,38 @@ class InductionMachinePars(BaseInductionMachinePars, BaseInductionMachineControl
         p = cast(float, brentq(lambda p: p * (1 + self.L_ell / L_s(p)) - x, 0, x))
         return p / x * psi
 
-    def hybrid_map(self, i_s: complex, psi_r: complex) -> tuple[complex, complex]:
-        """Hybrid map."""
-        psi_s = self._psi_s(i_s, psi_r)
-        return psi_s, (psi_r - psi_s) / self.L_ell
+    def psi_r(self, i_s: complex, psi_s: complex) -> complex:
+        """
+        Rotor flux linkage as a function of the stator current and the stator flux.
 
-    def linearize_hybrid_map(
-        self, i_s: complex, psi_r: complex
-    ) -> HybridMapLinearization:
-        """Hybrid map and its partial derivatives."""
-        psi_s, i_r = self.hybrid_map(i_s, psi_r)
-        L_s, L_ell = self.L_s, self.L_ell
-        if not callable(L_s):
-            L_t = L_s * L_ell / (L_s + L_ell) * _EYE
-        else:
-            # Inverse incremental inductances along psi_s (g_t, the derivative of the
-            # magnetizing current p/L_s(p), extended to an odd function of p) and
-            # perpendicular to it (g_c = 1/L_s(p)), both plus 1/L_ell
-            p, h = abs(psi_s), H_PSI
-            g_c = 1 / L_s(p) + 1 / L_ell
-            g_t = ((p + h) / L_s(p + h) - (p - h) / L_s(abs(p - h))) / (2 * h)
-            g_t += 1 / L_ell
-            e = np.array([psi_s.real, psi_s.imag]) / p if p > 0 else np.array([1.0, 0])
-            radial = np.outer(e, e)
-            L_t = radial / g_t + (_EYE - radial) / g_c
-        S = L_t / L_ell
-        return HybridMapLinearization(psi_s, i_r, L_t, S, (_EYE - S) / L_ell)
+        Parameters
+        ----------
+        i_s : complex
+            Stator current (A).
+        psi_s : complex
+            Stator flux linkage (Vs).
+
+        Returns
+        -------
+        complex
+            Rotor flux linkage (Vs), in the coordinates of the arguments.
+
+        """
+        L_s = get_value(self.L_s, abs(psi_s))
+        return (1 + self.L_ell / L_s) * psi_s - self.L_ell * i_s
 
 
 # %%
 @dataclass
-class SaturatedInductionMachinePars(
-    BaseInductionMachinePars, BaseInductionMachineControlPars
-):
+class SaturatedInductionMachinePars(BaseInductionMachinePars):
     """
     Parameters of an induction machine with a general magnetic model.
 
     The magnetic model is specified as a current map (stator and rotor currents as
     functions of the stator and rotor flux linkages), which can include the saturation
-    of the main flux and of the leakage flux as well as their mutual effects. The
-    machine model uses the current map. The control systems use the hybrid map (see
-    `BaseInductionMachineControlPars`), which the class solves from the current map
-    iteratively at each evaluation.
+    of the main flux and of the leakage flux as well as their mutual effects. The class
+    parametrizes the machine model only, since the control methods use the Γ model, see
+    `InductionMachinePars`.
 
     Parameters
     ----------
@@ -914,7 +833,7 @@ class SaturatedInductionMachinePars(
         Stator current (A) and rotor current (A) as functions of the stator flux linkage
         (Vs) and the rotor flux linkage (Vs). The quantities are complex space vectors
         in any common coordinates, and both currents are positive into the windings. The
-        function should also accept arrays and be differentiable.
+        function should also accept arrays.
     G_c : float, optional
         Core-loss conductance (S), connected between the stator resistance and the
         magnetic model, defaults to 0 (no core losses).
@@ -968,13 +887,6 @@ class SaturatedInductionMachinePars(
         tuple[complex | np.ndarray, complex | np.ndarray],
     ]
     G_c: float = 0.0
-    # Partial derivatives of the hybrid map at zero flux, which give the initial values
-    # of the iterations
-    _L_t0: np.ndarray = field(init=False, repr=False, compare=False)
-    _S_0: np.ndarray = field(init=False, repr=False, compare=False)
-
-    def __post_init__(self) -> None:
-        self._L_t0, self._S_0, _ = self._incr(0j, 0j)
 
     @property
     def cage(self) -> CageImpedance:
@@ -990,53 +902,6 @@ class SaturatedInductionMachinePars(
         """Magnetic map."""
         i_s_dq, i_r_dq = self.current_map_fcn(psi_s_dq, psi_r_dq)
         return i_s_dq, i_r_dq, _torque(i_s_dq, psi_s_dq)
-
-    def _incr(
-        self, psi_s: complex, psi_r: complex
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Partial derivatives of the hybrid map at the flux linkages."""
-        # Jacobian matrix of the currents with respect to the flux linkages, by central
-        # differences along the real and imaginary axes of psi_s and psi_r
-        d = H_PSI * np.array([1, 1j, 0, 0, -1, -1j, 0, 0])
-        currents = self.current_map_fcn(psi_s + d, psi_r + np.roll(d, 2))
-        i_s, i_r = (np.asarray(i) for i in currents)
-        d_i_s, d_i_r = i_s[:4] - i_s[4:], i_r[:4] - i_r[4:]
-        J = np.array([np.real(d_i_s), np.imag(d_i_s), np.real(d_i_r), np.imag(d_i_r)])
-        J /= 2 * H_PSI
-        # Partial derivatives of the inverse map in the stator variables
-        L_t = np.linalg.inv(J[:2, :2])
-        S = -L_t @ J[:2, 2:]
-        return L_t, S, J[2:, 2:] + J[2:, :2] @ S
-
-    def _solve(self, i_s: complex, psi_r: complex) -> tuple[complex, complex]:
-        """Stator flux linkage and rotor current solved from the current map."""
-
-        def error(x: np.ndarray) -> list[float]:
-            e = complex(self.current_map_fcn(complex(x[0], x[1]), psi_r)[0]) - i_s
-            return [e.real, e.imag]
-
-        x_0 = mat_vec(self._L_t0, i_s) + mat_vec(self._S_0, psi_r)
-        sol = root(error, [x_0.real, x_0.imag], method="hybr", options={"xtol": 1e-12})
-        psi_s = complex(sol.x[0], sol.x[1])
-        i_r = complex(self.current_map_fcn(psi_s, psi_r)[1])
-        # The residual is checked instead of sol.success, since the solver reports no
-        # progress at the rounding error of the map, e.g., near zero current, hence the
-        # absolute floor. A NaN residual, e.g., outside the domain of the map, fails
-        # the check.
-        if not np.hypot(*sol.fun) <= 1e-6 * max(abs(i_s), abs(i_r), 0.1):
-            raise ValueError(f"Hybrid map not solved at {i_s}, {psi_r}: {sol.message}")
-        return psi_s, i_r
-
-    def hybrid_map(self, i_s: complex, psi_r: complex) -> tuple[complex, complex]:
-        """Hybrid map, solved from the current map."""
-        return self._solve(i_s, psi_r)
-
-    def linearize_hybrid_map(
-        self, i_s: complex, psi_r: complex
-    ) -> HybridMapLinearization:
-        """Hybrid map, solved from the current map, and its partial derivatives."""
-        psi_s, i_r = self._solve(i_s, psi_r)
-        return HybridMapLinearization(psi_s, i_r, *self._incr(psi_s, psi_r))
 
 
 # %%
@@ -1103,47 +968,20 @@ class SpatialSaturatedInductionMachinePars(BaseInductionMachinePars):
 
 # %%
 def inv_gamma_pars(
-    par: BaseInductionMachineControlPars,
-    cage: CageImpedance,
-    psi_r: complex,
-    lin: HybridMapLinearization,
+    par: InductionMachinePars, cage: CageImpedance, psi_s: float
 ) -> InductionMachineInvGammaPars:
     """
-    Inverse-Γ model parameters at the operating point, from the partial derivatives of
-    the hybrid map perpendicular to `psi_r`, with the cage approximated by ``R[0] +
-    s*L[0]``.
+    Inverse-Γ model parameters at the stator flux magnitude `psi_s` (Vs), with the cage
+    approximated by ``R[0] + s*L[0]``.
     """
-    L_sgm, k, G = (perpendicular(M, psi_r) for M in (lin.L_t, lin.S, lin.G_r))
-    # DC inductance of the cage on the rotor side, which reduces the coupling by c
-    L_0 = float(cage.L[0]) if cage.L.size else 0.0
-    c = 1 / (1 + L_0 * G)
+    L_s = get_value(par.L_s, psi_s)
+    # The DC inductance of the cage adds to the leakage inductance
+    L_ell = par.L_ell + (float(cage.L[0]) if cage.L.size else 0.0)
+    gamma = L_s / (L_s + L_ell)
     return InductionMachineInvGammaPars(
         n_p=par.n_p,
         R_s=par.R_s,
-        R_R=(c * k) ** 2 * float(cage.R[0]),
-        L_sgm=L_sgm + c * L_0 * k**2,
-        L_M=c * k**2 / G,
+        R_R=gamma**2 * float(cage.R[0]),
+        L_sgm=gamma * L_ell,
+        L_M=gamma * L_s,
     )
-
-
-def no_load_point(
-    par: BaseInductionMachineControlPars, psi_s: float
-) -> tuple[float, float]:
-    """
-    Stator current (A) and rotor flux linkage (Vs) at no load in the steady state at the
-    stator flux magnitude `psi_s` (Vs), solved from the hybrid map.
-    """
-
-    # At no load, the rotor current is zero, and the stator current, the stator flux,
-    # and the rotor flux are parallel
-    def error(x: list[float]) -> list[float]:
-        psi_s_x, i_r = par.hybrid_map(complex(x[0]), complex(x[1]))
-        return [psi_s_x.real - psi_s, i_r.real]
-
-    # Initial values from the hybrid map linearized at zero flux
-    _, _, L_t, S, G_r = par.linearize_hybrid_map(0j, 0j)
-    i_s = psi_s / (L_t[0, 0] + S[0, 0] ** 2 / G_r[0, 0])
-    sol = root(error, [i_s, S[0, 0] * i_s / G_r[0, 0]], options={"xtol": 1e-12})
-    if not (abs(sol.fun[0]) <= 1e-6 * psi_s and abs(sol.fun[1]) <= 1e-6 * sol.x[0]):
-        raise ValueError(f"No-load point not solved at {psi_s} Vs: {sol.message}")
-    return float(sol.x[0]), float(sol.x[1])

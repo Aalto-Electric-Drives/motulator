@@ -14,7 +14,7 @@ label: im_cl
     \tau_\mathrm{M}^\mathrm{cl} &= \frac{3\np}{2} \frac{\hatabspsiR}{\hatLsgm} \sqrt{(\abspsisref)^2 - (\psi_\mathrm{sd}^\mathrm{cl})^2}
 ```
 
-where $\hatabspsiR = |\hatpsis - \hatLsgm\is|$ is the rotor flux magnitude estimate of the inverse-Γ model and $\ismax$ is the maximum current. The inverse-Γ parameters are evaluated at the operating point, see {ref}`im_inv_gamma_op`. The torque limit is the torque at which the current magnitude reaches $\ismax$ for the stator flux reference $\abspsisref$, whose d-component in rotor flux coordinates is then
+where $\hatabspsiR = |\hatpsis - \hatLsgm\is|$ is the rotor flux magnitude estimate of the inverse-Γ model and $\ismax$ is the maximum current. The inverse-Γ parameters are evaluated at the operating point, see {ref}`im_control_model`. The torque limit is the torque at which the current magnitude reaches $\ismax$ for the stator flux reference $\abspsisref$, whose d-component in rotor flux coordinates is then
 
 ```{math}
 ---

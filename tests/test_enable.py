@@ -376,7 +376,8 @@ def test_induction_machine_restart(ctrl_type: str, sensorless: bool) -> None:
     psi_R = np.abs(res.mdl.machine.psi_r_dq[np.searchsorted(t, 0.5)])
     assert psi_R < 0.2
     k = np.searchsorted(res.ctrl.t, 0.5) - 1
-    assert np.abs(res.ctrl.fbk.psi_r[k]) == pytest.approx(psi_R, abs=0.02)
+    gamma = par.L_M / (par.L_M + par.L_sgm)  # Scales the rotor flux of the Γ model
+    assert gamma * np.abs(res.ctrl.fbk.psi_r[k]) == pytest.approx(psi_R, abs=0.02)
     assert np.interp(0.8, t, w_M) == pytest.approx(2 * pi * 30, rel=0.05)
 
 

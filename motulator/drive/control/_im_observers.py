@@ -8,16 +8,11 @@ from math import copysign, pi, sqrt
 import numpy as np
 
 from motulator.common.control._base import TimeSeries, rotate_coordinates
-from motulator.common.utils._utils import wrap
+from motulator.common.utils._utils import get_value, wrap
 from motulator.drive.control._common import SpeedObserver, hold_equivalent, matched_pole
 from motulator.drive.utils._parameters import (
     BaseInductionMachineControlPars,
     CageImpedance,
-    HybridMapLinearization,
-    mat_solve,
-    mat_vec,
-    no_load_point,
-    perpendicular,
 )
 
 
@@ -33,7 +28,7 @@ class ObserverOutputs:
     u_s: complex = 0j
     u_s_zoh: complex = 0j  # Stator voltage averaged over the ongoing sampling period
     psi_s: complex = 0j  # Stator flux estimate
-    psi_r: complex = 0j  # Rotor flux estimate, scaled as in the machine parameters
+    psi_r: complex = 0j  # Rotor flux estimate of the Γ model
     tau_M: float = 0.0  # Electromagnetic torque estimate
     tau_L: float = 0.0  # Load torque estimate
     w_c: float = 0.0  # Angular speed of the coordinate system
@@ -42,7 +37,7 @@ class ObserverOutputs:
     w_m: float = 0.0  # Electrical angular rotor speed estimate
     w_M: float = 0.0  # Mechanical angular rotor speed estimate
     theta_c: float = 0.0  # Coordinate system angle
-    e_o: complex = 0j  # Estimation error
+    e_o: complex = 0j  # Estimation error of the rotor flux rate of the Γ model
     eps: float = 0.0  # Mechanical rotor speed estimation error signal
     h: float = 0.0  # Weight of the external speed error signal
     R_s: float = 0.0  # Stator resistance estimate
@@ -86,16 +81,12 @@ class _RotorCage:
         return psi_c - sum(self._psi)
 
 
-def _slip_frequency(
-    lin: HybridMapLinearization, psi_s: complex, psi_r: complex, u_c: complex
-) -> float:
+def _slip_frequency(psi_s: complex, psi_r: complex, u_c: complex) -> float:
     """Slip angular frequency from the torque dynamics."""
-    # At a constant stator flux, the rotor flux rate v gives di_s/dt = -inv(L_t)*S*v.
-    d_tau_c, d_tau_r = (
-        (psi_s * mat_solve(lin.L_t, mat_vec(lin.S, v)).conjugate()).imag
-        for v in (-u_c, 1j * psi_r)
-    )
-    return d_tau_c / d_tau_r if d_tau_r < 0 else 0.0
+    # The torque is proportional to Im{psi_s*conj(psi_r)}. At a constant stator flux,
+    # the rotor flux rates -u_c and 1j*w_r*psi_r change it equally.
+    d = (psi_s * psi_r.conjugate()).real
+    return (psi_s * u_c.conjugate()).imag / d if d > 0 else 0.0
 
 
 def _real_roots(a: float, b: float, c: float) -> list[float]:
@@ -215,11 +206,11 @@ class FluxObserver:
         R_s_adaptation: StatorResistanceAdaptation | None = None,
         psi_r_min: float = 0.0,
     ) -> None:
-        self.par = par
+        self.par = par.gamma_pars()
         self.k_o = k_o
         self.R_s_adaptation = R_s_adaptation
         self.psi_r_min = psi_r_min
-        self._cage = _RotorCage(par.cage)
+        self._cage = _RotorCage(self.par.cage)
         self.psi_s: complex = 0j
         self.theta_c: float = 0.0
         self.R_s: float = par.R_s
@@ -277,20 +268,21 @@ class FluxObserver:
             h=h,
         )
 
-        lin = par.linearize_hybrid_map(out.i_s, self._psi_r_pred)
-        # Use the current model alone during and immediately after an unknown voltage.
-        psi_s = self.psi_s
-        if (u_s_ab is None or not self._u_s_known) and self._T_s > 0:
-            psi_s = lin.psi_s
+        # Rotor flux predicted by the voltage model. The current model is used alone
+        # during and immediately after an unknown voltage.
+        psi_r = self._psi_r_pred
+        if (u_s_ab is not None and self._u_s_known) or self._T_s == 0:
+            psi_r = par.psi_r(out.i_s, self.psi_s)
         self._u_s_known = u_s_ab is not None
 
         # Difference between the rotor flux predictions of the current model and the
         # voltage model over the previous sampling period
-        d_psi_r = mat_solve(lin.S, lin.psi_s - psi_s)
-        psi_r = self._psi_r_pred - d_psi_r  # Voltage-model prediction
-        # Inverse rotor time constant R_R/L_M at the operating point
-        G = perpendicular(lin.G_r, psi_r)
-        alpha = self._cage.R_0 * G / (1 + self._cage.L_0 * G)
+        d_psi_r = self._psi_r_pred - psi_r
+        # Rotor inductance, including the DC inductance of the cage, and the inverse
+        # rotor time constant R_R/L_M of the inverse-Γ parameters at the operating point
+        L_s = get_value(par.L_s, abs(self.psi_s))
+        L_r = L_s + par.L_ell + self._cage.L_0
+        alpha = self._cage.R_0 / L_r
         k_o1 = self.k_o(out.w_m, alpha)
         if self._T_s > 0:
             out.e_o = d_psi_r / self._T_s
@@ -300,30 +292,33 @@ class FluxObserver:
             # Correct the estimates toward the current model, which leaves the
             # uncorrected part of the difference
             d_psi_r -= k_o1 * d_psi_r + k_o2 * d_psi_r.conjugate()
-        # A rotor flux at the rounding-error level is zero, e.g., when the magnetization
-        # starts at standstill. Its component S @ psi_r in the stator flux is compared,
-        # which does not depend on the scaling of the rotor quantities.
-        if abs(mat_vec(lin.S, self._psi_r_pred - d_psi_r)) <= 1e-8 * abs(lin.psi_s):
-            d_psi_r = self._psi_r_pred
         out.psi_r = self._psi_r_pred - d_psi_r
-        out.psi_s = lin.psi_s - mat_vec(lin.S, d_psi_r)
-        self._i_r = lin.i_r - mat_vec(lin.G_r, d_psi_r)
+        # A rotor flux at the rounding-error level of the flux of the leakage inductance
+        # is zero, e.g., when the magnetization starts at standstill.
+        if abs(out.psi_r) <= 1e-8 * abs(par.L_ell * out.i_s):
+            out.psi_r = 0j
+        out.psi_s = par.psi_s(out.i_s, out.psi_r)
+        self._i_r = (out.psi_r - out.psi_s) / par.L_ell
 
         # The cage flux changes at the rate -(R_0*i_r + 1j*w_r*psi_c) in these
         # coordinates. It gives the slip angular frequency without the transients of
         # the branches.
         out.w_r = _slip_frequency(
-            lin, out.psi_s, self._cage.flux(out.psi_r), self._cage.R_0 * self._i_r
+            out.psi_s, self._cage.flux(out.psi_r), self._cage.R_0 * self._i_r
         )
         out.w_c = out.w_s = out.w_m + out.w_r
 
         if u_s_ab is not None:
             out.u_s_zoh = rotation * u_s_ab
         else:
-            # Voltage of the current model at a constant stator current
-            u_c = self._cage.voltage(self._i_r)
-            d_psi_s = mat_vec(lin.S, u_c + 1j * out.w_r * out.psi_r)
-            out.u_s_zoh = out.R_s * out.i_s + 1j * out.w_c * out.psi_s - d_psi_s
+            # Voltage at which the stator flux follows the current model at a constant
+            # stator current, for the control laws (the flux estimate follows the
+            # current model while the voltage is unknown). From psi_s = gamma*(psi_r +
+            # L_ell*i_s) with gamma frozen at the present stator flux magnitude, it is
+            # exact for a constant L_s and approximate under saturation.
+            d_psi_r = -self._cage.voltage(self._i_r) - 1j * out.w_r * out.psi_r
+            gamma = 1 / (1 + par.L_ell / get_value(par.L_s, abs(out.psi_s)))
+            out.u_s_zoh = out.R_s * out.i_s + 1j * out.w_c * out.psi_s + gamma * d_psi_r
 
         out.tau_M = 1.5 * par.n_p * (out.i_s * out.psi_s.conjugate()).imag
         # The error signals are taken along the same rotor flux as the gain k_o2.
@@ -336,7 +331,7 @@ class FluxObserver:
                 alpha, out.w_m, out.w_s, 2 * k_o1
             )
             # Magnetizing inductance of the inverse-Γ parameters at the operating point
-            L_M = perpendicular(lin.S, psi_r) ** 2 / (G * (1 + self._cage.L_0 * G))
+            L_M = L_s**2 / L_r
             self._d_R_s = kappa * L_M * e_r.real
 
         return out
@@ -507,8 +502,7 @@ def create_speed_flux_observer(
     if k_o is None:
         k_o = sensorless_k_o if sensorless else _sensored_k_o
     # The stator resistance adaptation is held below half of the rotor flux at no load
-    # at the nominal stator flux (a tuning choice)
-    psi_r_min = 0.0
-    if R_s_adaptation is not None:
-        psi_r_min = 0.5 * no_load_point(par, psi_s_nom)[1]
+    # at the nominal stator flux (a tuning choice). In the Γ model, the rotor flux at no
+    # load equals the stator flux.
+    psi_r_min = 0.5 * psi_s_nom if R_s_adaptation is not None else 0.0
     return SpeedFluxObserver(par, alpha_o, T_s, k_o, J, R_s_adaptation, psi_r_min)

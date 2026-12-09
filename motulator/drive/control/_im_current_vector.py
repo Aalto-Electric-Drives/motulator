@@ -6,7 +6,7 @@ from math import pi, sqrt
 
 from motulator.common.control import ComplexPIController, DiscreteComplexController
 from motulator.common.control._base import TimeSeries
-from motulator.common.utils._utils import clip
+from motulator.common.utils._utils import clip, get_value
 from motulator.drive.control._common import References
 from motulator.drive.control._im_observers import (
     ObserverOutputs,
@@ -19,7 +19,6 @@ from motulator.drive.utils._parameters import (
     BaseInductionMachineControlPars,
     InductionMachineInvGammaPars,
     inv_gamma_pars,
-    no_load_point,
 )
 
 
@@ -80,7 +79,7 @@ class CurrentReferenceGenerator:
         self.w_s_nom = w_s_nom
         self.k_u = k_u
         self.k_fw = k_fw
-        self.i_sd_nom, _ = no_load_point(par, psi_s_nom)
+        self.i_sd_nom = psi_s_nom / get_value(par.gamma_pars().L_s, psi_s_nom)
         if i_s_max < self.i_sd_nom:
             raise ValueError(
                 "i_s_max is less than the magnetizing current at psi_s_nom"
@@ -228,10 +227,10 @@ class CurrentVectorController:
     """
     Current-vector controller for induction machine drives.
 
-    The currents are mapped by the hybrid map at the rotor flux estimate to the stator
-    flux linkages relative to that at zero current, which are controlled by the 2DOF PI
-    controller or, if `discrete` is True, by the direct discrete-time controller. The
-    magnetic saturation is thus taken into account as in [#Awa2019a]_, see
+    The currents are mapped at the rotor flux estimate to the stator flux linkages
+    relative to that at zero current, which are controlled by the 2DOF PI controller or,
+    if `discrete` is True, by the direct discrete-time controller. The magnetic
+    saturation is thus taken into account as in [#Awa2019a]_, see
     :doc:`/control/drive/current_ctrl`.
 
     Parameters
@@ -252,12 +251,12 @@ class CurrentVectorController:
     def __init__(
         self, par: BaseInductionMachineControlPars, cfg: CurrentVectorControllerCfg
     ) -> None:
-        self.par = par
+        self.par = par.gamma_pars()
         self.cfg = cfg
         self.sensorless = cfg.sensorless
-        self._cage = par.cage  # Read once, since the property builds the impedance
+        self._cage = self.par.cage  # Read once, since the property builds the impedance
         self.reference_gen = CurrentReferenceGenerator(
-            par, cfg.psi_s_nom, cfg.i_s_max, cfg.w_s_nom, cfg.k_u, cfg.k_fw
+            self.par, cfg.psi_s_nom, cfg.i_s_max, cfg.w_s_nom, cfg.k_u, cfg.k_fw
         )
         # Controllers of the leakage flux linkages
         self.current_ctrl: ComplexPIController | DiscreteComplexController
@@ -269,7 +268,7 @@ class CurrentVectorController:
                 k_p=cfg.alpha_c + alpha_i, k_i=cfg.alpha_c * alpha_i, k_t=cfg.alpha_c
             )
         self.observer = create_speed_flux_observer(
-            par,
+            self.par,
             cfg.alpha_o,
             cfg.T_s,
             cfg.k_o,
@@ -297,15 +296,11 @@ class CurrentVectorController:
     def compute_output(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
         """Compute references."""
         ref = References(T_s=self.T_s, tau_M=tau_M_ref)
-        # Machine model at the operating point of the estimates
-        lin = self.par.linearize_hybrid_map(fbk.i_s, fbk.psi_r)
-        op_par = inv_gamma_pars(self.par, self._cage, fbk.psi_r, lin)
+        op_par = inv_gamma_pars(self.par, self._cage, abs(fbk.psi_s))
         ref.i_s, ref.tau_M = self.reference_gen.compute_output(ref.tau_M, fbk, op_par)
         # Map the currents to the stator flux linkages relative to zero current
-        psi_ref, psi_0 = (
-            self.par.hybrid_map(i_s, fbk.psi_r)[0] for i_s in (ref.i_s, 0j)
-        )
-        ref.u_s = self.current_ctrl.compute_output(psi_ref - psi_0, lin.psi_s - psi_0)
+        psi_ref, psi_0 = (self.par.psi_s(i_s, fbk.psi_r) for i_s in (ref.i_s, 0j))
+        ref.u_s = self.current_ctrl.compute_output(psi_ref - psi_0, fbk.psi_s - psi_0)
         return ref
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:
