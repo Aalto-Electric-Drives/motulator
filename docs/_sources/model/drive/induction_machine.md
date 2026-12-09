@@ -166,37 +166,24 @@ label: im_torque_harmonics
 
 Such a map, including the torque, can be given using the {class}`motulator.drive.model.SpatialSaturatedInductionMachinePars` class.
 
-(im_hybrid_map)=
+(im_control_model)=
 
-### Hybrid Map
+### Magnetic Model in Control
 
-The control methods take the machine parameters in the same classes as the machine model: {class}`motulator.drive.model.InductionMachineInvGammaPars`, {class}`motulator.drive.model.InductionMachinePars`, or {class}`motulator.drive.model.SaturatedInductionMachinePars`. From the parameters, they compute the hybrid map, which gives the stator flux linkage and the rotor current as functions of the stator current and the rotor flux linkage. The hybrid map plays the role of the flux map of a synchronous machine: the control methods evaluate it at the measured stator current and at the estimated rotor flux linkage. For the inverse-Γ model, the hybrid map is
+The control methods use the Γ model, in which the leakage inductance $L_\ell$ is constant and the stator inductance may saturate, $\Ls = \Ls(\abspsis)$. Its parameters are given in the {class}`motulator.drive.model.InductionMachinePars` class. The constant parameters of the {class}`motulator.drive.model.InductionMachineInvGammaPars` class can also be given, since the control methods transform them to the Γ model using {eq}`gamma_to_inv_gamma`. The rotor flux estimate of the control methods, e.g., in the feedback signals, is thus that of the Γ model, $\psir = \psiR/\gamma$.
 
-```{math}
----
-label: im_hybrid_inv_gamma
----
-    \psis &= \Lsgm\is + \psiR \\
-    \iR &= \frac{\psiR}{\LM} - \is
-```
+The machine model can be more detailed than the model in control, e.g., a current map with the saturation of the leakage flux. The control parameters are then given separately, and the constant $L_\ell$ is chosen for the operating range of interest, e.g., at the nominal rotor current, see the example {doc}`/drive_examples/commissioning/plot_6kw_im_leakage_standstill`.
 
-For the Γ model with the main-flux saturation, the hybrid map is solved from a scalar equation for the stator flux magnitude, and for a general current map, it is solved iteratively. The hybrid map and its partial derivatives are provided by the parameter classes, see {class}`motulator.drive.control.im.BaseInductionMachineControlPars`.
-
-(im_inv_gamma_op)=
-
-### Inverse-Γ Parameters at an Operating Point
-
-The reference generation and the default observer gains use the inverse-Γ parameters at the operating point. If the magnetic model is lossless and has neither spatial harmonics nor a preferred direction of rotation, the hybrid map can be written as
+The control methods compute the stator flux linkage from the measured stator current and the estimated rotor flux linkage. Solving it from {eq}`im_currents` gives
 
 ```{math}
 ---
-label: im_hybrid_chord
+label: im_control_flux
 ---
-    \psis &= \Lsgm\is + k\psir \\
-    \ir &= \frac{\psir}{L_\mathrm{r}} - k\is
+    \psis = \gamma(\psir + L_\ell\is)
 ```
 
-where the real coefficients $\Lsgm$, $k$, and $L_\mathrm{r}$ depend on the operating point. For the Γ model, $k = \gamma$, $\Lsgm = \gamma L_\ell$, and $L_\mathrm{r} = \Ls + L_\ell$ is the rotor self-inductance, also with the main-flux saturation $\Ls = \Ls(\abspsis)$. At each operating point, the quantities are thus related as in the inverse-Γ model with the rotor flux linkage $\psiR = k\psir$ and the magnetizing inductance $\LM = k^2 L_\mathrm{r}$. The control methods obtain the coefficients from the partial derivatives of the hybrid map, which give them exactly at no load and approximately under load.
+where $\gamma$ is given by {eq}`gamma_factor`. With the main-flux saturation, $\gamma$ depends on $\abspsis$, which is solved from the scalar equation $\abspsis = \gamma|\psir + L_\ell\is|$. The gains and the limits of the control methods are expressed using the inverse-Γ parameters, which are obtained from {eq}`gamma_to_inv_gamma` at the estimated stator flux magnitude.
 
 (im_cage_impedance)=
 
@@ -254,7 +241,7 @@ label: im_cage_foster
     Z_\mathrm{c}(s) = R_0 + \sum_{n=1}^{N} \frac{sL_n' R_n'}{R_n' + sL_n'}
 ```
 
-where each branch consists of a resistance $R_n'$ in parallel with an inductance $L_n'$, and the inductances $L_n'$ sum up to $L_0$. The inverse-Γ parameters at the operating point use the low-frequency equivalent $Z_\mathrm{c}(s) \approx R_0 + sL_0$.
+where each branch consists of a resistance $R_n'$ in parallel with an inductance $L_n'$, and the inductances $L_n'$ sum up to $L_0$. The inverse-Γ parameters in the control methods correspond to the low-frequency equivalent $Z_\mathrm{c}(s) \approx R_0 + sL_0$, i.e., the rotor resistance $R_0$ and the leakage inductance $L_\ell + L_0$ are used in {eq}`gamma_factor` and {eq}`gamma_to_inv_gamma`.
 
 (im_core_losses)=
 
@@ -298,7 +285,7 @@ label: im_omegas
     \omegas = \omegam + \omegar
 ```
 
-is referred to as the stator angular frequency, where $\omegar$ is the slip angular frequency. In rotor coordinates, the rotor flux linkage changes at the rate $-\mathbf{u}_\mathrm{c}$, where $\mathbf{u}_\mathrm{c}$ is the voltage across the cage impedance ($\mathbf{u}_\mathrm{c} = \Rr\ir$ without the deep-bar effect). The slip angular frequency is the angular speed at which a rotation of the rotor flux linkage relative to the rotor would change the torque at the same rate as this change does, both at a constant stator flux linkage. With this definition, the dynamics {eq}`im_flux_torque` hold also in transient states, and in the steady state, $\omegar$ is the angular frequency of the rotor currents. The control methods compute $\omegar$ from the partial derivatives of the hybrid map. With the deep-bar effect, they apply this definition to the sum of the rotor flux linkage and the flux linkages of the inductances $L_n'$ of the Foster form {eq}`im_cage_foster`, which changes at the rate $-R_0\ir$ in rotor coordinates. This gives the same $\omegar$ in the steady state, without the fast transients of the cage.
+is referred to as the stator angular frequency, where $\omegar$ is the slip angular frequency. In rotor coordinates, the rotor flux linkage changes at the rate $-\mathbf{u}_\mathrm{c}$, where $\mathbf{u}_\mathrm{c}$ is the voltage across the cage impedance ($\mathbf{u}_\mathrm{c} = \Rr\ir$ without the deep-bar effect). The slip angular frequency is the angular speed at which a rotation of the rotor flux linkage relative to the rotor would change the torque at the same rate as this change does, both at a constant stator flux linkage. With this definition, the dynamics {eq}`im_flux_torque` hold also in transient states, and in the steady state, $\omegar$ is the angular frequency of the rotor currents.
 
 For the Γ model, the torque is $\tauM = (3\np/2)\IM\{\psis\psir^*\}/L_\ell$, which does not depend on the stator inductance. The auxiliary current is $\iaux = \psir/L_\ell$, and the slip angular frequency becomes {cite}`Tii2025b`
 
@@ -310,3 +297,5 @@ label: im_slip_gamma
 ```
 
 where $\omegarb = \Rr/L_\ell$ is the breakdown slip angular frequency. In the steady state, the torque at a given stator flux magnitude is maximum at $\omegar = \omegarb$, which gives the breakdown torque $\tau_\mathrm{b} = (3\np/2)\abspsis^2/(2L_\ell)$. These expressions hold also with the main-flux saturation, $\Ls = \Ls(\abspsis)$. They can be transformed to the inverse-Γ form by substituting $\psir = \psiR/\gamma$, $L_\ell = \Lsgm/\gamma$, and $\Rr = \RR/\gamma^2$.
+
+The control methods use these expressions. With the deep-bar effect, they apply the definition of $\omegar$ to the sum of the rotor flux linkage and the flux linkages of the inductances $L_n'$ of the Foster form {eq}`im_cage_foster`, which changes at the rate $-R_0\ir$ in rotor coordinates. This gives the same $\omegar$ in the steady state, without the fast transients of the cage.

@@ -566,7 +566,7 @@
 <h2>For Induction Machines<a class="headerlink" href="#for-induction-machines" title="Link to this heading">#</a></h2>
 <section id="flux-and-torque-dynamics">
 <h3>Flux and Torque Dynamics<a class="headerlink" href="#flux-and-torque-dynamics" title="Link to this heading">#</a></h3>
-<p>Using the machine model [see <a class="reference internal" href="../../model/drive/induction_machine.html#equation-im-flux-torque">(18)</a> in <a class="reference internal" href="../../model/drive/induction_machine.html#induction-machine"><span class="std std-ref">Induction Machine Model</span></a>], the flux and torque dynamics can be expressed as</p>
+<p>Using the machine model [see <a class="reference internal" href="../../model/drive/induction_machine.html#equation-im-flux-torque">(17)</a> in <a class="reference internal" href="../../model/drive/induction_machine.html#induction-machine"><span class="std std-ref">Induction Machine Model</span></a>], the flux and torque dynamics can be expressed as</p>
 <div class="math notranslate nohighlight" id="equation-im-flux-torque-fvc">
 <span class="eqno">(1)<a class="headerlink" href="#equation-im-flux-torque-fvc" title="Link to this equation">#</a></span>\[\begin{split}    \frac{\D \abspsis}{\D t} &amp;= \frac{1}{\abspsis} \RE \{\left[\us - \Rs \is - \jj\omegas\psis\right] \psis^*\} \\
     \frac{\D\tauM}{\D t} &amp;= \frac{3 \np}{2} \IM \{\left[\us - \Rs \is - \jj\omegas\psis\right] \iaux^*\}\end{split}\]</div>
@@ -581,7 +581,7 @@
 <div class="math notranslate nohighlight" id="equation-im-flux-vector-control-dir">
 <span class="eqno">(3)<a class="headerlink" href="#equation-im-flux-vector-control-dir" title="Link to this equation">#</a></span>\[    \mathbf{t}_\uppsi = \frac{ \hatabspsis}{ \RE\{\hatiaux\hatpsis^*\}}\hatiaux \qquad
     \mathbf{t}_\uptau = \frac{2}{3 \np \RE\{\hatiaux\hatpsis^*\}}\jj\hatpsis\]</div>
-<p>Note that <span class="math notranslate nohighlight">\(\RE\{\hatiaux\hatpsis^*\} &gt; 0\)</span> holds in the whole feasible operating region. The auxiliary current is computed from the hybrid map at the operating point, see <a class="reference internal" href="../../model/drive/induction_machine.html#im-hybrid-map"><span class="std std-ref">Hybrid Map</span></a>.</p>
+<p>Note that <span class="math notranslate nohighlight">\(\RE\{\hatiaux\hatpsis^*\} &gt; 0\)</span> holds in the whole feasible operating region. The auxiliary current estimate is <span class="math notranslate nohighlight">\(\hatiaux = \hatpsir/\hat{L}_\ell\)</span> in terms of the Γ model, see <a class="reference internal" href="../../model/drive/induction_machine.html#im-flux-torque-dynamics"><span class="std std-ref">Flux and Torque Dynamics</span></a>.</p>
 </section>
 <section id="closed-loop-system-analysis">
 <h3>Closed-Loop System Analysis<a class="headerlink" href="#closed-loop-system-analysis" title="Link to this heading">#</a></h3>

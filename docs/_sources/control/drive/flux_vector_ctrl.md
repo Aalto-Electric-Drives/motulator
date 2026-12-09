@@ -52,7 +52,7 @@ label: im_flux_vector_control_dir
     \mathbf{t}_\uptau = \frac{2}{3 \np \RE\{\hatiaux\hatpsis^*\}}\jj\hatpsis
 ```
 
-Note that $\RE\{\hatiaux\hatpsis^*\} > 0$ holds in the whole feasible operating region. The auxiliary current is computed from the hybrid map at the operating point, see {ref}`im_hybrid_map`.
+Note that $\RE\{\hatiaux\hatpsis^*\} > 0$ holds in the whole feasible operating region. The auxiliary current estimate is $\hatiaux = \hatpsir/\hat{L}_\ell$ in terms of the Γ model, see {ref}`im_flux_torque_dynamics`.
 
 ### Closed-Loop System Analysis
 

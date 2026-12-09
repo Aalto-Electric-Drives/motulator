@@ -25,7 +25,6 @@ Classes
    motulator.drive.control.im.FluxObserver
    motulator.drive.control.im.FluxVectorController
    motulator.drive.control.im.FluxVectorControllerCfg
-   motulator.drive.control.im.HybridMapLinearization
    motulator.drive.control.im.InductionMachineInvGammaPars
    motulator.drive.control.im.InductionMachinePars
    motulator.drive.control.im.InverterNonlinearity
@@ -39,7 +38,6 @@ Classes
    motulator.drive.control.im.PWM
    motulator.drive.control.im.ReferenceGenerator
    motulator.drive.control.im.References
-   motulator.drive.control.im.SaturatedInductionMachinePars
    motulator.drive.control.im.SpeedController
    motulator.drive.control.im.SpeedFluxObserver
    motulator.drive.control.im.SpeedObserver
@@ -61,9 +59,8 @@ Module Contents
    
    Base class for induction machine parameters, as used by the control systems.
 
-   The control systems use the stator resistance, the rotor cage, and the hybrid map of
-   the magnetic model, which gives the stator flux linkage and the rotor current as
-   functions of the stator current and the rotor flux linkage.
+   The control systems use the Γ model with a constant leakage inductance, see
+   `InductionMachinePars`.
 
 
 
@@ -82,76 +79,13 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:property:: cage
-      :type: CageImpedance
-
+   .. py:method:: gamma_pars()
 
       
-      Impedance of the rotor cage.
+      Γ-model parameters.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: hybrid_map(i_s, psi_r)
-
-      
-      Hybrid map as a function of the stator current and the rotor flux linkage.
-
-      :param i_s: Stator current (A).
-      :type i_s: complex
-      :param psi_r: Rotor flux linkage (Vs).
-      :type psi_r: complex
-
-      :returns: Stator flux linkage (Vs) and rotor current (A), in the coordinates of the
-                arguments.
-      :rtype: tuple[complex, complex]
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: linearize_hybrid_map(i_s, psi_r)
-
-      
-      Hybrid map and its partial derivatives.
-
-      :param i_s: Stator current (A).
-      :type i_s: complex
-      :param psi_r: Rotor flux linkage (Vs).
-      :type psi_r: complex
-
-      :returns: Hybrid map and its partial derivatives, in the coordinates of the arguments.
-      :rtype: HybridMapLinearization
+      :returns: Γ-model parameters, which the control systems use.
+      :rtype: InductionMachinePars
 
 
 
@@ -297,10 +231,10 @@ Module Contents
    
    Current-vector controller for induction machine drives.
 
-   The currents are mapped by the hybrid map at the rotor flux estimate to the stator
-   flux linkages relative to that at zero current, which are controlled by the 2DOF PI
-   controller or, if `discrete` is True, by the direct discrete-time controller. The
-   magnetic saturation is thus taken into account as in [#Awa2019a]_, see
+   The currents are mapped at the rotor flux estimate to the stator flux linkages
+   relative to that at zero current, which are controlled by the 2DOF PI controller or,
+   if `discrete` is True, by the direct discrete-time controller. The magnetic
+   saturation is thus taken into account as in [#Awa2019a]_, see
    :doc:`/control/drive/current_ctrl`.
 
    :param par: Machine model parameters.
@@ -986,49 +920,6 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: HybridMapLinearization
-
-   Bases: :py:obj:`NamedTuple`
-
-
-   
-   Hybrid map and its partial derivatives at an operating point.
-
-   The matrices act on the real and imaginary parts of the space vectors. For a
-   lossless magnetic model, `L_t` and `G_r` are symmetric, and the partial derivative
-   of the rotor current with respect to the stator current is ``-S.T``.
-
-   :param psi_s: Stator flux linkage (Vs).
-   :type psi_s: complex
-   :param i_r: Rotor current (A).
-   :type i_r: complex
-   :param L_t: Incremental transient inductance matrix (H), i.e., the partial derivative of the
-               stator flux linkage with respect to the stator current.
-   :type L_t: ndarray, shape (2, 2)
-   :param S: Partial derivative of the stator flux linkage with respect to the rotor flux
-             linkage.
-   :type S: ndarray, shape (2, 2)
-   :param G_r: Partial derivative (1/H) of the rotor current with respect to the rotor flux
-               linkage.
-   :type G_r: ndarray, shape (2, 2)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
 .. py:class:: InductionMachineInvGammaPars
 
    Bases: :py:obj:`BaseInductionMachinePars`, :py:obj:`BaseInductionMachineControlPars`
@@ -1109,34 +1000,10 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: hybrid_map(i_s, psi_r)
+   .. py:method:: gamma_pars()
 
       
-      Hybrid map, the rotor quantities being `psi_R` and `i_R`.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: linearize_hybrid_map(i_s, psi_r)
-
-      
-      Hybrid map and its partial derivatives, which are constant.
+      Γ-model parameters, which give the same machine model.
 
 
 
@@ -1262,34 +1129,10 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: hybrid_map(i_s, psi_r)
+   .. py:method:: gamma_pars()
 
       
-      Hybrid map.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: linearize_hybrid_map(i_s, psi_r)
-
-      
-      Hybrid map and its partial derivatives.
+      Γ-model parameters, i.e., these parameters.
 
 
 
@@ -1315,6 +1158,68 @@ Module Contents
       
       Magnetic map.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: psi_r(i_s, psi_s)
+
+      
+      Rotor flux linkage as a function of the stator current and the stator flux.
+
+      :param i_s: Stator current (A).
+      :type i_s: complex
+      :param psi_s: Stator flux linkage (Vs).
+      :type psi_s: complex
+
+      :returns: Rotor flux linkage (Vs), in the coordinates of the arguments.
+      :rtype: complex
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: psi_s(i_s, psi_r)
+
+      
+      Stator flux linkage as a function of the stator current and the rotor flux.
+
+      :param i_s: Stator current (A).
+      :type i_s: complex
+      :param psi_r: Rotor flux linkage (Vs).
+      :type psi_r: complex
+
+      :returns: Stator flux linkage (Vs), in the coordinates of the arguments.
+      :rtype: complex
 
 
 
@@ -2216,190 +2121,6 @@ Module Contents
 
    ..
        !! processed by numpydoc !!
-
-.. py:class:: SaturatedInductionMachinePars
-
-   Bases: :py:obj:`BaseInductionMachinePars`, :py:obj:`BaseInductionMachineControlPars`
-
-
-   
-   Parameters of an induction machine with a general magnetic model.
-
-   The magnetic model is specified as a current map (stator and rotor currents as
-   functions of the stator and rotor flux linkages), which can include the saturation
-   of the main flux and of the leakage flux as well as their mutual effects. The
-   machine model uses the current map. The control systems use the hybrid map (see
-   `BaseInductionMachineControlPars`), which the class solves from the current map
-   iteratively at each evaluation.
-
-   :param n_p: Number of pole pairs.
-   :type n_p: int
-   :param R_s: Stator resistance (Ω).
-   :type R_s: float
-   :param R_r: Rotor resistance (Ω) or, for modeling the deep-bar effect, the cage impedance.
-   :type R_r: float | CageImpedance
-   :param current_map_fcn: Stator current (A) and rotor current (A) as functions of the stator flux linkage
-                           (Vs) and the rotor flux linkage (Vs). The quantities are complex space vectors
-                           in any common coordinates, and both currents are positive into the windings. The
-                           function should also accept arrays and be differentiable.
-   :type current_map_fcn: Callable[[complex, complex], tuple[complex, complex]]
-   :param G_c: Core-loss conductance (S), connected between the stator resistance and the
-               magnetic model, defaults to 0 (no core losses).
-   :type G_c: float, optional
-
-   .. rubric:: Notes
-
-   The map should be lossless and without spatial harmonics, i.e., the currents should
-   be the gradients of the field energy multiplied by 2/3 with respect to the real and
-   imaginary parts of the flux linkages, and the energy should depend only on the
-   magnitudes of the flux linkages and on the angle between them, see
-   :doc:`/model/drive/induction_machine`. These conditions are not checked.
-
-   .. rubric:: Examples
-
-   The mutual saturation model in [#Tuo2010]_ fulfills the above conditions. Its
-   per-unit parameters below are fitted to the experimental data of a 2.2-kW machine,
-   with the exponents ``b = 1``, ``c = 1``, and ``d = 0``:
-
-   >>> from motulator.drive.model import SaturatedInductionMachinePars
-   >>> from motulator.drive.utils import BaseValues, NominalValues
-   >>> base = BaseValues.from_nominal(NominalValues(U=400, I=5, f=50, P=2.2e3))
-   >>> L_su, L_ellu, alpha, beta, gamma, a = 2.28, 0.216, 0.383, 0.511, 3.20, 7.5
-   >>> def current_map(psi_s, psi_r):
-   ...     psi_ell = psi_r - psi_s  # Leakage flux linkage
-   ...     x, y = abs(psi_s) / base.psi, abs(psi_ell) / base.psi
-   ...     k_m = 1 + alpha * x**a + gamma * L_su / 2 * x * y**2
-   ...     k_r = 1 + beta * y + gamma * L_ellu / 3 * x**3
-   ...     i_m = k_m * psi_s / (L_su * base.L)  # Magnetizing current
-   ...     i_r = k_r * psi_ell / (L_ellu * base.L)
-   ...     return i_m - i_r, i_r
-   >>> par = SaturatedInductionMachinePars(
-   ...     n_p=2,
-   ...     R_s=0.0628 * base.Z,
-   ...     R_r=0.0433 * base.Z,
-   ...     current_map_fcn=current_map,
-   ... )
-
-   .. rubric:: References
-
-   .. [#Tuo2010] Tuovinen, Hinkkanen, Luomi, "Modeling of saturation due to main and
-      leakage flux interaction in induction machines," IEEE Trans. Ind. Appl., 2010,
-      https://doi.org/10.1109/TIA.2010.2045210
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
-   .. py:property:: cage
-      :type: CageImpedance
-
-
-      
-      Impedance of the rotor cage.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: hybrid_map(i_s, psi_r)
-
-      
-      Hybrid map, solved from the current map.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: linearize_hybrid_map(i_s, psi_r)
-
-      
-      Hybrid map, solved from the current map, and its partial derivatives.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: magnetic_map(psi_s_dq, psi_r_dq, exp_j_theta_m)
-
-      
-      Magnetic map.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
 
 .. py:class:: SpeedController(J, alpha_s, alpha_i = None, tau_M_max = inf)
 

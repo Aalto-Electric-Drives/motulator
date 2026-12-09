@@ -1158,34 +1158,10 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: hybrid_map(i_s, psi_r)
+   .. py:method:: gamma_pars()
 
       
-      Hybrid map, the rotor quantities being `psi_R` and `i_R`.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: linearize_hybrid_map(i_s, psi_r)
-
-      
-      Hybrid map and its partial derivatives, which are constant.
+      Γ-model parameters, which give the same machine model.
 
 
 
@@ -1311,34 +1287,10 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: hybrid_map(i_s, psi_r)
+   .. py:method:: gamma_pars()
 
       
-      Hybrid map.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: linearize_hybrid_map(i_s, psi_r)
-
-      
-      Hybrid map and its partial derivatives.
+      Γ-model parameters, i.e., these parameters.
 
 
 
@@ -1364,6 +1316,68 @@ Package Contents
       
       Magnetic map.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: psi_r(i_s, psi_s)
+
+      
+      Rotor flux linkage as a function of the stator current and the stator flux.
+
+      :param i_s: Stator current (A).
+      :type i_s: complex
+      :param psi_s: Stator flux linkage (Vs).
+      :type psi_s: complex
+
+      :returns: Rotor flux linkage (Vs), in the coordinates of the arguments.
+      :rtype: complex
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: psi_s(i_s, psi_r)
+
+      
+      Stator flux linkage as a function of the stator current and the rotor flux.
+
+      :param i_s: Stator current (A).
+      :type i_s: complex
+      :param psi_r: Rotor flux linkage (Vs).
+      :type psi_r: complex
+
+      :returns: Stator flux linkage (Vs), in the coordinates of the arguments.
+      :rtype: complex
 
 
 
@@ -1641,7 +1655,7 @@ Package Contents
 
 .. py:class:: SaturatedInductionMachinePars
 
-   Bases: :py:obj:`BaseInductionMachinePars`, :py:obj:`BaseInductionMachineControlPars`
+   Bases: :py:obj:`BaseInductionMachinePars`
 
 
    
@@ -1649,10 +1663,9 @@ Package Contents
 
    The magnetic model is specified as a current map (stator and rotor currents as
    functions of the stator and rotor flux linkages), which can include the saturation
-   of the main flux and of the leakage flux as well as their mutual effects. The
-   machine model uses the current map. The control systems use the hybrid map (see
-   `BaseInductionMachineControlPars`), which the class solves from the current map
-   iteratively at each evaluation.
+   of the main flux and of the leakage flux as well as their mutual effects. The class
+   parametrizes the machine model only, since the control methods use the Γ model, see
+   `InductionMachinePars`.
 
    :param n_p: Number of pole pairs.
    :type n_p: int
@@ -1663,7 +1676,7 @@ Package Contents
    :param current_map_fcn: Stator current (A) and rotor current (A) as functions of the stator flux linkage
                            (Vs) and the rotor flux linkage (Vs). The quantities are complex space vectors
                            in any common coordinates, and both currents are positive into the windings. The
-                           function should also accept arrays and be differentiable.
+                           function should also accept arrays.
    :type current_map_fcn: Callable[[complex, complex], tuple[complex, complex]]
    :param G_c: Core-loss conductance (S), connected between the stator resistance and the
                magnetic model, defaults to 0 (no core losses).
@@ -1731,54 +1744,6 @@ Package Contents
 
       
       Impedance of the rotor cage.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: hybrid_map(i_s, psi_r)
-
-      
-      Hybrid map, solved from the current map.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: linearize_hybrid_map(i_s, psi_r)
-
-      
-      Hybrid map, solved from the current map, and its partial derivatives.
 
 
 
