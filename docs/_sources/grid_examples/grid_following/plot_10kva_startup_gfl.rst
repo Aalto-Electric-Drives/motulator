@@ -195,7 +195,7 @@ line-to-line voltage.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.252 seconds)
+   **Total running time of the script:** (0 minutes 2.181 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_following_plot_10kva_startup_gfl.py:
