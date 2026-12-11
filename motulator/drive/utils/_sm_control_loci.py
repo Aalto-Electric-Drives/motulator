@@ -133,6 +133,7 @@ class ControlLoci:
         The locus is computed in current coordinates, from zero flux linkage up to the
         current limit. The flux linkage is zero at zero current for machines without
         PMs and at the characteristic current on the negative d axis for PM machines.
+        An error is raised if the characteristic current is not found from the map.
 
         Parameters
         ----------
@@ -158,7 +159,12 @@ class ControlLoci:
             def psi_d(i_s_abs: float) -> float:
                 return float(np.real(self.par.psi_s_dq(-i_s_abs)))
 
-            i_s_min = root_scalar(psi_d, bracket=(0, i_s_max), method="brentq").root
+            converged = False
+            if psi_d(i_s_max) < 0:
+                sol = root_scalar(psi_d, bracket=(0, i_s_max), method="brentq")
+                i_s_min, converged = sol.root, sol.converged
+            if not converged:
+                raise ValueError("Characteristic current not found from the flux map.")
         current_magnitudes = np.linspace(i_s_min, i_s_max, num)
         i_s_dq = np.array(
             [-i_s_min]

@@ -185,12 +185,14 @@ class ReferenceGenerator(ReferenceGeneratorBase):
 
         # MTPV limit at the flux references up to the MTPA flux at the current limit.
         # The MTPV locus is computed in current coordinates from zero flux, also beyond
-        # the current limit, since the margin can limit the torque there, at most to
-        # four times the current limit. The table ends earlier where the MTPV or the
-        # map ends or the flux no longer increases.
-        psi_mtpv, tau_mtpv = [0.0], [0.0]
+        # the current limit, since the margin can limit the torque there, in steps of
+        # about 5 % up to 100 times the current limit. Where the MTPV or the map ends or
+        # the flux no longer increases, the table ends and the margin does not limit
+        # beyond it. If the steps end first, the MTPV torque is held at its last value
+        # beyond the table, which underestimates the MTPV limit but keeps the margin.
+        psi_mtpv, tau_mtpv, tau_M_end = [0.0], [0.0], inf
         within = mtpv.i_s_dq[1:] if mtpv is not None else []
-        i_s_abs = i_s_max * np.arange(21, 81) / 20
+        i_s_abs = i_s_max * np.geomspace(1, 100, 95)[1:]
         beyond = (loci.compute_mtpv_current(float(i)) for i in i_s_abs)
         for i_s in chain(within, beyond):
             if np.isnan(i_s):
@@ -204,9 +206,11 @@ class ReferenceGenerator(ReferenceGeneratorBase):
             tau_mtpv.append(tau_M)
             if abs(psi_s) >= abs(mtpa.psi_s_dq[-1]):
                 break
+        else:
+            tau_M_end = tau_mtpv[-1]
         if len(psi_mtpv) == 1:  # No MTPV
-            tau_mtpv = [inf]
-        self.tau_M_mtpv = partial(np.interp, xp=psi_mtpv, fp=tau_mtpv, right=inf)
+            tau_mtpv, tau_M_end = [inf], inf
+        self.tau_M_mtpv = partial(np.interp, xp=psi_mtpv, fp=tau_mtpv, right=tau_M_end)
 
         # Zero torque: on the d axis at the minimum flux without PMs, zero current with
         # PMs

@@ -1052,6 +1052,22 @@ def test_mtpv_current_outside_domain() -> None:
     assert np.isnan(ControlLoci(est_par).compute_mtpv_current(10.0))
 
 
+def test_characteristic_current_outside_domain() -> None:
+    """An error is raised if the characteristic current is not found from the map."""
+    par = ipmsm_par()
+    i_s_char = par.psi_f / par.L_d
+
+    def psi_s_dq_fcn(i_s_dq: complex | np.ndarray) -> complex | np.ndarray:
+        hole = (abs(np.real(i_s_dq) + i_s_char) < 0.15) & (abs(np.imag(i_s_dq)) < 0.2)
+        return np.where(hole, np.nan, par.psi_s_dq(i_s_dq))
+
+    est_par = model.SaturatedSynchronousMachinePars(
+        par.n_p, par.R_s, psi_s_dq_fcn=psi_s_dq_fcn
+    )
+    with pytest.raises(ValueError, match="Characteristic current"):
+        ControlLoci(est_par).compute_mtpv_locus(20.0)
+
+
 def test_zero_field_weakening_gain() -> None:
     """The field-weakening gain zero is used as such."""
     ref_gen = im_control.CurrentReferenceGenerator(im_par(), 1.04, 10.6, 314, 0.95, 0)
