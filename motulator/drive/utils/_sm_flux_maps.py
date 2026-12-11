@@ -140,12 +140,22 @@ class MagneticModel:
         """
         Interpolate or invert this magnetic model onto a regular grid.
 
+        The data are interpolated linearly onto the grid, and grid points outside the
+        region covered by the data get NaN values. The resulting map interpolates
+        linearly between the grid points and extrapolates linearly outside the grid from
+        its edge cells.
+
         Parameters
         ----------
         d_range : np.ndarray | None, optional
-            Range for the d axis. If None, the range is determined from the data.
+            Grid points of the d axis. If None, `num` evenly spaced points between the
+            limits of the input data of the new map (e.g., the flux linkages if a flux
+            map is inverted). For data on a 2-D grid, these are the innermost limits
+            along the first axis, i.e., the largest minimum and the smallest maximum,
+            and otherwise the smallest and the largest value.
         q_range : np.ndarray | None, optional
-            Range for the q axis. If None, the range is determined from the data.
+            Grid points of the q axis. If None, determined as for the d axis, along the
+            second axis of data on a 2-D grid.
         num : int | None, optional
             Number of points in each axis. If None, uses the maximum dimension from the
             original map to preserve resolution.
@@ -225,12 +235,17 @@ class MagneticModel:
         """
         Invert the map (swap input and output).
 
+        The inverted map is interpolated onto a regular grid, and it extrapolates
+        linearly outside the grid, see `create_interpolated_model`.
+
         Parameters
         ----------
         d_range : np.ndarray | None, optional
-            Range for the d axis. If None, the range is determined from the data.
+            Grid points of the d axis. If None, they are determined from the data, see
+            `create_interpolated_model`.
         q_range : np.ndarray | None, optional
-            Range for the q axis. If None, the range is determined from the data.
+            Grid points of the q axis. If None, they are determined from the data, see
+            `create_interpolated_model`.
         num : int | None, optional
             Number of points in each axis. If None, uses the maximum dimension from the
             original map to preserve resolution.
