@@ -2,6 +2,7 @@
 
 from cmath import exp, phase
 from functools import partial
+from itertools import chain
 from math import inf, pi, sqrt
 
 import numpy as np
@@ -175,19 +176,41 @@ class ReferenceGenerator(ReferenceGeneratorBase):
         mtpa = loci.compute_mtpa_locus(i_s_max)
         self.psi_s_mtpa = partial(np.interp, xp=mtpa.tau_M, fp=abs(mtpa.psi_s_dq))
 
-        # MTPV limit at the flux linkages where the MTPV exists, no limit elsewhere
-        mtpv = loci.compute_mtpv_locus(abs(mtpa.psi_s_dq[-1]))
-        valid = ~np.isnan(mtpv.tau_M)
-        psi_mtpv, tau_mtpv = abs(mtpv.psi_s_dq[valid]), mtpv.tau_M[valid]
-        if not valid.any():
-            psi_mtpv, tau_mtpv = np.zeros(1), np.full(1, inf)
-        self.tau_M_mtpv = partial(np.interp, xp=psi_mtpv, fp=tau_mtpv, right=inf)
-
-        # Current limit
-        gamma1 = phase(loci.compute_mtpv_current(i_s_max))
-        gamma2 = phase(mtpa.i_s_dq[-1])
-        cl = loci.compute_const_current_locus(i_s_max, (gamma1, gamma2))
+        # Current limit, from the MTPV (if it exists at the current limit) to the MTPA
+        mtpv = loci.compute_mtpv_locus(i_s_max)
+        gamma_mtpv = phase(mtpv.i_s_dq[-1]) if mtpv is not None else np.nan
+        gamma_range = (gamma_mtpv, phase(mtpa.i_s_dq[-1]))
+        cl = loci.compute_const_current_locus(i_s_max, gamma_range)
         self.tau_M_cl = partial(np.interp, xp=abs(cl.psi_s_dq), fp=cl.tau_M)
+
+        # MTPV limit at the flux references up to the MTPA flux at the current limit.
+        # The MTPV locus is computed in current coordinates from zero flux, also beyond
+        # the current limit, since the margin can limit the torque there, in steps of
+        # about 5 % up to 100 times the current limit. Where the MTPV or the map ends or
+        # the flux no longer increases, the table ends and the margin does not limit
+        # beyond it. If the steps end first, the MTPV torque is held at its last value
+        # beyond the table, which underestimates the MTPV limit but keeps the margin.
+        psi_mtpv, tau_mtpv, tau_M_end = [0.0], [0.0], inf
+        within = mtpv.i_s_dq[1:] if mtpv is not None else []
+        i_s_abs = i_s_max * np.geomspace(1, 100, 95)[1:]
+        beyond = (loci.compute_mtpv_current(float(i)) for i in i_s_abs)
+        for i_s in chain(within, beyond):
+            if np.isnan(i_s):
+                if len(psi_mtpv) == 1:
+                    continue  # No MTPV below the characteristic current
+                break
+            psi_s, tau_M = self._evaluate(i_s)
+            if not abs(psi_s) > psi_mtpv[-1]:  # Also NaN
+                break
+            psi_mtpv.append(abs(psi_s))
+            tau_mtpv.append(tau_M)
+            if abs(psi_s) >= abs(mtpa.psi_s_dq[-1]):
+                break
+        else:
+            tau_M_end = tau_mtpv[-1]
+        if len(psi_mtpv) == 1:  # No MTPV
+            tau_mtpv, tau_M_end = [inf], inf
+        self.tau_M_mtpv = partial(np.interp, xp=psi_mtpv, fp=tau_mtpv, right=tau_M_end)
 
         # Zero torque: on the d axis at the minimum flux without PMs, zero current with
         # PMs
