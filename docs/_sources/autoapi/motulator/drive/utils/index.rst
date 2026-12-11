@@ -319,7 +319,8 @@ Package Contents
       :param i_s_abs: Current magnitude (A).
       :type i_s_abs: float
 
-      :returns: MTPV current (A). If no MTPV exists, returns np.nan.
+      :returns: MTPV current (A), or NaN if no MTPV exists at this current magnitude, e.g.,
+                below the characteristic current or outside the domain of the map.
       :rtype: complex
 
 
@@ -340,43 +341,23 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: compute_mtpv_flux_angle(psi_s_abs)
-
-      
-      MTPV flux angle (rad) and current (A) at given flux linkage magnitude (Vs).
-
-      NaN values are returned if no MTPV exists in the range of the flux angle.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: compute_mtpv_locus(psi_s_max, num = NUM)
+   .. py:method:: compute_mtpv_locus(i_s_max, num = NUM)
 
       
       Compute the MTPV locus.
 
-      :param psi_s_max: Maximum flux linkage magnitude (Vs), up to which the locus is computed.
-      :type psi_s_max: float
-      :param num: Number of points, defaults to 16.
+      The locus is computed in current coordinates, from zero flux linkage up to the
+      current limit. The flux linkage is zero at zero current for machines without
+      PMs and at the characteristic current on the negative d axis for PM machines.
+      An error is raised if the characteristic current is not found from the map.
+
+      :param i_s_max: Maximum current magnitude (A), up to which the locus is computed.
+      :type i_s_max: float
+      :param num: Number of points, at least 2, defaults to 16.
       :type num: int, optional
 
-      :returns: MTPV locus.
-      :rtype: Locus
+      :returns: MTPV locus, or None if no MTPV exists at the maximum current.
+      :rtype: Locus | None
 
 
 
@@ -623,9 +604,19 @@ Package Contents
       
       Interpolate or invert this magnetic model onto a regular grid.
 
-      :param d_range: Range for the d axis. If None, the range is determined from the data.
+      The data are interpolated linearly onto the grid, and grid points outside the
+      region covered by the data get NaN values. The resulting map interpolates
+      linearly between the grid points and extrapolates linearly outside the grid from
+      its edge cells.
+
+      :param d_range: Grid points of the d axis. If None, `num` evenly spaced points between the
+                      limits of the input data of the new map (e.g., the flux linkages if a flux
+                      map is inverted). For data on a 2-D grid, these are the innermost limits
+                      along the first axis, i.e., the largest minimum and the smallest maximum,
+                      and otherwise the smallest and the largest value.
       :type d_range: np.ndarray | None, optional
-      :param q_range: Range for the q axis. If None, the range is determined from the data.
+      :param q_range: Grid points of the q axis. If None, determined as for the d axis, along the
+                      second axis of data on a 2-D grid.
       :type q_range: np.ndarray | None, optional
       :param num: Number of points in each axis. If None, uses the maximum dimension from the
                   original map to preserve resolution.
@@ -659,9 +650,14 @@ Package Contents
       
       Invert the map (swap input and output).
 
-      :param d_range: Range for the d axis. If None, the range is determined from the data.
+      The inverted map is interpolated onto a regular grid, and it extrapolates
+      linearly outside the grid, see `create_interpolated_model`.
+
+      :param d_range: Grid points of the d axis. If None, they are determined from the data, see
+                      `create_interpolated_model`.
       :type d_range: np.ndarray | None, optional
-      :param q_range: Range for the q axis. If None, the range is determined from the data.
+      :param q_range: Grid points of the q axis. If None, they are determined from the data, see
+                      `create_interpolated_model`.
       :type q_range: np.ndarray | None, optional
       :param num: Number of points in each axis. If None, uses the maximum dimension from the
                   original map to preserve resolution.

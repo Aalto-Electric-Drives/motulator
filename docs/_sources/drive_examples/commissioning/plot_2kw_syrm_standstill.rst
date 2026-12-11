@@ -356,7 +356,7 @@ estimated rotor angle at the end of the tests, solved from the equation of motio
 
  .. code-block:: none
 
-    Rotor angle: 66.29° (actual 65.44°)
+    Rotor angle: 66.29° (actual 65.42°)
 
 
 
@@ -376,7 +376,7 @@ estimated rotor angle at the end of the tests, solved from the equation of motio
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 15.413 seconds)
+   **Total running time of the script:** (0 minutes 9.597 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_syrm_standstill.py:

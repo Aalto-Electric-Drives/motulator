@@ -168,7 +168,7 @@ perpendicular to the estimated d axis.
 
  .. code-block:: none
 
-    d axis: 110.32° (actual 109.81°)
+    d axis: 110.39° (actual 109.93°)
 
 
 
@@ -205,7 +205,7 @@ currents, where the PM torque exceeds the reluctance torque.
 
  .. code-block:: none
 
-    R_s: 0.629 Ω (actual 0.63), u_delta: 5.31 V
+    R_s: 0.628 Ω (actual 0.63), u_delta: 5.31 V
 
 
 
@@ -390,7 +390,7 @@ flux map affect the estimate.
 
  .. code-block:: none
 
-    PM-flux linkage: 0.455 Vs (actual 0.454 Vs)
+    PM-flux linkage: 0.454 Vs (actual 0.454 Vs)
 
 
 
@@ -498,7 +498,7 @@ estimate and the measured current.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 34.528 seconds)
+   **Total running time of the script:** (0 minutes 21.319 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_6kw_pmsyrm_standstill.py:

@@ -622,12 +622,22 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Interpolate or invert this magnetic model onto a regular grid.</span>
 
+<span class="sd">        The data are interpolated linearly onto the grid, and grid points outside the</span>
+<span class="sd">        region covered by the data get NaN values. The resulting map interpolates</span>
+<span class="sd">        linearly between the grid points and extrapolates linearly outside the grid from</span>
+<span class="sd">        its edge cells.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        d_range : np.ndarray | None, optional</span>
-<span class="sd">            Range for the d axis. If None, the range is determined from the data.</span>
+<span class="sd">            Grid points of the d axis. If None, `num` evenly spaced points between the</span>
+<span class="sd">            limits of the input data of the new map (e.g., the flux linkages if a flux</span>
+<span class="sd">            map is inverted). For data on a 2-D grid, these are the innermost limits</span>
+<span class="sd">            along the first axis, i.e., the largest minimum and the smallest maximum,</span>
+<span class="sd">            and otherwise the smallest and the largest value.</span>
 <span class="sd">        q_range : np.ndarray | None, optional</span>
-<span class="sd">            Range for the q axis. If None, the range is determined from the data.</span>
+<span class="sd">            Grid points of the q axis. If None, determined as for the d axis, along the</span>
+<span class="sd">            second axis of data on a 2-D grid.</span>
 <span class="sd">        num : int | None, optional</span>
 <span class="sd">            Number of points in each axis. If None, uses the maximum dimension from the</span>
 <span class="sd">            original map to preserve resolution.</span>
@@ -710,12 +720,17 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Invert the map (swap input and output).</span>
 
+<span class="sd">        The inverted map is interpolated onto a regular grid, and it extrapolates</span>
+<span class="sd">        linearly outside the grid, see `create_interpolated_model`.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        d_range : np.ndarray | None, optional</span>
-<span class="sd">            Range for the d axis. If None, the range is determined from the data.</span>
+<span class="sd">            Grid points of the d axis. If None, they are determined from the data, see</span>
+<span class="sd">            `create_interpolated_model`.</span>
 <span class="sd">        q_range : np.ndarray | None, optional</span>
-<span class="sd">            Range for the q axis. If None, the range is determined from the data.</span>
+<span class="sd">            Grid points of the q axis. If None, they are determined from the data, see</span>
+<span class="sd">            `create_interpolated_model`.</span>
 <span class="sd">        num : int | None, optional</span>
 <span class="sd">            Number of points in each axis. If None, uses the maximum dimension from the</span>
 <span class="sd">            original map to preserve resolution.</span>

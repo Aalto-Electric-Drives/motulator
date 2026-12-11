@@ -854,13 +854,7 @@
 
     <span class="n">bounds</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">x_max</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
     <span class="n">sol</span> <span class="o">=</span> <span class="n">least_squares</span><span class="p">(</span>
-        <span class="n">residuals</span><span class="p">,</span>
-        <span class="nb">list</span><span class="p">(</span><span class="n">x_0</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span>
-        <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
-        <span class="n">x_scale</span><span class="o">=</span><span class="s2">"jac"</span><span class="p">,</span>
-        <span class="n">ftol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">,</span>
-        <span class="n">xtol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">,</span>
-        <span class="n">gtol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">,</span>
+        <span class="n">residuals</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">x_0</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span> <span class="n">ftol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">,</span> <span class="n">xtol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">,</span> <span class="n">gtol</span><span class="o">=</span><span class="mf">1e-10</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">sol</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The fit did not converge: </span><span class="si">{</span><span class="n">sol</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>

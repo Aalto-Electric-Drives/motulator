@@ -349,9 +349,9 @@ Package Contents
    see `PulseTest`, whose d and q axes are the axes of the coordinates at the angle
    `theta`. A test begins at zero current. Its complete cycles, marked by the reference
    signal `cycles`, last from the first voltage reversals of the excited axes until
-   each of them has completed its cycles. Then, the currents are driven to zero, and
-   the voltage is zero for the time `t_pause`. The flux linkages are computed
-   afterwards, see `get_pulse_test_data`.
+   each of them has completed its cycles. Then, the currents of the excited axes are
+   driven to zero, followed by a pause. The flux linkages are computed afterwards, see
+   `get_pulse_test_data`.
 
    :param tests: Tests in the order they are run.
    :type tests: Sequence[PulseTest]
@@ -360,8 +360,10 @@ Package Contents
    :param theta: Angle (rad) of the coordinates of the tests in stationary coordinates, e.g.,
                  the estimated electrical angle of the d axis, defaults to 0.
    :type theta: float, optional
-   :param t_pause: Zero-voltage time (s) after each test, at least one sampling period, defaults
-                   to 0.02.
+   :param t_pause: Duration (s) of the pause after each test, at least one sampling period,
+                   defaults to 0.02. In the pause, the voltage of an excited axis is zero. The
+                   current of an axis not excited is controlled to zero if an earlier test has
+                   excited the axis, otherwise its voltage is zero.
    :type t_pause: float, optional
 
    .. rubric:: References
