@@ -126,51 +126,45 @@ class ControlLoci:
         i_s_dq = current_magnitudes * np.exp(1j * gamma)
         return self._locus(i_s_dq, self.par.psi_s_dq(i_s_dq))
 
-    def compute_mtpv_flux_angle(self, psi_s_abs: float) -> tuple[float, complex]:
-        """
-        MTPV flux angle (rad) and current (A) at given flux linkage magnitude (Vs).
-
-        NaN values are returned if no MTPV exists in the range of the flux angle.
-
-        """
-
-        def mtpv_cond(delta: float) -> float:
-            psi_s_dq = psi_s_abs * np.exp(1j * delta)
-            i_s_dq = self.par.iterate_i_s_dq(psi_s_dq)
-            L_s = self.par.incr_ind_mat(i_s_dq)
-            i_a_dq = aux_current(complex(psi_s_dq), complex(i_s_dq), L_s)
-            return np.real(i_a_dq * np.conj(psi_s_dq))
-
-        if mtpv_cond(self._angles[0]) * mtpv_cond(self._angles[1]) > 0:
-            return np.nan, np.nan  # No root in the range
-        delta = root_scalar(mtpv_cond, bracket=self._angles, method="brentq").root
-        return delta, self.par.iterate_i_s_dq(psi_s_abs * np.exp(1j * delta))
-
-    def compute_mtpv_locus(self, psi_s_max: float, num: int = NUM) -> Locus:
+    def compute_mtpv_locus(self, i_s_max: float, num: int = NUM) -> Locus | None:
         """
         Compute the MTPV locus.
 
+        The locus is computed in current coordinates, from zero flux linkage up to the
+        current limit. The flux linkage is zero at zero current for machines without
+        PMs and at the characteristic current on the negative d axis for PM machines.
+
         Parameters
         ----------
-        psi_s_max : float
-            Maximum flux linkage magnitude (Vs), up to which the locus is computed.
+        i_s_max : float
+            Maximum current magnitude (A), up to which the locus is computed.
         num : int, optional
             Number of points, defaults to 16.
 
         Returns
         -------
-        Locus
-            MTPV locus.
+        Locus | None
+            MTPV locus, or None if no MTPV exists at the maximum current.
 
         """
-        # Calculate MTPV points iteratively for each flux magnitude
-        flux_magnitudes = np.linspace(0, psi_s_max, num)
-        delta = np.zeros_like(flux_magnitudes)
-        i_s_dq = np.zeros_like(flux_magnitudes, dtype=complex)
-        for idx, psi_s_abs in enumerate(flux_magnitudes):
-            delta[idx], i_s_dq[idx] = self.compute_mtpv_flux_angle(float(psi_s_abs))
+        i_s_end = self.compute_mtpv_current(i_s_max)
+        if np.isnan(i_s_end):
+            return None
+        i_s_min = 0.0
+        if self.par.psi_f > 0:
 
-        return self._locus(i_s_dq, flux_magnitudes * np.exp(1j * delta))
+            def psi_d(i_s_abs: float) -> float:
+                return float(np.real(self.par.psi_s_dq(-i_s_abs)))
+
+            i_s_min = root_scalar(psi_d, bracket=(0, i_s_max), method="brentq").root
+        current_magnitudes = np.linspace(i_s_min, i_s_max, num)
+        i_s_dq = np.array(
+            [-i_s_min]
+            + [self.compute_mtpv_current(float(i)) for i in current_magnitudes[1:-1]]
+            + [i_s_end],
+            dtype=complex,
+        )
+        return self._locus(i_s_dq, self.par.psi_s_dq(i_s_dq))
 
     def compute_const_current_locus(
         self, i_s_max: float, gamma_range: tuple[Any, Any] | None = None, num: int = NUM
@@ -214,7 +208,8 @@ class ControlLoci:
         Returns
         -------
         complex
-            MTPV current (A). If no MTPV exists, returns np.nan.
+            MTPV current (A), or NaN if no MTPV exists at this current magnitude, e.g.,
+            below the characteristic current or outside the domain of the map.
 
         """
 
@@ -225,7 +220,7 @@ class ControlLoci:
             i_a_dq = aux_current(complex(psi_s_dq), complex(i_s_dq), L_s)
             return float(np.real(i_a_dq * np.conj(psi_s_dq)))
 
-        if mtpv_cond(self._angles[0]) * mtpv_cond(self._angles[1]) >= 0:
-            return np.nan  # No MTPV for this current
+        if not mtpv_cond(self._angles[0]) * mtpv_cond(self._angles[1]) < 0:  # Or NaN
+            return np.nan
         gamma = root_scalar(mtpv_cond, bracket=self._angles, method="brentq").root
         return complex(i_s_abs * np.exp(1j * gamma))

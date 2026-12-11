@@ -55,11 +55,7 @@ class MachineCharacteristics:
         self.i_s_max = float(values[-1])  # In the units of the plots
         i_s_max = values[-1] * self.base.i
         self.mtpa = loci.compute_mtpa_locus(i_s_max, num)
-        i_s_mtpv = loci.compute_mtpv_current(i_s_max)
-        self.mtpv = None
-        if not np.isnan(i_s_mtpv):  # MTPV within the current range
-            psi_s_max = float(abs(par.psi_s_dq(i_s_mtpv)))
-            self.mtpv = loci.compute_mtpv_locus(psi_s_max, num)
+        self.mtpv = loci.compute_mtpv_locus(i_s_max, num)
         unit = "p.u." if self.pu else "A"
         self.current_loci: list[tuple[str, Locus]] = []
         for value in values:
