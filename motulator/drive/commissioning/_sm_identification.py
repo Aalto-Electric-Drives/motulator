@@ -359,13 +359,7 @@ def fit_pmsyrm_saturation_model(
 
     bounds = (0, list(x_max.values()))
     sol = least_squares(
-        residuals,
-        list(x_0.values()),
-        bounds=bounds,
-        x_scale="jac",
-        ftol=1e-10,
-        xtol=1e-10,
-        gtol=1e-10,
+        residuals, list(x_0.values()), bounds=bounds, ftol=1e-10, xtol=1e-10, gtol=1e-10
     )
     if not sol.success:
         raise RuntimeError(f"The fit did not converge: {sol.message}")
