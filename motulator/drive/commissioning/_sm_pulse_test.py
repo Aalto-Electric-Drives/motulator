@@ -72,15 +72,25 @@ class PulseTestReferences(References):
 
 # %%
 class _Axis:
-    """Hysteresis controller of an axis, with a deadbeat controller for ramping down."""
+    """Hysteresis controller of an axis, with deadbeat control to zero the current."""
 
-    def __init__(self, u: float, i_max: float, N: int, k_pre: float = 0.0) -> None:
+    def __init__(
+        self,
+        u: float,
+        i_max: float,
+        N: int,
+        k_pre: float = 0.0,
+        g: float = 0.0,
+        u_lim: float = 0.0,
+    ) -> None:
         self.u, self.i_max, self.N, self.k_pre = u, i_max, N, k_pre
+        # Voltage limit of holding the current at zero, the test voltage if excited
+        self.u_lim = u if u > 0 else u_lim
         # Sign of the voltage and the number of its reversals, not counting the reversal
         # of the initial pulse
         self.s: float = -1.0 if k_pre > 0 else 1.0
         self.edges: int = -1 if k_pre > 0 else 0
-        self.g: float = 0.0  # Current change per voltage over a sampling period (A/V)
+        self.g: float = g  # Current change per voltage over a sampling period (A/V)
         self._i: float = 0.0  # Previous current
         # Voltage references of the previous and the ongoing sampling periods
         self._u: tuple[float, float] = (0.0, 0.0)
@@ -116,6 +126,12 @@ class _Axis:
         u = -i_pred / self.g if self.g > 0 else -copysign(self.u, i_pred)
         return self._apply(max(min(u, self.u), -self.u))
 
+    def hold_zero(self, i: float) -> float:
+        """Hold the current at zero, or apply zero voltage if the gain is unknown."""
+        i_pred = i + self.g * self._u[1]
+        u = -i_pred / self.g if self.g > 0 else 0.0
+        return self._apply(max(min(u, self.u_lim), -self.u_lim))
+
     @property
     def settled(self) -> bool:
         """The latest voltage reference is not limited, i.e., the current is zeroed."""
@@ -130,9 +146,9 @@ class PulseTestController(StandstillTestController):
     see `PulseTest`, whose d and q axes are the axes of the coordinates at the angle
     `theta`. A test begins at zero current. Its complete cycles, marked by the reference
     signal `cycles`, last from the first voltage reversals of the excited axes until
-    each of them has completed its cycles. Then, the currents are driven to zero, and
-    the voltage is zero for the time `t_pause`. The flux linkages are computed
-    afterwards, see `get_pulse_test_data`.
+    each of them has completed its cycles. Then, the currents of the excited axes are
+    driven to zero, followed by a pause. The flux linkages are computed afterwards, see
+    `get_pulse_test_data`.
 
     Parameters
     ----------
@@ -144,8 +160,10 @@ class PulseTestController(StandstillTestController):
         Angle (rad) of the coordinates of the tests in stationary coordinates, e.g.,
         the estimated electrical angle of the d axis, defaults to 0.
     t_pause : float, optional
-        Zero-voltage time (s) after each test, at least one sampling period, defaults
-        to 0.02.
+        Duration (s) of the pause after each test, at least one sampling period,
+        defaults to 0.02. In the pause, the voltage of an excited axis is zero. The
+        current of an axis not excited is controlled to zero if an earlier test has
+        excited the axis, otherwise its voltage is zero.
 
     References
     ----------
@@ -167,6 +185,8 @@ class PulseTestController(StandstillTestController):
         self.t_pause = t_pause
         self._n: int = -1  # Index of the ongoing test
         self._axes: tuple[_Axis, _Axis] = (_Axis(0.0, 0.0, 0), _Axis(0.0, 0.0, 0))
+        # Gain and voltage of the latest test exciting each axis
+        self._gains: list[tuple[float, float]] = [(0.0, 0.0), (0.0, 0.0)]
         self._ramp_down: bool = False
         self._pause: int = 0  # Remaining sampling periods of the pause
         self._start_next_test()
@@ -181,9 +201,10 @@ class PulseTestController(StandstillTestController):
         self._ramp_down = False
         if not self.done:
             test = self.tests[self._n]
+            (g_d, u_d), (g_q, u_q) = self._gains
             self._axes = (
-                _Axis(test.u_d, test.i_d_max, test.N),
-                _Axis(test.u_q, test.i_q_max, test.N, test.k_pre),
+                _Axis(test.u_d, test.i_d_max, test.N, g=g_d, u_lim=u_d),
+                _Axis(test.u_q, test.i_q_max, test.N, test.k_pre, g=g_q, u_lim=u_q),
             )
 
     def compute_output(self, fbk: StandstillTestFeedbacks) -> PulseTestReferences:
@@ -192,16 +213,24 @@ class PulseTestController(StandstillTestController):
         if self.done:
             return ref
         ref.test = self._n
+        d, q = self._axes
         if self._pause > 0:
+            # The current of an axis not excited is held at zero, and the voltage of
+            # an excited axis is zero
+            u_d = d.hold_zero(fbk.i_s.real) if d.u == 0 else 0.0
+            u_q = q.hold_zero(fbk.i_s.imag) if q.u == 0 else 0.0
+            ref.u_s = complex(u_d, u_q)
             self._pause -= 1
             if self._pause == 0:
                 self._start_next_test()
             return ref
-        d, q = self._axes
         if self._ramp_down:
             ref.u_s = complex(d.ramp_down(fbk.i_s.real), q.ramp_down(fbk.i_s.imag))
             if d.settled and q.settled:
                 self._pause = max(ceil(self.t_pause / self.T_s), 1)
+                for k, axis in enumerate(self._axes):
+                    if axis.u > 0:
+                        self._gains[k] = (axis.g, axis.u)
             return ref
         ref.u_s = complex(d.pulse(fbk.i_s.real), q.pulse(fbk.i_s.imag))
         edges = min(axis.edges for axis in (d, q) if axis.u > 0)

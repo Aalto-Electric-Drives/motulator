@@ -234,6 +234,9 @@ def test_pmsyrm_free_rotor() -> None:
     # After the tests, the current induced by the PMs brakes the rotor
     theta_m_end = res.mdl.machine.theta_m[-1]
     assert abs(angle_error(data.theta_m_end, theta_m_end)) < np.radians(0.5)
+    # The d-axis current is held at zero in the pause after the q-axis test, so that
+    # the diagonal test starts at practically zero current (0.5 % of the limits)
+    assert abs(res.ctrl.fbk.i_s[res.ctrl.ref.test == 2][0]) < 0.1
     # Currents of the samples and of the current map, the limits being 20 A
     err = np.abs(curr_map(data.psi_s_dq) - data.i_s_dq)
     assert np.sqrt(np.mean(err**2)) < 0.5
