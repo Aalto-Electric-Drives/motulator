@@ -139,7 +139,7 @@ class ControlLoci:
         i_s_max : float
             Maximum current magnitude (A), up to which the locus is computed.
         num : int, optional
-            Number of points, defaults to 16.
+            Number of points, at least 2, defaults to 16.
 
         Returns
         -------
@@ -147,6 +147,8 @@ class ControlLoci:
             MTPV locus, or None if no MTPV exists at the maximum current.
 
         """
+        if num < 2:
+            raise ValueError("The MTPV locus needs at least two points.")
         i_s_end = self.compute_mtpv_current(i_s_max)
         if np.isnan(i_s_end):
             return None
@@ -222,5 +224,7 @@ class ControlLoci:
 
         if not mtpv_cond(self._angles[0]) * mtpv_cond(self._angles[1]) < 0:  # Or NaN
             return np.nan
-        gamma = root_scalar(mtpv_cond, bracket=self._angles, method="brentq").root
-        return complex(i_s_abs * np.exp(1j * gamma))
+        sol = root_scalar(mtpv_cond, bracket=self._angles, method="brentq")
+        if not sol.converged:  # E.g., NaN inside the range
+            return np.nan
+        return complex(i_s_abs * np.exp(1j * sol.root))

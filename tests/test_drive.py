@@ -980,15 +980,24 @@ def test_online_reference_after_deep_field_weakening() -> None:
     assert tau_M[-1] == pytest.approx(tau_M_lut, rel=0.1)
 
 
-@pytest.mark.parametrize("domain", [2.0, 1.1])
-@pytest.mark.parametrize("machine", ["syrm", "ipmsm"])
-def test_offline_torque_limit(machine: str, domain: float) -> None:
+@pytest.mark.parametrize(
+    ("machine", "i_s_max", "domain"),
+    [
+        ("syrm", 20.0, 2.0),
+        ("syrm", 20.0, 1.1),
+        ("ipmsm", 20.0, 2.0),
+        ("ipmsm", 20.0, 1.1),
+        ("ipmsm", 15.0, 2.0),
+    ],
+)
+def test_offline_torque_limit(machine: str, i_s_max: float, domain: float) -> None:
     """The offline torque limit is computed from a flux map known only near the current
     limit. At each flux, it is the maximum torque within the current limit, at most the
-    MTPV torque reduced by the margin where the map is known at the MTPV."""
+    MTPV torque reduced by the margin where the map is known at the MTPV. The margin
+    also applies if the MTPV is beyond the current limit, as for the IPMSM below its
+    characteristic current of 15.1 A."""
     par = syrm_par() if machine == "syrm" else ipmsm_par()
     L_d, L_q, psi_f, k_mtpv = par.L_d, par.L_q, par.psi_f, 0.85
-    i_s_max = 20.0  # The MTPV exists at the current limit of both machines
 
     def psi_s_dq_fcn(i_s_dq: complex | np.ndarray) -> complex | np.ndarray:
         psi_s_dq = psi_f + L_d * np.real(i_s_dq) + 1j * L_q * np.imag(i_s_dq)
@@ -997,11 +1006,12 @@ def test_offline_torque_limit(machine: str, domain: float) -> None:
     est_par = model.SaturatedSynchronousMachinePars(
         par.n_p, par.R_s, psi_s_dq_fcn=psi_s_dq_fcn
     )
-    # The MTPV locus runs from zero flux to the current limit
+    # The MTPV locus runs from zero flux to the current limit, if the MTPV exists there
     mtpv = MachineCharacteristics(est_par, i_s_max).mtpv
-    assert mtpv is not None
-    assert abs(mtpv.psi_s_dq[0]) == pytest.approx(0, abs=1e-9)
-    assert abs(mtpv.i_s_dq[-1]) == pytest.approx(i_s_max)
+    assert (mtpv is None) == (L_d * i_s_max < psi_f)
+    if mtpv is not None:
+        assert abs(mtpv.psi_s_dq[0]) == pytest.approx(0, abs=1e-9)
+        assert abs(mtpv.i_s_dq[-1]) == pytest.approx(i_s_max)
     psi_s_min = 0.1 if psi_f == 0 else None
     ref_gen = sm_control.ReferenceGenerator(
         est_par, i_s_max, psi_s_min, inf, 1.0, k_mtpv, 0.0
@@ -1025,6 +1035,21 @@ def test_offline_torque_limit(machine: str, domain: float) -> None:
         assert tau_M_lim[k] - tol < tau_M_ref < tau_M_max[k] + tol
         if known[k]:
             assert tau_M_ref == pytest.approx(tau_M_lim[k], abs=tol)
+
+
+def test_mtpv_current_outside_domain() -> None:
+    """No MTPV current is found where the map is not defined, although the map is
+    defined at the ends of the range of the current angle."""
+    par = syrm_par()
+
+    def psi_s_dq_fcn(i_s_dq: complex | np.ndarray) -> complex | np.ndarray:
+        inside = abs(np.real(i_s_dq)) + abs(np.imag(i_s_dq)) <= 10.5
+        return np.where(inside, par.psi_s_dq(i_s_dq), np.nan)
+
+    est_par = model.SaturatedSynchronousMachinePars(
+        par.n_p, par.R_s, psi_s_dq_fcn=psi_s_dq_fcn
+    )
+    assert np.isnan(ControlLoci(est_par).compute_mtpv_current(10.0))
 
 
 def test_zero_field_weakening_gain() -> None:
