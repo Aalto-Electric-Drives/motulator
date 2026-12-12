@@ -358,9 +358,9 @@ def fit_pmsyrm_saturation_model(
         return np.concatenate([np.real(e), np.imag(e)])
 
     bounds = (0, list(x_max.values()))
-    sol = least_squares(
-        residuals, list(x_0.values()), bounds=bounds, ftol=1e-10, xtol=1e-10, gtol=1e-10
-    )
+    # Some parameters are only weakly identifiable from noisy samples. The tolerance
+    # stops the fit when they hardly affect the residuals.
+    sol = least_squares(residuals, list(x_0.values()), bounds=bounds, ftol=1e-7)
     if not sol.success:
         raise RuntimeError(f"The fit did not converge: {sol.message}")
     fit = model(sol.x)

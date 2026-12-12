@@ -222,6 +222,20 @@ def test_pmsyrm_fit() -> None:
         fit_pmsyrm_saturation_model(np.ones(1, dtype=complex), psi_s_dq)
 
 
+def test_pmsyrm_fit_with_noise() -> None:
+    """The fit converges and is accurate with noisy samples."""
+    curr_map = baldor_map()
+    psi_d, psi_q = np.meshgrid(np.linspace(0.15, 0.65, 12), np.linspace(-0.3, 0.3, 12))
+    psi_s_dq = np.ravel(psi_d + 1j * psi_q)
+    i_s_dq = np.asarray(curr_map(psi_s_dq))
+    for seed in range(5):
+        noise = np.random.default_rng(seed).standard_normal((2, psi_s_dq.size))
+        noise_std = 0.01 * np.max(np.abs(i_s_dq))
+        samples = i_s_dq + noise_std * (noise[0] + 1j * noise[1])
+        fit = fit_pmsyrm_saturation_model(samples, psi_s_dq)
+        assert rms_error(fit, curr_map, psi_s_dq) < noise_std
+
+
 def test_pmsyrm_free_rotor() -> None:
     """The samples and the fit of a PM machine with a free rotor are accurate."""
     curr_map = baldor_map()
