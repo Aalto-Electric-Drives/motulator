@@ -1024,9 +1024,9 @@ Package Contents
    Away from the duty-ratio limits, the dead time `t_d` causes the duty-ratio error
    `sign(i)*t_d/(2*T_half)`, where `T_half` is the half carrier period, and the
    threshold voltage `u_th` of the power semiconductor devices the error
-   `sign(i)*u_th/u_dc`. The realized duty ratios are `d_abc - d_err`, consistent with
-   `motulator.common.model.VoltageSourceConverter`. The model is averaged over a
-   carrier period.
+   `sign(i)*u_th/u_dc` [#Cho1996]_. The realized duty ratios are `d_abc - d_err`,
+   consistent with `motulator.common.model.VoltageSourceConverter`. The model is
+   averaged over a carrier period.
 
    :param t_d: Dead time (s), defaults to 0.
    :type t_d: float, optional
@@ -1035,6 +1035,12 @@ Package Contents
    :param sign: Current-direction function, defaults to `np.sign`. A smooth function may be
                 used, matching the converter model, see `motulator.common.utils.SmoothSign`.
    :type sign: Callable[[np.ndarray], np.ndarray], optional
+
+   .. rubric:: References
+
+   .. [#Cho1996] Choi, Sul, "Inverter output voltage synthesis using novel dead time
+      compensation," IEEE Trans. Power Electron., 1996,
+      https://doi.org/10.1109/63.486169
 
 
 

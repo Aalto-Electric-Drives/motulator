@@ -930,9 +930,9 @@ Module Contents
    Away from the duty-ratio limits, the dead time `t_d` causes the duty-ratio error
    `sign(i)*t_d/(2*T_half)`, where `T_half` is the half carrier period, and the
    threshold voltage `u_th` of the power semiconductor devices the error
-   `sign(i)*u_th/u_dc`. The realized duty ratios are `d_abc - d_err`, consistent with
-   `motulator.common.model.VoltageSourceConverter`. The model is averaged over a
-   carrier period.
+   `sign(i)*u_th/u_dc` [#Cho1996]_. The realized duty ratios are `d_abc - d_err`,
+   consistent with `motulator.common.model.VoltageSourceConverter`. The model is
+   averaged over a carrier period.
 
    :param t_d: Dead time (s), defaults to 0.
    :type t_d: float, optional
@@ -941,6 +941,12 @@ Module Contents
    :param sign: Current-direction function, defaults to `np.sign`. A smooth function may be
                 used, matching the converter model, see `motulator.common.utils.SmoothSign`.
    :type sign: Callable[[np.ndarray], np.ndarray], optional
+
+   .. rubric:: References
+
+   .. [#Cho1996] Choi, Sul, "Inverter output voltage synthesis using novel dead time
+      compensation," IEEE Trans. Power Electron., 1996,
+      https://doi.org/10.1109/63.486169
 
 
 
@@ -2033,7 +2039,7 @@ Module Contents
 
    This class implements a square-wave signal injection for low-speed operation
    according to [#Kim2012]_. Cross-saturation errors are compensated for using flux
-   maps [#You2018]_. A related adjustable-frequency method is presented in [#Yu2022]_.
+   maps [#Cap2001]_. A related adjustable-frequency method is presented in [#Yu2022]_.
    The speed is estimated by a phase-locked loop or, if the inertia `cfg.J` is given,
    by the speed observer based on the mechanical model [#Kim2003]_.
 
@@ -2055,10 +2061,9 @@ Module Contents
       method in IPMSM," IEEE Trans. Ind. Appl., 2012,
       https://doi.org/10.1109/TIA.2012.2210175
 
-   .. [#You2018] Yousefi-Talouki, Pescetto, Pellegrino, Boldea, "Combined active flux
-      and high-frequency injection methods for sensorless direct-flux vector control of
-      synchronous reluctance machines," IEEE Trans. Power Electron., 2018,
-      https://doi.org/10.1109/TPEL.2017.2697209
+   .. [#Cap2001] Capecchi, Guglielmi, Pastorelli, Vagati, "Position-sensorless control
+      of the transverse-laminated synchronous reluctance motor," IEEE Trans. Ind.
+      Appl., 2001, https://doi.org/10.1109/28.968190
 
    .. [#Yu2022] Yu, Wang, "Position sensorless control of IPMSM using adjustable
       frequency setting square-wave voltage injection," IEEE Trans. Power Electron.,

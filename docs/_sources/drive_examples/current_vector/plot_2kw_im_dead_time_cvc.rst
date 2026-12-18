@@ -52,7 +52,7 @@ control system. The sensorless observer and the compensation method are similar 
 The dead time and the threshold voltage of the power semiconductor devices cause a
 duty-ratio error that depends on the direction of the phase current, see
 :doc:`/model/common/converters`. The current direction is modeled by a smooth
-function, whose threshold current is chosen as 0.03 p.u.
+function [#Bed2015]_, whose threshold current is chosen as 0.03 p.u.
 
 .. GENERATED FROM PYTHON SOURCE LINES 28-35
 
@@ -195,13 +195,17 @@ update as in the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-106
+.. GENERATED FROM PYTHON SOURCE LINES 97-110
 
 .. rubric:: References
 
 .. [#Hin2010] Hinkkanen, Harnefors, Luomi, "Reduced-order flux observers with
    stator-resistance adaptation for speed-sensorless induction motor drives," IEEE
    Trans. Power Electron., 2010, https://doi.org/10.1109/TPEL.2009.2039650
+
+.. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter dead-time
+   compensation by multiple linear regression based on a physical model," IEEE Trans.
+   Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
 
 .. [#Qu2012] Qu, Ranta, Hinkkanen, Luomi, "Loss-minimizing flux level control of
    induction motor drives," IEEE Trans. Ind. Appl., 2012,
@@ -210,7 +214,7 @@ update as in the system model.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 37.288 seconds)
+   **Total running time of the script:** (0 minutes 23.475 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_dead_time_cvc.py:

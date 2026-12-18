@@ -525,14 +525,18 @@
 <span class="sd">        Positive threshold current (A).</span>
 <span class="sd">    shape : Callable[[ndarray], ndarray], optional</span>
 <span class="sd">        Direction as a function of the phase current divided by `i_th`, an odd function</span>
-<span class="sd">        that approaches 1 at high currents, e.g., ``lambda x: 2/np.pi*np.arctan(x)``.</span>
-<span class="sd">        Defaults to the function given above.</span>
+<span class="sd">        that approaches 1 at high currents, e.g., ``lambda x: 2/np.pi*np.arctan(x)``</span>
+<span class="sd">        [#Hin2010]_. Defaults to the function given above.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 <span class="sd">    .. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter</span>
 <span class="sd">       dead-time compensation by multiple linear regression based on a physical model,"</span>
 <span class="sd">       IEEE Trans. Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882</span>
+
+<span class="sd">    .. [#Hin2010] Hinkkanen, Harnefors, Luomi, "Reduced-order flux observers with</span>
+<span class="sd">       stator-resistance adaptation for speed-sensorless induction motor drives," IEEE</span>
+<span class="sd">       Trans. Power Electron., 2010, https://doi.org/10.1109/TPEL.2009.2039650</span>
 
 <span class="sd">    """</span>
 

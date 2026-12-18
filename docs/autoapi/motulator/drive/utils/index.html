@@ -1196,8 +1196,8 @@ This function can be given to <cite>VoltageSourceConverter</cite> and to
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>i_th</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Positive threshold current (A).</p></li>
 <li><p><strong>shape</strong> (<em>Callable</em><em>[</em><em>[</em><em>ndarray</em><em>]</em><em>, </em><em>ndarray</em><em>]</em><em>, </em><em>optional</em>) – Direction as a function of the phase current divided by <cite>i_th</cite>, an odd function
-that approaches 1 at high currents, e.g., <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">x:</span> <span class="pre">2/np.pi*np.arctan(x)</span></code>.
-Defaults to the function given above.</p></li>
+that approaches 1 at high currents, e.g., <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">x:</span> <span class="pre">2/np.pi*np.arctan(x)</span></code>
+<a class="footnote-reference brackets" href="#hin2010" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. Defaults to the function given above.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1209,6 +1209,12 @@ Defaults to the function given above.</p></li>
 dead-time compensation by multiple linear regression based on a physical model,”
 IEEE Trans. Ind. Appl., 2015, <a class="reference external" href="https://doi.org/10.1109/TIA.2015.2436882">https://doi.org/10.1109/TIA.2015.2436882</a></p>
 </aside>
+<aside class="footnote brackets" id="hin2010" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">6</a><span class="fn-bracket">]</span></span>
+<p>Hinkkanen, Harnefors, Luomi, “Reduced-order flux observers with
+stator-resistance adaptation for speed-sensorless induction motor drives,” IEEE
+Trans. Power Electron., 2010, <a class="reference external" href="https://doi.org/10.1109/TPEL.2009.2039650">https://doi.org/10.1109/TPEL.2009.2039650</a></p>
+</aside>
 </aside>
 </dd></dl>
 
@@ -1217,7 +1223,7 @@ IEEE Trans. Ind. Appl., 2015, <a class="reference external" href="https://doi.or
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.utils.</span></span><span class="sig-name descname"><span class="pre">StatorInductance</span></span><a class="reference internal" href="../../../../_modules/motulator/drive/utils/_im_saturation.html#StatorInductance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.utils.StatorInductance" title="Link to this definition">#</a></dt>
 <dd><p>Saturable stator inductance.</p>
 <p>The stator inductance as a function of the stator flux linkage magnitude <cite>psi</cite> is
-<code class="docutils literal notranslate"><span class="pre">L_s</span> <span class="pre">=</span> <span class="pre">L_su/(1</span> <span class="pre">+</span> <span class="pre">(psi/c)**S)</span></code> <a class="footnote-reference brackets" href="#mol2021" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. An instance can be given as the
+<code class="docutils literal notranslate"><span class="pre">L_s</span> <span class="pre">=</span> <span class="pre">L_su/(1</span> <span class="pre">+</span> <span class="pre">(psi/c)**S)</span></code> <a class="footnote-reference brackets" href="#mol2021" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>. An instance can be given as the
 stator inductance <cite>L_s</cite> of <cite>InductionMachinePars</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1231,7 +1237,7 @@ stator inductance <cite>L_s</cite> of <cite>InductionMachinePars</cite>.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="mol2021" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">6</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">7</a><span class="fn-bracket">]</span></span>
 <p>Mölsä, Tiitinen, Saarakkala, Peretti, Hinkkanen, “Standstill
 identification of an induction motor model including deep-bar and saturation
 characteristics,” IEEE Trans. Ind. Appl., 2021,

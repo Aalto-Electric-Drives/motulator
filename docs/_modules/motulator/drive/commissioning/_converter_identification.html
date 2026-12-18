@@ -651,8 +651,9 @@
 <span class="sd">    error of the converter, see `ConverterVoltageError` and [#Bed2015]_. For a given</span>
 <span class="sd">    threshold current of the current-direction function, the resistance `R_s` and the</span>
 <span class="sd">    voltage error `u_delta` are solved by means of nonnegative least squares, and the</span>
-<span class="sd">    threshold current giving the smallest residual is selected. The resistance includes</span>
-<span class="sd">    the on-state resistance of the power semiconductor devices.</span>
+<span class="sd">    threshold current giving the smallest residual is selected, similarly to</span>
+<span class="sd">    [#Bia2021]_. The resistance includes the on-state resistance of the power</span>
+<span class="sd">    semiconductor devices.</span>
 
 <span class="sd">    The currents should span from below the threshold current, where only the sum of the</span>
 <span class="sd">    resistance and of the slope of the voltage error is observable, to high currents,</span>
@@ -683,6 +684,11 @@
 <span class="sd">    .. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter</span>
 <span class="sd">       dead-time compensation by multiple linear regression based on a physical model,"</span>
 <span class="sd">       IEEE Trans. Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882</span>
+
+<span class="sd">    .. [#Bia2021] Biason, Calligaro, Iurich, Petrella, Shahdadi, "Advances on analysis,</span>
+<span class="sd">       modeling and accurate self-commissioning compensation of inverter dead-time</span>
+<span class="sd">       distortion based on a physical model," Proc. IEEE ECCE, 2021,</span>
+<span class="sd">       https://doi.org/10.1109/ECCE47101.2021.9594922</span>
 
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">_count_magnitudes</span><span class="p">(</span><span class="n">i_s</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
