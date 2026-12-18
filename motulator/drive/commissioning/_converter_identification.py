@@ -159,8 +159,9 @@ def fit_converter_voltage_error(
     error of the converter, see `ConverterVoltageError` and [#Bed2015]_. For a given
     threshold current of the current-direction function, the resistance `R_s` and the
     voltage error `u_delta` are solved by means of nonnegative least squares, and the
-    threshold current giving the smallest residual is selected. The resistance includes
-    the on-state resistance of the power semiconductor devices.
+    threshold current giving the smallest residual is selected, similarly to
+    [#Bia2021]_. The resistance includes the on-state resistance of the power
+    semiconductor devices.
 
     The currents should span from below the threshold current, where only the sum of the
     resistance and of the slope of the voltage error is observable, to high currents,
@@ -191,6 +192,11 @@ def fit_converter_voltage_error(
     .. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter
        dead-time compensation by multiple linear regression based on a physical model,"
        IEEE Trans. Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
+
+    .. [#Bia2021] Biason, Calligaro, Iurich, Petrella, Shahdadi, "Advances on analysis,
+       modeling and accurate self-commissioning compensation of inverter dead-time
+       distortion based on a physical model," Proc. IEEE ECCE, 2021,
+       https://doi.org/10.1109/ECCE47101.2021.9594922
 
     """
     if _count_magnitudes(i_s) < 3:
