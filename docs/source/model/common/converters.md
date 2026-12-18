@@ -94,7 +94,7 @@ alt: Carrier comparison
 *Figure 4:* Carrier comparison. The duty ratios $\dA$, $\dB$, and $\dC$ are constant over the sampling period $\Ts$. The carrier signal is the same for all three phases and varies between 0 and 1.
 ```
 
-The modulator parameter `t_d` delays the turn-on of each switch. During this dead time, both switches of the leg are off, and the direction of the phase current determines the leg state. The converter parameter `u_th` is the threshold voltage of the power semiconductor devices, assumed equal for the switches and the diodes, which reduces each phase voltage by `u_th*sign(i)`.
+The modulator parameter `t_d` delays the turn-on of each switch. During this dead time, both switches of the leg are off, and the direction of the phase current determines the leg state. The converter parameter `u_th` is the threshold voltage of the power semiconductor devices, assumed equal for the switches and the diodes, which reduces each phase voltage by `u_th*sign(i)`. The effects of the dead time and the threshold voltage are analyzed in {cite}`Cho1996`.
 
 The space vector does not depend on the reference potential of the phase voltages, since changing it shifts all the phase voltages equally. Hence, the converter voltage vector in stationary coordinates is
 

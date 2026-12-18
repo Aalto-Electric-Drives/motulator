@@ -174,7 +174,7 @@ class SignalInjectionController(CurrentVectorController):
 
     This class implements a square-wave signal injection for low-speed operation
     according to [#Kim2012]_. Cross-saturation errors are compensated for using flux
-    maps [#You2018]_. A related adjustable-frequency method is presented in [#Yu2022]_.
+    maps [#Cap2001]_. A related adjustable-frequency method is presented in [#Yu2022]_.
     The speed is estimated by a phase-locked loop or, if the inertia `cfg.J` is given,
     by the speed observer based on the mechanical model [#Kim2003]_.
 
@@ -198,10 +198,9 @@ class SignalInjectionController(CurrentVectorController):
        method in IPMSM," IEEE Trans. Ind. Appl., 2012,
        https://doi.org/10.1109/TIA.2012.2210175
 
-    .. [#You2018] Yousefi-Talouki, Pescetto, Pellegrino, Boldea, "Combined active flux
-       and high-frequency injection methods for sensorless direct-flux vector control of
-       synchronous reluctance machines," IEEE Trans. Power Electron., 2018,
-       https://doi.org/10.1109/TPEL.2017.2697209
+    .. [#Cap2001] Capecchi, Guglielmi, Pastorelli, Vagati, "Position-sensorless control
+       of the transverse-laminated synchronous reluctance motor," IEEE Trans. Ind.
+       Appl., 2001, https://doi.org/10.1109/28.968190
 
     .. [#Yu2022] Yu, Wang, "Position sensorless control of IPMSM using adjustable
        frequency setting square-wave voltage injection," IEEE Trans. Power Electron.,

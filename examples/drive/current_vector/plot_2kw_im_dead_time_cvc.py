@@ -24,7 +24,7 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 # The dead time and the threshold voltage of the power semiconductor devices cause a
 # duty-ratio error that depends on the direction of the phase current, see
 # :doc:`/model/common/converters`. The current direction is modeled by a smooth
-# function, whose threshold current is chosen as 0.03 p.u.
+# function [#Bed2015]_, whose threshold current is chosen as 0.03 p.u.
 
 t_d = 2e-6  # Dead time (s)
 u_th = 1.0  # Threshold voltage (V)
@@ -99,6 +99,10 @@ utils.plot(res, base)
 # .. [#Hin2010] Hinkkanen, Harnefors, Luomi, "Reduced-order flux observers with
 #    stator-resistance adaptation for speed-sensorless induction motor drives," IEEE
 #    Trans. Power Electron., 2010, https://doi.org/10.1109/TPEL.2009.2039650
+#
+# .. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter dead-time
+#    compensation by multiple linear regression based on a physical model," IEEE Trans.
+#    Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
 #
 # .. [#Qu2012] Qu, Ranta, Hinkkanen, Luomi, "Loss-minimizing flux level control of
 #    induction motor drives," IEEE Trans. Ind. Appl., 2012,

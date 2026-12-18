@@ -45,14 +45,18 @@ class SmoothSign:
         Positive threshold current (A).
     shape : Callable[[ndarray], ndarray], optional
         Direction as a function of the phase current divided by `i_th`, an odd function
-        that approaches 1 at high currents, e.g., ``lambda x: 2/np.pi*np.arctan(x)``.
-        Defaults to the function given above.
+        that approaches 1 at high currents, e.g., ``lambda x: 2/np.pi*np.arctan(x)``
+        [#Hin2010]_. Defaults to the function given above.
 
     References
     ----------
     .. [#Bed2015] Bedetti, Calligaro, Petrella, "Self-commissioning of inverter
        dead-time compensation by multiple linear regression based on a physical model,"
        IEEE Trans. Ind. Appl., 2015, https://doi.org/10.1109/TIA.2015.2436882
+
+    .. [#Hin2010] Hinkkanen, Harnefors, Luomi, "Reduced-order flux observers with
+       stator-resistance adaptation for speed-sensorless induction motor drives," IEEE
+       Trans. Power Electron., 2010, https://doi.org/10.1109/TPEL.2009.2039650
 
     """
 
