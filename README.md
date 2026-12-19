@@ -82,6 +82,10 @@ Almost all control methods in the examples have also been implemented and tested
 
 <br clear="right">
 
+## Use with AI agents
+
+The [motulator skill](https://github.com/Aalto-Electric-Drives/motulator/tree/main/skills/motulator) tells AI agents how to find the examples and the documentation of the installed version, which conventions to follow, and how to check the results. It uses the open [Agent Skills](https://agentskills.io) format. Copy the folder `skills/motulator` to the skills folder of your agent, e.g., to `.agents/skills/motulator/` or `.claude/skills/motulator/` in your project.
+
 ## Related packages
 
 The following packages extend *motulator*, each maintained in its own repository:
