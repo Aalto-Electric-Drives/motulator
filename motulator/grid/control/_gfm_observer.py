@@ -7,13 +7,9 @@ from math import pi, sqrt
 import numpy as np
 
 from motulator.common.control._base import TimeSeries, rotate_coordinates
-from motulator.common.utils._utils import wrap
+from motulator.common.utils._utils import clip, wrap
 from motulator.grid.control._base import Measurements
-from motulator.grid.control._common import (
-    CurrentLimiter,
-    PowerReferenceLimiter,
-    References,
-)
+from motulator.grid.control._common import CurrentLimiter, References
 
 
 # %%
@@ -129,11 +125,6 @@ class ObserverBasedGridFormingControllerCfg:
         Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
     T_s : float, optional
         Sampling period (s), defaults to 125e-6.
-    i_d_max : float | None, optional
-        Maximum active current (A), peak value, for the active-power reference
-        limitation. If not given, the active-power reference is not limited.
-    alpha_l : float, optional
-        Power-limitation bandwidth (rad/s), defaults to 2*pi*50.
 
     """
 
@@ -147,8 +138,6 @@ class ObserverBasedGridFormingControllerCfg:
     u_nom: float = sqrt(2 / 3) * 400
     w_nom: float = 2 * pi * 50
     T_s: float = 125e-6
-    i_d_max: float | None = None
-    alpha_l: float = 2 * pi * 50
 
 
 class ObserverBasedGridFormingController:
@@ -158,10 +147,10 @@ class ObserverBasedGridFormingController:
     This implements the grid-forming mode of the control method described in
     [#Nur2024]_, which is of the reference-feedforward power-synchronization type, see
     `PowerSynchronizationController`. Transparent current control is also implemented.
-    Optionally, the active-power reference is limited to a realizable level,
-    prioritizing the reactive current, as described in [#Maa2026]_ (here reduced to
-    balanced conditions). This limitation helps to maintain synchronism during
-    grid-voltage sags in weak grids.
+    The correction of the reactive current is applied first, and the rest of the current
+    limit `i_max` is available for the active current. The active-power reference is
+    limited accordingly, similarly to [#Maa2026]_, which helps to maintain synchronism
+    during grid-voltage sags.
 
     Parameters
     ----------
@@ -199,11 +188,6 @@ class ObserverBasedGridFormingController:
         self.k_v = cfg.alpha_o / cfg.w_nom if cfg.k_v is None else cfg.k_v
         self.k_c = cfg.alpha_c * cfg.L  # Current control gain
         self.T_s: float = cfg.T_s
-        self.power_limiter = (
-            None
-            if cfg.i_d_max is None
-            else PowerReferenceLimiter(cfg.i_d_max, cfg.alpha_l, cfg.u_nom)
-        )
 
     def get_feedback(self, u_c_ab: complex, meas: Measurements) -> ObserverOutputs:
         """Get the feedback signals."""
@@ -213,25 +197,28 @@ class ObserverBasedGridFormingController:
         self, p_g_ref: float, v_c_ref: float, fbk: ObserverOutputs
     ) -> References:
         """Compute references."""
-        # Limit the active-power reference
-        if self.power_limiter is not None:
-            p_g_ref = self.power_limiter(p_g_ref)
-        ref = References(T_s=self.T_s, p_g=p_g_ref, v_c=v_c_ref)
+        ref = References(T_s=self.T_s, v_c=v_c_ref)
 
-        # Complex gains for grid-forming mode
+        # Transform the current to the coordinates aligned with v_c
         exp_j_theta = exp(1j * phase(fbk.v_c))
-        k_p = exp_j_theta * self.R_a / (1.5 * ref.v_c)
-        k_v = exp_j_theta * (1.0 - 1j * self.k_v)
+        i_c = exp_j_theta.conjugate() * fbk.i_c
 
-        # Feedback correction for grid-forming mode
-        e_c = k_p * (ref.p_g - fbk.p_g) + k_v * (ref.v_c - abs(fbk.v_c))
+        # Transparent current limitation, the reactive-current correction first
+        e_v = ref.v_c - abs(fbk.v_c)
+        i_c = self.current_limiter(i_c - 1j * self.k_v * e_v / self.k_c)
 
-        # Transparent current limitation
-        ref.i_c = fbk.i_c + e_c / self.k_c
-        ref.i_c = self.current_limiter(ref.i_c)
-        e_c = self.k_c * (ref.i_c - fbk.i_c)
+        # Limit the active-power reference to the rest of the current limit
+        i_d_lim = sqrt(max(self.cfg.i_max**2 - i_c.imag**2, 0.0))
+        p_max = 1.5 * abs(fbk.v_c) * i_d_lim
+        ref.p_g = clip(p_g_ref, -p_max, p_max)
+
+        # Active-current correction
+        e_d = self.R_a / (1.5 * ref.v_c) * (ref.p_g - fbk.p_g) + e_v
+        i_d = clip(i_c.real + e_d / self.k_c, -i_d_lim, i_d_lim)
+        ref.i_c = exp_j_theta * complex(i_d, i_c.imag)
 
         # Voltage reference
+        e_c = self.k_c * (ref.i_c - fbk.i_c)
         ref.u_c = e_c + fbk.v_c + self.observer.R * fbk.i_c
         return ref
 
@@ -245,8 +232,6 @@ class ObserverBasedGridFormingController:
     def update(self, ref: References, fbk: ObserverOutputs) -> None:
         """Update states."""
         self.observer.update(ref.T_s, fbk)
-        if self.power_limiter is not None:
-            self.power_limiter.update(ref.T_s, ref.u_c, fbk.i_c)
 
     def post_process(self, ts: TimeSeries) -> None:
         """Post-process controller time series."""
