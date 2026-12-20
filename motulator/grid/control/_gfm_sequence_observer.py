@@ -188,7 +188,8 @@ class SequenceObserverBasedGridFormingControllerCfg:
         Maximum current (A), peak value.
     i_d_max : float
         Maximum active current (A), peak value, for the active-power reference
-        limitation.
+        limitation. It should be somewhat below `i_max`, e.g., 1.1 p.u. when `i_max` is
+        1.3 p.u., so that the current limit is not reached in steady state.
     L : float
         Total inductance estimate (H).
     R : float, optional

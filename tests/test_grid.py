@@ -238,6 +238,32 @@ def test_observers() -> None:
     assert seq[-1] == pytest.approx((i_cp, i_cn))
 
 
+@pytest.mark.parametrize(("L_g", "e_g_sag"), [(0.74, 0.5), (0.2, 0.3)])
+def test_grid_forming_sag(L_g: float, e_g_sag: float) -> None:
+    """Grid-forming control maintains synchronism at the current limit in a sag."""
+    i_max = 1.3 * U_NOM / Z_BASE
+    cfg = control.ObserverBasedGridFormingControllerCfg(
+        i_max=i_max, L=0.35 * L_BASE, R_a=0.2 * Z_BASE, u_nom=U_NOM, w_nom=W_NOM
+    )
+    inner_ctrl = control.ObserverBasedGridFormingController(cfg)
+    ctrl = control.GridConverterControlSystem(inner_ctrl)
+    p_g_ref = 10e3
+    ctrl.set_ac_voltage_ref(U_NOM)
+    ctrl.set_power_ref(p_g_ref)
+    mdl = system(L_g=L_g * L_BASE)
+    mdl.ac_source.e_g = lambda t: U_NOM * np.where((t > 0.2) & (t < 0.5), e_g_sag, 1)
+    res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.8)
+
+    fbk, t = res.ctrl.fbk, res.ctrl.t
+    sag = (t > 0.45) & (t < 0.5)
+    assert np.abs(fbk.i_c[sag]) == pytest.approx(i_max, rel=0.01)
+    # The angle from the grid voltage is constant in the sag, and no pole slips occur
+    delta = np.unwrap(fbk.theta_c - W_NOM * t)
+    assert np.ptp(delta[sag]) < 0.05
+    assert abs(delta[-1] - delta[t < 0.2][-1]) < np.pi
+    assert grid_powers(res, 0.75)[0] == pytest.approx(p_g_ref, rel=0.02)
+
+
 def test_power_references_follow_current_limit() -> None:
     """The power references correspond to the limited current reference."""
     cfg = control.CurrentVectorControllerCfg(i_max=10, L=L_BASE)

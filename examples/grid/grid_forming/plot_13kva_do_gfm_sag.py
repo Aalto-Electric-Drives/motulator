@@ -7,7 +7,7 @@ converter during a grid-voltage sag in a weak grid. Apart from the sag, the conv
 and grid models are the same as in :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm`.
 The grid voltage drops to 0.5 p.u., while the active-power reference is the nominal
 power. The controller limits the reference to a realizable level, prioritizing the
-reactive current [#Maa2026]_.
+reactive current, similarly to [#Maa2026]_.
 
 """
 
@@ -29,7 +29,7 @@ converter = model.VoltageSourceConverter(u_dc=650)
 mdl = model.GridConverterSystem(converter, ac_filter, ac_source)
 
 # %%
-# Configure the control system, including the active-power reference limitation.
+# Configure the control system.
 
 cfg = control.ObserverBasedGridFormingControllerCfg(
     i_max=1.3 * base.i,
@@ -38,7 +38,6 @@ cfg = control.ObserverBasedGridFormingControllerCfg(
     R_a=0.2 * base.Z,
     u_nom=base.u,
     w_nom=base.w,
-    i_d_max=1.1 * base.i,
 )
 inner_ctrl = control.ObserverBasedGridFormingController(cfg)
 ctrl = control.GridConverterControlSystem(inner_ctrl)
