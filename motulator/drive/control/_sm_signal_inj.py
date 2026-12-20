@@ -173,10 +173,11 @@ class SignalInjectionController(CurrentVectorController):
     Sensorless controller with signal injection for synchronous machine drives.
 
     This class implements a square-wave signal injection for low-speed operation
-    according to [#Kim2012]_. Cross-saturation errors are compensated for using flux
-    maps [#Cap2001]_. A related adjustable-frequency method is presented in [#Yu2022]_.
-    The speed is estimated by a phase-locked loop or, if the inertia `cfg.J` is given,
-    by the speed observer based on the mechanical model [#Kim2003]_.
+    [#Yoo2011]_, with the demodulation according to [#Kim2012]_. Cross-saturation errors
+    are compensated for using flux maps [#Cap2001]_. A related adjustable-frequency
+    method is presented in [#Yu2022]_. The speed is estimated by a phase-locked loop or,
+    if the inertia `cfg.J` is given, by the speed observer based on the mechanical model
+    [#Kim2003]_.
 
     Parameters
     ----------
@@ -194,6 +195,10 @@ class SignalInjectionController(CurrentVectorController):
 
     References
     ----------
+    .. [#Yoo2011] Yoon, Sul, Morimoto, Ide, "High-bandwidth sensorless algorithm for AC
+       machines based on square-wave-type voltage injection," IEEE Trans. Ind. Appl.,
+       2011, https://doi.org/10.1109/TIA.2011.2126552
+
     .. [#Kim2012] Kim, Ha, Sul, "PWM switching frequency signal injection sensorless
        method in IPMSM," IEEE Trans. Ind. Appl., 2012,
        https://doi.org/10.1109/TIA.2012.2210175
