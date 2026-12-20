@@ -121,22 +121,53 @@ label: disturbance_observer_discrete_gfm
 
 where the gain $k_\mathrm{o} = (1 - \e^{-\alphao\Ts})/\gamma_\mathrm{g}$ places the pole of the estimation-error dynamics at $\e^{-\alphao\Ts}$, corresponding to the pole $-\alphao$ of {eq}`disturbance_observer_gfm`. The estimates $\hatvc$ and $\hatpg$ are obtained from {eq}`disturbance_observer_gfm`, and the control law {eq}`control_law_gfm` is used as such.
 
-The control system implemented in the {class}`motulator.grid.control.ObserverBasedGridFormingController` class consists of the disturbance observer {eq}`disturbance_observer_discrete_gfm` and the control law {eq}`control_law_gfm`. The feedback correction terms of {eq}`control_law_gfm` are realized through a limited current reference (transparent current control {cite}`Nur2024`). An optional series-resistance estimate $\hat R$ adds the voltage drop $\hat R\ic$ to the grid-voltage estimate in the current prediction and to the control law. In the grid-forming mode, the observer bandwidth $\alphao = 1$ p.u. can be used. Furthermore, the inductance estimate can be set close to the lowest expected inductance value, e.g., $\hat L = 0.15$ p.u. Using this configuration, the robust performance from strong grids to very weak grids can be achieved. This grid-forming control method can also be used with LCL filters, similarly to reference-feedforward PSC.
+The control system is implemented in the {class}`motulator.grid.control.ObserverBasedGridFormingController` class. An optional series-resistance estimate $\hat R$ adds the voltage drop $\hat R\ic$ to the grid-voltage estimate in the current prediction and to the control law. The observer bandwidth $\alphao = 1$ p.u. can be used. The inductance estimate can be set close to the lowest expected inductance, e.g., $\hat L = 0.15$ p.u. It should not exceed the total inductance, in order to maintain synchronism during deep grid-voltage sags. This method can also be used with LCL filters, similarly to reference-feedforward PSC.
 
-## Active-Power Reference Limitation
+## Current and Active-Power Limitation
 
-The transparent current controller limits the converter current, but it does not guarantee that the active-power reference is realizable. For example, during a grid-voltage sag in a weak grid, the power that can be transferred to the grid may drop below the reference. Then, no equilibrium exists and the converter loses synchronism. To avoid this, the active-power reference can be limited to a realizable level, prioritizing the reactive current {cite}`Maa2026`. In balanced conditions, the maximum allowable active power $p_\mathrm{max}$ is obtained from
+The control law {eq}`control_law_gfm` is realized through the limited current reference $\icref$, i.e., using transparent current control {cite}`Nur2024`,
 
 ```{math}
 ---
-label: power_limitation_gfm
+label: transparent_current_control_gfm
 ---
-i_\mathrm{q} &= \frac{\IM\{\ucref\ic^*\}}{|\ucref|} \\
-i_\mathrm{d,lim}^2 &= i_\mathrm{d,max}^2 - i_\mathrm{q}^2 \\
-\frac{\D p_\mathrm{max}}{\D t} &= \alpha_\mathrm{l}\left[\frac{3}{2} |\ucref| \sqrt{\max\left(i_\mathrm{d,lim}^2,\, 0\right)} - p_\mathrm{max}\right]
+\ucref = \hatvc + k_\mathrm{c}(\icref - \ic)
 ```
 
-where $i_\mathrm{d,max}$ is the maximum active current and $\alpha_\mathrm{l}$ is the power-limitation bandwidth. The limited active-power reference is $\bar p_\mathrm{g}^\mathrm{ref} = \mathrm{sign}(\pgref) \min(|\pgref|, p_\mathrm{max})$. The maximum active current should be chosen somewhat below the current limit $i_\mathrm{max}$, e.g., $i_\mathrm{d,max} = 1.1$ p.u. when $i_\mathrm{max} = 1.3$ p.u. {cite}`Maa2026`. This limitation is enabled in the {class}`motulator.grid.control.ObserverBasedGridFormingController` class by setting `i_d_max` in {class}`motulator.grid.control.ObserverBasedGridFormingControllerCfg`. Its effect is demonstrated in the example {doc}`/grid_examples/grid_forming/plot_13kva_do_gfm_sag`.
+where $k_\mathrm{c} = \alpha_\mathrm{c}\hat L$ is the current-control gain and $\alpha_\mathrm{c}$ is the current-control bandwidth. During a grid-voltage sag, the active-power reference may exceed the power that can be transferred to the grid within the current limit, and the converter may lose synchronism. Therefore, the active-power reference is also limited, prioritizing the reactive current, similarly to {cite}`Maa2026`.
+
+In the coordinates aligned with $\hatvc$, the correction of the reactive current is applied first,
+
+```{math}
+---
+label: reactive_current_limitation_gfm
+---
+\mathbf{i}_\mathrm{c}' = i_\mathrm{d}' + \jj i_\mathrm{q}' = \mathrm{sat}\left[\ic - \frac{\jj k_\mathrm{v}}{k_\mathrm{c}}(\vcref - \hatabsvc), \, i_\mathrm{max}\right]
+```
+
+where $\mathrm{sat}(\cdot, x_\mathrm{max})$ limits the magnitude of its argument to $x_\mathrm{max}$, keeping the direction or the sign. The rest of the current limit is available for the active current and the active power,
+
+```{math}
+---
+label: active_power_limitation_gfm
+---
+i_\mathrm{d,lim} &= \sqrt{i_\mathrm{max}^2 - (i_\mathrm{q}')^2} \\
+\bar p_\mathrm{g}^\mathrm{ref} &= \mathrm{sat}\left(\pgref, \, \frac{3}{2}\hatabsvc i_\mathrm{d,lim}\right) \\
+i_\mathrm{d}^\mathrm{ref} &= \mathrm{sat}\left\{i_\mathrm{d}' + \frac{1}{k_\mathrm{c}}\left[\frac{2R_\mathrm{a}}{3\vcref}(\bar p_\mathrm{g}^\mathrm{ref} - \hatpg) + \vcref - \hatabsvc\right], \, i_\mathrm{d,lim}\right\}
+```
+
+The current reference is $\icref = i_\mathrm{d}^\mathrm{ref} + \jj i_\mathrm{q}'$. Since $\hatpg = (3/2)\hatabsvc i_\mathrm{d}$, the power limit corresponds to the active current $i_\mathrm{d,lim}$. If no limit is active, the control law {eq}`control_law_gfm` is obtained.
+
+Omitting the resistances, operation at the current limit and at the voltage reference is possible if
+
+```{math}
+---
+label: current_limit_condition_gfm
+---
+|\vcref - u_\mathrm{g}| \leq \omegag L i_\mathrm{max} \leq \vcref + u_\mathrm{g}
+```
+
+where $u_\mathrm{g} = |\ug|$. If the lower bound is not met, e.g., during a deep sag in a strong grid, the whole current is used to support the voltage and the active power is zero. The upper bound may be exceeded during a deep sag in a very weak grid, which may lead to a loss of synchronism. The operation during a sag is demonstrated in the example {doc}`/grid_examples/grid_forming/plot_13kva_do_gfm_sag`.
 
 ## Unbalanced Grids
 
@@ -160,7 +191,9 @@ label: sequence_observer_gfm
 \hatic(k+1) &= \Phi\ic(k) + \gamma_\mathrm{c}\uc(k) + \gamma_\mathrm{g}\hat{\mathbf{u}}_\mathrm{g+}(k) + \Phi\gamma_\mathrm{g}\hat{\mathbf{u}}_\mathrm{g-}(k)
 ```
 
-where the gains $k_+$ and $k_-$ place the two poles of the estimation-error dynamics at $\e^{s_1\Ts}$ and $\e^{s_2\Ts}$. The continuous-time poles $s_{1,2}$ in synchronous coordinates satisfy $(s + \jj\hatomegag)^2 + 2\zeta_\mathrm{o}\omega_\mathrm{o}(s + \jj\hatomegag) + \omega_\mathrm{o}^2 = 0$, i.e., the poles $s_{1,2} + \jj\hatomegag$ in stationary coordinates have the natural frequency $\omega_\mathrm{o}$ and the damping ratio $\zeta_\mathrm{o}$. The converter current is separated into its quasi-static sequence components $\mathbf{i}_\mathrm{c+}$ and $\mathbf{i}_\mathrm{c-}$ by a complex first-order filter, whose coefficients are selected such that the separation is exact for both sequences in the periodic steady state. The quasi-static converter voltages of the sequences are
+where the gains $k_+$ and $k_-$ place the two poles of the estimation-error dynamics at $\e^{s_1\Ts}$ and $\e^{s_2\Ts}$. The continuous-time poles $s_{1,2}$ in synchronous coordinates satisfy $(s + \jj\hatomegag)^2 + 2\zeta_\mathrm{o}\omega_\mathrm{o}(s + \jj\hatomegag) + \omega_\mathrm{o}^2 = 0$, i.e., the poles $s_{1,2} + \jj\hatomegag$ in stationary coordinates have the natural frequency $\omega_\mathrm{o}$ and the damping ratio $\zeta_\mathrm{o}$.
+
+The converter current is separated into its quasi-static sequence components $\mathbf{i}_\mathrm{c+}$ and $\mathbf{i}_\mathrm{c-}$ by a complex first-order filter, whose coefficients are selected such that the separation is exact for both sequences in the periodic steady state. The quasi-static converter voltages of the sequences are
 
 ```{math}
 ---
@@ -170,7 +203,22 @@ label: quasi_static_seq_gfm
 \hat{\mathbf{v}}_\mathrm{c-} &= \hat{\mathbf{u}}_\mathrm{g-} - \jj\hatomegag\hat L\mathbf{i}_\mathrm{c-}
 ```
 
-The positive-sequence active power $\hat p_\mathrm{g+} = (3/2)\RE\{\hat{\mathbf{u}}_\mathrm{g+}\mathbf{i}_\mathrm{c+}^*\}$ and the magnitude $|\hat{\mathbf{v}}_\mathrm{c+}|$ are controlled by a feedback law similar to {eq}`control_law_gfm`, while the negative-sequence feedback correction $-\jj k_\mathrm{n}\hat{\mathbf{v}}_\mathrm{c-}$ drives $\hat{\mathbf{v}}_\mathrm{c-}$ to zero, i.e., the negative-sequence converter voltage is suppressed. The feedback corrections are realized by transparent current control, where both sequence current references are scaled by a common factor such that the peak phase current does not exceed $i_\mathrm{max}$. In the active-power limitation {eq}`power_limitation_gfm`, the positive-sequence voltage reference and current are used, and the maximum active current $i_\mathrm{d,max}$ is reduced by the negative-sequence current magnitude $|\mathbf{i}_\mathrm{c-}|$, which prioritizes the reactive and negative-sequence currents. The computational and modulation delays are compensated for by advancing the angle of the positive-sequence voltage reference by $(3/2)\hatomegag\Ts$ and retarding that of the negative sequence by the same angle. This method is implemented in the {class}`motulator.grid.control.SequenceObserverBasedGridFormingController` class and demonstrated in the example {doc}`/grid_examples/grid_forming/plot_13kva_do_gfm_negseq`.
+The positive-sequence active power $\hat p_\mathrm{g+} = (3/2)\RE\{\hat{\mathbf{u}}_\mathrm{g+}\mathbf{i}_\mathrm{c+}^*\}$ and the magnitude $|\hat{\mathbf{v}}_\mathrm{c+}|$ are controlled by a feedback law similar to {eq}`control_law_gfm`, while the negative-sequence feedback correction $-\jj k_\mathrm{n}\hat{\mathbf{v}}_\mathrm{c-}$ drives $\hat{\mathbf{v}}_\mathrm{c-}$ to zero, i.e., the negative-sequence converter voltage is suppressed. The feedback corrections are realized by transparent current control, where both sequence current references are scaled by a common factor such that the peak phase current does not exceed $i_\mathrm{max}$.
+
+The active-power reference is limited, prioritizing the reactive and negative-sequence currents. The maximum active power $p_\mathrm{max}$ is obtained from
+
+```{math}
+---
+label: power_limitation_seq_gfm
+---
+i_\mathrm{q+} &= \frac{\IM\{\mathbf{u}_\mathrm{c+}^\mathrm{ref}\mathbf{i}_\mathrm{c+}^*\}}{|\mathbf{u}_\mathrm{c+}^\mathrm{ref}|} \\
+i_\mathrm{d,lim}^2 &= \left[\max\left(i_\mathrm{d,max} - |\mathbf{i}_\mathrm{c-}|, \, 0\right)\right]^2 - i_\mathrm{q+}^2 \\
+\frac{\D p_\mathrm{max}}{\D t} &= \alpha_\mathrm{l}\left[\frac{3}{2} |\mathbf{u}_\mathrm{c+}^\mathrm{ref}| \sqrt{\max\left(i_\mathrm{d,lim}^2, \, 0\right)} - p_\mathrm{max}\right]
+```
+
+where $\mathbf{u}_\mathrm{c+}^\mathrm{ref}$ is the positive-sequence voltage reference, $i_\mathrm{d,max}$ is the maximum active current, and $\alpha_\mathrm{l}$ is the power-limitation bandwidth. The maximum active current should be chosen somewhat below the current limit $i_\mathrm{max}$, so that the current limit is not reached in steady state, e.g., $i_\mathrm{d,max} = 1.1$ p.u. when $i_\mathrm{max} = 1.3$ p.u. {cite}`Maa2026`. The limitation may also reduce the power in normal operation if the grid requires a large reactive current.
+
+The computational and modulation delays are compensated for by advancing the angle of the positive-sequence voltage reference by $(3/2)\hatomegag\Ts$ and retarding that of the negative sequence by the same angle. This method is implemented in the {class}`motulator.grid.control.SequenceObserverBasedGridFormingController` class and demonstrated in the example {doc}`/grid_examples/grid_forming/plot_13kva_do_gfm_negseq`.
 
 ## Dual-Voltage-Forming Control
 

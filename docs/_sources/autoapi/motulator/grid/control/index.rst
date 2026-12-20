@@ -1090,10 +1090,10 @@ Package Contents
    This implements the grid-forming mode of the control method described in
    [#Nur2024]_, which is of the reference-feedforward power-synchronization type, see
    `PowerSynchronizationController`. Transparent current control is also implemented.
-   Optionally, the active-power reference is limited to a realizable level,
-   prioritizing the reactive current, as described in [#Maa2026]_ (here reduced to
-   balanced conditions). This limitation helps to maintain synchronism during
-   grid-voltage sags in weak grids.
+   The correction of the reactive current is applied first, and the rest of the current
+   limit `i_max` is available for the active current. The active-power reference is
+   limited accordingly, similarly to [#Maa2026]_, which helps to maintain synchronism
+   during grid-voltage sags.
 
    :param cfg: Grid-forming control configuration.
    :type cfg: ObserverBasedGridFormingControllerCfg
@@ -1271,11 +1271,6 @@ Package Contents
    :type w_nom: float, optional
    :param T_s: Sampling period (s), defaults to 125e-6.
    :type T_s: float, optional
-   :param i_d_max: Maximum active current (A), peak value, for the active-power reference
-                   limitation. If not given, the active-power reference is not limited.
-   :type i_d_max: float | None, optional
-   :param alpha_l: Power-limitation bandwidth (rad/s), defaults to 2*pi*50.
-   :type alpha_l: float, optional
 
 
 
@@ -2062,7 +2057,8 @@ Package Contents
    :param i_max: Maximum current (A), peak value.
    :type i_max: float
    :param i_d_max: Maximum active current (A), peak value, for the active-power reference
-                   limitation.
+                   limitation. It should be somewhat below `i_max`, e.g., 1.1 p.u. when `i_max` is
+                   1.3 p.u., so that the current limit is not reached in steady state.
    :type i_d_max: float
    :param L: Total inductance estimate (H).
    :type L: float

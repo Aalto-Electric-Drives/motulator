@@ -674,7 +674,8 @@
 <span class="sd">        Maximum current (A), peak value.</span>
 <span class="sd">    i_d_max : float</span>
 <span class="sd">        Maximum active current (A), peak value, for the active-power reference</span>
-<span class="sd">        limitation.</span>
+<span class="sd">        limitation. It should be somewhat below `i_max`, e.g., 1.1 p.u. when `i_max` is</span>
+<span class="sd">        1.3 p.u., so that the current limit is not reached in steady state.</span>
 <span class="sd">    L : float</span>
 <span class="sd">        Total inductance estimate (H).</span>
 <span class="sd">    R : float, optional</span>

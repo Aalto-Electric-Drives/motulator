@@ -26,7 +26,7 @@ converter during a grid-voltage sag in a weak grid. Apart from the sag, the conv
 and grid models are the same as in :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm`.
 The grid voltage drops to 0.5 p.u., while the active-power reference is the nominal
 power. The controller limits the reference to a realizable level, prioritizing the
-reactive current [#Maa2026]_.
+reactive current, similarly to [#Maa2026]_.
 
 .. GENERATED FROM PYTHON SOURCE LINES 15-20
 
@@ -70,9 +70,9 @@ recovers at t = 1 s.
 
 .. GENERATED FROM PYTHON SOURCE LINES 32-33
 
-Configure the control system, including the active-power reference limitation.
+Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-46
+.. GENERATED FROM PYTHON SOURCE LINES 33-45
 
 .. code-block:: Python
 
@@ -84,7 +84,6 @@ Configure the control system, including the active-power reference limitation.
         R_a=0.2 * base.Z,
         u_nom=base.u,
         w_nom=base.w,
-        i_d_max=1.1 * base.i,
     )
     inner_ctrl = control.ObserverBasedGridFormingController(cfg)
     ctrl = control.GridConverterControlSystem(inner_ctrl)
@@ -96,11 +95,11 @@ Configure the control system, including the active-power reference limitation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-48
+.. GENERATED FROM PYTHON SOURCE LINES 46-47
 
 Set the references for converter output voltage magnitude and active power.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-52
+.. GENERATED FROM PYTHON SOURCE LINES 47-51
 
 .. code-block:: Python
 
@@ -115,11 +114,11 @@ Set the references for converter output voltage magnitude and active power.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-54
+.. GENERATED FROM PYTHON SOURCE LINES 52-53
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-60
+.. GENERATED FROM PYTHON SOURCE LINES 53-59
 
 .. code-block:: Python
 
@@ -153,7 +152,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-66
+.. GENERATED FROM PYTHON SOURCE LINES 60-65
 
 .. rubric:: References
 
@@ -164,7 +163,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.003 seconds)
+   **Total running time of the script:** (0 minutes 4.408 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm_sag.py:
