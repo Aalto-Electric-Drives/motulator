@@ -214,7 +214,7 @@ update as in the system model.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 19.472 seconds)
+   **Total running time of the script:** (0 minutes 28.476 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_dead_time_cvc.py:
