@@ -673,15 +673,19 @@
 </div></div></section>
 <section id="signal-injection">
 <h2>Signal Injection<a class="headerlink" href="#signal-injection" title="Link to this heading">#</a></h2>
-<p>These examples demonstrate square-wave signal injection for low-speed operation based on <a class="footnote-reference brackets" href="#kim2012" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>. Cross-saturation errors are compensated for using flux maps <a class="footnote-reference brackets" href="#cap2001" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>. A phase-locked loop is used to track the rotor position. For a wider speed range, signal injection could be combined with a model-based observer.</p>
+<p>These examples demonstrate square-wave signal injection for low-speed operation <a class="footnote-reference brackets" href="#yoo2011" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>, with the demodulation according to <a class="footnote-reference brackets" href="#kim2012" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>. Cross-saturation errors are compensated for using flux maps <a class="footnote-reference brackets" href="#cap2001" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>. A phase-locked loop is used to track the rotor position. For a wider speed range, signal injection could be combined with a model-based observer.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
-<aside class="footnote brackets" id="kim2012" role="doc-footnote">
+<aside class="footnote brackets" id="yoo2011" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">9</a><span class="fn-bracket">]</span></span>
+<p>Yoon, Sul, Morimoto, Ide, “High-bandwidth sensorless algorithm for AC machines based on square-wave-type voltage injection,” IEEE Trans. Ind. Appl., 2011, <a class="reference external" href="https://doi.org/10.1109/TIA.2011.2126552">https://doi.org/10.1109/TIA.2011.2126552</a></p>
+</aside>
+<aside class="footnote brackets" id="kim2012" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">10</a><span class="fn-bracket">]</span></span>
 <p>Kim, Ha, Sul, “PWM switching frequency signal injection sensorless method in IPMSM,” IEEE Trans. Ind. Appl., 2012, <a class="reference external" href="https://doi.org/10.1109/TIA.2012.2210175">https://doi.org/10.1109/TIA.2012.2210175</a></p>
 </aside>
 <aside class="footnote brackets" id="cap2001" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">10</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">11</a><span class="fn-bracket">]</span></span>
 <p>Capecchi, Guglielmi, Pastorelli, Vagati, “Position-sensorless control of the transverse-laminated synchronous reluctance motor,” IEEE Trans. Ind. Appl., 2001, <a class="reference external" href="https://doi.org/10.1109/28.968190">https://doi.org/10.1109/28.968190</a></p>
 </aside>
 </aside>
@@ -694,15 +698,15 @@
 </div></div></section>
 <section id="self-commissioning">
 <h2>Self-Commissioning<a class="headerlink" href="#self-commissioning" title="Link to this heading">#</a></h2>
-<p>These examples demonstrate self-commissioning at standstill, with a free shaft and without a motion sensor. Induction machines are identified by means of flux-integration tests and sinusoidal tests along one axis <a class="footnote-reference brackets" href="#mol2021" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>. The magnetic model of synchronous machines is identified by means of bipolar voltage pulses <a class="footnote-reference brackets" href="#hin2017" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>12<span class="fn-bracket">]</span></a>. The identified models are then used in sensorless flux-vector control. See also the <a class="reference internal" href="../control/drive/self_commissioning.html"><span class="doc">Self-Commissioning</span></a> document.</p>
+<p>These examples demonstrate self-commissioning at standstill, with a free shaft and without a motion sensor. Induction machines are identified by means of flux-integration tests and sinusoidal tests along one axis <a class="footnote-reference brackets" href="#mol2021" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>12<span class="fn-bracket">]</span></a>. The magnetic model of synchronous machines is identified by means of bipolar voltage pulses <a class="footnote-reference brackets" href="#hin2017" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a>. The identified models are then used in sensorless flux-vector control. See also the <a class="reference internal" href="../control/drive/self_commissioning.html"><span class="doc">Self-Commissioning</span></a> document.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="mol2021" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">11</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">12</a><span class="fn-bracket">]</span></span>
 <p>Mölsä, Tiitinen, Saarakkala, Peretti, Hinkkanen, “Standstill identification of an induction motor model including deep-bar and saturation characteristics,” IEEE Trans. Ind. Appl., 2021, <a class="reference external" href="https://doi.org/10.1109/TIA.2021.3089458">https://doi.org/10.1109/TIA.2021.3089458</a></p>
 </aside>
 <aside class="footnote brackets" id="hin2017" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">12</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id13">13</a><span class="fn-bracket">]</span></span>
 <p>Hinkkanen, Pescetto, Mölsä, Saarakkala, Pellegrino, Bojoi, “Sensorless self-commissioning of synchronous reluctance motors at standstill without rotor locking,” IEEE Trans. Ind. Appl., 2017, <a class="reference external" href="https://doi.org/10.1109/TIA.2016.2644624">https://doi.org/10.1109/TIA.2016.2644624</a></p>
 </aside>
 </aside>
