@@ -72,7 +72,7 @@ res = model.Simulation(mdl, ctrl).simulate(t_stop=1.2)
 utils.plot(res)
 ```
 
-To go further, start from the [drive examples](https://aalto-electric-drives.github.io/motulator/drive_examples/index.html) and [grid examples](https://aalto-electric-drives.github.io/motulator/grid_examples/index.html). New system models and controllers can be developed using the existing ones as templates.
+To go further, start from the [drive examples](https://aalto-electric-drives.github.io/motulator/drive_examples/index.html) and [grid examples](https://aalto-electric-drives.github.io/motulator/grid_examples/index.html). Your own controllers and system models can be simulated without changing the package, see the examples in [Custom Controllers and Models](https://aalto-electric-drives.github.io/motulator/drive_examples/extending/index.html).
 
 ## From simulation to the laboratory
 

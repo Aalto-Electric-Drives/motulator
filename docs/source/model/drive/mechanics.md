@@ -91,4 +91,4 @@ The externally specified rotor speed is also used for measuring the mechanical i
 
 ## Other Mechanical Models
 
-The mechanical system of the drive model {class}`motulator.drive.model.Drive` can be any subsystem with the interface given there, so other mechanical models can be implemented outside the package, see {class}`motulator.common.model.Subsystem`.
+The mechanical system of the drive model {class}`motulator.drive.model.Drive` can be any subsystem with the interface given there, so other mechanical models can be implemented outside the package, see {class}`motulator.common.model.Subsystem` and the example {doc}`/drive_examples/extending/plot_2kw_ipmsm_custom_model`.

@@ -22,7 +22,7 @@ git clone --depth 1 --branch v<version> https://github.com/Aalto-Electric-Drives
 ls <directory>/examples/*/*
 ```
 
-- `examples/drive/`: `vhz`, `current_vector`, `flux_vector`, `signal_inj`, `commissioning`, `grid_connection` (direct-on-line start, diode bridge, active front end)
+- `examples/drive/`: `vhz`, `current_vector`, `flux_vector`, `signal_inj`, `commissioning`, `grid_connection` (direct-on-line start, diode bridge, active front end), `extending` (custom controller and custom mechanical model)
 - `examples/grid/`: `grid_following`, `grid_forming`
 - `docs/source/model/` and `docs/source/control/`: the equations, the assumptions, and the original papers
 
@@ -59,4 +59,4 @@ Never make up parameters, since the result then describes no real machine. Use t
 
 ## Own controllers and models
 
-Control systems are composed of objects, so a new method is usually one new class with the methods of the part it replaces, passed in its place: a speed controller to `VectorControlSystem`, or an inner controller in place of, e.g., `FluxVectorController`. The protocols (e.g., `VectorController`) list the required methods. Fields of the reference and feedback dataclasses are saved automatically to the results. Do not patch existing objects or edit the installed package.
+Control systems are composed of objects, so a new method is usually one new class with the methods of the part it replaces, passed in its place: a speed controller to `VectorControlSystem`, or an inner controller in place of, e.g., `FluxVectorController`. The protocols (e.g., `VectorController`) list the required methods. A new system model is a class derived from `Subsystem`. Start from the examples in `examples/drive/extending/`. Fields of the reference and feedback dataclasses are saved automatically to the results. Do not patch existing objects or edit the installed package.
