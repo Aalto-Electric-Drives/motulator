@@ -272,6 +272,12 @@ class Model[C: Converter | None]:
         self._active = {
             s for s in subsystems.values() if s.state is not None or self._outgoing[s]
         }
+        for name, subsystem in subsystems.items():
+            for inp in subsystem.feedthrough:
+                if not hasattr(subsystem.inp, inp):
+                    raise ValueError(
+                        f"Unknown input {inp} in the feedthrough of {name}"
+                    )
         self.t0: float = 0.0
         self._t: list[float] = []  # Time history
         for subsystem in subsystems.values():
@@ -355,6 +361,11 @@ class Model[C: Converter | None]:
         rhs_list: list[complex] = []
         for subsystem in self._stateful:
             rhs_list.extend(subsystem.rhs(t))
+        if len(rhs_list) != len(state_list):
+            for name, s in self.subsystems.items():
+                n, n_rhs = len(s.get_states()), len(s.rhs(t))
+                if n_rhs != n:
+                    raise ValueError(f"{name} has {n} states but {n_rhs} derivatives")
         return rhs_list
 
     def save(self, sol: OdeResult) -> None:

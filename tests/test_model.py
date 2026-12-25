@@ -176,3 +176,29 @@ def test_listing_order_does_not_affect_results() -> None:
     np.testing.assert_array_equal(res_first.mdl.t, res.mdl.t)
     np.testing.assert_array_equal(res_first.mdl.machine.i_s_ab, res.mdl.machine.i_s_ab)
     np.testing.assert_array_equal(res_first.mdl.machine.u_s_ab, res.mdl.machine.u_s_ab)
+
+
+class _MissingDerivative(MechanicalSystem):
+    def rhs(self, t: float) -> list[complex]:
+        return super().rhs(t)[: 2 if t < 0.005 else 1]
+
+
+def test_invalid_subsystems_are_rejected() -> None:
+    """A missing derivative and an unknown direct dependency stop the simulation, which
+    would otherwise give wrong results."""
+    mdl = Model(None, {"mechanics": _MissingDerivative(J=1.0)}, {})
+    with pytest.raises(ValueError, match="mechanics has 2 states but 1 derivatives"):
+        Simulation(mdl, show_progress=False).simulate(0.01)
+    mechanics = MechanicalSystem(J=1.0)
+    mechanics.feedthrough = frozenset({"tau"})
+    with pytest.raises(ValueError, match="Unknown input tau"):
+        Model(None, {"mechanics": mechanics}, {})
+
+
+def test_stop_time() -> None:
+    """The stop time is finite and not earlier than the time of the model."""
+    sim = Simulation(Model(None, {"m": MechanicalSystem(J=1.0)}, {}), None, False)
+    sim.simulate(0.01)
+    for t_stop in (0.005, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="later t_stop"):
+            sim.simulate(t_stop)

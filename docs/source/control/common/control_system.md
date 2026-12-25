@@ -62,4 +62,6 @@ Time series of simulation results are available as NumPy arrays in the {class}`m
 - Reference signals: `res.ctrl.ref`
 - System model signals: `res.mdl`
 
+The complex signals of `fbk` and `ref` are space vectors in the coordinates of the control system, except the signals in stationary coordinates, whose names end in `_ab`. A new field in `fbk` or `ref` is saved and becomes available in the results automatically.
+
 The {doc}`/drive_examples/index` and {doc}`/grid_examples/index` example scripts demonstrate how to access and visualize the data.

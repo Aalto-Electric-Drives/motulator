@@ -117,6 +117,7 @@ class PowerSynchronizationController:
         # low-pass-filtered current in the q-axis
         ref.i_c = ref.p_g / (1.5 * ref.v_c) + 1j * self.i_c_flt.imag
         ref.i_c = self.current_limiter(ref.i_c)
+        ref.p_g = 1.5 * ref.v_c * ref.i_c.real  # Limited reference
 
         # Voltage reference
         ref.u_c = ref.v_c + self.R_a * (ref.i_c - fbk.i_c) + self.cfg.R * fbk.i_c

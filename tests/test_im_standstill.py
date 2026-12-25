@@ -203,6 +203,8 @@ def test_errors() -> None:
         fit_rotor_impedance(np.array([10.0, 10.0, 20.0]), np.ones(3, complex))
     with pytest.raises(ValueError, match="Positive frequencies"):
         fit_rotor_impedance(np.array([0.0]), np.array([2.5 + 0j]), order=0)
+    with pytest.raises(ValueError, match="for each frequency"):
+        fit_rotor_impedance(np.array([10.0, 20.0, 30.0]), np.array([2.5 + 1j]))
     f, Z_0 = np.array([10.0, 20.0, 40.0]), np.array([-0.05, 0.6, 0.9])
     with pytest.raises(ValueError, match="resistive parts of the impedances"):
         fit_rotor_impedance(f, Z_0)

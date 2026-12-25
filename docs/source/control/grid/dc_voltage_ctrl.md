@@ -61,4 +61,4 @@ label: dc_voltage_ctrl_gain_selection
 \ki = \alphadc^2
 ```
 
-results in the double real pole at $s = -\alphadc$. The closed-loop bandwidth is approximately $\alphadc$.
+results in the double real pole at $s = -\alphadc$. Due to the zero at $s = -\alphadc/2$, the bandwidth from the energy reference to the energy is about $2.5\alphadc$, and the overshoot after a reference step is about 14%.
