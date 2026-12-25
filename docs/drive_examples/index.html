@@ -263,6 +263,11 @@
 <li class="toctree-l3"><a class="reference internal" href="grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="extending/plot_2kw_ipmsm_custom_model.html">2.2-kW IPMSM, custom mechanical model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="extending/plot_2kw_ipmsm_custom_controller.html">2.2-kW IPMSM, custom current controller</a></li>
+</ul>
+</details></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../grid_examples/index.html">Grid Converters</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -532,6 +537,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#signal-injection">Signal Injection</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#self-commissioning">Self-Commissioning</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#grid-connection">Grid Connection</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#custom-controllers-and-models">Custom Controllers and Models</a></li>
 </ul>
             </nav>
         </div>
@@ -744,6 +750,16 @@
 </div><div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive equipped with an active front end (AFE), i.e., a grid-connected converter that controls the DC-bus voltage. The machine-side converter uses sensorless current-vector control (CVC), and the grid-side converter uses grid-following current-vector control with a DC-bus voltage controller. The two control systems are independent: they have different sampling periods, and their carriers are not synchronized."><img alt="" src="../_images/sphx_glr_plot_2kw_ipmsm_afe_cvc_thumb.png" />
 <p><a class="reference internal" href="grid_connection/plot_2kw_ipmsm_afe_cvc.html"><span class="doc">2.2-kW IPMSM, active front end, CVC</span></a></p>
   <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, active front end, CVC</div>
+</div></div></section>
+<section id="custom-controllers-and-models">
+<h2>Custom Controllers and Models<a class="headerlink" href="#custom-controllers-and-models" title="Link to this heading">#</a></h2>
+<p>These examples demonstrate how to simulate your own controllers and system models without changing the package.</p>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This example shows how to simulate your own system model without changing motulator. A 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drives the drum of a washing machine with unbalanced laundry. The drum model and its parameters are from [#Mar2021]_."><img alt="" src="../_images/sphx_glr_plot_2kw_ipmsm_custom_model_thumb.png" />
+<p><a class="reference internal" href="extending/plot_2kw_ipmsm_custom_model.html"><span class="doc">2.2-kW IPMSM, custom mechanical model</span></a></p>
+  <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, custom mechanical model</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="This example shows how to simulate your own controller without changing motulator. A sensored PI current controller is implemented for a 2.2-kW interior permanent-magnet synchronous machine (IPMSM)."><img alt="" src="../_images/sphx_glr_plot_2kw_ipmsm_custom_controller_thumb.png" />
+<p><a class="reference internal" href="extending/plot_2kw_ipmsm_custom_controller.html"><span class="doc">2.2-kW IPMSM, custom current controller</span></a></p>
+  <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, custom current controller</div>
 </div></div><div class="toctree-wrapper compound">
 </div>
 <div class="sphx-glr-footer sphx-glr-footer-gallery docutils container">
@@ -811,6 +827,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#signal-injection">Signal Injection</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#self-commissioning">Self-Commissioning</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#grid-connection">Grid Connection</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#custom-controllers-and-models">Custom Controllers and Models</a></li>
 </ul>
   </nav></div>
 

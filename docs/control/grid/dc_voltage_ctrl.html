@@ -265,6 +265,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/extending/plot_2kw_ipmsm_custom_model.html">2.2-kW IPMSM, custom mechanical model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/extending/plot_2kw_ipmsm_custom_controller.html">2.2-kW IPMSM, custom current controller</a></li>
+</ul>
+</details></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../grid_examples/index.html">Grid Converters</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -573,7 +578,7 @@
 <div class="math notranslate nohighlight" id="equation-dc-voltage-ctrl-gain-selection">
 <span class="eqno">(5)<a class="headerlink" href="#equation-dc-voltage-ctrl-gain-selection" title="Link to this equation">#</a></span>\[\kp = 2\alphadc \qquad
 \ki = \alphadc^2\]</div>
-<p>results in the double real pole at <span class="math notranslate nohighlight">\(s = -\alphadc\)</span>. The closed-loop bandwidth is approximately <span class="math notranslate nohighlight">\(\alphadc\)</span>.</p>
+<p>results in the double real pole at <span class="math notranslate nohighlight">\(s = -\alphadc\)</span>. Due to the zero at <span class="math notranslate nohighlight">\(s = -\alphadc/2\)</span>, the bandwidth from the energy reference to the energy is about <span class="math notranslate nohighlight">\(2.5\alphadc\)</span>, and the overshoot after a reference step is about 14%.</p>
 </section>
 </section>
 

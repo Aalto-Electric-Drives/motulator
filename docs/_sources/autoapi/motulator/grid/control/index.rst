@@ -321,7 +321,8 @@ Package Contents
 
    :param C_dc: DC-bus capacitance estimate (F).
    :type C_dc: float
-   :param alpha_dc: Approximate closed-loop bandwidth (rad/s).
+   :param alpha_dc: Magnitude of the double closed-loop pole (rad/s). The reference-tracking
+                    bandwidth is about `2.5*alpha_dc`.
    :type alpha_dc: float
    :param p_max: Limit for the maximum converter power (W), defaults to `inf`.
    :type p_max: float, optional

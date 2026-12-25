@@ -263,6 +263,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/extending/plot_2kw_ipmsm_custom_model.html">2.2-kW IPMSM, custom mechanical model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/extending/plot_2kw_ipmsm_custom_controller.html">2.2-kW IPMSM, custom current controller</a></li>
+</ul>
+</details></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../grid_examples/index.html">Grid Converters</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -595,6 +600,7 @@
 <li><p>Reference signals: <code class="docutils literal notranslate"><span class="pre">res.ctrl.ref</span></code></p></li>
 <li><p>System model signals: <code class="docutils literal notranslate"><span class="pre">res.mdl</span></code></p></li>
 </ul>
+<p>The complex signals of <code class="docutils literal notranslate"><span class="pre">fbk</span></code> and <code class="docutils literal notranslate"><span class="pre">ref</span></code> are space vectors in the coordinates of the control system, except the signals in stationary coordinates, whose names end in <code class="docutils literal notranslate"><span class="pre">_ab</span></code>. A new field in <code class="docutils literal notranslate"><span class="pre">fbk</span></code> or <code class="docutils literal notranslate"><span class="pre">ref</span></code> is saved and becomes available in the results automatically.</p>
 <p>The <a class="reference internal" href="../../drive_examples/index.html"><span class="doc">Drives</span></a> and <a class="reference internal" href="../../grid_examples/index.html"><span class="doc">Grid Converters</span></a> example scripts demonstrate how to access and visualize the data.</p>
 </section>
 </section>

@@ -108,7 +108,7 @@ control use the same sampling period.
         """Continue the simulation with the test controller and the voltage error model."""
         pwm = control.PWM(d_err=d_err)
         ctrl = commissioning.StandstillTestControlSystem(test_ctrl, pwm)
-        sim = model.Simulation(mdl, ctrl, show_progress=False, t_start=mdl.t0)
+        sim = model.Simulation(mdl, ctrl, show_progress=False)
         return sim.simulate(t_stop=mdl.t0 + duration)
 
 
@@ -498,7 +498,7 @@ estimate and the measured current.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 20.678 seconds)
+   **Total running time of the script:** (0 minutes 41.070 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_6kw_pmsyrm_standstill.py:

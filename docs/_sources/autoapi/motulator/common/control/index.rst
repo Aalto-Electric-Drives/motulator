@@ -497,6 +497,30 @@ Package Contents
           !! processed by numpydoc !!
 
 
+   .. py:method:: start(t)
+
+      
+      Start at the sampling instant `t`, or continue if already run.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
    .. py:method:: update(ref, fbk)
 
       

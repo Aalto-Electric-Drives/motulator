@@ -2151,8 +2151,9 @@ Package Contents
    :param cfg: Solver configuration parameters, defaults to `SolverCfg()`.
    :type cfg: SolverCfg, optional
    :param t_start: First sampling instant (s) of the control system or, for a composite model, of
-                   the control systems by the model names, also set as the time `ctrl.t`. Defaults
-                   to the initial time of the model, without changing `ctrl.t`.
+                   the control systems by the model names. Defaults to the initial time of the
+                   model. A control system that has already been run can only continue at its time
+                   `ctrl.t`.
    :type t_start: float | Mapping[str, float], optional
 
 
