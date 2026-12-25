@@ -121,7 +121,7 @@ def continue_simulation(
     mdl: model.Drive, ctrl: StandstillTestControlSystem, duration: float
 ) -> model.SimulationResults:
     """Continue the simulation of the drive with another control system."""
-    sim = model.Simulation(mdl, ctrl, show_progress=False, t_start=mdl.t0)
+    sim = model.Simulation(mdl, ctrl, show_progress=False)
     return sim.simulate(t_stop=mdl.t0 + duration)
 
 

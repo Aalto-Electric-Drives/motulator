@@ -5,7 +5,9 @@ repos:
     rev: v2.10.1
     hooks:
     - id: pip-audit
-      args: ["."]
+      # The vulnerability is in ImageMath of Pillow, which is not used here, and it has
+      # no fixed release
+      args: [".", "--ignore-vuln", "CVE-2026-137940"]
 
   # Generic
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -51,7 +53,7 @@ repos:
 
   # Ruff formatter & linter
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.8
     hooks:
     - id: ruff
       args: [--fix]

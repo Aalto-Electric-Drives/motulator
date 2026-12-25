@@ -349,6 +349,8 @@ def fit_rotor_impedance(
     """
     if order not in (0, 1):
         raise ValueError("The order must be 0 or 1")
+    if np.shape(f) != np.shape(Z_0):
+        raise ValueError("An impedance is needed for each frequency")
     if np.size(f) == 0 or np.any(f <= 0):
         raise ValueError("Positive frequencies are needed")
     if order == 1 and np.unique(f).size < 3:
@@ -368,6 +370,8 @@ def fit_rotor_impedance(
         R_0, R_1 = np.min(R), max(np.max(R) - np.min(R), 1e-3 * np.min(R))
         x_0 = np.log([R_0, R_1, R_1 / np.median(w)])
         sol = least_squares(lambda x: np.real(_ladder(x).Z(1j * w)) - R, x_0)
+        if not sol.success:
+            raise RuntimeError(f"The fit did not converge: {sol.message}")
         fit = _ladder(sol.x)
     return fit, float(np.mean(_leakage_inductance(f, Z_0, fit)))
 

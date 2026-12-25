@@ -105,8 +105,9 @@ class Simulation:
         Solver configuration parameters, defaults to `SolverCfg()`.
     t_start : float | Mapping[str, float], optional
         First sampling instant (s) of the control system or, for a composite model, of
-        the control systems by the model names, also set as the time `ctrl.t`. Defaults
-        to the initial time of the model, without changing `ctrl.t`.
+        the control systems by the model names. Defaults to the initial time of the
+        model. A control system that has already been run can only continue at its time
+        `ctrl.t`.
 
     """
 
@@ -143,10 +144,11 @@ class Simulation:
             for name, model in models.items()
             if isinstance(model.converter, ControlledConverter)
         ]
-        if ctrls.keys() != set(controlled):
+        n_ctrls = len({id(ctrl) for ctrl in ctrls.values()})  # Distinct objects
+        if ctrls.keys() != set(controlled) or n_ctrls != len(ctrls):
             raise ValueError(
-                "A control system must be given for each model with a controlled "
-                "converter, and only for these models"
+                "A control system of its own must be given for each model with a "
+                "controlled converter, and only for these models"
             )
         if starts.keys() - ctrls.keys():
             raise ValueError("t_start must be given for the control systems")
@@ -164,8 +166,6 @@ class Simulation:
         self._t_sample = [starts.get(name, mdl.t0) for name in controlled]
         if not all(mdl.t0 <= t < np.inf for t in self._t_sample):
             raise ValueError("t_start must not be earlier than the model time")
-        for name, t in starts.items():
-            ctrls[name].t = t
         # Pending switching events (instant, gate states) of each converter
         self._events: list[list[tuple[float, np.ndarray]]] = [[] for _ in self._pairs]
         # Gate enables of the converters, initially those of the converter states
@@ -195,6 +195,13 @@ class Simulation:
             Results from the beginning of the simulation, including the earlier calls.
 
         """
+        if not self.mdl.t0 <= t_stop < np.inf:
+            raise ValueError(
+                f"The model is at t = {self.mdl.t0:.6g} s. Give a later t_stop to "
+                "continue or create a new model to start again."
+            )
+        for (_, ctrl), t in zip(self._pairs, self._t_sample, strict=True):
+            ctrl.start(max(t, self.mdl.t0))
         progress_bar = None
         if self.show_progress:
             progress_bar = tqdm(

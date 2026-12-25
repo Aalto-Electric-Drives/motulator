@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from motulator.common.control import TimeSeries
+from motulator.common.control import ControlSystem, TimeSeries
 from motulator.drive.control._common import References as DriveReferences
 from motulator.drive.control._im_observers import (
     ObserverOutputs as InductionMachineObserverOutputs,
@@ -108,3 +108,19 @@ def test_transformation_keeps_stationary_signals(case: str) -> None:
                 assert np.exp(1j * theta_c_new) * x_new == pytest.approx(
                     np.exp(1j * theta_c) * x
                 ), name
+
+
+def test_own_signals() -> None:
+    """Saved arrays are copies, and the transformation rotates arrays of space vectors
+    but not signals in stationary coordinates."""
+    ctrl, signals = ControlSystem(), SimpleNamespace(x=np.zeros(2))
+    ctrl.save(0.0, own=signals)
+    signals.x[:] = 1.0
+    ctrl.save(1e-4, own=signals)
+    assert ctrl.post_process().own.x.tolist() == [[0, 0], [1, 1]]
+
+    ts = time_series(InductionMachineObserverOutputs(), DriveReferences(), "psi_r")
+    ts.fbk.own, ts.fbk.own_ab = np.column_stack([X, 2 * X]), X
+    to_rotor_flux_coordinates(ts)
+    assert ts.fbk.own == pytest.approx(np.column_stack([ts.fbk.i_s, 2 * ts.fbk.i_s]))
+    assert ts.fbk.own_ab == pytest.approx(X)

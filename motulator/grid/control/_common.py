@@ -36,7 +36,8 @@ class DCBusVoltageController(PIController):
     C_dc : float
         DC-bus capacitance estimate (F).
     alpha_dc : float
-        Approximate closed-loop bandwidth (rad/s).
+        Magnitude of the double closed-loop pole (rad/s). The reference-tracking
+        bandwidth is about `2.5*alpha_dc`.
     p_max : float, optional
         Limit for the maximum converter power (W), defaults to `inf`.
 

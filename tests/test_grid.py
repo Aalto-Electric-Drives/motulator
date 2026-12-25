@@ -275,6 +275,18 @@ def test_power_references_follow_current_limit() -> None:
     assert (ref.p_g, ref.q_g) == pytest.approx((s_g.real, s_g.imag))
     assert abs(ref.p_g + 1j * ref.q_g) == pytest.approx(1.5 * 300 * 10)
 
+    cfg_psc = control.PowerSynchronizationControllerCfg(
+        i_max=10, u_nom=U_NOM, w_nom=W_NOM
+    )
+    psc = control.PowerSynchronizationController(cfg_psc)
+    for p_g_ref in (9e3, -9e3, 1e3):
+        fbk_psc = control.PowerSynchronizationFeedbacks(u_c=U_NOM)
+        ref = psc.compute_output(p_g_ref, U_NOM, fbk_psc)
+        p_max = 1.5 * U_NOM * 10
+        assert ref.p_g == pytest.approx(np.clip(p_g_ref, -p_max, p_max))
+        # The droop uses the power reference before the limitation
+        assert fbk_psc.w_c == pytest.approx(W_NOM + psc.k_p_psc * p_g_ref)
+
 
 def test_power_reference_limiter() -> None:
     """The reactive current is prioritized in the maximum active power, which is zero

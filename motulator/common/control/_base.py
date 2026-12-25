@@ -60,15 +60,17 @@ def rotate_coordinates(ts: TimeSeries, theta: np.ndarray) -> None:
     """
     Transform the controller time series to the coordinates rotated by `theta`.
 
-    The complex signals of `fbk` and `ref` are transformed, and `fbk.theta_c` is updated
-    to the angle of the new coordinates.
+    The complex signals of `fbk` and `ref` are space vectors (or arrays of them) in the
+    controller coordinates, except the signals in stationary coordinates, whose names
+    end in `_ab`. They are transformed, and `fbk.theta_c` is updated to the angle of the
+    new coordinates.
 
     """
     T = np.exp(-1j * theta)
     for group in (ts.fbk, ts.ref):
         for name, x in list(vars(group).items()):
-            if np.iscomplexobj(x):
-                setattr(group, name, T * x)
+            if np.iscomplexobj(x) and not name.endswith("_ab"):
+                setattr(group, name, (T * x.T).T)
     ts.fbk.theta_c = wrap(ts.fbk.theta_c + theta)
 
 
@@ -88,6 +90,7 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
 
     def __init__(self) -> None:
         self.t: float = 0.0  # Controller time
+        self._has_run: bool = False
         self.enabled: bool = True  # Gate enable at the latest sampling instant
         self._enable: bool | Callable[[float], bool] = True
         # Time and signal history
@@ -131,13 +134,26 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
         """Advance the controller time by the sampling period."""
         self.t += ref.T_s
 
+    def start(self, t: float) -> None:
+        """Start at the sampling instant `t`, or continue if already run."""
+        if not self._has_run:
+            self.t = t
+        # The tolerance covers the rounding errors of the accumulated sampling periods
+        elif abs(self.t - t) > 1e-6:
+            raise ValueError(
+                f"The control system has already been run until t = {self.t:.6g} s, "
+                f"but it would now start at t = {t:.6g} s. Create a new one."
+            )
+
     def save(self, t: float, **signal_groups: Any) -> None:
         """Save a single timestep of data."""
         self._t.append(t)
         for name, signals in signal_groups.items():
             group = self._history.setdefault(name, {})
             for key, value in vars(signals).items():
-                group.setdefault(key, []).append(value)
+                # An array may be updated in place, so it is copied
+                x = value.copy() if isinstance(value, np.ndarray) else value
+                group.setdefault(key, []).append(x)
 
     def run_control_loop(self, mdl: Mdl) -> tuple[float, Any]:
         """Run the control loop with the gate enable `enabled` set by `__call__`."""
@@ -171,6 +187,7 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
 
         """
         self.enabled = self.get_enable() if enabled is None else enabled
+        self._has_run = True
         return self.run_control_loop(mdl)
 
     def post_process(self) -> TimeSeries:

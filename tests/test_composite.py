@@ -294,3 +294,37 @@ def test_misuse_is_rejected() -> None:
                 mdl, {"grid": afe_ctrl(), "drive": ctrl}, t_start={"drive": t_start}
             )
     assert ctrl.t == 0  # The control system is left unchanged
+
+
+def test_control_systems_are_not_reused() -> None:
+    """Each converter needs a control system of its own, and a control system continues
+    only at its own time."""
+    dc_bus = DCBus(C_dc=C_DC, u_dc=U_DC)
+    mdl = CompositeModel(
+        {k: grid_system(grid_model.VoltageSourceConverter(), dc_bus) for k in "ab"}
+    )
+    ctrls = {"a": afe_ctrl(), "b": afe_ctrl()}
+    with pytest.raises(ValueError, match="of its own"):
+        Simulation(mdl, {"a": ctrls["a"], "b": ctrls["a"]})
+    ctrls["b"].set_enable(False)  # No references needed
+    vsc = grid_system(grid_model.VoltageSourceConverter(), DCBus(C_DC, U_DC))
+    Simulation(vsc, ctrls["b"], show_progress=False).simulate(1e-3)
+    sim = Simulation(mdl, ctrls, show_progress=False, t_start={"a": 5e-5})
+    with pytest.raises(ValueError, match="already been run"):
+        sim.simulate(1e-3)
+    ctrls["a"].start(0.0)  # Not run, so it can start at any time
+
+    drive, ctrl = sm_drive(), ipmsm_cvc(T_S_DRIVE)
+    ctrl.set_speed_ref(0.0)
+    new_ctrl = ipmsm_cvc(T_S_DRIVE)
+    new_ctrl.set_speed_ref(0.0)
+    sims = [Simulation(m, ctrl, show_progress=False) for m in (drive, sm_drive())]
+    new_sim = Simulation(drive, new_ctrl, show_progress=False)
+    sims[0].simulate(1e-3)
+    ctrl.clear_data()
+    with pytest.raises(ValueError, match="already been run"):
+        sims[1].simulate(1e-3)
+    res = Simulation(drive, ctrl, show_progress=False).simulate(2e-3)  # Continues
+    assert np.diff(res.ctrl.t) == pytest.approx(T_S_DRIVE)
+    t0 = drive.t0
+    assert new_sim.simulate(3e-3).ctrl.t[0] == t0  # Starts at the time of the model
