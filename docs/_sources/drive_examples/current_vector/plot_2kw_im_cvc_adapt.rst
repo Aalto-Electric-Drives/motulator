@@ -77,7 +77,7 @@ Configure the system model.
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-51
+.. GENERATED FROM PYTHON SOURCE LINES 38-49
 
 .. code-block:: Python
 
@@ -85,12 +85,10 @@ Configure the control system.
     est_par = model.InductionMachineInvGammaPars(
         n_p=2, R_s=0.9 * 3.7, R_R=2.1, L_sgm=0.021, L_M=0.224
     )
-    cfg = control.CurrentVectorControllerCfg(
-        psi_s_nom=base.psi,
-        i_s_max=1.5 * base.i,
-        R_s_adaptation=control.StatorResistanceAdaptation(),
-    )
-    vector_ctrl = control.CurrentVectorController(est_par, cfg)
+    cfg = control.CurrentVectorControllerCfg(psi_s_nom=base.psi, i_s_max=1.5 * base.i)
+    R_s_adaptation = control.StatorResistanceAdaptation(psi_r_min=0.5 * base.psi)
+    observer = control.SpeedFluxObserver(est_par, cfg.T_s, R_s_adaptation=R_s_adaptation)
+    vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -101,12 +99,12 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-54
+.. GENERATED FROM PYTHON SOURCE LINES 50-52
 
 Set the speed reference and the external load torque. The speed reference is reversed
 from 0.05 p.u. to -0.05 p.u. at 2-3 s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-60
+.. GENERATED FROM PYTHON SOURCE LINES 52-58
 
 .. code-block:: Python
 
@@ -123,11 +121,11 @@ from 0.05 p.u. to -0.05 p.u. at 2-3 s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-62
+.. GENERATED FROM PYTHON SOURCE LINES 59-60
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-67
+.. GENERATED FROM PYTHON SOURCE LINES 60-65
 
 .. code-block:: Python
 
@@ -148,11 +146,11 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-69
+.. GENERATED FROM PYTHON SOURCE LINES 66-67
 
 Plot the actual and estimated stator resistances.
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-80
+.. GENERATED FROM PYTHON SOURCE LINES 67-78
 
 .. code-block:: Python
 
@@ -179,7 +177,7 @@ Plot the actual and estimated stator resistances.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-86
+.. GENERATED FROM PYTHON SOURCE LINES 79-84
 
 .. rubric:: References
 
@@ -190,7 +188,7 @@ Plot the actual and estimated stator resistances.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.012 seconds)
+   **Total running time of the script:** (0 minutes 9.655 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_cvc_adapt.py:

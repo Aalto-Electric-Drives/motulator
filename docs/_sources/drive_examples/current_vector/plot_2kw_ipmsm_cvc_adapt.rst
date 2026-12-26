@@ -73,19 +73,21 @@ Configure the system model.
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-47
+.. GENERATED FROM PYTHON SOURCE LINES 34-49
 
 .. code-block:: Python
 
 
     est_par = model.SynchronousMachinePars(n_p=3, R_s=3.6, L_d=0.036, L_q=0.051, psi_f=0.4)
+    cfg = control.CurrentVectorControllerCfg(i_s_max=1.5 * base.i)
     # Gain `k_f` enables the PM-flux estimation at speeds above 0.2 p.u.
-    cfg = control.CurrentVectorControllerCfg(
-        i_s_max=1.5 * base.i,
-        k_f=lambda w_m: max(0.05 * (abs(w_m) - 0.2 * base.w), 0),
+    observer = control.SpeedFluxObserver(
+        est_par,
+        cfg.T_s,
         alpha_o=2 * pi * 100,
+        k_f=lambda w_m: max(0.05 * (abs(w_m) - 0.2 * base.w), 0),
     )
-    vector_ctrl = control.CurrentVectorController(est_par, cfg)
+    vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -97,11 +99,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-49
+.. GENERATED FROM PYTHON SOURCE LINES 50-51
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-53
+.. GENERATED FROM PYTHON SOURCE LINES 51-55
 
 .. code-block:: Python
 
@@ -116,11 +118,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-55
+.. GENERATED FROM PYTHON SOURCE LINES 56-57
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-60
+.. GENERATED FROM PYTHON SOURCE LINES 57-62
 
 .. code-block:: Python
 
@@ -141,11 +143,11 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-62
+.. GENERATED FROM PYTHON SOURCE LINES 63-64
 
 Plot the actual and estimated values for flux linkages.
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-86
+.. GENERATED FROM PYTHON SOURCE LINES 64-88
 
 .. code-block:: Python
 
@@ -185,7 +187,7 @@ Plot the actual and estimated values for flux linkages.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 87-92
+.. GENERATED FROM PYTHON SOURCE LINES 89-94
 
 .. rubric:: References
 
@@ -196,7 +198,7 @@ Plot the actual and estimated values for flux linkages.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.880 seconds)
+   **Total running time of the script:** (0 minutes 3.146 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_ipmsm_cvc_adapt.py:

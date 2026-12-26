@@ -206,7 +206,7 @@ cage is modeled by a resistance.
 Simulate sensorless FVC using the identified model, with the mechanical-model-based
 speed observer.
 
-.. GENERATED FROM PYTHON SOURCE LINES 98-114
+.. GENERATED FROM PYTHON SOURCE LINES 98-115
 
 .. code-block:: Python
 
@@ -215,9 +215,10 @@ speed observer.
         n_p=2, R_s=R_s, R_r=cage_fit, L_ell=L_ell, L_s=L_s_fit
     )
     cfg = control.FluxVectorControllerCfg(
-        psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, J=0.015, alpha_i=0, sensorless=True
+        psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, alpha_i=0
     )
-    vector_ctrl = control.FluxVectorController(est_par, cfg)
+    observer = control.SpeedFluxObserver(est_par, cfg.T_s, J=0.015)
+    vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
     ctrl.set_speed_ref(lambda t: (t > 0.2) * 2 * base.w_M)
@@ -238,7 +239,7 @@ speed observer.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-125
+.. GENERATED FROM PYTHON SOURCE LINES 116-126
 
 .. rubric:: References
 
@@ -254,7 +255,7 @@ speed observer.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (1 minutes 3.156 seconds)
+   **Total running time of the script:** (0 minutes 53.678 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_im_standstill.py:

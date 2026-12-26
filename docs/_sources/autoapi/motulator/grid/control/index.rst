@@ -37,19 +37,20 @@ Classes
    motulator.grid.control.CurrentVectorController
    motulator.grid.control.CurrentVectorControllerCfg
    motulator.grid.control.DCBusVoltageController
+   motulator.grid.control.DisturbanceObserverOutputs
    motulator.grid.control.DualVoltageFormingController
    motulator.grid.control.DualVoltageFormingControllerCfg
-   motulator.grid.control.DualVoltageFormingOutputs
+   motulator.grid.control.DualVoltageFormingFeedbacks
    motulator.grid.control.Feedbacks
    motulator.grid.control.GridController
    motulator.grid.control.GridConverterControlSystem
    motulator.grid.control.InverterNonlinearity
    motulator.grid.control.Measurements
+   motulator.grid.control.Observer
    motulator.grid.control.ObserverBasedGridFormingController
    motulator.grid.control.ObserverBasedGridFormingControllerCfg
    motulator.grid.control.ObserverOutputs
    motulator.grid.control.PLL
-   motulator.grid.control.PLLOutputs
    motulator.grid.control.PWM
    motulator.grid.control.PowerSynchronizationController
    motulator.grid.control.PowerSynchronizationControllerCfg
@@ -124,13 +125,15 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: CurrentVectorController(cfg)
+.. py:class:: CurrentVectorController(cfg, observer = None)
 
    
    Current-vector grid-following controller.
 
    :param cfg: Configuration parameters.
    :type cfg: CurrentVectorControllerCfg
+   :param observer: Observer, defaults to `PLL()`.
+   :type observer: Observer[ObserverOutputs], optional
 
 
 
@@ -200,7 +203,7 @@ Package Contents
    .. py:method:: get_feedback(u_c_ab, meas)
 
       
-      Get feedback signals.
+      Get the feedback signals.
 
 
 
@@ -282,12 +285,6 @@ Package Contents
    :type alpha_c: float, optional
    :param alpha_i: Integral-action bandwidth (rad/s), defaults to `alpha_c`.
    :type alpha_i: float | None, optional
-   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
-   :type u_nom: float, optional
-   :param w_nom: Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-   :type w_nom: float, optional
-   :param alpha_pll: PLL frequency-tracking bandwidth (rad/s), defaults to 2*pi*20.
-   :type alpha_pll: float, optional
    :param T_s: Sampling period (s), defaults to 125e-6.
    :type T_s: float, optional
 
@@ -382,6 +379,29 @@ Package Contents
       ..
           !! processed by numpydoc !!
 
+
+.. py:class:: DisturbanceObserverOutputs
+
+   
+   Feedback signals for the control system in synchronous coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
 
 .. py:class:: DualVoltageFormingController(cfg)
 
@@ -599,13 +619,13 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: DualVoltageFormingOutputs
+.. py:class:: DualVoltageFormingFeedbacks
 
-   Bases: :py:obj:`motulator.grid.control._gfm_observer.ObserverOutputs`
+   Bases: :py:obj:`motulator.grid.control._gfm_observer.DisturbanceObserverOutputs`
 
 
    
-   Feedback signals for the control system.
+   Feedback signals for the control system in synchronous coordinates.
 
 
 
@@ -1083,6 +1103,91 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
+.. py:class:: Observer
+
+   Bases: :py:obj:`Protocol`
+
+
+   
+   Interface of the observers of the vector controllers.
+
+   The type parameter is the type of the output signals. At every sampling instant,
+   `compute_output` is called before the control law and `update` after it. An observer
+   has states, so every controller needs its own.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_output(u_c_ab, meas)
+
+      
+      Compute the feedback signals for the control system.
+
+      :param u_c_ab: Converter voltage (V) in stationary coordinates, averaged over the ongoing
+                     sampling period.
+      :type u_c_ab: complex
+      :param meas: Measured signals.
+      :type meas: Measurements
+
+      :returns: **out** -- Feedback signals for the control system.
+      :rtype: Out
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(T_s, out)
+
+      
+      Update the states, `out` given by `compute_output`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
 .. py:class:: ObserverBasedGridFormingController(cfg)
 
    
@@ -1293,7 +1398,7 @@ Package Contents
 .. py:class:: ObserverOutputs
 
    
-   Feedback signals for the control system.
+   Feedback signals for the control system in estimated PCC voltage coordinates.
 
 
 
@@ -1313,7 +1418,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: PLL(u_nom, w_nom, alpha_pll)
+.. py:class:: PLL(u_nom = sqrt(2 / 3) * 400, w_nom = 2 * pi * 50, alpha_pll = 2 * pi * 20)
 
    
    Phase-locked loop including the PCC voltage filtering.
@@ -1322,12 +1427,12 @@ Package Contents
    the d component of the measured PCC voltage, which equals the voltage magnitude when
    the PLL is locked, with the bandwidth `2*alpha_pll`.
 
-   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value.
-   :type u_nom: float
-   :param w_nom: Nominal grid angular frequency (rad/s).
-   :type w_nom: float
-   :param alpha_pll: PLL frequency-tracking bandwidth (rad/s).
-   :type alpha_pll: float
+   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
+   :type u_nom: float, optional
+   :param w_nom: Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
+   :type w_nom: float, optional
+   :param alpha_pll: PLL frequency-tracking bandwidth (rad/s), defaults to 2*pi*20.
+   :type alpha_pll: float, optional
 
 
 
@@ -1346,11 +1451,18 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: compute_output(i_c_ab, u_g_meas_ab)
+   .. py:method:: compute_output(u_c_ab, meas)
 
       
-      Compute the estimates and the feedback signals in the PLL coordinates.
+      Compute the feedback signals for the control system.
 
+      :param u_c_ab: Converter voltage (V) in stationary coordinates, not used.
+      :type u_c_ab: complex
+      :param meas: Measured signals.
+      :type meas: Measurements
+
+      :returns: **out** -- Feedback signals for the control system.
+      :rtype: ObserverOutputs
 
 
 
@@ -1373,7 +1485,7 @@ Package Contents
    .. py:method:: update(T_s, out)
 
       
-      Update integral states.
+      Update the states.
 
 
 
@@ -1393,29 +1505,6 @@ Package Contents
       ..
           !! processed by numpydoc !!
 
-
-.. py:class:: PLLOutputs
-
-   
-   Feedback signals for the control system.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
 
 .. py:class:: PWM(method = 'SVPWM', overmodulation = 'MPE', d_err = None, feedforward = True, k_pred = 1.5, d_min = 0.0, single_update = False)
 
@@ -1847,7 +1936,7 @@ Package Contents
 .. py:class:: PowerSynchronizationFeedbacks
 
    
-   Feedback signals for the control system.
+   Feedback signals for the control system in synchronous coordinates.
 
 
 
@@ -2107,7 +2196,7 @@ Package Contents
 .. py:class:: SequenceObserverOutputs
 
    
-   Feedback signals for the control system.
+   Feedback signals for the control system in synchronous coordinates.
 
 
 

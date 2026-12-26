@@ -76,7 +76,7 @@ stops the switching of each leg for 1/3 of the fundamental period, its sampling 
 is 2/3 of that of SVPWM (250 µs), see `PWM`. The rotor speed is constant, and the
 measured rotor angle is used, so that the results depend only on the modulation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-59
+.. GENERATED FROM PYTHON SOURCE LINES 37-58
 
 .. code-block:: Python
 
@@ -93,10 +93,9 @@ measured rotor angle is used, so that the results depend only on the modulation.
             sensors=model.DriveSensors(theta_M=model.Sensor()),  # Sensored control
         )
         T_s = 250e-6 if method == "SVPWM" else 2 / 3 * 250e-6
-        cfg = control.FluxVectorControllerCfg(
-            i_s_max=1.5 * base.i, sensorless=False, T_s=T_s
-        )
-        vector_ctrl = control.FluxVectorController(par, cfg)
+        cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i, T_s=T_s)
+        observer = control.SpeedFluxObserver(par, cfg.T_s, sensorless=False)
+        vector_ctrl = control.FluxVectorController(par, cfg, observer)
         ctrl = control.VectorControlSystem(vector_ctrl, pwm=control.PWM(method=method))
         ctrl.set_torque_ref(nom.tau)
         return model.Simulation(mdl, ctrl).simulate(t_stop=t_stop, N_eval=10)
@@ -109,7 +108,7 @@ measured rotor angle is used, so that the results depend only on the modulation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-65
+.. GENERATED FROM PYTHON SOURCE LINES 59-64
 
 The results are evaluated over an integer number of fundamental periods in the steady
 state. The switching instants are obtained by replaying the duty ratios through the
@@ -117,7 +116,7 @@ carrier comparison, and the switching losses are approximated to be proportional
 the switched current. The current ripple is the RMS value of the phase currents after
 removing the fundamental component, which is constant in rotor coordinates.
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-102
+.. GENERATED FROM PYTHON SOURCE LINES 64-101
 
 .. code-block:: Python
 
@@ -165,14 +164,14 @@ removing the fundamental component, which is constant in rotor coordinates.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 103-107
+.. GENERATED FROM PYTHON SOURCE LINES 102-106
 
 Simulate the methods at a low and a high modulation index, i.e., the ratio of the
 fundamental voltage to its maximum `u_dc/sqrt(3)` in the linear modulation range.
 Print the realized switching frequency, the switching losses relative to SVPWM, and
 the current ripple.
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-128
+.. GENERATED FROM PYTHON SOURCE LINES 106-127
 
 .. code-block:: Python
 
@@ -217,12 +216,12 @@ the current ripple.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 129-131
+.. GENERATED FROM PYTHON SOURCE LINES 128-130
 
 Plot the duty ratio and the current of phase a over one fundamental period at the
 nominal speed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 131-150
+.. GENERATED FROM PYTHON SOURCE LINES 130-149
 
 .. code-block:: Python
 
@@ -257,14 +256,14 @@ nominal speed.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 151-155
+.. GENERATED FROM PYTHON SOURCE LINES 150-154
 
 At the same average switching frequency, DPWM gives a lower current ripple than SVPWM
 only at the high modulation index. DPWM1 and DPWM2 reduce the switching losses, and
 DPWM2 reduces them slightly more at the nominal speed, since its clamped segments are
 closer to the current peaks.
 
-.. GENERATED FROM PYTHON SOURCE LINES 157-161
+.. GENERATED FROM PYTHON SOURCE LINES 156-160
 
 .. rubric:: References
 
@@ -274,7 +273,7 @@ closer to the current peaks.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.877 seconds)
+   **Total running time of the script:** (0 minutes 3.926 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_ipmsm_dpwm_fvc.py:

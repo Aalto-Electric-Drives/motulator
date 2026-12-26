@@ -42,10 +42,9 @@ flux_map = curr_map.invert()
 
 # Parameter estimates, stator resistance not needed
 est_par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0, psi_s_dq_fcn=flux_map)
-cfg = control.CurrentVectorControllerCfg(
-    i_s_max=2 * base.i, psi_s_min=0.5 * base.psi, alpha_o=2 * np.pi * 40
-)
-vector_ctrl = control.SignalInjectionController(est_par, cfg)
+cfg = control.CurrentVectorControllerCfg(i_s_max=2 * base.i, psi_s_min=0.5 * base.psi)
+observer = control.SignalInjectionObserver(est_par, cfg.T_s, alpha_o=2 * np.pi * 40)
+vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
 speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * np.pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

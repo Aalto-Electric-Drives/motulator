@@ -88,7 +88,7 @@ Configure the system model.
 Configure the control system. The factor `c_q = 0.95` gives a margin against an
 overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-81
+.. GENERATED FROM PYTHON SOURCE LINES 48-80
 
 .. code-block:: Python
 
@@ -118,10 +118,9 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
     est_par = control.SaturatedSynchronousMachinePars(
         n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
     )
-    cfg = control.CurrentVectorControllerCfg(
-        i_s_max=2 * base.i, J=0.05, c_q=0.95, sensorless=True, online_ref=True
-    )
-    vector_ctrl = control.CurrentVectorController(est_par, cfg)
+    cfg = control.CurrentVectorControllerCfg(i_s_max=2 * base.i, online_ref=True)
+    observer = control.SpeedFluxObserver(est_par, cfg.T_s, c_q=0.95, J=0.05)
+    vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
     speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * np.pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -132,11 +131,11 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-83
+.. GENERATED FROM PYTHON SOURCE LINES 81-82
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 83-87
+.. GENERATED FROM PYTHON SOURCE LINES 82-86
 
 .. code-block:: Python
 
@@ -151,11 +150,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-89
+.. GENERATED FROM PYTHON SOURCE LINES 87-88
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-94
+.. GENERATED FROM PYTHON SOURCE LINES 88-93
 
 .. code-block:: Python
 
@@ -176,7 +175,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 95-100
+.. GENERATED FROM PYTHON SOURCE LINES 94-99
 
 .. rubric:: References
 
@@ -187,7 +186,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.671 seconds)
+   **Total running time of the script:** (0 minutes 8.722 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_6kw_pmsyrm_sat_cvc.py:

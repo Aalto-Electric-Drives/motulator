@@ -103,23 +103,6 @@ These examples demonstrate flux-vector control (FVC) of electric machine drives 
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates flux-vector control (FVC) of a 5.6-kW permanent-magnet synchronous reluctance machine (PM-SyRM, Baldor ECS101M0H7EF4) drive. GradNet models without spatial harmonics, trained on measured data, are used for both the machine model and the control system. The models are trained with the related package motulator-gradnet.">
-
-.. only:: html
-
-  .. image:: /drive_examples/flux_vector/images/thumb/sphx_glr_plot_6kw_pmsyrm_gn_fvc_meas_thumb.png
-    :alt:
-
-  :doc:`/drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_meas`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">5.6-kW PM-SyRM, GradNet from measured data, FVC</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless flux-vector control (FVC) of a saturated 6.7-kW synchronous reluctance machine (SyRM) drive.">
 
 .. only:: html
@@ -132,6 +115,23 @@ These examples demonstrate flux-vector control (FVC) of electric machine drives 
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">6.7-kW saturated SyRM, FVC</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates flux-vector control (FVC) of a 5.6-kW permanent-magnet synchronous reluctance machine (PM-SyRM, Baldor ECS101M0H7EF4) drive. GradNet models without spatial harmonics, trained on measured data, are used for both the machine model and the control system. The models are trained with the related package motulator-gradnet.">
+
+.. only:: html
+
+  .. image:: /drive_examples/flux_vector/images/thumb/sphx_glr_plot_6kw_pmsyrm_gn_fvc_meas_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_meas`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">5.6-kW PM-SyRM, GradNet from measured data, FVC</div>
     </div>
 
 
@@ -200,8 +200,8 @@ These examples demonstrate flux-vector control (FVC) of electric machine drives 
    /drive_examples/flux_vector/plot_2kw_im_sat_fvc
    /drive_examples/flux_vector/plot_2kw_ipmsm_sensor_errors_fvc
    /drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_fem_harm
-   /drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_meas
    /drive_examples/flux_vector/plot_7kw_syrm_sat_fvc
+   /drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_meas
    /drive_examples/flux_vector/plot_6kw_pmsyrm_sat_fvc
    /drive_examples/flux_vector/plot_2kw_ipmsm_sampling_delay_fvc
    /drive_examples/flux_vector/plot_2kw_ipmsm_dpwm_fvc

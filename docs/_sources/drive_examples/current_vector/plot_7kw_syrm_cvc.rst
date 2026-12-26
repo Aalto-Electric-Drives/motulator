@@ -70,19 +70,17 @@ Configure the system model.
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-42
+.. GENERATED FROM PYTHON SOURCE LINES 30-40
 
 .. code-block:: Python
 
 
     est_par = par  # Assume accurate model parameter estimates
     cfg = control.CurrentVectorControllerCfg(
-        i_s_max=1.5 * base.i,
-        psi_s_min=0.5 * base.psi,
-        psi_s_max=1.5 * base.psi,
-        alpha_o=2 * pi * 100,
+        i_s_max=1.5 * base.i, psi_s_min=0.5 * base.psi, psi_s_max=1.5 * base.psi
     )
-    vector_ctrl = control.CurrentVectorController(est_par, cfg)
+    observer = control.SpeedFluxObserver(est_par, cfg.T_s, alpha_o=2 * pi * 100)
+    vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -93,11 +91,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-44
+.. GENERATED FROM PYTHON SOURCE LINES 41-42
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-48
+.. GENERATED FROM PYTHON SOURCE LINES 42-46
 
 .. code-block:: Python
 
@@ -112,11 +110,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-50
+.. GENERATED FROM PYTHON SOURCE LINES 47-48
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-54
+.. GENERATED FROM PYTHON SOURCE LINES 48-52
 
 .. code-block:: Python
 
@@ -139,7 +137,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.165 seconds)
+   **Total running time of the script:** (0 minutes 2.572 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_7kw_syrm_cvc.py:

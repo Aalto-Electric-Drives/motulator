@@ -102,7 +102,7 @@ speed reference tracking.
     )
     # est_par = par  # Uncomment this line to use the perfectly known machine model
     cfg = control.CurrentVectorControllerCfg(
-        psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, sensorless=True
+        psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i
     )
     vector_ctrl = control.CurrentVectorController(est_par, cfg)
     speed_ctrl = control.PIController(k_p=1, k_i=10)
@@ -175,7 +175,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.646 seconds)
+   **Total running time of the script:** (0 minutes 3.765 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_sat_cvc.py:

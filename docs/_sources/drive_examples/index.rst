@@ -124,23 +124,6 @@ These examples demonstrate flux-vector control (FVC) of electric machine drives 
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates flux-vector control (FVC) of a 5.6-kW permanent-magnet synchronous reluctance machine (PM-SyRM, Baldor ECS101M0H7EF4) drive. GradNet models without spatial harmonics, trained on measured data, are used for both the machine model and the control system. The models are trained with the related package motulator-gradnet.">
-
-.. only:: html
-
-  .. image:: /drive_examples/flux_vector/images/thumb/sphx_glr_plot_6kw_pmsyrm_gn_fvc_meas_thumb.png
-    :alt:
-
-  :doc:`/drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_meas`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">5.6-kW PM-SyRM, GradNet from measured data, FVC</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless flux-vector control (FVC) of a saturated 6.7-kW synchronous reluctance machine (SyRM) drive.">
 
 .. only:: html
@@ -153,6 +136,23 @@ These examples demonstrate flux-vector control (FVC) of electric machine drives 
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">6.7-kW saturated SyRM, FVC</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates flux-vector control (FVC) of a 5.6-kW permanent-magnet synchronous reluctance machine (PM-SyRM, Baldor ECS101M0H7EF4) drive. GradNet models without spatial harmonics, trained on measured data, are used for both the machine model and the control system. The models are trained with the related package motulator-gradnet.">
+
+.. only:: html
+
+  .. image:: /drive_examples/flux_vector/images/thumb/sphx_glr_plot_6kw_pmsyrm_gn_fvc_meas_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_meas`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">5.6-kW PM-SyRM, GradNet from measured data, FVC</div>
     </div>
 
 
@@ -266,23 +266,6 @@ These examples are for current-vector control (CVC) of induction and synchronous
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW induction machine (IM) drive at low speeds. The stator resistance adaptation is enabled [#Hin2010]_. The initial stator resistance estimate is 10% smaller than the actual value. Under the rated load torque, the speed is slowly reversed. Without the adaptation, the drive would lose stability during the speed reversal.">
-
-.. only:: html
-
-  .. image:: /drive_examples/current_vector/images/thumb/sphx_glr_plot_2kw_im_cvc_adapt_thumb.png
-    :alt:
-
-  :doc:`/drive_examples/current_vector/plot_2kw_im_cvc_adapt`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2.2-kW IM, CVC, stator resistance adaptation</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW induction machine (IM) drive. The magnetic saturation is included in the machine model, while the control system uses constant parameters.">
 
 .. only:: html
@@ -295,6 +278,23 @@ These examples are for current-vector control (CVC) of induction and synchronous
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">2.2-kW saturated IM, CVC</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW induction machine (IM) drive at low speeds. The stator resistance adaptation is enabled [#Hin2010]_. The initial stator resistance estimate is 10% smaller than the actual value. Under the rated load torque, the speed is slowly reversed. Without the adaptation, the drive would lose stability during the speed reversal.">
+
+.. only:: html
+
+  .. image:: /drive_examples/current_vector/images/thumb/sphx_glr_plot_2kw_im_cvc_adapt_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/current_vector/plot_2kw_im_cvc_adapt`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2.2-kW IM, CVC, stator resistance adaptation</div>
     </div>
 
 
@@ -317,23 +317,6 @@ These examples are for current-vector control (CVC) of induction and synchronous
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive. The PM-flux adaptation is enabled [#Tuo2018]_. To demonstrate adaptation, the initial PM-flux estimate is about 27% smaller than the actual value.">
-
-.. only:: html
-
-  .. image:: /drive_examples/current_vector/images/thumb/sphx_glr_plot_2kw_ipmsm_cvc_adapt_thumb.png
-    :alt:
-
-  :doc:`/drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, CVC, PM-flux adaptation</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a saturated 5.1-kW permanent-magnet synchronous reluctance machine (PM-SyRM). The flux maps of this example machine, known as THOR, are from the SyR-e project:">
 
 .. only:: html
@@ -346,6 +329,23 @@ These examples are for current-vector control (CVC) of induction and synchronous
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">5.1-kW saturated PM-SyRM, CVC</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive. The PM-flux adaptation is enabled [#Tuo2018]_. To demonstrate adaptation, the initial PM-flux estimate is about 27% smaller than the actual value.">
+
+.. only:: html
+
+  .. image:: /drive_examples/current_vector/images/thumb/sphx_glr_plot_2kw_ipmsm_cvc_adapt_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, CVC, PM-flux adaptation</div>
     </div>
 
 
@@ -827,7 +827,7 @@ These examples demonstrate machines connected directly to the grid and drives fe
 Custom Controllers and Models
 -----------------------------
 
-These examples demonstrate how to simulate your own controllers and system models without changing the package.
+These examples demonstrate how to simulate your own controllers, observers, and system models without changing the package.
 
 
 .. raw:: html
@@ -855,6 +855,23 @@ These examples demonstrate how to simulate your own controllers and system model
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, custom mechanical model</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example shows how to simulate your own observer without changing motulator. A sensorless observer based on the active flux [#Bol2008]_ is implemented for flux-vector control of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM).">
+
+.. only:: html
+
+  .. image:: /drive_examples/extending/images/thumb/sphx_glr_plot_2kw_ipmsm_custom_observer_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/extending/plot_2kw_ipmsm_custom_observer`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, custom observer</div>
     </div>
 
 

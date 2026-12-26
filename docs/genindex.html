@@ -208,8 +208,8 @@
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/flux_vector/plot_2kw_im_sat_fvc.html">2.2-kW saturated IM, FVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/flux_vector/plot_2kw_ipmsm_sensor_errors_fvc.html">2.2-kW IPMSM, current-sensor errors, FVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_fem_harm.html">5.6-kW PM-SyRM, GradNet from FEM data, FVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_meas.html">5.6-kW PM-SyRM, GradNet from measured data, FVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/flux_vector/plot_7kw_syrm_sat_fvc.html">6.7-kW saturated SyRM, FVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="drive_examples/flux_vector/plot_6kw_pmsyrm_gn_fvc_meas.html">5.6-kW PM-SyRM, GradNet from measured data, FVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/flux_vector/plot_6kw_pmsyrm_sat_fvc.html">5.6-kW saturated PM-SyRM, FVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/flux_vector/plot_2kw_ipmsm_sampling_delay_fvc.html">2.2-kW IPMSM, sampling delay, FVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/flux_vector/plot_2kw_ipmsm_dpwm_fvc.html">2.2-kW IPMSM, DPWM, FVC</a></li>
@@ -218,11 +218,11 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="drive_examples/current_vector/index.html">Current-Vector Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_cvc_tq.html">2.2-kW IM, CVC, torque-control mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_7kw_syrm_cvc.html">6.7-kW SyRM, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
@@ -260,6 +260,7 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/extending/plot_2kw_ipmsm_custom_model.html">2.2-kW IPMSM, custom mechanical model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="drive_examples/extending/plot_2kw_ipmsm_custom_observer.html">2.2-kW IPMSM, custom observer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/extending/plot_2kw_ipmsm_custom_controller.html">2.2-kW IPMSM, custom current controller</a></li>
 </ul>
 </details></li>
@@ -689,6 +690,8 @@
 </li>
         <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.FluxVectorController.compute_output">(motulator.drive.control.im.FluxVectorController method)</a>
 </li>
+        <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.Observer.compute_output">(motulator.drive.control.im.Observer method)</a>
+</li>
         <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ObserverBasedVHzController.compute_output">(motulator.drive.control.im.ObserverBasedVHzController method)</a>
 </li>
         <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.OpenLoopVHzController.compute_output">(motulator.drive.control.im.OpenLoopVHzController method)</a>
@@ -717,13 +720,15 @@
 </li>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.FluxVectorController.compute_output">(motulator.drive.control.sm.FluxVectorController method)</a>
 </li>
+        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.Observer.compute_output">(motulator.drive.control.sm.Observer method)</a>
+</li>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ObserverBasedVHzController.compute_output">(motulator.drive.control.sm.ObserverBasedVHzController method)</a>
 </li>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.PIController.compute_output">(motulator.drive.control.sm.PIController method)</a>
 </li>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.PWM.compute_output">(motulator.drive.control.sm.PWM method)</a>
 </li>
-        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SignalInjectionController.compute_output">(motulator.drive.control.sm.SignalInjectionController method)</a>
+        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SignalInjectionObserver.compute_output">(motulator.drive.control.sm.SignalInjectionObserver method)</a>
 </li>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SpeedFluxObserver.compute_output">(motulator.drive.control.sm.SpeedFluxObserver method)</a>
 </li>
@@ -744,6 +749,8 @@
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridController.compute_output">(motulator.grid.control.GridController method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridConverterControlSystem.compute_output">(motulator.grid.control.GridConverterControlSystem method)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.Observer.compute_output">(motulator.grid.control.Observer method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.compute_output">(motulator.grid.control.ObserverBasedGridFormingController method)</a>
 </li>
@@ -882,9 +889,11 @@
         <li><a href="autoapi/motulator/grid/model/index.html#motulator.grid.model.DiodeBridge">(class in motulator.grid.model)</a>
 </li>
       </ul></li>
+      <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.DiscreteComplexController">DiscreteComplexController (class in motulator.common.control)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.DiscreteComplexController">DiscreteComplexController (class in motulator.common.control)</a>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DisturbanceObserverOutputs">DisturbanceObserverOutputs (class in motulator.grid.control)</a>
 </li>
       <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.PulseTestController.done">done (motulator.drive.commissioning.PulseTestController property)</a>
 
@@ -906,7 +915,7 @@
 </li>
       <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingControllerCfg">DualVoltageFormingControllerCfg (class in motulator.grid.control)</a>
 </li>
-      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingOutputs">DualVoltageFormingOutputs (class in motulator.grid.control)</a>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingFeedbacks">DualVoltageFormingFeedbacks (class in motulator.grid.control)</a>
 </li>
       <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.SingleAxisTestController.duration">duration (motulator.drive.commissioning.SingleAxisTestController property)</a>
 </li>
@@ -1504,6 +1513,14 @@
 <h2 id="O">O</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.Observer">Observer (class in motulator.drive.control.im)</a>
+
+      <ul>
+        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.Observer">(class in motulator.drive.control.sm)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.Observer">(class in motulator.grid.control)</a>
+</li>
+      </ul></li>
       <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController">ObserverBasedGridFormingController (class in motulator.grid.control)</a>
 </li>
       <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingControllerCfg">ObserverBasedGridFormingControllerCfg (class in motulator.grid.control)</a>
@@ -1514,14 +1531,14 @@
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ObserverBasedVHzController">(class in motulator.drive.control.sm)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ObserverBasedVHzControllerCfg">ObserverBasedVHzControllerCfg (class in motulator.drive.control.im)</a>
 
       <ul>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ObserverBasedVHzControllerCfg">(class in motulator.drive.control.sm)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ObserverOutputs">ObserverOutputs (class in motulator.drive.control.im)</a>
 
       <ul>
@@ -1549,8 +1566,6 @@
 </li>
       </ul></li>
       <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.PLL">PLL (class in motulator.grid.control)</a>
-</li>
-      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.PLLOutputs">PLLOutputs (class in motulator.grid.control)</a>
 </li>
       <li><a href="autoapi/motulator/drive/utils/index.html#motulator.drive.utils.plot">plot() (in module motulator.drive.utils)</a>
 </li>
@@ -1840,6 +1855,20 @@
         <li><a href="autoapi/motulator/grid/model/index.html#motulator.grid.model.Sensor">(class in motulator.grid.model)</a>
 </li>
       </ul></li>
+      <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.CurrentVectorController.sensorless">sensorless (motulator.drive.control.im.CurrentVectorController property)</a>
+
+      <ul>
+        <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.FluxVectorController.sensorless">(motulator.drive.control.im.FluxVectorController property)</a>
+</li>
+        <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.VectorController.sensorless">(motulator.drive.control.im.VectorController property)</a>
+</li>
+        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.CurrentVectorController.sensorless">(motulator.drive.control.sm.CurrentVectorController property)</a>
+</li>
+        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.FluxVectorController.sensorless">(motulator.drive.control.sm.FluxVectorController property)</a>
+</li>
+        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.VectorController.sensorless">(motulator.drive.control.sm.VectorController property)</a>
+</li>
+      </ul></li>
       <li><a href="autoapi/motulator/common/utils/index.html#motulator.common.utils.SequenceGenerator">SequenceGenerator (class in motulator.common.utils)</a>
 
       <ul>
@@ -1976,7 +2005,7 @@
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.VectorControlSystem.set_torque_ref">(motulator.drive.control.sm.VectorControlSystem method)</a>
 </li>
       </ul></li>
-      <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SignalInjectionController">SignalInjectionController (class in motulator.drive.control.sm)</a>
+      <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SignalInjectionObserver">SignalInjectionObserver (class in motulator.drive.control.sm)</a>
 </li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.Simulation.simulate">simulate() (motulator.common.model.Simulation method)</a>
 
@@ -2153,6 +2182,8 @@
 </li>
         <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.FluxVectorController.update">(motulator.drive.control.im.FluxVectorController method)</a>
 </li>
+        <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.Observer.update">(motulator.drive.control.im.Observer method)</a>
+</li>
         <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ObserverBasedVHzController.update">(motulator.drive.control.im.ObserverBasedVHzController method)</a>
 </li>
         <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.OpenLoopVHzController.update">(motulator.drive.control.im.OpenLoopVHzController method)</a>
@@ -2173,6 +2204,8 @@
 </li>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.FluxVectorController.update">(motulator.drive.control.sm.FluxVectorController method)</a>
 </li>
+        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.Observer.update">(motulator.drive.control.sm.Observer method)</a>
+</li>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ObserverBasedVHzController.update">(motulator.drive.control.sm.ObserverBasedVHzController method)</a>
 </li>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.PIController.update">(motulator.drive.control.sm.PIController method)</a>
@@ -2182,6 +2215,8 @@
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGeneratorBase.update">(motulator.drive.control.sm.ReferenceGeneratorBase method)</a>
 </li>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGeneratorOnline.update">(motulator.drive.control.sm.ReferenceGeneratorOnline method)</a>
+</li>
+        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SignalInjectionObserver.update">(motulator.drive.control.sm.SignalInjectionObserver method)</a>
 </li>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SpeedFluxObserver.update">(motulator.drive.control.sm.SpeedFluxObserver method)</a>
 </li>
@@ -2194,6 +2229,8 @@
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingController.update">(motulator.grid.control.DualVoltageFormingController method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridConverterControlSystem.update">(motulator.grid.control.GridConverterControlSystem method)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.Observer.update">(motulator.grid.control.Observer method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.update">(motulator.grid.control.ObserverBasedGridFormingController method)</a>
 </li>
@@ -2269,6 +2306,8 @@
       <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.SpeedFluxObserver.w_M">w_M (motulator.drive.control.im.SpeedFluxObserver property)</a>
 
       <ul>
+        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SignalInjectionObserver.w_M">(motulator.drive.control.sm.SignalInjectionObserver property)</a>
+</li>
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SpeedFluxObserver.w_M">(motulator.drive.control.sm.SpeedFluxObserver property)</a>
 </li>
       </ul></li>

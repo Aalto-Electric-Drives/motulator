@@ -76,16 +76,17 @@ Configure the control system. Since the inertia estimate `J` is given, the
 mechanical-model-based speed observer is used, and the integral action of the flux and
 torque controller is not needed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-47
+.. GENERATED FROM PYTHON SOURCE LINES 37-48
 
 .. code-block:: Python
 
 
     est_par = par  # Assume the machine model is perfectly known
     cfg = control.FluxVectorControllerCfg(
-        psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, J=0.015, alpha_i=0, sensorless=True
+        psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, alpha_i=0
     )
-    vector_ctrl = control.FluxVectorController(est_par, cfg)
+    observer = control.SpeedFluxObserver(est_par, cfg.T_s, J=0.015)
+    vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -97,11 +98,11 @@ torque controller is not needed.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-49
+.. GENERATED FROM PYTHON SOURCE LINES 49-50
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-53
+.. GENERATED FROM PYTHON SOURCE LINES 50-54
 
 .. code-block:: Python
 
@@ -116,11 +117,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-55
+.. GENERATED FROM PYTHON SOURCE LINES 55-56
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-60
+.. GENERATED FROM PYTHON SOURCE LINES 56-61
 
 .. code-block:: Python
 
@@ -141,7 +142,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-66
+.. GENERATED FROM PYTHON SOURCE LINES 62-67
 
 .. rubric:: References
 
@@ -152,7 +153,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.724 seconds)
+   **Total running time of the script:** (0 minutes 3.990 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_im_sat_fvc.py:

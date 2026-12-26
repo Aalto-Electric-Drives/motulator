@@ -29,6 +29,7 @@ Classes
    motulator.drive.control.im.InductionMachinePars
    motulator.drive.control.im.InverterNonlinearity
    motulator.drive.control.im.Measurements
+   motulator.drive.control.im.Observer
    motulator.drive.control.im.ObserverBasedVHzController
    motulator.drive.control.im.ObserverBasedVHzControllerCfg
    motulator.drive.control.im.ObserverOutputs
@@ -226,7 +227,7 @@ Module Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: CurrentVectorController(par, cfg)
+.. py:class:: CurrentVectorController(par, cfg, observer = None)
 
    
    Current-vector controller for induction machine drives.
@@ -241,6 +242,8 @@ Module Contents
    :type par: BaseInductionMachineControlPars
    :param cfg: Current-vector controller configuration.
    :type cfg: CurrentVectorControllerCfg
+   :param observer: Observer, defaults to a sensorless :class:`SpeedFluxObserver`.
+   :type observer: Observer[ObserverOutputs], optional
 
    .. rubric:: References
 
@@ -289,7 +292,7 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_s_ab, i_s_ab, w_M_meas, theta_M_meas)
+   .. py:method:: get_feedback(u_c_ab, meas)
 
       
       Get the feedback signals.
@@ -317,6 +320,32 @@ Module Contents
 
       
       Post-process controller time series.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: sensorless
+      :type: bool
+
+
+      
+      True if the rotor speed and angle are estimated instead of measured.
 
 
 
@@ -375,30 +404,12 @@ Module Contents
    :param alpha_i: Current-control integral-action bandwidth (rad/s), defaults to `alpha_c`. Not
                    used if `discrete` is True.
    :type alpha_i: float | None, optional
-   :param alpha_o: Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
-                   otherwise 2*pi*400, halved if `J` is given.
-   :type alpha_o: float | None, optional
-   :param k_o: Observer gain as a function of the electrical rotor angular speed and the
-               inverse rotor time constant at the operating point. If None, defaults to
-               ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
-               `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
-               1j*w_m)``.
-   :type k_o: Callable[[float, float], complex] | None, optional
    :param w_s_nom: Nominal stator angular frequency (rad/s), defaults to 2*pi*50.
    :type w_s_nom: float, optional
    :param k_u: Voltage utilization factor, defaults to 0.95.
    :type k_u: float, optional
    :param k_fw: Field-weakening gain (1/H), defaults to `2*R_R/(w_s_nom*L_sgm**2)`.
    :type k_fw: float | None, optional
-   :param J: Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
-             used in speed estimation.
-   :type J: float | None, optional
-   :param R_s_adaptation: Stator resistance adaptation in sensorless control, held while the rotor flux is
-                          below half of its value at no load at `psi_s_nom`. Defaults to None, i.e., the
-                          stator resistance estimate is `par.R_s`.
-   :type R_s_adaptation: StatorResistanceAdaptation | None, optional
-   :param sensorless: If True, sensorless control is used, defaults to True.
-   :type sensorless: bool, optional
    :param T_s: Sampling period (s), defaults to 125e-6.
    :type T_s: float, optional
    :param discrete: If True, the direct discrete-time current controller is used instead of the
@@ -609,7 +620,7 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: FluxObserver(par, k_o, R_s_adaptation = None, psi_r_min = 0.0)
+.. py:class:: FluxObserver(par, k_o, R_s_adaptation = None)
 
    
    Reduced-order flux observer.
@@ -628,10 +639,6 @@ Module Contents
    :param R_s_adaptation: Stator resistance adaptation, defaults to None, i.e., the stator resistance
                           estimate is `par.R_s`.
    :type R_s_adaptation: StatorResistanceAdaptation | None, optional
-   :param psi_r_min: Rotor flux magnitude (Vs) below which the stator resistance estimate is held,
-                     since the error signal of the adaptation is unreliable at a low flux, defaults
-                     to 0.
-   :type psi_r_min: float, optional
 
    .. rubric:: References
 
@@ -729,7 +736,7 @@ Module Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: FluxVectorController(par, cfg)
+.. py:class:: FluxVectorController(par, cfg, observer = None)
 
    
    Flux-vector controller for induction machine drives.
@@ -741,6 +748,8 @@ Module Contents
    :type par: BaseInductionMachineControlPars
    :param cfg: Flux-vector controller configuration.
    :type cfg: FluxVectorControllerCfg
+   :param observer: Observer, defaults to a sensorless :class:`SpeedFluxObserver`.
+   :type observer: Observer[ObserverOutputs], optional
 
    .. rubric:: References
 
@@ -789,7 +798,7 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_s_ab, i_s_ab, w_M_meas, theta_M_meas)
+   .. py:method:: get_feedback(u_c_ab, meas)
 
       
       Get the feedback signals.
@@ -817,6 +826,32 @@ Module Contents
 
       
       Post-process controller time series.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: sensorless
+      :type: bool
+
+
+      
+      True if the rotor speed and angle are estimated instead of measured.
 
 
 
@@ -876,30 +911,12 @@ Module Contents
    :type alpha_psi: float | None, optional
    :param alpha_i: Integral-action bandwidth (rad/s), defaults to `alpha_tau`.
    :type alpha_i: float | None, optional
-   :param alpha_o: Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
-                   otherwise 2*pi*400, halved if `J` is given.
-   :type alpha_o: float | None, optional
-   :param k_o: Observer gain as a function of the electrical rotor angular speed and the
-               inverse rotor time constant at the operating point. If None, defaults to
-               ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
-               `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
-               1j*w_m)``.
-   :type k_o: Callable[[float, float], complex] | None, optional
    :param tau_M_max: Maximum torque reference (Nm), defaults to `inf`.
    :type tau_M_max: float, optional
    :param k_u: Voltage utilization factor, defaults to 0.9.
    :type k_u: float, optional
    :param k_b: Breakdown torque margin, defaults to 0.9.
    :type k_b: float, optional
-   :param J: Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
-             used in speed estimation.
-   :type J: float | None, optional
-   :param R_s_adaptation: Stator resistance adaptation in sensorless control, held while the rotor flux is
-                          below half of its value at no load at `psi_s_nom`. Defaults to None, i.e., the
-                          stator resistance estimate is `par.R_s`.
-   :type R_s_adaptation: StatorResistanceAdaptation | None, optional
-   :param sensorless: If True, sensorless control is used, defaults to True.
-   :type sensorless: bool, optional
    :param T_s: Sampling period (s), defaults to 125e-6.
    :type T_s: float, optional
 
@@ -1305,6 +1322,92 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
+.. py:class:: Observer
+
+   Bases: :py:obj:`Protocol`
+
+
+   
+   Interface of the observers of the vector controllers.
+
+   The type parameter is the type of the output signals. At every sampling instant,
+   `compute_output` is called before the control law and `update` after it. The
+   attribute `sensorless` is True if the rotor speed and angle are estimated instead of
+   measured. An observer has states, so every controller needs its own.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_output(u_c_ab, meas)
+
+      
+      Compute the feedback signals for the control system.
+
+      :param u_c_ab: Converter voltage (V) in stationary coordinates, averaged over the ongoing
+                     sampling period, or None if unknown (e.g., with blocked gates).
+      :type u_c_ab: complex | None
+      :param meas: Measured signals.
+      :type meas: Measurements
+
+      :returns: **out** -- Feedback signals for the control system.
+      :rtype: Out
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(T_s, out)
+
+      
+      Update the states, `out` given by `compute_output`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
 .. py:class:: ObserverBasedVHzController(par, cfg)
 
    
@@ -1383,10 +1486,10 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_s_ab, i_s_ab, w_M_ref)
+   .. py:method:: get_feedback(u_c_ab, meas, w_M_ref)
 
       
-      Get feedback signals.
+      Get the feedback signals.
 
 
 
@@ -1502,7 +1605,7 @@ Module Contents
 .. py:class:: ObserverOutputs
 
    
-   Feedback signals for the control system.
+   Feedback signals for the control system in synchronous coordinates.
 
 
 
@@ -1605,10 +1708,10 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_s_ab, i_s_ab, w_M_ref)
+   .. py:method:: get_feedback(u_c_ab, meas, w_M_ref)
 
       
-      Get feedback signals, `u_s_ab` None if unknown (blocked gates).
+      Get the feedback signals, `u_c_ab` None if unknown (blocked gates).
 
 
 
@@ -2165,7 +2268,7 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: SpeedFluxObserver(par, alpha_o, T_s, k_o, J = None, R_s_adaptation = None, psi_r_min = 0.0)
+.. py:class:: SpeedFluxObserver(par, T_s, sensorless = True, alpha_o = None, k_o = None, J = None, R_s_adaptation = None)
 
    
    Flux observer with speed estimation.
@@ -2174,20 +2277,25 @@ Module Contents
 
    :param par: Machine model parameters.
    :type par: BaseInductionMachineControlPars
-   :param alpha_o: Speed estimation pole (rad/s).
-   :type alpha_o: float
-   :param T_s: Sampling period (s).
+   :param T_s: Sampling period (s), used in the gain selection.
    :type T_s: float
-   :param k_o: Observer gain, see :class:`FluxObserver`.
-   :type k_o: Callable[[float, float], complex]
+   :param sensorless: If False, the measured rotor speed is used, defaults to True.
+   :type sensorless: bool, optional
+   :param alpha_o: Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
+                   otherwise 2*pi*400, halved if `J` is given.
+   :type alpha_o: float | None, optional
+   :param k_o: Observer gain as a function of the electrical rotor angular speed and the
+               inverse rotor time constant at the operating point. If None, defaults to
+               ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
+               `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
+               1j*w_m)``.
+   :type k_o: Callable[[float, float], complex] | None, optional
    :param J: Inertia of the mechanical system (kgm²). Defaults to None, which means the
              mechanical system model is not used.
    :type J: float | None, optional
-   :param R_s_adaptation: Stator resistance adaptation, see :class:`FluxObserver`.
+   :param R_s_adaptation: Stator resistance adaptation in sensorless operation. Defaults to None, i.e.,
+                          the stator resistance estimate is `par.R_s`.
    :type R_s_adaptation: StatorResistanceAdaptation | None, optional
-   :param psi_r_min: Rotor flux magnitude (Vs) below which the stator resistance estimate is held,
-                     see :class:`FluxObserver`.
-   :type psi_r_min: float, optional
 
 
 
@@ -2206,23 +2314,18 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: compute_output(u_s_ab, i_s_ab, eps_ext = 0.0, h = 0.0)
+   .. py:method:: compute_output(u_c_ab, meas)
 
       
-      Compute feedback signals with speed estimation.
+      Compute the feedback signals for the control system.
 
-      :param u_s_ab: Stator voltage (V) in stator coordinates, or None if unknown, see
+      :param u_c_ab: Converter voltage (V) in stationary coordinates, or None if unknown, see
                      :class:`FluxObserver`.
-      :type u_s_ab: complex | None
-      :param i_s_ab: Stator current (A) in stator coordinates.
-      :type i_s_ab: complex
-      :param eps_ext: External rotor speed error signal (mechanical rad/s), defaults to 0.
-      :type eps_ext: float, optional
-      :param h: Weight of `eps_ext` in the range [0, 1], defaults to 0, i.e., the
-                model-based error signal is used exclusively.
-      :type h: float, optional
+      :type u_c_ab: complex | None
+      :param meas: Measured signals, including the rotor speed if `sensorless` is False.
+      :type meas: Measurements
 
-      :returns: **out** -- Estimated feedback signals for the control system.
+      :returns: **out** -- Feedback signals for the control system.
       :rtype: ObserverOutputs
 
 
@@ -2246,7 +2349,7 @@ Module Contents
    .. py:method:: update(T_s, out)
 
       
-      Update state observers.
+      Update the state estimates.
 
 
 
@@ -2401,6 +2504,10 @@ Module Contents
    no load and toward the stator angular frequency `w_D`, and it is limited to the
    fraction `r` of the stability limit.
 
+   :param psi_r_min: Rotor flux magnitude (Vs) below which the stator resistance estimate is held,
+                     e.g., half of the nominal stator flux. The error signal is unreliable at a low
+                     flux.
+   :type psi_r_min: float
    :param k_R: Adaptation rate relative to the slip angular frequency, defaults to 0.25.
    :type k_R: float, optional
    :param w_D: Stator angular frequency (rad/s) above which the adaptation is off, defaults to
@@ -2534,10 +2641,10 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_s_ab, i_s_ab, w_M_ref)
+   .. py:method:: get_feedback(u_c_ab, meas, w_M_ref)
 
       
-      Get feedback signals from measurements, `u_s_ab` None if unknown.
+      Get feedback signals, `u_c_ab` None if unknown.
 
 
 
@@ -2571,9 +2678,8 @@ Module Contents
 
    In standby, the inner controller computes its output for zero torque, and the speed
    controller is not updated. After the release of the gates, the first two sampling
-   periods of a sensorless drive are zero-voltage periods, and the observer of a
-   synchronous machine catches a rotating machine from the current response to the
-   first one (flying start).
+   periods of a sensorless drive are zero-voltage periods, and the observer can catch a
+   rotating machine from the current response to the first one (flying start).
 
    :param inner_ctrl: Vector controller whose input is the torque reference.
    :type inner_ctrl: VectorController
@@ -2755,8 +2861,6 @@ Module Contents
    
    Interface of the vector controllers.
 
-   The attribute `sensorless` is True if the rotor speed and angle are estimated
-   instead of measured.
 
 
 
@@ -2799,10 +2903,36 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_s_ab, i_s_ab, w_M_meas, theta_M_meas)
+   .. py:method:: get_feedback(u_c_ab, meas)
 
       
-      Get feedback signals from measurements, `u_s_ab` None if unknown.
+      Get feedback signals, `u_c_ab` None if unknown.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: sensorless
+      :type: bool
+
+
+      
+      True if the rotor speed and angle are estimated instead of measured.
 
 
 

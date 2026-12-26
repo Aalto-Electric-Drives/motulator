@@ -319,7 +319,7 @@ actual state of the machine and the mechanics at the end of the tests, where the
 rotates slowly, since the friction is omitted. The observer is initialized with the
 estimated rotor angle at the end of the tests, solved from the equation of motion.
 
-.. GENERATED FROM PYTHON SOURCE LINES 154-174
+.. GENERATED FROM PYTHON SOURCE LINES 154-175
 
 .. code-block:: Python
 
@@ -331,10 +331,11 @@ estimated rotor angle at the end of the tests, solved from the equation of motio
     )
     est_par = control.SaturatedSynchronousMachinePars(n_p=2, R_s=R_s, psi_s_dq_fcn=flux_map)
     cfg = control.FluxVectorControllerCfg(
-        i_s_max=1.5 * base.i, psi_s_min=0.5 * base.psi, sensorless=True, T_s=T_s
+        i_s_max=1.5 * base.i, psi_s_min=0.5 * base.psi, T_s=T_s
     )
-    vector_ctrl = control.FluxVectorController(est_par, cfg)
-    vector_ctrl.observer.flux_observer.initialize(data.theta_m_end, 0j)
+    observer = control.SpeedFluxObserver(est_par, cfg.T_s)
+    observer.flux_observer.initialize(data.theta_m_end, 0j)
+    vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
     speed_ctrl = control.SpeedController(J=0.007, alpha_s=2 * np.pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl, control.PWM(d_err=err))
     ctrl.set_speed_ref(lambda t: (t > 0.1) * base.w_M)
@@ -361,7 +362,7 @@ estimated rotor angle at the end of the tests, solved from the equation of motio
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 175-184
+.. GENERATED FROM PYTHON SOURCE LINES 176-185
 
 .. rubric:: References
 
@@ -376,7 +377,7 @@ estimated rotor angle at the end of the tests, solved from the equation of motio
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.895 seconds)
+   **Total running time of the script:** (0 minutes 9.387 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_syrm_standstill.py:

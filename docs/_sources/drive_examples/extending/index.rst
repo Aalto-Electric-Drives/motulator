@@ -5,7 +5,7 @@
 Custom Controllers and Models
 -----------------------------
 
-These examples demonstrate how to simulate your own controllers and system models without changing the package.
+These examples demonstrate how to simulate your own controllers, observers, and system models without changing the package.
 
 
 .. raw:: html
@@ -38,6 +38,23 @@ These examples demonstrate how to simulate your own controllers and system model
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="This example shows how to simulate your own observer without changing motulator. A sensorless observer based on the active flux [#Bol2008]_ is implemented for flux-vector control of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM).">
+
+.. only:: html
+
+  .. image:: /drive_examples/extending/images/thumb/sphx_glr_plot_2kw_ipmsm_custom_observer_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/extending/plot_2kw_ipmsm_custom_observer`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, custom observer</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="This example shows how to simulate your own controller without changing motulator. A sensored PI current controller is implemented for a 2.2-kW interior permanent-magnet synchronous machine (IPMSM).">
 
 .. only:: html
@@ -64,5 +81,6 @@ These examples demonstrate how to simulate your own controllers and system model
    :hidden:
 
    /drive_examples/extending/plot_2kw_ipmsm_custom_model
+   /drive_examples/extending/plot_2kw_ipmsm_custom_observer
    /drive_examples/extending/plot_2kw_ipmsm_custom_controller
 

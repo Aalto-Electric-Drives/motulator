@@ -43,7 +43,7 @@ est_par = control.InductionMachineInvGammaPars(
 )
 # est_par = par  # Uncomment this line to use the perfectly known machine model
 cfg = control.CurrentVectorControllerCfg(
-    psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, sensorless=True
+    psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i
 )
 vector_ctrl = control.CurrentVectorController(est_par, cfg)
 speed_ctrl = control.PIController(k_p=1, k_i=10)

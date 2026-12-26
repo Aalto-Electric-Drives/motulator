@@ -179,14 +179,15 @@ Configure the system model.
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 114-121
+.. GENERATED FROM PYTHON SOURCE LINES 114-122
 
 .. code-block:: Python
 
 
     est_par = par  # Assume accurate model parameter estimates
-    cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i, sensorless=False)
-    vector_ctrl = control.FluxVectorController(est_par, cfg)
+    cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i)
+    observer = control.SpeedFluxObserver(est_par, cfg.T_s, sensorless=False)
+    vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
     speed_ctrl = control.SpeedController(J=0.2, alpha_s=2 * pi * 1)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -197,12 +198,12 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-124
+.. GENERATED FROM PYTHON SOURCE LINES 123-125
 
 Set the speed reference to 100 r/min, simulate, and plot the results. The unbalance
 causes a speed ripple.
 
-.. GENERATED FROM PYTHON SOURCE LINES 124-130
+.. GENERATED FROM PYTHON SOURCE LINES 125-131
 
 .. code-block:: Python
 
@@ -224,7 +225,7 @@ causes a speed ripple.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 131-136
+.. GENERATED FROM PYTHON SOURCE LINES 132-137
 
 .. rubric:: References
 
@@ -235,7 +236,7 @@ causes a speed ripple.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.853 seconds)
+   **Total running time of the script:** (0 minutes 4.736 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_model.py:

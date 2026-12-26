@@ -60,7 +60,7 @@ simulated without and with the sampling delay `1/alpha` of the modulator. The ro
 speed is constant, and the measured rotor angle is used, so that the results depend
 only on the current measurement.
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-58
+.. GENERATED FROM PYTHON SOURCE LINES 34-60
 
 .. code-block:: Python
 
@@ -80,8 +80,10 @@ only on the current measurement.
             model.VoltageSourceConverter(u_dc=540, modulator=modulator),
             sensors=sensors,
         )
-        cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i, sensorless=False)
-        ctrl = control.VectorControlSystem(control.FluxVectorController(par, cfg))
+        cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i)
+        observer = control.SpeedFluxObserver(par, cfg.T_s, sensorless=False)
+        vector_ctrl = control.FluxVectorController(par, cfg, observer)
+        ctrl = control.VectorControlSystem(vector_ctrl)
         ctrl.set_torque_ref(nom.tau)
         return model.Simulation(mdl, ctrl).simulate(t_stop=0.07, N_eval=20)
 
@@ -95,13 +97,13 @@ only on the current measurement.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-62
+.. GENERATED FROM PYTHON SOURCE LINES 61-64
 
 Compare the sampled currents with the actual currents at the carrier extrema, which
 precede the sampling instants by the sampling delay. Print the RMS value of the
 sampling error in the steady state.
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-82
+.. GENERATED FROM PYTHON SOURCE LINES 64-84
 
 .. code-block:: Python
 
@@ -139,14 +141,14 @@ sampling error in the steady state.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 83-87
+.. GENERATED FROM PYTHON SOURCE LINES 85-89
 
 Plot the current of phase a over four sampling periods around the largest sampling
 error (a) without and (b) with the sampling delay, and the sampling error of phase a
 over one fundamental period (c), with the window of (a) and (b) shaded. In (a) and
 (b), the ticks and the samples are at the carrier extrema.
 
-.. GENERATED FROM PYTHON SOURCE LINES 87-128
+.. GENERATED FROM PYTHON SOURCE LINES 89-130
 
 .. code-block:: Python
 
@@ -203,7 +205,7 @@ over one fundamental period (c), with the window of (a) and (b) shaded. In (a) a
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 129-135
+.. GENERATED FROM PYTHON SOURCE LINES 131-137
 
 Without the sampling delay, the samples follow the filtered current, which lags the
 actual current. The sampling error also alternates between consecutive samples, since
@@ -215,7 +217,7 @@ they are still loaded at the following carrier extremum.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.769 seconds)
+   **Total running time of the script:** (0 minutes 3.185 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_ipmsm_sampling_delay_fvc.py:

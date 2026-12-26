@@ -213,7 +213,7 @@ mechanical-model-based speed observer is used, and its load-torque estimate prov
 the integral action (`alpha_i = 0`). The factor `c_q = 0.95` gives a margin against an
 overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 112-128
+.. GENERATED FROM PYTHON SOURCE LINES 112-124
 
 .. code-block:: Python
 
@@ -221,15 +221,11 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
     est_par = control.SaturatedSynchronousMachinePars(
         n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
     )
-    cfg = control.FluxVectorControllerCfg(
-        i_s_max=2 * base.i,
-        J=0.05,
-        alpha_i=0,
-        alpha_o=2 * np.pi * 8,
-        c_q=0.95,
-        sensorless=True,
+    cfg = control.FluxVectorControllerCfg(i_s_max=2 * base.i, alpha_i=0)
+    observer = control.SpeedFluxObserver(
+        est_par, cfg.T_s, alpha_o=2 * np.pi * 8, c_q=0.95, J=0.05
     )
-    vector_ctrl = control.FluxVectorController(est_par, cfg)
+    vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
     speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * np.pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -240,11 +236,11 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 129-130
+.. GENERATED FROM PYTHON SOURCE LINES 125-126
 
 Plot the control loci.
 
-.. GENERATED FROM PYTHON SOURCE LINES 130-138
+.. GENERATED FROM PYTHON SOURCE LINES 126-134
 
 .. code-block:: Python
 
@@ -294,11 +290,11 @@ Plot the control loci.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 139-140
+.. GENERATED FROM PYTHON SOURCE LINES 135-136
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-144
+.. GENERATED FROM PYTHON SOURCE LINES 136-140
 
 .. code-block:: Python
 
@@ -313,11 +309,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-146
+.. GENERATED FROM PYTHON SOURCE LINES 141-142
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 146-151
+.. GENERATED FROM PYTHON SOURCE LINES 142-147
 
 .. code-block:: Python
 
@@ -338,7 +334,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 152-161
+.. GENERATED FROM PYTHON SOURCE LINES 148-157
 
 .. rubric:: References
 
@@ -353,7 +349,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 9.893 seconds)
+   **Total running time of the script:** (0 minutes 8.419 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_6kw_pmsyrm_sat_fvc.py:

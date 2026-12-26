@@ -46,8 +46,9 @@ def simulate(discrete: bool):
         T_s=200e-6,
         discrete=discrete,
     )
-    vector_ctrl = control.CurrentVectorController(est_par, cfg)
-    vector_ctrl.observer.w_M = 0.5 * base.w_M  # Initial speed estimate
+    observer = control.SpeedFluxObserver(est_par, cfg.T_s)
+    observer.w_M = 0.5 * base.w_M  # Initial speed estimate
+    vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
     ctrl = control.VectorControlSystem(vector_ctrl)
     ctrl.set_torque_ref(
         lambda t: nom.tau * (0.3 * (t > 0.3) + 0.2 * (t > 0.32) - 0.8 * (t > 0.34))

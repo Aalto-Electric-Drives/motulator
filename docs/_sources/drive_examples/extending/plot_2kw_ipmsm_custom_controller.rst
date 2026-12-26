@@ -79,19 +79,20 @@ signals, add them as fields.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-46
+.. GENERATED FROM PYTHON SOURCE LINES 43-47
 
-Define the controller. At every sampling instant, the control system calls the methods
-`get_feedback`, `compute_output`, and `update`. For simplicity, the d-axis current is
-controlled to zero.
+Define the controller, whose interface is
+:class:`motulator.drive.control.sm.VectorController`. At every sampling instant, the
+control system calls the methods `get_feedback`, `compute_output`, and `update`. For
+simplicity, the d-axis current is controlled to zero.
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-120
+.. GENERATED FROM PYTHON SOURCE LINES 47-123
 
 .. code-block:: Python
 
 
 
-    class PICurrentController(control.VectorController):
+    class PICurrentController:
         """
         PI current controller with decoupling.
 
@@ -125,20 +126,22 @@ controlled to zero.
             self.k_tau = 1.5 * par.n_p * par.psi_f  # Torque constant
             self.u_i = 0j  # Integral state
 
-        def get_feedback(self, u_s_ab, i_s_ab, w_M_meas, theta_M_meas) -> Feedbacks:
+        def get_feedback(
+            self, u_c_ab: complex | None, meas: control.Measurements
+        ) -> Feedbacks:
             """Transform the measured current to rotor coordinates."""
-            if w_M_meas is None or theta_M_meas is None:
+            if meas.w_M is None or meas.theta_M is None:
                 raise ValueError("Speed and position sensors are needed")
             n_p = self.par.n_p
-            w_c, theta_c = n_p * w_M_meas, n_p * theta_M_meas
-            i_s = exp(-1j * theta_c) * i_s_ab
+            w_c, theta_c = n_p * meas.w_M, n_p * meas.theta_M
+            i_s = exp(-1j * theta_c) * meas.i_c_ab
             psi_s = complex(self.par.psi_s_dq(i_s))
             tau_M = 1.5 * n_p * (i_s * psi_s.conjugate()).imag
-            if u_s_ab is None:  # Gates blocked
+            if u_c_ab is None:  # Gates blocked
                 u_s_zoh = 1j * w_c * psi_s
             else:
-                u_s_zoh = exp(-1j * theta_c) * u_s_ab
-            return Feedbacks(i_s, psi_s, tau_M, w_M_meas, w_c, theta_c, u_s_zoh)
+                u_s_zoh = exp(-1j * theta_c) * u_c_ab
+            return Feedbacks(i_s, psi_s, tau_M, meas.w_M, w_c, theta_c, u_s_zoh)
 
         def compute_output(self, tau_M_ref: float, fbk: Feedbacks) -> control.References:
             """Compute the voltage reference from the torque reference."""
@@ -170,11 +173,11 @@ controlled to zero.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-122
+.. GENERATED FROM PYTHON SOURCE LINES 124-125
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-130
+.. GENERATED FROM PYTHON SOURCE LINES 125-133
 
 .. code-block:: Python
 
@@ -193,11 +196,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 131-132
+.. GENERATED FROM PYTHON SOURCE LINES 134-135
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-138
+.. GENERATED FROM PYTHON SOURCE LINES 135-141
 
 .. code-block:: Python
 
@@ -214,11 +217,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 139-140
+.. GENERATED FROM PYTHON SOURCE LINES 142-143
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-144
+.. GENERATED FROM PYTHON SOURCE LINES 143-147
 
 .. code-block:: Python
 
@@ -233,11 +236,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-146
+.. GENERATED FROM PYTHON SOURCE LINES 148-149
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 146-150
+.. GENERATED FROM PYTHON SOURCE LINES 149-153
 
 .. code-block:: Python
 
@@ -260,7 +263,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.833 seconds)
+   **Total running time of the script:** (0 minutes 2.368 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_controller.py:

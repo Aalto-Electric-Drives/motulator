@@ -119,10 +119,10 @@ Configure the system model.
 
 .. GENERATED FROM PYTHON SOURCE LINES 51-53
 
-Configure the control system. Since the inertia estimate `J` is provided in
-`CurrentVectorControllerCfg`, the mechanical-model-based speed observer is used.
+Configure the control system. Since the inertia estimate `J` is given to the observer,
+the mechanical-model-based speed observer is used.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-65
+.. GENERATED FROM PYTHON SOURCE LINES 53-64
 
 .. code-block:: Python
 
@@ -130,10 +130,9 @@ Configure the control system. Since the inertia estimate `J` is provided in
     est_par = control.SaturatedSynchronousMachinePars(
         n_p=2, R_s=0.2, psi_s_dq_fcn=fem_flux_map
     )
-    cfg = control.CurrentVectorControllerCfg(
-        i_s_max=2 * base.i, J=2 * 0.0042, sensorless=True
-    )
-    vector_ctrl = control.CurrentVectorController(est_par, cfg)
+    cfg = control.CurrentVectorControllerCfg(i_s_max=2 * base.i)
+    observer = control.SpeedFluxObserver(est_par, cfg.T_s, J=2 * 0.0042)
+    vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
     speed_ctrl = control.SpeedController(J=2 * 0.0042, alpha_s=2 * pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -145,11 +144,11 @@ Configure the control system. Since the inertia estimate `J` is provided in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-67
+.. GENERATED FROM PYTHON SOURCE LINES 65-66
 
 Plot the control loci.
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-76
+.. GENERATED FROM PYTHON SOURCE LINES 66-75
 
 .. code-block:: Python
 
@@ -200,11 +199,11 @@ Plot the control loci.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-78
+.. GENERATED FROM PYTHON SOURCE LINES 76-77
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-82
+.. GENERATED FROM PYTHON SOURCE LINES 77-81
 
 .. code-block:: Python
 
@@ -219,11 +218,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 83-84
+.. GENERATED FROM PYTHON SOURCE LINES 82-83
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 84-89
+.. GENERATED FROM PYTHON SOURCE LINES 83-88
 
 .. code-block:: Python
 
@@ -244,7 +243,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-95
+.. GENERATED FROM PYTHON SOURCE LINES 89-94
 
 .. rubric:: References
 
@@ -255,7 +254,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 13.717 seconds)
+   **Total running time of the script:** (0 minutes 12.164 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_5kw_pmsyrm_thor_sat_cvc.py:

@@ -74,7 +74,7 @@ Configure the machine parameters.
 
 Simulate the drive in torque-control mode at the constant speed of 0.5 p.u.
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-60
+.. GENERATED FROM PYTHON SOURCE LINES 34-61
 
 .. code-block:: Python
 
@@ -93,8 +93,9 @@ Simulate the drive in torque-control mode at the constant speed of 0.5 p.u.
             T_s=200e-6,
             discrete=discrete,
         )
-        vector_ctrl = control.CurrentVectorController(est_par, cfg)
-        vector_ctrl.observer.w_M = 0.5 * base.w_M  # Initial speed estimate
+        observer = control.SpeedFluxObserver(est_par, cfg.T_s)
+        observer.w_M = 0.5 * base.w_M  # Initial speed estimate
+        vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
         ctrl = control.VectorControlSystem(vector_ctrl)
         ctrl.set_torque_ref(
             lambda t: nom.tau * (0.3 * (t > 0.3) + 0.2 * (t > 0.32) - 0.8 * (t > 0.34))
@@ -111,11 +112,11 @@ Simulate the drive in torque-control mode at the constant speed of 0.5 p.u.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-62
+.. GENERATED FROM PYTHON SOURCE LINES 62-63
 
 Plot the current responses in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-80
+.. GENERATED FROM PYTHON SOURCE LINES 63-81
 
 .. code-block:: Python
 
@@ -149,7 +150,7 @@ Plot the current responses in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-83
+.. GENERATED FROM PYTHON SOURCE LINES 82-84
 
 At this bandwidth, the continuous-time design results in poorly damped oscillations,
 while the discrete-time design is well damped.
@@ -157,7 +158,7 @@ while the discrete-time design is well damped.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.900 seconds)
+   **Total running time of the script:** (0 minutes 3.037 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_cvc_discrete.py:

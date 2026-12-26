@@ -14,6 +14,7 @@ refitted, compared with measured data, and used in sensorless FVC.
 """
 
 # %%
+from collections.abc import Callable
 from dataclasses import replace
 from math import pi
 from pathlib import Path
@@ -188,29 +189,27 @@ def create_ctrl(
     cfg: control.FluxVectorControllerCfg,
     theta_m: float,
     i_s_ab: complex,
+    k_f: Callable[[float], float] | None = None,
 ) -> control.VectorControlSystem:
     """Create FVC, its observer initialized with the angle and the current."""
     est_par = control.SaturatedSynchronousMachinePars(
         n_p=2, R_s=R_s, psi_s_dq_fcn=flux_map(fit)
     )
-    vector_ctrl = control.FluxVectorController(est_par, cfg)
-    vector_ctrl.observer.flux_observer.initialize(theta_m, i_s_ab)
+    observer = control.SpeedFluxObserver(
+        est_par, cfg.T_s, alpha_o=2 * pi * 8, k_f=k_f, c_q=0.95, J=0.05
+    )
+    observer.flux_observer.initialize(theta_m, i_s_ab)
+    vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
     speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * pi * 4)
     return control.VectorControlSystem(vector_ctrl, speed_ctrl, control.PWM(d_err=err))
 
 
 cfg = control.FluxVectorControllerCfg(
-    i_s_max=1.5 * base.i,
-    psi_s_min=0.5 * base.psi,
-    J=0.05,
-    alpha_i=0,
-    alpha_o=2 * pi * 8,
-    k_f=lambda w_m: max(0.2 * (abs(w_m) - 0.2 * base.w), 0),
-    c_q=0.95,
-    sensorless=True,
-    T_s=T_s,
+    i_s_max=1.5 * base.i, psi_s_min=0.5 * base.psi, alpha_i=0, T_s=T_s
 )
-ctrl = create_ctrl(fit, cfg, theta_d, 0j)
+ctrl = create_ctrl(
+    fit, cfg, theta_d, 0j, k_f=lambda w_m: max(0.2 * (abs(w_m) - 0.2 * base.w), 0)
+)
 ctrl.set_speed_ref(lambda t: (t < 0.6) * 0.5 * base.w_M)
 mdl = create_model(init=mdl)
 res_pm = model.Simulation(mdl, ctrl).simulate(t_stop=1)
@@ -257,7 +256,7 @@ commissioning.plot_flux_map_comparison(flux_map(fit), meas_flux_map, base)
 
 fbk = res_pm.ctrl.fbk
 i_s_ab = fbk.i_s[-1] * np.exp(1j * fbk.theta_c[-1])
-cfg = replace(cfg, k_f=None, psi_s_min=None)
+cfg = replace(cfg, psi_s_min=None)
 ctrl = create_ctrl(fit, cfg, fbk.theta_m[-1], i_s_ab)
 ctrl.set_speed_ref(lambda t: (t > 0.2) * 0.5 * base.w_M)
 mdl = create_model(init=mdl)
