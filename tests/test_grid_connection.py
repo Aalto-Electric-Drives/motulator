@@ -2,7 +2,7 @@
 diode bridges."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from math import pi, sqrt
 from typing import Any
 
@@ -18,7 +18,6 @@ from motulator.common.model import (
     Model,
     Simulation,
     Subsystem,
-    SubsystemTimeSeries,
     ThreePhaseSource,
 )
 from motulator.drive import model as drive_model
@@ -137,21 +136,6 @@ class EMFLoad(Subsystem):
 
     def compute_dc_port(self) -> DCPort:
         return DCPort(self.e, self.R, self.L)
-
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        return EMFLoadTimeSeries(t)
-
-
-@dataclass
-class EMFLoadTimeSeries(SubsystemTimeSeries):
-    """Time series of the input current and the output voltage."""
-
-    t: np.ndarray
-    i_dc: np.ndarray = field(default_factory=lambda: np.array([]))
-    u_o: np.ndarray = field(default_factory=lambda: np.array([]))
-
-    def set_outputs(self, t: np.ndarray, subsystem: EMFLoad) -> None:
-        self.u_o = subsystem.e + subsystem.R * self.i_dc
 
 
 # Listing orders of the subsystems of the current-fed rectifier: the natural one, the

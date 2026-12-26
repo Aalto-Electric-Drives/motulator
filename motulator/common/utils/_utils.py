@@ -282,12 +282,6 @@ def get_value(u: Any | Callable[[Any], Any], x: Any) -> Any:
 
 
 # %%
-def empty_array() -> np.ndarray:
-    """Return an empty array."""
-    return np.array([])
-
-
-# %%
 def clip(value: float, min_value: float, max_value: float) -> float:
     """Clip a value between minimum and maximum."""
     return max(min(value, max_value), min_value)

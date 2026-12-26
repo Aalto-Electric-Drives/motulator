@@ -1,6 +1,6 @@
 """Tests for the defaults of the converter protocol."""
 
-from dataclasses import InitVar, dataclass, field
+from dataclasses import dataclass
 from math import inf
 from typing import Any
 
@@ -14,7 +14,6 @@ from motulator.common.model import (
     Converter,
     Model,
     Simulation,
-    SubsystemTimeSeries,
     ThreePhaseSource,
 )
 from motulator.common.utils import abc2complex
@@ -54,32 +53,6 @@ class IdealConverter(Converter, ControlledConverter):
 
     def set_outputs(self, t: float) -> None:
         self.out.u_c_ab = self.inp.q_c_ab * self.out.u_dc
-
-    def init_state_history(self) -> None:
-        super().init_state_history()
-        self._history["q_c_ab"] = []
-
-    def extend_history(self, n: int, u_c_ab: Any) -> None:
-        self._history["q_c_ab"].extend([self.inp.q_c_ab] * n)
-
-    def create_time_series(self, t: np.ndarray) -> "ConverterTimeSeries":
-        return ConverterTimeSeries(t, self)
-
-
-@dataclass
-class ConverterTimeSeries(SubsystemTimeSeries):
-    """Time series of the ideal converter."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[IdealConverter]
-    q_c_ab: np.ndarray = field(default_factory=lambda: np.array([]))
-    u_c_ab: np.ndarray = field(default_factory=lambda: np.array([]))
-    u_dc: np.ndarray = field(default_factory=lambda: np.array([]))
-
-    def __post_init__(self, t: np.ndarray, subsystem: IdealConverter) -> None:
-        self.q_c_ab = np.array(subsystem._history["q_c_ab"])
-        self.u_dc = np.full(len(t), subsystem.out.u_dc)
-        self.u_c_ab = self.q_c_ab * self.u_dc
 
 
 class GridSystem(Model[IdealConverter]):

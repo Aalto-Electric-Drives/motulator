@@ -16,7 +16,6 @@ from motulator.common.model import (
     Simulation,
     SolverCfg,
     Subsystem,
-    SubsystemTimeSeries,
     ThreePhaseSource,
     VoltageSourceConverter,
 )
@@ -119,6 +118,15 @@ def test_real_signal_stays_real() -> None:
     assert res.mdl.second.y[-1] == pytest.approx(10.0)
 
 
+def test_complex_signal_stays_complex() -> None:
+    """A filtered complex signal is complex, also in single precision."""
+    sensor = Sensor(alpha=1e3)
+    sensor.inp.x = np.complex64(3 + 4j)
+    mdl = Model(None, {"sensor": sensor}, {})
+    res = Simulation(mdl, show_progress=False).simulate(t_stop=0.01)
+    assert res.mdl.sensor.y[-1] == pytest.approx(3 + 4j, rel=1e-3)
+
+
 def test_drive_sensors() -> None:
     """The control system measures the filtered currents with their offset and the
     filtered DC-bus voltage from its initial value, and the sampled speed and position
@@ -173,9 +181,6 @@ class ResistiveLoad(Subsystem):
 
     def set_outputs(self, t: float) -> None:
         self.out.i_dc = -self.inp.u_dc / self.R
-
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        raise NotImplementedError  # Not simulated
 
 
 def test_dc_bus_load_current_sensor() -> None:

@@ -4,6 +4,7 @@ import os
 import warnings
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
+from math import isclose
 from types import SimpleNamespace
 from typing import Any
 
@@ -195,6 +196,9 @@ class Simulation:
             Results from the beginning of the simulation, including the earlier calls.
 
         """
+        # The tolerance covers the rounding errors of the accumulated sampling periods
+        if not all(isclose(mdl.t0, self.mdl.t0) for mdl in self._models.values()):
+            raise ValueError("The models of a composite model must be at the same time")
         if not self.mdl.t0 <= t_stop < np.inf:
             raise ValueError(
                 f"The model is at t = {self.mdl.t0:.6g} s. Give a later t_stop to "
@@ -218,8 +222,8 @@ class Simulation:
 
         error = None
         try:
-            # Initialize outputs based on the current states
-            self.mdl.set_outputs(self.mdl.t0)
+            # Initialize the outputs based on the current states
+            self._set_point(self.mdl.t0, self.mdl.get_states())
 
             # Main simulation loop
             self._run_simulation_loop(t_stop, update_progress, N_eval)
@@ -310,52 +314,62 @@ class Simulation:
 
         n_stuck = 0  # Consecutive transitions at the same instant
         while True:
+            state = np.asarray(self.mdl.get_states(), dtype=complex)
             first_step = min(t1 - t0, solver["max_step"]) if explicit else None
-            sol = solve_ivp(
-                self.mdl.rhs,
-                (t0, t1),
-                np.asarray(self.mdl.get_states(), dtype=complex),
-                t_eval=None if t_eval is None else t_eval[t_eval >= t0],
-                events=events if events else None,
-                first_step=first_step,
-                **solver,
-            )
-            if not sol.success:
-                raise FloatingPointError(sol.message)
+            try:
+                sol = solve_ivp(
+                    self.mdl.rhs,
+                    (t0, t1),
+                    state,
+                    t_eval=None if t_eval is None else t_eval[t_eval >= t0],
+                    events=events if events else None,
+                    first_step=first_step,
+                    **solver,
+                )
+                if not sol.success:
+                    raise FloatingPointError(sol.message)
+            except BaseException:
+                self._set_point(t0, state)  # The solver stopped at a trial point
+                raise
 
-            # Set the final state, since the last call to rhs may be at an earlier
-            # instant (e.g., DOP853 with t_eval), or the state at the first event
-            if sol.status == 1:
-                fired = [k for k, t_e in enumerate(sol.t_events) if t_e.size > 0]
-                k = min(fired, key=lambda k: sol.t_events[k][0])
-                t_e, state = sol.t_events[k][0], sol.y_events[k][0]
-                n_stuck = n_stuck + 1 if t_e <= t0 + _T_TOL else 0
-                t0 = t_e
-            else:
-                t0, state = t1, sol.y[:, -1]
-            # The models of a composite model have their own clocks, which advance with
-            # the integration, regardless of the saved points
-            self.mdl.t0 = t0
-            for mdl in self._models.values():
-                mdl.t0 = t0
-            self.mdl.set_states(state)
-            self.mdl.set_outputs(t0)
-
-            # Save the solution (excluding the end point if N_eval is given). With
-            # t_eval, the solution may contain no points before the event.
-            if N_eval != 0 and len(sol.t) > 0 and sol.t[-1] >= t1:
-                sol.t, sol.y = sol.t[:-1], sol.y[:, :-1]
-            if len(sol.t) > 0:
-                self.mdl.save(sol)
+            # Save the solution, excluding the end point if N_eval is given
+            t_end, state = _get_end_point(sol)
+            for t, y in zip(sol.t, np.transpose(sol.y), strict=True):
+                if t < t_end:
+                    self._set_point(t, y)
+                    self.mdl.save(t)
+            self._set_point(t_end, state)
+            if N_eval == 0:
+                self.mdl.save(t_end)
             if sol.status != 1:
                 return
+
+            # Restart the integration after the transition of the diode states
+            n_stuck = n_stuck + 1 if t_end <= t0 + _T_TOL else 0
             if n_stuck > _MAX_STUCK:
-                raise FloatingPointError(f"Diode transitions stuck at {t0} s")
+                raise FloatingPointError(f"Diode transitions stuck at {t_end} s")
             for converter in blocked:
                 converter.update_diodes()
+            t0 = t_end
             if t0 >= t1:  # Transition at the end of the interval
                 self.mdl.set_outputs(t0)
                 return
+
+    def _set_point(self, t: float, state_list: Any) -> None:
+        """Set the model to a solution point."""
+        # The models of a composite model have their own clocks
+        for mdl in (self.mdl, *self._models.values()):
+            mdl.t0 = t
+        self.mdl.set_states(state_list)
+        self.mdl.set_outputs(t)
+
+
+def _get_end_point(sol: Any) -> tuple[float, np.ndarray]:
+    """Get the end point of the solution, the first event if there are events."""
+    if sol.status != 1:
+        return sol.t[-1], sol.y[:, -1]
+    events = zip(sol.t_events, sol.y_events, strict=True)
+    return min(((t[0], y[0]) for t, y in events if len(t) > 0), key=lambda e: e[0])
 
 
 class _DiodeEvent:

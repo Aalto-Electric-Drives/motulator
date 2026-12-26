@@ -9,13 +9,13 @@ with ab and quantities in rotor coordinates are marked with dq.
 from cmath import exp
 from collections.abc import Callable
 from dataclasses import InitVar, dataclass, field
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
 
-from motulator.common.model import ACPort, Subsystem, SubsystemTimeSeries
+from motulator.common.model import ACPort, Subsystem
 from motulator.common.model._ac_port import derivative, jacobian
-from motulator.common.utils._utils import empty_array
 from motulator.drive.utils._parameters import (
     BaseInductionMachinePars,
     BaseSynchronousMachinePars,
@@ -61,6 +61,13 @@ def _compute_ac_port(
     return ACPort(i_s_dq * exp_j_theta_m, e_ab, Y)
 
 
+def _add_derived_signals(ts: SimpleNamespace, n_p: int) -> None:
+    """Add the electrical speed and the flux linkage in stator coordinates."""
+    ts.exp_j_theta_m = np.exp(1j * ts.theta_m)
+    ts.psi_s_ab = ts.exp_j_theta_m * ts.psi_s_dq
+    ts.w_m = n_p * ts.w_M
+
+
 # %%
 @dataclass
 class MachineInputs:
@@ -87,7 +94,7 @@ class InductionMachineStates:
     cage: InitVar[CageImpedance]
     psi_s_dq: complex = 0j
     psi_r_dq: complex = 0j
-    theta_m: complex = 0j  # Electrical rotor angle (rad), imaginary part always zero
+    theta_m: float = 0.0  # Electrical rotor angle (rad)
     psi_c: np.ndarray = field(init=False)  # Flux linkages of the cage inductances
 
     def __post_init__(self, cage: CageImpedance) -> None:
@@ -139,7 +146,7 @@ class InductionMachine(Subsystem):
     def set_outputs(self, t: float) -> None:
         """Set output variables."""
         out, state = self.out, self.state
-        exp_j_theta_m = exp(1j * state.theta_m.real)
+        exp_j_theta_m = exp(1j * state.theta_m)
         out.i_s_dq, out.i_r_dq, out.i_s_ab, out.tau_M = self._compute_outputs(
             state.psi_s_dq, state.psi_r_dq, self.inp.u_s_ab, exp_j_theta_m
         )
@@ -147,7 +154,7 @@ class InductionMachine(Subsystem):
     def rhs(self, t: float) -> list[complex]:
         """Compute state derivatives."""
         state, inp, out, par = self.state, self.inp, self.out, self.par
-        u_s_dq = inp.u_s_ab * exp(-1j * state.theta_m.real)
+        u_s_dq = inp.u_s_ab * exp(-1j * state.theta_m)
         w_m = par.n_p * inp.w_M
         d_psi_s_dq = u_s_dq - par.R_s * out.i_s_dq - 1j * w_m * state.psi_s_dq
         # The rotor winding is short-circuited, so only the cage impedance remains
@@ -156,12 +163,16 @@ class InductionMachine(Subsystem):
         d_theta_m = w_m
         return [d_psi_s_dq, d_psi_r_dq, d_theta_m, *d_psi_c]
 
+    def post_process(self, ts: SimpleNamespace) -> None:
+        """Add derived signals to the time series."""
+        _add_derived_signals(ts, self.par.n_p)
+
     def compute_ac_port(self) -> ACPort:
         """Compute the AC port for a converter with blocked gates, see `ACPort`."""
         state, inp, par = self.state, self.inp, self.par
         if par.G_c:
             raise NotImplementedError("Gate blocking is not supported with core losses")
-        theta_m = state.theta_m.real
+        theta_m = state.theta_m
         exp_j_theta_m = exp(1j * theta_m)
         psi_s_dq, psi_r_dq = state.psi_s_dq, state.psi_r_dq
         i_r_dq = complex(par.magnetic_map(psi_s_dq, psi_r_dq, exp_j_theta_m)[1])
@@ -181,62 +192,6 @@ class InductionMachine(Subsystem):
             d_i_s_dq,
         )
 
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create the time series."""
-        return InductionMachineTimeSeries(t, self)
-
-
-@dataclass
-class InductionMachineTimeSeries(SubsystemTimeSeries):
-    """Continuous time series."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[InductionMachine]
-    # States
-    psi_s_dq: np.ndarray = field(default_factory=empty_array)
-    psi_r_dq: np.ndarray = field(default_factory=empty_array)
-    theta_m: np.ndarray = field(default_factory=empty_array)
-    psi_c: np.ndarray = field(default_factory=empty_array)
-    # Outputs
-    i_s_ab: np.ndarray = field(default_factory=empty_array)
-    i_s_dq: np.ndarray = field(default_factory=empty_array)
-    i_r_dq: np.ndarray = field(default_factory=empty_array)
-    tau_M: np.ndarray = field(default_factory=empty_array)
-    # Inputs
-    u_s_ab: np.ndarray = field(default_factory=empty_array)
-    w_M: np.ndarray = field(default_factory=empty_array)
-    # Derived signals
-    psi_s_ab: np.ndarray = field(default_factory=empty_array)
-    exp_j_theta_m: np.ndarray = field(default_factory=empty_array)
-    w_m: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: InductionMachine) -> None:
-        """Compute time series from states."""
-        self.psi_s_dq = np.array(subsystem._history["psi_s_dq"])
-        self.psi_r_dq = np.array(subsystem._history["psi_r_dq"])
-        psi_c = np.array(subsystem._history["psi_c"], dtype=complex)
-        self.psi_c = psi_c.reshape(np.size(t), np.size(subsystem.cage.L))
-        theta_m = np.real(np.array(subsystem._history["theta_m"]))
-        self.exp_j_theta_m = np.exp(1j * theta_m)
-        self.theta_m = np.angle(self.exp_j_theta_m)
-        self.psi_s_ab = self.exp_j_theta_m * self.psi_s_dq
-
-    def set_outputs(self, t: np.ndarray, subsystem: InductionMachine) -> None:
-        """Compute the outputs, which depend on the voltage due to core losses."""
-        i_s_dq, i_r_dq, i_s_ab, tau_M = subsystem._compute_outputs(
-            self.psi_s_dq, self.psi_r_dq, self.u_s_ab, self.exp_j_theta_m
-        )
-        self.i_s_dq = np.asarray(i_s_dq)
-        self.i_r_dq = np.asarray(i_r_dq)
-        self.i_s_ab = np.asarray(i_s_ab)
-        self.tau_M = np.asarray(tau_M)
-
-    def compute_derived_signals(
-        self, t: np.ndarray, subsystem: InductionMachine
-    ) -> None:
-        """Compute the electrical rotor speed."""
-        self.w_m = subsystem.par.n_p * self.w_M
-
 
 # %%
 @dataclass
@@ -254,7 +209,7 @@ class SynchronousMachineStates:
 
     par: InitVar[BaseSynchronousMachinePars]
     psi_s_dq: complex = 0j
-    theta_m: complex = 0j  # Electrical rotor angle (rad), imaginary part always zero
+    theta_m: float = 0.0  # Electrical rotor angle (rad)
 
     def __post_init__(self, par: BaseSynchronousMachinePars) -> None:
         self.psi_s_dq = complex(par.psi_f)
@@ -304,17 +259,21 @@ class SynchronousMachine(Subsystem):
         """Set output variables."""
         out, state = self.out, self.state
         out.i_s_dq, out.i_s_ab, out.tau_M = self._compute_outputs(
-            state.psi_s_dq, self.inp.u_s_ab, exp(1j * state.theta_m.real)
+            state.psi_s_dq, self.inp.u_s_ab, exp(1j * state.theta_m)
         )
 
     def rhs(self, t: float) -> list[complex]:
         """Compute state derivatives."""
         state, inp, out, par = self.state, self.inp, self.out, self.par
-        u_s_dq = inp.u_s_ab * exp(-1j * state.theta_m.real)
+        u_s_dq = inp.u_s_ab * exp(-1j * state.theta_m)
         w_m = par.n_p * inp.w_M
         d_psi_s_dq = u_s_dq - par.R_s * out.i_s_dq - 1j * w_m * state.psi_s_dq
         d_theta_m = w_m
         return [d_psi_s_dq, d_theta_m]
+
+    def post_process(self, ts: SimpleNamespace) -> None:
+        """Add derived signals to the time series."""
+        _add_derived_signals(ts, self.par.n_p)
 
     def compute_ac_port(self) -> ACPort:
         """Compute the AC port for a converter with blocked gates, see `ACPort`."""
@@ -324,56 +283,7 @@ class SynchronousMachine(Subsystem):
         return _compute_ac_port(
             lambda psi, ej: par.magnetic_map(psi, ej)[0],
             state.psi_s_dq,
-            state.theta_m.real,
+            state.theta_m,
             par.n_p * inp.w_M,
             par.R_s,
         )
-
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create the time series."""
-        return SynchronousMachineTimeSeries(t, self)
-
-
-@dataclass
-class SynchronousMachineTimeSeries(SubsystemTimeSeries):
-    """Continuous time series."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[SynchronousMachine]
-    # States
-    psi_s_dq: np.ndarray = field(default_factory=empty_array)
-    theta_m: np.ndarray = field(default_factory=empty_array)
-    # Outputs
-    i_s_ab: np.ndarray = field(default_factory=empty_array)
-    i_s_dq: np.ndarray = field(default_factory=empty_array)
-    tau_M: np.ndarray = field(default_factory=empty_array)
-    # Inputs
-    u_s_ab: np.ndarray = field(default_factory=empty_array)
-    w_M: np.ndarray = field(default_factory=empty_array)
-    # Derived signals
-    psi_s_ab: np.ndarray = field(default_factory=empty_array)
-    exp_j_theta_m: np.ndarray = field(default_factory=empty_array)
-    w_m: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: SynchronousMachine) -> None:
-        """Compute time series from states."""
-        self.psi_s_dq = np.array(subsystem._history["psi_s_dq"])
-        theta_m = np.real(np.array(subsystem._history["theta_m"]))
-        self.exp_j_theta_m = np.exp(1j * theta_m)
-        self.theta_m = np.angle(self.exp_j_theta_m)
-        self.psi_s_ab = self.exp_j_theta_m * self.psi_s_dq
-
-    def set_outputs(self, t: np.ndarray, subsystem: SynchronousMachine) -> None:
-        """Compute the outputs, which depend on the voltage due to core losses."""
-        i_s_dq, i_s_ab, tau_M = subsystem._compute_outputs(
-            self.psi_s_dq, self.u_s_ab, self.exp_j_theta_m
-        )
-        self.i_s_dq = np.asarray(i_s_dq)
-        self.i_s_ab = np.asarray(i_s_ab)
-        self.tau_M = np.asarray(tau_M)
-
-    def compute_derived_signals(
-        self, t: np.ndarray, subsystem: SynchronousMachine
-    ) -> None:
-        """Compute the electrical rotor speed."""
-        self.w_m = subsystem.par.n_p * self.w_M

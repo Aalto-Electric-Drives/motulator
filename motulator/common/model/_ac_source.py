@@ -1,21 +1,22 @@
 """Three-phase voltage source model."""
 
 from collections.abc import Callable
-from dataclasses import InitVar, dataclass, field
-from math import pi, sqrt
+from dataclasses import dataclass
+from math import nan, pi, sqrt
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
 
-from motulator.common.model._base import Subsystem, SubsystemTimeSeries
-from motulator.common.utils._utils import empty_array, get_value
+from motulator.common.model._base import Subsystem
+from motulator.common.utils._utils import get_value
 
 
 @dataclass
 class ThreePhaseSourceStates:
     """State variables."""
 
-    theta_g: complex = 0j  # Angle (rad), imaginary part always zero
+    theta_g: float = 0.0  # Angle (rad)
 
 
 @dataclass
@@ -23,6 +24,7 @@ class ThreePhaseSourceOutputs:
     """Output variables."""
 
     e_g_ab: complex = complex(1)
+    w_g: float = nan  # Angular frequency (rad/s)
 
 
 class ThreePhaseSource(Subsystem):
@@ -80,38 +82,14 @@ class ThreePhaseSource(Subsystem):
 
     def set_outputs(self, t) -> None:
         """Set output variables."""
-        exp_j_theta_g = np.exp(1j * self.state.theta_g.real)
+        exp_j_theta_g = np.exp(1j * self.state.theta_g)
         self.out.e_g_ab = self.generate_space_vector(t, exp_j_theta_g)
+        self.out.w_g = get_value(self.w_g, t)
 
     def rhs(self, t) -> list[complex]:
         """Compute the state derivative."""
-        return [get_value(self.w_g, t)]
+        return [self.out.w_g]
 
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create the time series."""
-        return ThreePhaseSourceTimeSeries(t, self)
-
-
-@dataclass
-class ThreePhaseSourceTimeSeries(SubsystemTimeSeries):
-    """Continuous time series."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[ThreePhaseSource]
-    exp_j_theta_g: np.ndarray = field(default_factory=empty_array)
-    w_g: np.ndarray = field(default_factory=empty_array)
-    theta_g: np.ndarray = field(default_factory=empty_array)
-    e_g_ab: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: ThreePhaseSource) -> None:
-        """Compute output time series from the states."""
-        theta_g = np.real(np.array(subsystem._history["theta_g"]))
-        self.exp_j_theta_g = np.exp(1j * theta_g)
-        self.theta_g = np.angle(self.exp_j_theta_g)
-        self.w_g = np.array([get_value(subsystem.w_g, t_k) for t_k in t])
-        self.e_g_ab = np.array(
-            [
-                subsystem.generate_space_vector(t_k, exp_k)
-                for t_k, exp_k in zip(t, self.exp_j_theta_g, strict=True)
-            ]
-        )
+    def post_process(self, ts: SimpleNamespace) -> None:
+        """Add derived signals to the time series."""
+        ts.exp_j_theta_g = np.exp(1j * ts.theta_g)

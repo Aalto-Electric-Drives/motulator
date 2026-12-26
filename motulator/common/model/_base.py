@@ -1,13 +1,13 @@
 """Base classes for models."""
 
-from collections.abc import Sequence
 from math import inf
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 import numpy as np
-from scipy.integrate._ivp.ivp import OdeResult
 
 from motulator.common.model._ac_port import ACPort, DCPort
+from motulator.common.model._history import SignalHistory
 from motulator.common.model._pwm import GateStates, SwitchingTimes
 from motulator.common.utils._utils import wrap
 
@@ -23,10 +23,14 @@ class Subsystem(Protocol):
     A subsystem has the inputs `inp`, the outputs `out`, and the states `state`,
     typically dataclasses. The model connects the outputs to the inputs by their field
     names, see `Model`, and gathers the states into the state vector of the solver in
-    their declaration order. A state is a complex number or, for a variable number of
-    states (e.g., a ladder circuit), a one-dimensional complex array. A subsystem lists
-    in `feedthrough` the inputs its outputs depend on directly and in `angles` the angle
-    states, which are kept within [-pi, pi).
+    their declaration order. A state is a number or, for a variable number of states
+    (e.g., a ladder circuit), a one-dimensional array. It is real or complex depending
+    on its value when the model is created. A subsystem lists in `feedthrough` the
+    inputs its outputs depend on directly and in `angles` the angle states, which are
+    kept within [-pi, pi).
+
+    All the fields of the inputs, outputs, and states are saved to the results. Fields
+    with the same name are the same signal.
 
     """
 
@@ -35,7 +39,6 @@ class Subsystem(Protocol):
     state: Any  # None if the subsystem has no states
     feedthrough: frozenset[str] = frozenset()  # Inputs the outputs depend on directly
     angles: frozenset[str] = frozenset()  # Angle states, kept within [-pi, pi)
-    _history: dict[str, list[Any]]
 
     def get_states(self) -> list[complex]:
         """Get the states as a list."""
@@ -54,7 +57,8 @@ class Subsystem(Protocol):
             for attr, value in vars(self.state).items():
                 if isinstance(value, np.ndarray):
                     if n := value.size:
-                        value[:] = state_list[index : index + n]
+                        x = np.array(state_list[index : index + n])
+                        setattr(self.state, attr, x)
                         index += n
                 else:
                     x = state_list[index]
@@ -71,6 +75,10 @@ class Subsystem(Protocol):
         """Compute the state derivatives, none by default."""
         return []
 
+    def post_process(self, ts: SimpleNamespace) -> None:
+        """Add derived signals to the time series, none by default."""
+        return
+
     def compute_ac_port(self) -> ACPort | None:
         """Compute the AC port for a blocked converter, see `ACPort`."""
         return None  # Not available by default
@@ -78,28 +86,6 @@ class Subsystem(Protocol):
     def compute_dc_port(self) -> DCPort | None:
         """Compute the DC port for a current-fed converter, see `DCPort`."""
         return None  # Not available by default
-
-    def init_state_history(self) -> None:
-        """Initialize the state history with an empty list for each state field."""
-        states = vars(self.state) if self.state is not None else {}
-        self._history = {name: [] for name in states}
-
-    def extend_state_history(self, sol_y: np.ndarray, index: int) -> int:
-        """Extend the state history with values from solver output."""
-        states = vars(self.state) if self.state is not None else {}
-        for name, value in states.items():
-            if isinstance(value, np.ndarray):
-                if n := value.size:
-                    self._history[name].extend(np.array(sol_y[index : index + n]).T)
-                    index += n
-            else:
-                self._history[name].extend(sol_y[index])
-                index += 1
-        return index
-
-    def create_time_series(self, t: np.ndarray) -> "SubsystemTimeSeries":
-        """Create time-series representation of this subsystem."""
-        ...
 
 
 class Converter(Subsystem, Protocol):
@@ -139,14 +125,6 @@ class Converter(Subsystem, Protocol):
             f"{type(self).__name__} must override compute_internal_dc_current to be "
             "fed from a DC bus"
         )
-
-    def sample(self) -> Any:
-        """Signals evaluated at the solution points while blocked, the voltage."""
-        return self.out.u_c_ab
-
-    def extend_history(self, n: int, samples: Sequence[Any] | None, /) -> None:
-        """Extend the history over `n` solution points, the `samples` if blocked."""
-        ...
 
 
 @runtime_checkable
@@ -250,13 +228,26 @@ class Model[C: Converter | None]:
         self.converter: C = converter
         self.converters: list[Converter] = [] if converter is None else [converter]
         self.dc_bus = dc_bus
+        self.t0: float = 0.0
         self._wire(subsystems, wiring)
 
     def _wire(self, subsystems: dict[str, Subsystem], wiring: Wiring) -> None:
         """Set the subsystems and group the connections by the source."""
         self.subsystems = subsystems
-        # Subsystems with states, which the solver integrates
-        self._stateful = [s for s in subsystems.values() if s.state is not None]
+        # Subsystems with states, which the solver integrates, and the number of states
+        self._stateful = [
+            (name, s, len(s.get_states()))
+            for name, s in subsystems.items()
+            if s.state is not None
+        ]
+        # Names of the real states by the index in the state vector, which is complex
+        states = [
+            (f"{name}.{attr}", attr in s.angles or not np.iscomplexobj(x))
+            for name, s, _ in self._stateful
+            for attr, x in vars(s.state).items()
+            for _ in range(np.size(x))
+        ]
+        self._real = {k: name for k, (name, real) in enumerate(states) if real}
         self._outgoing: dict[Subsystem, list[tuple[Subsystem, str, str]]] = {
             s: [] for s in subsystems.values()
         }
@@ -278,10 +269,7 @@ class Model[C: Converter | None]:
                     raise ValueError(
                         f"Unknown input {inp} in the feedthrough of {name}"
                     )
-        self.t0: float = 0.0
-        self._t: list[float] = []  # Time history
-        for subsystem in subsystems.values():
-            subsystem.init_state_history()
+        self._history = SignalHistory(subsystems.values())
         # Evaluation plans of the outputs by the blocked converters, see `_plan`
         self._plans: dict[tuple[bool, ...], tuple[Plan, Plan]] = {}
         self._plan((False,) * len(self.converters))
@@ -330,15 +318,29 @@ class Model[C: Converter | None]:
     def get_states(self) -> list[complex]:
         """Get the states of all subsystems as a list."""
         states: list[complex] = []
-        for subsystem in self._stateful:
+        for _, subsystem, _ in self._stateful:
             states.extend(subsystem.get_states())
+        self._check_real(states, "value")
         return states
 
     def set_states(self, state_list: list[complex]) -> None:
-        """Set states in all subsystems."""
+        """Set the states from the complex state vector of the solver. The real states
+        take the real part."""
+        states = list(state_list)
+        for k in self._real:
+            states[k] = states[k].real
         index = 0
-        for subsystem in self._stateful:
-            index = subsystem.set_states(state_list, index)
+        for _, subsystem, _ in self._stateful:
+            index = subsystem.set_states(states, index)
+
+    def _check_real(self, x: list[complex], quantity: str) -> None:
+        """Check that the values or the derivatives of the real states are real."""
+        for k, name in self._real.items():
+            if x[k].imag:
+                raise ValueError(
+                    f"The {quantity} of the real state {name} is complex. A complex "
+                    "state must have a complex value when the model is created."
+                )
 
     def set_outputs(self, t: float) -> None:
         """Compute the outputs and pass them to the connected inputs."""
@@ -359,101 +361,72 @@ class Model[C: Converter | None]:
         _, plan = self._plan(tuple(c.blocked for c in self.converters))
         self._set_outputs(t, plan)
         rhs_list: list[complex] = []
-        for subsystem in self._stateful:
-            rhs_list.extend(subsystem.rhs(t))
-        if len(rhs_list) != len(state_list):
-            for name, s in self.subsystems.items():
-                n, n_rhs = len(s.get_states()), len(s.rhs(t))
-                if n_rhs != n:
-                    raise ValueError(f"{name} has {n} states but {n_rhs} derivatives")
+        for name, subsystem, n in self._stateful:
+            d_states = subsystem.rhs(t)
+            if len(d_states) != n:
+                raise ValueError(
+                    f"{name} has {n} states but {len(d_states)} derivatives"
+                )
+            rhs_list.extend(d_states)
+        self._check_real(rhs_list, "derivative")
         return rhs_list
 
-    def save(self, sol: OdeResult) -> None:
-        """Save the solution and the signals of the converters."""
-        self._t.extend(sol.t)
-        index = 0
-        for subsystem in self._stateful:
-            index = subsystem.extend_state_history(sol.y, index)
-        # The voltage of a blocked converter varies within the integration interval, so
-        # its samples are evaluated at the solution points
-        samples: dict[Converter, Sequence[Any]] = {}
-        if blocked := [c for c in self.converters if c.blocked]:
-            state = self.get_states()
-            values = []
-            for t, y in zip(sol.t, sol.y.T, strict=True):
-                self.set_states(y)
-                self.set_outputs(t)
-                values.append([c.sample() for c in blocked])
-            self.set_states(state)
-            self.set_outputs(self.t0)
-            samples = dict(zip(blocked, zip(*values, strict=True), strict=True))
-        for converter in self.converters:
-            converter.extend_history(len(sol.t), samples.get(converter))
+    def save(self, t: float) -> None:
+        """Save the present signals of the subsystems."""
+        self._history.save(t)
 
-    def time_series(self, t: np.ndarray) -> dict[Subsystem, "SubsystemTimeSeries"]:
-        """Compute the time series of the subsystems, connected as in the model."""
-        ts = {s: s.create_time_series(t) for s in self.subsystems.values()}
-        # Outputs in the evaluation order of the simulation (the voltage of a blocked
-        # converter is in its history), passed to the inputs immediately, see
-        # `set_outputs`
-        for subsystem, outgoing in self._plan((False,) * len(self.converters))[0]:
-            ts[subsystem].set_outputs(t, subsystem)
-            for target, inp, out in outgoing:
-                setattr(ts[target], inp, np.array(getattr(ts[subsystem], out)))
-        # Signals derived from the inputs, which are all available now
-        for subsystem in self.subsystems.values():
-            ts[subsystem].compute_derived_signals(t, subsystem)
-        return ts
+    def save_arrays(
+        self, t: np.ndarray, signals: dict[Subsystem, dict[str, np.ndarray]]
+    ) -> None:
+        """
+        Save signals computed outside the model, e.g., in compiled code.
+
+        Parameters
+        ----------
+        t : ndarray, shape (N,)
+            Time (s).
+        signals : dict[Subsystem, dict[str, ndarray]]
+            All the signals of each subsystem by name, the first axis being the time.
+
+        """
+        self._history.save_arrays(t, signals)
+
+    def get_time_series(self) -> tuple[np.ndarray, dict[Subsystem, SimpleNamespace]]:
+        """Get the time and the time series of the subsystems."""
+        t, ts = self._history.get_arrays()
+        for subsystem, signals in ts.items():
+            subsystem.post_process(signals)
+        return t, ts
 
 
 # %%
-class SubsystemTimeSeries[S: Subsystem](Protocol):
-    """
-    Base class for subsystem time series.
-
-    The outputs are computed when the time series is created or, if they depend directly
-    on the inputs, in `set_outputs`. The signals computed in `compute_derived_signals`
-    are not passed to other subsystems.
-
-    """
-
-    def set_outputs(self, t: np.ndarray, subsystem: S) -> None:
-        """Compute the outputs that depend directly on the inputs."""
-        pass
-
-    def compute_derived_signals(self, t: np.ndarray, subsystem: S) -> None:
-        """Compute the other signals that depend on the inputs."""
-        pass
-
-
 class ModelTimeSeries:
     """
     Time series of the simulation results.
 
     The time series of each subsystem is stored as an attribute by the name of the
-    subsystem in the model (e.g., `machine`). It also contains the time series of the
-    subsystem inputs, which are used for plotting and for computing the signals that
-    depend directly on the inputs.
+    subsystem in the model (e.g., `machine`). It contains the inputs, states, and
+    outputs of the subsystem.
 
     Parameters
     ----------
     mdl : Model
         Model whose subsystems the time series cover.
-    ts : dict[Subsystem, SubsystemTimeSeries], optional
-        Time series of the subsystems, computed with the wiring of a composite model
-        (see `CompositeModelTimeSeries`). Defaults to None, in which case they are
-        computed from the model, see `Model.time_series`.
+    ts : tuple[ndarray, dict[Subsystem, SimpleNamespace]], optional
+        Time and time series from the simulated composite model that contains the model,
+        see `Model.get_time_series`. Defaults to None, in which case they are taken from
+        the model itself.
 
     """
 
     def __init__(
-        self, mdl: Model, ts: dict[Subsystem, SubsystemTimeSeries] | None = None
+        self,
+        mdl: Model,
+        ts: tuple[np.ndarray, dict[Subsystem, SimpleNamespace]] | None = None,
     ) -> None:
-        self.t = np.array(mdl._t)
-        if ts is None:
-            ts = mdl.time_series(self.t)
+        self.t, signals = mdl.get_time_series() if ts is None else ts
         for name, subsystem in mdl.subsystems.items():
-            setattr(self, name, ts[subsystem])
+            setattr(self, name, signals[subsystem])
 
     def __getattr__(self, name: str) -> Any:
         """Declare the time series of the subsystems for type checkers."""

@@ -2,9 +2,6 @@
 
 from typing import Any
 
-import numpy as np
-from scipy.integrate._ivp.ivp import OdeResult
-
 from motulator.common.model._base import (
     Model,
     ModelTimeSeries,
@@ -21,7 +18,8 @@ class CompositeModel(Model[None]):
 
     The models are coupled through shared subsystem objects, e.g., a DC bus given to the
     models of a grid converter and a drive. The model of each controlled converter is
-    driven by its own control system, see `Simulation`.
+    driven by its own control system, see `Simulation`. The simulation starts from the
+    common time of the models.
 
     Parameters
     ----------
@@ -54,13 +52,9 @@ class CompositeModel(Model[None]):
         self.converters = converters
         self.dc_bus = None
         self.models = models
+        # The simulation checks that the models are at the same time
+        self.t0 = max(mdl.t0 for mdl in models.values())
         self._wire(subsystems, wiring)
-
-    def save(self, sol: OdeResult) -> None:
-        """Save the solution and the time histories of the models."""
-        super().save(sol)
-        for mdl in self.models.values():
-            mdl._t.extend(sol.t)
 
 
 # %%
@@ -69,9 +63,8 @@ class CompositeModelTimeSeries:
     Time series of the simulation results of a composite model.
 
     The time series of each model is stored as an attribute by the model name (e.g.,
-    `drive`), see `ModelTimeSeries`. The time series are computed with the wiring of the
-    composite, so a subsystem shared by the models has the same time series in each of
-    them.
+    `drive`), see `ModelTimeSeries`. A subsystem shared by the models has the same time
+    series in each of them.
 
     Parameters
     ----------
@@ -81,8 +74,8 @@ class CompositeModelTimeSeries:
     """
 
     def __init__(self, mdl: CompositeModel) -> None:
-        self.t = np.array(mdl._t)
-        ts = mdl.time_series(self.t)
+        ts = mdl.get_time_series()
+        self.t = ts[0]
         for name, sub_mdl in mdl.models.items():
             setattr(self, name, ModelTimeSeries(sub_mdl, ts))
 
