@@ -143,8 +143,9 @@ def test_drive_sensors() -> None:
         par, converter=model.VoltageSourceConverter(u_dc=u_dc), sensors=sensors
     )
     est_par = ipmsm_par()
-    cfg = sm_control.FluxVectorControllerCfg(i_s_max=6.5, sensorless=False)
-    ctrl = speed_control(sm_control.FluxVectorController(est_par, cfg))
+    cfg = sm_control.FluxVectorControllerCfg(i_s_max=6.5)
+    observer = sm_control.SpeedFluxObserver(est_par, cfg.T_s, sensorless=False)
+    ctrl = speed_control(sm_control.FluxVectorController(est_par, cfg, observer))
     w_M_ref = 50.0
     ctrl.set_speed_ref(w_M_ref)
     res = Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.4)

@@ -54,39 +54,29 @@ class SequenceCurrentLimiter:
 
 
 # %%
-@dataclass
+@dataclass(kw_only=True)
 class SequenceObserverOutputs:
-    """Feedback signals for the control system."""
+    """Feedback signals for the control system in synchronous coordinates."""
 
-    i_c: complex = 0j
-    i_cp: complex = 0j
-    i_cn: complex = 0j
-    i_f: complex = 0j  # Filtered current for the sequence separation
-    u_c: complex = 0j  # Converter voltage (set by the control system)
-    u_c_zoh: complex = 0j  # Converter voltage of the ongoing sampling period
-    v_c: complex = 0j
-    v_cp: complex = 0j
-    v_cn: complex = 0j
-    u_gp: complex = 0j
-    u_gn: complex = 0j
-    p_g: float = 0.0
-    p_gp: float = 0.0
-    p_gn: float = 0.0
-    q_g: float = 0.0
-    theta_c: float = 0.0  # Angle of the coordinate system (rad)
-    w_c: float = 0.0  # Angular speed of the coordinate system (rad/s)
-    u_dc: float = 0.0  # DC-bus voltage (set by the control system)
-
-
-@dataclass
-class SequenceObserverStates:
-    """States of the observer."""
-
-    theta_c: float = 0.0
-    u_gp: complex = 0j  # Predicted positive-sequence grid voltage
-    u_gn: complex = 0j  # Predicted negative-sequence grid voltage
-    i_c: complex = 0j  # Predicted converter current
-    i_f: complex = 0j  # Filtered current
+    i_c: complex  # Converter current
+    i_cp: complex  # Positive-sequence converter current
+    i_cn: complex  # Negative-sequence converter current
+    i_f: complex  # Filtered current for the sequence separation
+    u_c_zoh: complex  # Converter voltage averaged over the ongoing sampling period
+    u_gp: complex  # Positive-sequence grid voltage estimate
+    u_gn: complex  # Negative-sequence grid voltage estimate
+    v_c: complex  # Quasi-static converter voltage estimate
+    v_cp: complex  # Positive-sequence component of `v_c`
+    v_cn: complex  # Negative-sequence component of `v_c`
+    p_g: float  # Active power
+    p_gp: float  # Active power of the positive sequence
+    p_gn: float  # Active power of the negative sequence
+    q_g: float  # Reactive power
+    w_c: float  # Angular speed of the coordinate system
+    theta_c: float  # Coordinate system angle
+    # Set by the control system
+    u_dc: float = 0.0  # DC-bus voltage
+    u_c: complex = 0j  # Average converter voltage of the previous and ongoing periods
 
 
 class SequenceObserver:
@@ -109,11 +99,11 @@ class SequenceObserver:
         self.L: float = L
         self.w_g: float = w_nom
         # Coefficients of the hold-equivalent model
-        self.phi = exp(-1j * w_nom * T_s)
-        self.phi_n = self.phi**2  # State transition of the negative sequence
-        self.gamma_c = T_s * self.phi / L
-        self.gamma_p = (self.phi - 1) / (1j * w_nom * L)
-        self.gamma_n = self.phi * self.gamma_p
+        self.Phi = exp(-1j * w_nom * T_s)
+        self.Phi_n = self.Phi**2  # State transition of the negative sequence
+        self.gamma_c = T_s * self.Phi / L
+        self.gamma_p = (self.Phi - 1) / (1j * w_nom * L)
+        self.gamma_n = self.Phi * self.gamma_p
         # Continuous-time observer poles in synchronous coordinates
         d = w_o * csqrt(zeta_o**2 - 1)
         s_1 = -zeta_o * w_o + d - 1j * w_nom
@@ -121,59 +111,76 @@ class SequenceObserver:
         # Corresponding discrete-time poles
         z_1, z_2 = exp(s_1 * T_s), exp(s_2 * T_s)
         # Observer gains
-        self.k_p = (1 - z_1) * (1 - z_2) / ((1 - self.phi_n) * self.gamma_p)
+        self.k_p = (1 - z_1) * (1 - z_2) / ((1 - self.Phi_n) * self.gamma_p)
         self.k_n = (
-            (self.phi_n - z_1) * (self.phi_n - z_2) / ((self.phi_n - 1) * self.gamma_n)
+            (self.Phi_n - z_1) * (self.Phi_n - z_2) / ((self.Phi_n - 1) * self.gamma_n)
         )
         # Coefficients of the sequence-separation filter
-        self.a_f = 2j * self.phi_n / (1 + 1j - (1 - 1j) * self.phi_n)
+        self.a_f = 2j * self.Phi_n / (1 + 1j - (1 - 1j) * self.Phi_n)
         self.b_f = (1 - self.a_f) / (1 + 1j)
-        self.state = SequenceObserverStates(u_gp=u_nom)
+        # States: predicted grid-voltage sequences and converter current, the filtered
+        # current, and the angle
+        self.u_gp: complex = complex(u_nom)
+        self.u_gn: complex = 0j
+        self.i_c: complex = 0j
+        self.i_f: complex = 0j
+        self.theta_c: float = 0.0
 
     def compute_output(
-        self, u_c_ab: complex, i_c_ab: complex
+        self, u_c_ab: complex, meas: Measurements
     ) -> SequenceObserverOutputs:
-        """Compute the estimates."""
-        out = SequenceObserverOutputs(theta_c=self.state.theta_c, w_c=self.w_g)
-
-        # Transform the measured values into synchronous coordinates
-        out.i_c = exp(-1j * out.theta_c) * i_c_ab
-        out.u_c_zoh = exp(-1j * out.theta_c) * u_c_ab
+        """Compute the feedback signals for the control system."""
+        # Transform the current and the voltage into synchronous coordinates
+        i_c = exp(-1j * self.theta_c) * meas.i_c_ab
+        u_c_zoh = exp(-1j * self.theta_c) * u_c_ab
 
         # Correct the predicted grid-voltage estimates
-        e_o = out.i_c - self.state.i_c
-        out.u_gp = self.state.u_gp + self.k_p * e_o
-        out.u_gn = self.state.u_gn + self.k_n * e_o
+        e_o = i_c - self.i_c
+        u_gp = self.u_gp + self.k_p * e_o
+        u_gn = self.u_gn + self.k_n * e_o
 
         # Quasi-static sequence components of the current and the converter voltage
-        out.i_f = self.a_f * self.state.i_f + self.b_f * out.i_c
-        out.i_cp = out.i_c / (1 + 1j) + 1j * out.i_f
-        out.i_cn = out.i_c / (1 - 1j) - 1j * out.i_f
-        out.v_cp = out.u_gp + 1j * self.w_g * self.L * out.i_cp
-        out.v_cn = out.u_gn - 1j * self.w_g * self.L * out.i_cn
-        out.v_c = out.v_cp + out.v_cn
+        i_f = self.a_f * self.i_f + self.b_f * i_c
+        i_cp = i_c / (1 + 1j) + 1j * i_f
+        i_cn = i_c / (1 - 1j) - 1j * i_f
+        v_cp = u_gp + 1j * self.w_g * self.L * i_cp
+        v_cn = u_gn - 1j * self.w_g * self.L * i_cn
 
-        # Instantaneous powers and the active powers of the sequences
-        s_g = 1.5 * (out.u_gp + out.u_gn) * out.i_c.conjugate()
-        out.p_g, out.q_g = s_g.real, s_g.imag
-        out.p_gp = 1.5 * (out.u_gp * out.i_cp.conjugate()).real
-        out.p_gn = 1.5 * (out.u_gn * out.i_cn.conjugate()).real
+        # Complex power
+        s_g = 1.5 * (u_gp + u_gn) * i_c.conjugate()
 
-        return out
+        return SequenceObserverOutputs(
+            i_c=i_c,
+            i_cp=i_cp,
+            i_cn=i_cn,
+            i_f=i_f,
+            u_c_zoh=u_c_zoh,
+            u_gp=u_gp,
+            u_gn=u_gn,
+            v_c=v_cp + v_cn,
+            v_cp=v_cp,
+            v_cn=v_cn,
+            p_g=s_g.real,
+            p_gp=1.5 * (u_gp * i_cp.conjugate()).real,
+            p_gn=1.5 * (u_gn * i_cn.conjugate()).real,
+            q_g=s_g.imag,
+            w_c=self.w_g,
+            theta_c=self.theta_c,
+        )
 
     def update(self, T_s: float, out: SequenceObserverOutputs) -> None:
         """Update the states."""
         # Predict the current and the grid-voltage sequences
-        self.state.i_c = (
-            self.phi * out.i_c
+        self.i_c = (
+            self.Phi * out.i_c
             + self.gamma_c * out.u_c_zoh
             + self.gamma_p * out.u_gp
             + self.gamma_n * out.u_gn
         )
-        self.state.u_gp = out.u_gp
-        self.state.u_gn = self.phi_n * out.u_gn
-        self.state.i_f = out.i_f
-        self.state.theta_c = wrap(self.state.theta_c + T_s * self.w_g)
+        self.u_gp = out.u_gp
+        self.u_gn = self.Phi_n * out.u_gn
+        self.i_f = out.i_f
+        self.theta_c = wrap(self.theta_c + T_s * self.w_g)
 
 
 # %%
@@ -289,7 +296,7 @@ class SequenceObserverBasedGridFormingController:
         self, u_c_ab: complex, meas: Measurements
     ) -> SequenceObserverOutputs:
         """Get the feedback signals."""
-        return self.observer.compute_output(u_c_ab, meas.i_c_ab)
+        return self.observer.compute_output(u_c_ab, meas)
 
     def compute_output(
         self, p_g_ref: float, v_c_ref: float, fbk: SequenceObserverOutputs

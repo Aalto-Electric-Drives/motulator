@@ -57,16 +57,16 @@ def plot_converter_voltage_error(
     set_style(latex)
     _, ax = plt.subplots()
     i_dc = np.abs(data.i_s)
-    T = data.i_s[-1] / i_dc[-1]  # Direction of the axis of the tests
+    exp_j_theta = data.i_s[-1] / i_dc[-1]  # Direction of the axis of the tests
     i_max = 1.05 * np.max(i_dc)
     i = np.linspace(0, i_max, 500)
     models = [(err, "-", "Fitted")]
     if err_act is not None:
         models.append((err_act, "--", "Actual"))
     for model, style, label in models:
-        u = np.real(model.voltage(i * T) * np.conj(T))
+        u = np.real(model.voltage(i * exp_j_theta) * np.conj(exp_j_theta))
         ax.plot(i / base.i, u / base.u, style, label=label)
-    u = np.real((data.u_s - R_s * data.i_s) * np.conj(T))
+    u = np.real((data.u_s - R_s * data.i_s) * np.conj(exp_j_theta))
     ax.plot(i_dc / base.i, u / base.u, "o", mfc="none", label="Tests")
     ax.set_xlim(0, i_max / base.i)
     ax.set_ylim(0, None)

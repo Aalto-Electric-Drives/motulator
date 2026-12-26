@@ -1,18 +1,16 @@
 """Current-vector control methods for induction machine drives."""
 
-from collections.abc import Callable
 from dataclasses import dataclass
 from math import pi, sqrt
 
 from motulator.common.control import ComplexPIController, DiscreteComplexController
 from motulator.common.control._base import TimeSeries
 from motulator.common.utils._utils import clip, get_value
+from motulator.drive.control._base import Measurements, Observer
 from motulator.drive.control._common import References
 from motulator.drive.control._im_observers import (
     ObserverOutputs,
-    StatorResistanceAdaptation,
-    compute_feedback,
-    create_speed_flux_observer,
+    SpeedFluxObserver,
     to_rotor_flux_coordinates,
 )
 from motulator.drive.utils._parameters import (
@@ -175,30 +173,12 @@ class CurrentVectorControllerCfg:
     alpha_i : float | None, optional
         Current-control integral-action bandwidth (rad/s), defaults to `alpha_c`. Not
         used if `discrete` is True.
-    alpha_o : float | None, optional
-        Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
-        otherwise 2*pi*400, halved if `J` is given.
-    k_o : Callable[[float, float], complex] | None, optional
-        Observer gain as a function of the electrical rotor angular speed and the
-        inverse rotor time constant at the operating point. If None, defaults to
-        ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
-        `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
-        1j*w_m)``.
     w_s_nom : float, optional
         Nominal stator angular frequency (rad/s), defaults to 2*pi*50.
     k_u : float, optional
         Voltage utilization factor, defaults to 0.95.
     k_fw : float | None, optional
         Field-weakening gain (1/H), defaults to `2*R_R/(w_s_nom*L_sgm**2)`.
-    J : float | None, optional
-        Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
-        used in speed estimation.
-    R_s_adaptation : StatorResistanceAdaptation | None, optional
-        Stator resistance adaptation in sensorless control, held while the rotor flux is
-        below half of its value at no load at `psi_s_nom`. Defaults to None, i.e., the
-        stator resistance estimate is `par.R_s`.
-    sensorless : bool, optional
-        If True, sensorless control is used, defaults to True.
     T_s : float, optional
         Sampling period (s), defaults to 125e-6.
     discrete : bool, optional
@@ -211,14 +191,9 @@ class CurrentVectorControllerCfg:
     i_s_max: float
     alpha_c: float = 2 * pi * 200
     alpha_i: float | None = None
-    alpha_o: float | None = None
-    k_o: Callable[[float, float], complex] | None = None
     w_s_nom: float = 2 * pi * 50
     k_u: float = 0.95
     k_fw: float | None = None
-    J: float | None = None
-    R_s_adaptation: StatorResistanceAdaptation | None = None
-    sensorless: bool = True
     T_s: float = 125e-6
     discrete: bool = False
 
@@ -239,6 +214,8 @@ class CurrentVectorController:
         Machine model parameters.
     cfg : CurrentVectorControllerCfg
         Current-vector controller configuration.
+    observer : Observer[ObserverOutputs], optional
+        Observer, defaults to a sensorless :class:`SpeedFluxObserver`.
 
     References
     ----------
@@ -249,11 +226,13 @@ class CurrentVectorController:
     """
 
     def __init__(
-        self, par: BaseInductionMachineControlPars, cfg: CurrentVectorControllerCfg
+        self,
+        par: BaseInductionMachineControlPars,
+        cfg: CurrentVectorControllerCfg,
+        observer: Observer[ObserverOutputs] | None = None,
     ) -> None:
         self.par = par.gamma_pars()
         self.cfg = cfg
-        self.sensorless = cfg.sensorless
         self._cage = self.par.cage  # Read once, since the property builds the impedance
         self.reference_gen = CurrentReferenceGenerator(
             self.par, cfg.psi_s_nom, cfg.i_s_max, cfg.w_s_nom, cfg.k_u, cfg.k_fw
@@ -267,31 +246,23 @@ class CurrentVectorController:
             self.current_ctrl = ComplexPIController(
                 k_p=cfg.alpha_c + alpha_i, k_i=cfg.alpha_c * alpha_i, k_t=cfg.alpha_c
             )
-        self.observer = create_speed_flux_observer(
-            self.par,
-            cfg.alpha_o,
-            cfg.T_s,
-            cfg.k_o,
-            cfg.sensorless,
-            cfg.J,
-            cfg.R_s_adaptation,
-            cfg.psi_s_nom,
+        self.observer: Observer[ObserverOutputs] = (
+            SpeedFluxObserver(self.par, cfg.T_s) if observer is None else observer
         )
         # The discrete-time current controller compensates for the delays itself
         self.k_comp = 0.0 if cfg.discrete else 1.5
         self.T_s = cfg.T_s
 
+    @property
+    def sensorless(self) -> bool:
+        """True if the rotor speed and angle are estimated instead of measured."""
+        return self.observer.sensorless
+
     def get_feedback(
-        self,
-        u_s_ab: complex | None,
-        i_s_ab: complex,
-        w_M_meas: float | None,
-        theta_M_meas: float | None,
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
         """Get the feedback signals."""
-        return compute_feedback(
-            self.observer, self.sensorless, u_s_ab, i_s_ab, w_M_meas
-        )
+        return self.observer.compute_output(u_c_ab, meas)
 
     def compute_output(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
         """Compute references."""

@@ -18,6 +18,7 @@ Ind. Appl., 2021, https://doi.org/10.1109/TIA.2021.3089458
 
 """
 
+from dataclasses import MISSING, fields
 from math import pi
 from typing import Any
 
@@ -63,6 +64,23 @@ def im_sat_par() -> model.InductionMachinePars:
         L_ell=0.023,
         L_s=StatorInductance(L_su=0.34, c=1 / 0.84, S=7),
     )
+
+
+class OwnObserver:
+    """Own observer, which has only the attributes of the interface and gives only the
+    required signals. They come from the built-in `observer`."""
+
+    def __init__(self, observer: Any, sensorless: bool = True) -> None:
+        self._observer = observer
+        self.sensorless = sensorless
+
+    def compute_output(self, u_c_ab: complex | None, meas: Any) -> Any:
+        self._out = self._observer.compute_output(u_c_ab, meas)
+        names = [f.name for f in fields(self._out) if f.default is MISSING]
+        return type(self._out)(**{name: getattr(self._out, name) for name in names})
+
+    def update(self, T_s: float, out: Any) -> None:
+        self._observer.update(T_s, self._out)
 
 
 BASE = BaseValues.from_nominal(NominalValues(U=400, I=5, f=50, P=2.2e3))
@@ -189,10 +207,10 @@ def ipmsm_cvc(
     sensorless: bool = True, discrete: bool = False, T_s: float = 125e-6
 ) -> sm_control.VectorControlSystem:
     """Current-vector control of the 2.2-kW IPMSM with the speed controller."""
-    cfg = sm_control.CurrentVectorControllerCfg(
-        i_s_max=6.5, sensorless=sensorless, discrete=discrete, T_s=T_s
-    )
-    return speed_control(sm_control.CurrentVectorController(ipmsm_par(), cfg))
+    par = ipmsm_par()
+    cfg = sm_control.CurrentVectorControllerCfg(i_s_max=6.5, discrete=discrete, T_s=T_s)
+    observer = sm_control.SpeedFluxObserver(par, T_s, sensorless=sensorless)
+    return speed_control(sm_control.CurrentVectorController(par, cfg, observer))
 
 
 U_NOM = np.sqrt(2 / 3) * 400  # Peak phase voltage of the grid

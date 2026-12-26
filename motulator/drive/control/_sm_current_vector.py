@@ -1,17 +1,14 @@
 """Current-vector control methods for synchronous machine drives."""
 
-from collections.abc import Callable
+from cmath import exp
 from dataclasses import dataclass
 from math import inf, pi
 
 from motulator.common.control import ComplexPIController, DiscreteComplexController
 from motulator.common.control._base import TimeSeries
+from motulator.drive.control._base import Measurements, Observer
 from motulator.drive.control._common import References
-from motulator.drive.control._sm_observers import (
-    ObserverOutputs,
-    compute_feedback,
-    create_speed_flux_observer,
-)
+from motulator.drive.control._sm_observers import ObserverOutputs, SpeedFluxObserver
 from motulator.drive.control._sm_reference_gen import (
     ReferenceGenerator,
     ReferenceGeneratorOnline,
@@ -34,24 +31,8 @@ class CurrentVectorControllerCfg:
     alpha_i : float | None, optional
         Current-control integral-action bandwidth (rad/s), defaults to `alpha_c`. Not
         used if `discrete` is True.
-    alpha_o : float | None, optional
-        Speed estimation poles (rad/s). Defaults to 2*pi*50 if `sensorless` is True,
-        otherwise 2*pi*400, divided by sqrt(3) if `J` is given.
     alpha_ref : float, optional
         Reference generation bandwidth (rad/s), defaults to 2*pi*100.
-    k_o : Callable[[float], float] | None, optional
-        Observer gain as a function of the electrical rotor angular speed. If None,
-        defaults to ``lambda w_m: 0.25*R_s*(1/L_d + 1/L_q) + 0.2*abs(w_m)`` if
-        `sensorless` is True (incremental inductances at zero current), otherwise
-        ``lambda w_m: 2*pi*15``.
-    k_f : Callable[[float], float] | None, optional
-        PM-flux estimation gain (V) as a function of the electrical rotor angular speed.
-        If None, the gain is zero, i.e., the PM-flux linkage is not estimated.
-    c_q : float, optional
-        Scaling factor of the q-axis flux linkage of the model in the position error
-        signal of sensorless operation, in the range 0 < c_q <= 1, defaults to 1. A
-        value slightly below 1 gives a margin against an overestimated q-axis
-        inductance.
     psi_s_min : float | None, optional
         Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for
         machines without PMs.
@@ -61,11 +42,6 @@ class CurrentVectorControllerCfg:
         Voltage utilization factor, defaults to 0.9.
     k_mtpv : float, optional
         MTPV margin, defaults to 0.9.
-    J : float | None, optional
-        Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
-        used in speed estimation.
-    sensorless : bool, optional
-        If True, sensorless control is used, defaults to True.
     online_ref : bool, optional
         If True, the online reference generation is used, defaults to False.
     T_s : float, optional
@@ -79,17 +55,11 @@ class CurrentVectorControllerCfg:
     i_s_max: float
     alpha_c: float = 2 * pi * 200
     alpha_i: float | None = None
-    alpha_o: float | None = None
     alpha_ref: float = 2 * pi * 100
-    k_o: Callable[[float], float] | None = None
-    k_f: Callable[[float], float] | None = None
-    c_q: float = 1.0
     psi_s_min: float | None = None
     psi_s_max: float = inf
     k_u: float = 0.9
     k_mtpv: float = 0.9
-    J: float | None = None
-    sensorless: bool = True
     online_ref: bool = False
     T_s: float = 125e-6
     discrete: bool = False
@@ -111,6 +81,8 @@ class CurrentVectorController:
         Machine model parameters.
     cfg : CurrentVectorControllerCfg
         Current-vector controller configuration.
+    observer : Observer[ObserverOutputs], optional
+        Observer, defaults to a sensorless :class:`SpeedFluxObserver`.
 
     References
     ----------
@@ -121,7 +93,10 @@ class CurrentVectorController:
     """
 
     def __init__(
-        self, par: BaseSynchronousMachineControlPars, cfg: CurrentVectorControllerCfg
+        self,
+        par: BaseSynchronousMachineControlPars,
+        cfg: CurrentVectorControllerCfg,
+        observer: Observer[ObserverOutputs] | None = None,
     ) -> None:
         reference_generator = (
             ReferenceGeneratorOnline if cfg.online_ref else ReferenceGenerator
@@ -144,27 +119,25 @@ class CurrentVectorController:
             self.current_ctrl = ComplexPIController(
                 k_p=cfg.alpha_c + alpha_i, k_i=cfg.alpha_c * alpha_i, k_t=cfg.alpha_c
             )
-        self.observer = create_speed_flux_observer(
-            par, cfg.alpha_o, cfg.T_s, cfg.k_o, cfg.k_f, cfg.sensorless, cfg.J, cfg.c_q
+        self.observer: Observer[ObserverOutputs] = (
+            SpeedFluxObserver(par, cfg.T_s) if observer is None else observer
         )
         self.par = par
         self.cfg = cfg
-        self.sensorless = cfg.sensorless
         # The discrete-time current controller compensates for the delays itself
         self.k_comp = 0.0 if cfg.discrete else 1.5
         self.T_s = cfg.T_s
 
+    @property
+    def sensorless(self) -> bool:
+        """True if the rotor speed and angle are estimated instead of measured."""
+        return self.observer.sensorless
+
     def get_feedback(
-        self,
-        u_s_ab: complex | None,
-        i_s_ab: complex,
-        w_M_meas: float | None,
-        theta_M_meas: float | None,
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
         """Get the feedback signals."""
-        fbk = compute_feedback(
-            self.observer, self.sensorless, u_s_ab, i_s_ab, theta_M_meas
-        )
+        fbk = self.observer.compute_output(u_c_ab, meas)
         if fbk.caught:
             # After a flying start (PM machines only), restart from zero current at the
             # back-EMF voltage of the caught speed
@@ -183,6 +156,9 @@ class CurrentVectorController:
         psi_s_ref = complex(self.par.psi_s_dq(ref.i_s)) - self.par.psi_f
         psi_s = complex(self.par.psi_s_dq(fbk.i_s)) - self.par.psi_f
         ref.u_s = self.current_ctrl.compute_output(psi_s_ref, psi_s)
+        # The delays of the injected voltage are compensated for also if k_comp = 0
+        delay = (1.5 - self.k_comp) * ref.T_s
+        ref.u_s += exp(1j * delay * fbk.w_c) * fbk.u_sd_inj
         return ref
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:

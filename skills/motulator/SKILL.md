@@ -22,7 +22,7 @@ git clone --depth 1 --branch v<version> https://github.com/Aalto-Electric-Drives
 ls <directory>/examples/*/*
 ```
 
-- `examples/drive/`: `vhz`, `current_vector`, `flux_vector`, `signal_inj`, `commissioning`, `grid_connection` (direct-on-line start, diode bridge, active front end), `extending` (custom controller and custom mechanical model)
+- `examples/drive/`: `vhz`, `current_vector`, `flux_vector`, `signal_inj`, `commissioning`, `grid_connection` (direct-on-line start, diode bridge, active front end), `extending` (custom controller, observer, and mechanical model)
 - `examples/grid/`: `grid_following`, `grid_forming`
 - `docs/source/model/` and `docs/source/control/`: the equations, the assumptions, and the original papers
 
@@ -39,7 +39,7 @@ The public names are in `motulator.drive` (`model`, `control.sm`, `control.im`, 
 
 ## Settings that are easy to miss
 
-- The vector controllers are sensorless by default. Sensored control needs both `sensorless=False` in the controller configuration and the sensors in the model, e.g., `model.DriveSensors(theta_M=model.Sensor())` for a synchronous machine and `w_M` for an induction machine.
+- The vector controllers are sensorless by default. For sensored control, give the observer `control.SpeedFluxObserver(est_par, cfg.T_s, sensorless=False)` as the third argument of the controller, and add the sensor to the model: `model.DriveSensors(theta_M=model.Sensor())` for a synchronous machine, `w_M` for an induction machine.
 - By default, the converter produces the average voltage over each sampling period. Switching ripple needs the carrier comparison as the modulator of the converter.
 - The controller has its own parameter object. Passing the parameters of the model means perfect parameter estimates, which is worth telling the user.
 
@@ -59,4 +59,4 @@ Never make up parameters, since the result then describes no real machine. Use t
 
 ## Own controllers and models
 
-Control systems are composed of objects, so a new method is usually one new class with the methods of the part it replaces, passed in its place: a speed controller to `VectorControlSystem`, or an inner controller in place of, e.g., `FluxVectorController`. The protocols (e.g., `VectorController`) list the required methods. A new system model is a class derived from `Subsystem`. Start from the examples in `examples/drive/extending/`. The fields of the reference and feedback dataclasses, and those of the inputs, states, and outputs of the subsystems, are saved automatically to the results. Do not patch existing objects or edit the installed package.
+Control systems are composed of objects, so a new method is usually one new class with the methods of the part it replaces, passed in its place: a speed controller to `VectorControlSystem`, an observer to `FluxVectorController`, or an inner controller in place of `FluxVectorController`. The protocols (e.g., `VectorController` and `Observer`) list the required methods. A new system model is a class derived from `Subsystem`. Start from the examples in `examples/drive/extending/`. The fields of the reference and feedback dataclasses, and those of the inputs, states, and outputs of the subsystems, are saved automatically to the results. Do not patch existing objects or edit the installed package.

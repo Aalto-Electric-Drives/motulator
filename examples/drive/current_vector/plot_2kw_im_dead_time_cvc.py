@@ -63,7 +63,7 @@ def create_model():
 def create_control_system(pwm=None):
     est_par = par  # Assume the machine model is perfectly known
     cfg = control.CurrentVectorControllerCfg(
-        psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, T_s=T_s, sensorless=True
+        psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, T_s=T_s
     )
     vector_ctrl = control.CurrentVectorController(est_par, cfg)
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)

@@ -46,28 +46,58 @@ class Measurements:
 
 
 # %%
-class VectorController(InnerController, Protocol):
+class Observer[Out](Protocol):
     """
-    Interface of the vector controllers.
+    Interface of the observers of the vector controllers.
 
-    The attribute `sensorless` is True if the rotor speed and angle are estimated
-    instead of measured.
+    The type parameter is the type of the output signals. At every sampling instant,
+    `compute_output` is called before the control law and `update` after it. The
+    attribute `sensorless` is True if the rotor speed and angle are estimated instead of
+    measured. An observer has states, so every controller needs its own.
 
     """
 
     sensorless: bool
 
-    def get_feedback(
-        self,
-        u_s_ab: complex | None,
-        i_s_ab: complex,
-        w_M_meas: float | None,
-        theta_M_meas: float | None,
-    ) -> Any:
-        """Get feedback signals from measurements, `u_s_ab` None if unknown."""
+    def compute_output(self, u_c_ab: complex | None, meas: Measurements) -> Out:
+        """
+        Compute the feedback signals for the control system.
+
+        Parameters
+        ----------
+        u_c_ab : complex | None
+            Converter voltage (V) in stationary coordinates, averaged over the ongoing
+            sampling period, or None if unknown (e.g., with blocked gates).
+        meas : Measurements
+            Measured signals.
+
+        Returns
+        -------
+        out : Out
+            Feedback signals for the control system.
+
+        """
         ...
 
-    def compute_output(self, tau_M_ref: float, fbk: Any) -> Any:
+    def update(self, T_s: float, out: Any) -> None:
+        """Update the states, `out` given by `compute_output`."""
+        ...
+
+
+# %%
+class VectorController(InnerController, Protocol):
+    """Interface of the vector controllers."""
+
+    @property
+    def sensorless(self) -> bool:
+        """True if the rotor speed and angle are estimated instead of measured."""
+        ...
+
+    def get_feedback(self, u_c_ab: complex | None, meas: Measurements) -> Feedbacks:
+        """Get feedback signals, `u_c_ab` None if unknown."""
+        ...
+
+    def compute_output(self, tau_M_ref: float, fbk: Any) -> References:
         """Compute control output from feedback signals."""
         ...
 
@@ -84,16 +114,16 @@ class VHzController(InnerController, Protocol):
     T_s: float
 
     def get_feedback(
-        self, u_s_ab: complex | None, i_s_ab: complex, w_M_ref: float
-    ) -> Any:
-        """Get feedback signals from measurements, `u_s_ab` None if unknown."""
+        self, u_c_ab: complex | None, meas: Measurements, w_M_ref: float
+    ) -> Feedbacks:
+        """Get feedback signals, `u_c_ab` None if unknown."""
         ...
 
-    def compute_output(self, fbk: Any) -> Any:
+    def compute_output(self, fbk: Any) -> References:
         """Compute control output from feedback signals."""
         ...
 
-    def compute_standby_output(self, fbk: Any) -> Any:
+    def compute_standby_output(self, fbk: Any) -> References:
         """Compute control output while the gates are blocked."""
         ...
 
@@ -143,7 +173,7 @@ class DriveControlSystem[C: InnerController](ConverterControlSystem[C]):
         return Measurements(i_c_ab, mdl.sensors.u_dc.sample())
 
     def _get_inner_feedback(
-        self, u_s_ab: complex | None, meas: Measurements
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> Feedbacks:
         """Get the feedback signals from the inner controller."""
         raise NotImplementedError
@@ -204,9 +234,8 @@ class VectorControlSystem(DriveControlSystem[VectorController]):
 
     In standby, the inner controller computes its output for zero torque, and the speed
     controller is not updated. After the release of the gates, the first two sampling
-    periods of a sensorless drive are zero-voltage periods, and the observer of a
-    synchronous machine catches a rotating machine from the current response to the
-    first one (flying start).
+    periods of a sensorless drive are zero-voltage periods, and the observer can catch a
+    rotating machine from the current response to the first one (flying start).
 
     Parameters
     ----------
@@ -271,9 +300,9 @@ class VectorControlSystem(DriveControlSystem[VectorController]):
         return not self.enabled or self._release_step
 
     def _get_inner_feedback(
-        self, u_s_ab: complex | None, meas: Measurements
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> Feedbacks:
-        return self.inner_ctrl.get_feedback(u_s_ab, meas.i_c_ab, meas.w_M, meas.theta_M)
+        return self.inner_ctrl.get_feedback(u_c_ab, meas)
 
     def _compute_inner_standby_output(self, fbk: Feedbacks) -> References:
         # Zero torque reference: the inner controller computes the voltage of the
@@ -343,7 +372,7 @@ class VHzControlSystem(DriveControlSystem[VHzController]):
         self._w_M_ref: float = 0  # For storing ramp-limited speed reference
 
     def _get_inner_feedback(
-        self, u_s_ab: complex | None, meas: Measurements
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> Feedbacks:
         if self.ext_ref.w_M is None:
             if self.enabled:
@@ -352,7 +381,7 @@ class VHzControlSystem(DriveControlSystem[VHzController]):
         else:
             w_M_ref = get_value(self.ext_ref.w_M, self.t)
         self._w_M_ref = self.rate_limiter(self.inner_ctrl.T_s, w_M_ref)
-        return self.inner_ctrl.get_feedback(u_s_ab, meas.i_c_ab, self._w_M_ref)
+        return self.inner_ctrl.get_feedback(u_c_ab, meas, self._w_M_ref)
 
     def _compute_inner_output(self, fbk: Feedbacks) -> References:
         ref = self.inner_ctrl.compute_output(fbk)

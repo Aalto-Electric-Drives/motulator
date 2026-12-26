@@ -47,8 +47,10 @@ def simulate(sampling_delay):
         model.VoltageSourceConverter(u_dc=540, modulator=modulator),
         sensors=sensors,
     )
-    cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i, sensorless=False)
-    ctrl = control.VectorControlSystem(control.FluxVectorController(par, cfg))
+    cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i)
+    observer = control.SpeedFluxObserver(par, cfg.T_s, sensorless=False)
+    vector_ctrl = control.FluxVectorController(par, cfg, observer)
+    ctrl = control.VectorControlSystem(vector_ctrl)
     ctrl.set_torque_ref(nom.tau)
     return model.Simulation(mdl, ctrl).simulate(t_stop=0.07, N_eval=20)
 

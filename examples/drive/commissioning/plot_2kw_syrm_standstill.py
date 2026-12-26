@@ -159,10 +159,11 @@ print(
 )
 est_par = control.SaturatedSynchronousMachinePars(n_p=2, R_s=R_s, psi_s_dq_fcn=flux_map)
 cfg = control.FluxVectorControllerCfg(
-    i_s_max=1.5 * base.i, psi_s_min=0.5 * base.psi, sensorless=True, T_s=T_s
+    i_s_max=1.5 * base.i, psi_s_min=0.5 * base.psi, T_s=T_s
 )
-vector_ctrl = control.FluxVectorController(est_par, cfg)
-vector_ctrl.observer.flux_observer.initialize(data.theta_m_end, 0j)
+observer = control.SpeedFluxObserver(est_par, cfg.T_s)
+observer.flux_observer.initialize(data.theta_m_end, 0j)
+vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
 speed_ctrl = control.SpeedController(J=0.007, alpha_s=2 * np.pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl, control.PWM(d_err=err))
 ctrl.set_speed_ref(lambda t: (t > 0.1) * base.w_M)

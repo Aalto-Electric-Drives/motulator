@@ -19,6 +19,7 @@ from typing import Any
 import numpy as np
 import pytest
 from helpers import (
+    OwnObserver,
     im_deep_bar_par,
     im_drive,
     im_mutual_gamma_par,
@@ -49,31 +50,36 @@ TAU_TOL = 0.05 * 14  # About 5 % of the rated torques of the 2.2-kW machines (Nm
 
 
 def ipmsm_fvc(sensorless: bool) -> sm_control.VectorControlSystem:
-    cfg = sm_control.FluxVectorControllerCfg(i_s_max=6.5, sensorless=sensorless)
-    return speed_control(sm_control.FluxVectorController(ipmsm_par(), cfg))
+    par = ipmsm_par()
+    cfg = sm_control.FluxVectorControllerCfg(i_s_max=6.5)
+    observer = sm_control.SpeedFluxObserver(par, cfg.T_s, sensorless=sensorless)
+    return speed_control(sm_control.FluxVectorController(par, cfg, observer))
 
 
-def ipmsm_signal_inj(N_inj: int) -> sm_control.VectorControlSystem:
-    # Signal injection is always sensorless, regardless of the cfg. The sampling period
-    # is scaled to keep the injection frequency at 4 kHz.
-    cfg = sm_control.CurrentVectorControllerCfg(
-        i_s_max=6.5, alpha_o=2 * pi * 40, sensorless=False, T_s=125e-6 / N_inj
+def ipmsm_signal_inj(ctrl_type: str, N_inj: int = 1) -> sm_control.VectorControlSystem:
+    par = ipmsm_par()
+    T_s = 125e-6 / N_inj  # The injection frequency is 4 kHz
+    observer = sm_control.SignalInjectionObserver(
+        par, T_s, N_inj=N_inj, alpha_o=2 * pi * 40
     )
-    vector_ctrl = sm_control.SignalInjectionController(ipmsm_par(), cfg, N_inj=N_inj)
-    return speed_control(vector_ctrl)
+    if ctrl_type == "fvc":
+        cfg = sm_control.FluxVectorControllerCfg(i_s_max=6.5, T_s=T_s)
+        return speed_control(sm_control.FluxVectorController(par, cfg, observer))
+    cfg = sm_control.CurrentVectorControllerCfg(
+        i_s_max=6.5, T_s=T_s, discrete=ctrl_type == "cvc_discrete"
+    )
+    return speed_control(sm_control.CurrentVectorController(par, cfg, observer))
 
 
 def im_cvc(discrete: bool = False) -> im_control.VectorControlSystem:
     cfg = im_control.CurrentVectorControllerCfg(
-        psi_s_nom=1.04, i_s_max=10.6, sensorless=True, discrete=discrete
+        psi_s_nom=1.04, i_s_max=10.6, discrete=discrete
     )
     return speed_control(im_control.CurrentVectorController(im_par(), cfg))
 
 
 def im_fvc() -> im_control.VectorControlSystem:
-    cfg = im_control.FluxVectorControllerCfg(
-        psi_s_nom=1.04, i_s_max=10.6, sensorless=True
-    )
+    cfg = im_control.FluxVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
     return speed_control(im_control.FluxVectorController(im_par(), cfg))
 
 
@@ -97,7 +103,12 @@ CASES = {
         lambda: ipmsm_cvc(False),
     ),
     "ipmsm_cvc_discrete": (sm_drive, lambda: ipmsm_cvc(discrete=True)),
-    "ipmsm_signal_inj_n3": (sm_drive, lambda: ipmsm_signal_inj(3)),
+    "ipmsm_fvc_signal_inj": (sm_drive, lambda: ipmsm_signal_inj("fvc")),
+    "ipmsm_cvc_signal_inj_n3": (sm_drive, lambda: ipmsm_signal_inj("cvc", 3)),
+    "ipmsm_cvc_discrete_signal_inj": (
+        sm_drive,
+        lambda: ipmsm_signal_inj("cvc_discrete"),
+    ),
     "im_cvc_sensorless": (im_drive, im_cvc),
     "im_cvc_discrete": (im_drive, lambda: im_cvc(discrete=True)),
     "im_fvc_sensorless": (im_drive, im_fvc),
@@ -130,6 +141,10 @@ def test_speed_control(case: str) -> None:
     # The speed controller would hide errors in the torque control loop, so check the
     # torque reference too
     assert tau_M_ref == pytest.approx(tau_M, abs=TAU_TOL)
+    if case.startswith("ipmsm"):
+        theta_m = np.interp(res.ctrl.t, res.mdl.t, np.unwrap(res.mdl.machine.theta_m))
+        err = np.angle(np.exp(1j * (res.ctrl.fbk.theta_m - theta_m)))
+        assert np.mean(err[ctrl_end]) == pytest.approx(0, abs=0.05)
     assert_controller_coordinates(res)
 
 
@@ -231,48 +246,36 @@ def test_core_losses(machine: str) -> None:
     assert ts.converter.i_c_ab == pytest.approx(ts.machine.i_s_ab)
 
 
-def speed_observer_gain(machine: str, ctrl: str, **kwargs) -> float:
-    """Speed-estimation gain of the observer of the configuration, at a short sampling
-    period."""
-    kwargs["T_s"] = 1e-7
-    if machine == "sm":
-        par = ipmsm_par()
-        if ctrl == "fvc":
-            cfg = replace(sm_control.FluxVectorControllerCfg(i_s_max=6.5), **kwargs)
-            observer = sm_control.FluxVectorController(par, cfg).observer
-        else:
-            cfg = replace(sm_control.CurrentVectorControllerCfg(i_s_max=6.5), **kwargs)
-            observer = sm_control.CurrentVectorController(par, cfg).observer
-    elif ctrl == "fvc":
-        cfg = im_control.FluxVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
-        cfg = replace(cfg, **kwargs)
-        observer = im_control.FluxVectorController(im_par(), cfg).observer
-    else:
-        cfg = im_control.CurrentVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
-        cfg = replace(cfg, **kwargs)
-        observer = im_control.CurrentVectorController(im_par(), cfg).observer
-    return observer.speed_observer.k_w
-
-
-@pytest.mark.parametrize("sensorless", [True, False])
 @pytest.mark.parametrize("machine", ["sm", "im"])
-def test_default_speed_observer_gain(machine: str, sensorless: bool) -> None:
-    """Default speed-estimation gain is the same in FVC and CVC, with and without J."""
-    k_w = [
-        speed_observer_gain(machine, ctrl, sensorless=sensorless, J=J)
-        for ctrl in ("fvc", "cvc")
-        for J in (None, 0.015)
-    ]
-    assert k_w == pytest.approx([k_w[0]] * len(k_w), rel=1e-3)
+def test_default_speed_observer_gain(machine: str) -> None:
+    """The default speed-estimation gain is the same with and without J. The default
+    gains are larger in the sensored mode."""
+    k_w, k_o = [], []
+    for sensorless in (True, False):
+        for J in (None, 0.015):
+            if machine == "sm":
+                observer = sm_control.SpeedFluxObserver(
+                    ipmsm_par(), T_s=1e-7, sensorless=sensorless, J=J
+                )
+                k_o.append(observer.flux_observer.k_o(0.0))
+            else:
+                observer = im_control.SpeedFluxObserver(
+                    im_par(), T_s=1e-7, sensorless=sensorless, J=J
+                )
+                k_o.append(abs(observer.flux_observer.k_o(0.0, 10.0)))
+            k_w.append(observer.speed_observer.k_w)
+    assert k_w[1] == pytest.approx(k_w[0], rel=1e-3)
+    assert k_w[3] == pytest.approx(k_w[2], rel=1e-3)
+    assert k_w[2] > k_w[0]
+    assert k_o[2] > k_o[0]
 
 
 def test_pm_flux_adaptation_keeps_parameters() -> None:
     """PM-flux adaptation does not modify the parameter object given by the user."""
     par = ipmsm_par()
-    cfg = sm_control.CurrentVectorControllerCfg(i_s_max=6.5, k_f=lambda w_m: 1.0)
-    observer = sm_control.CurrentVectorController(par, cfg).observer
+    observer = sm_control.SpeedFluxObserver(par, T_s=125e-6, k_f=lambda w_m: 1.0)
     for _ in range(2):
-        out = observer.compute_output(100j, 2 + 3j)
+        out = observer.compute_output(100j, sm_control.Measurements(2 + 3j, 540))
         observer.update(125e-6, out)
 
     assert observer.flux_observer.psi_f != 0.545  # The estimate is adapted
@@ -403,8 +406,9 @@ def test_discrete_current_control_angle_estimate() -> None:
     mdl = sm_drive(mechanics=model.ExternalRotorSpeed(w_M))
     par = ipmsm_par()
     cfg = sm_control.CurrentVectorControllerCfg(i_s_max=6.5, discrete=True)
-    vector_ctrl = sm_control.CurrentVectorController(par, cfg)
-    vector_ctrl.observer.w_M = w_M
+    observer = sm_control.SpeedFluxObserver(par, cfg.T_s)
+    observer.w_M = w_M
+    vector_ctrl = sm_control.CurrentVectorController(par, cfg, observer)
     ctrl = sm_control.VectorControlSystem(vector_ctrl)
     ctrl.set_torque_ref(7.0)
     res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.2)
@@ -427,8 +431,9 @@ def test_discrete_current_control_dead_time() -> None:
     cfg = im_control.CurrentVectorControllerCfg(
         psi_s_nom=1.04, i_s_max=10.6, T_s=T_s, discrete=True
     )
-    vector_ctrl = im_control.CurrentVectorController(im_par(), cfg)
-    vector_ctrl.observer.w_M = w_M
+    observer = im_control.SpeedFluxObserver(im_par(), cfg.T_s)
+    observer.w_M = w_M
+    vector_ctrl = im_control.CurrentVectorController(im_par(), cfg, observer)
     pwm = im_control.PWM(d_err=InverterNonlinearity(t_d, u_th))
     ctrl = im_control.VectorControlSystem(vector_ctrl, pwm=pwm)
     ctrl.set_torque_ref(0.0)  # Constant magnetizing current
@@ -528,9 +533,9 @@ def test_sm_flux_observer_q_axis_factor() -> None:
     )
     out = []
     for factor in (1.0, c_q):
-        observer = sm_control.FluxObserver(
-            est_par, 0, lambda w_m: 0, lambda w_m: 0, factor
-        )
+        observer = sm_control.SpeedFluxObserver(
+            est_par, T_s=125e-6, c_q=factor
+        ).flux_observer
         observer.psi_s = complex(par.psi_s_dq(i_s))  # Flux linkage of the machine
         out.append(observer.compute_output(0j, i_s, 0.0))
     assert out[0].eps < 0
@@ -538,6 +543,103 @@ def test_sm_flux_observer_q_axis_factor() -> None:
     assert (out[1].e_o, out[1].eps_f) == (out[0].e_o, out[0].eps_f)
     out_unknown = observer.compute_output(None, i_s, 0.0)
     assert (out_unknown.eps, out_unknown.eps_f) == (0, 0)
+
+
+@pytest.mark.parametrize("sensorless", [True, False])
+@pytest.mark.parametrize("ctrl_type", ["fvc", "cvc"])
+@pytest.mark.parametrize("machine", ["sm", "im"])
+def test_own_observer(machine: str, ctrl_type: str, sensorless: bool) -> None:
+    """The vector controllers need only the interface and the required signals of the
+    observer. An own observer gives the same response as the default one."""
+    if machine == "sm":
+        control, make_mdl, par = sm_control, sm_drive, ipmsm_par()
+        kwargs = {"i_s_max": 6.5, "T_s": 250e-6}
+    else:
+        control, make_mdl, par = im_control, im_drive, im_par()
+        kwargs = {"psi_s_nom": 1.04, "i_s_max": 10.6, "T_s": 250e-6}
+    if ctrl_type == "fvc":
+        controller = control.FluxVectorController
+        cfg = control.FluxVectorControllerCfg(**kwargs)
+    else:
+        controller = control.CurrentVectorController
+        cfg = control.CurrentVectorControllerCfg(**kwargs)
+
+    def simulate(observer: sm_control.Observer | None) -> np.ndarray:
+        sensors = model.DriveSensors(w_M=model.Sensor(), theta_M=model.Sensor())
+        mdl = make_mdl(sensors=sensors)
+        vector_ctrl = controller(par, cfg, observer)
+        assert observer is None or vector_ctrl.observer is observer
+        assert vector_ctrl.sensorless == sensorless
+        ctrl = control.VectorControlSystem(vector_ctrl)
+        ctrl.set_torque_ref(5.0)
+        ctrl.set_enable(lambda t: t >= 0.01)
+        res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.06)
+        assert res.success
+        return res.mdl.machine.i_s_ab
+
+    def create_observer() -> sm_control.Observer:
+        return control.SpeedFluxObserver(par, cfg.T_s, sensorless=sensorless)
+
+    i_s_ab = simulate(None if sensorless else create_observer())
+    own_observer = OwnObserver(create_observer(), sensorless)
+    np.testing.assert_array_equal(simulate(own_observer), i_s_ab)
+
+
+@pytest.mark.parametrize(("N_inj", "k_restart"), [(1, 35), (3, 40)])
+def test_signal_injection_observer(N_inj: int, k_restart: int) -> None:
+    """The injected voltage is a square wave, which is zero while the converter voltage
+    is unknown. The error signal corresponds to the angle error, and it is zero until
+    enough samples are available."""
+    par, T_s, theta_m, U_inj = ipmsm_par(), 125e-6, 0.1, 100
+    # The zero bandwidth keeps the angle estimate at zero
+    observer = sm_control.SignalInjectionObserver(par, T_s, U_inj, N_inj, alpha_o=0)
+    psi_s, u_sd_inj, eps = complex(par.psi_f), [0.0], []
+    for k in range(60):
+        u_c_ab = None if k in (30, 31) else 0j
+        i_s_ab = np.exp(1j * theta_m) * par.i_s_dq(psi_s)
+        out = observer.compute_output(u_c_ab, sm_control.Measurements(i_s_ab, u_dc=540))
+        observer.update(T_s, out)
+        if u_c_ab is not None:  # The voltage is applied after one sampling period
+            psi_s += T_s * np.exp(-1j * theta_m) * u_sd_inj[-1]
+        u_sd_inj.append(out.u_sd_inj)
+        eps.append(out.eps)
+    square_wave = [(-1) ** (k // N_inj) * U_inj for k in range(60)]
+    assert u_sd_inj[1:] == square_wave[:30] + [0, 0] + square_wave[32:]
+    eps_ref = np.full(60, np.sin(2 * theta_m) / (2 * par.n_p))
+    eps_ref[: 2 * N_inj + 1] = eps_ref[30:k_restart] = 0
+    assert eps == pytest.approx(eps_ref)
+
+
+@pytest.mark.parametrize("discrete", [False, True])
+def test_delay_compensation_of_injected_voltage(discrete: bool) -> None:
+    """The current-vector controllers advance the injected voltage by 1.5 sampling
+    periods, including the advance `k_comp` in the coordinate transformation."""
+    cfg = sm_control.CurrentVectorControllerCfg(i_s_max=6.5, discrete=discrete)
+    ctrl = sm_control.CurrentVectorController(ipmsm_par(), cfg)
+    fbk = ctrl.get_feedback(0j, sm_control.Measurements(0j, u_dc=540))
+    fbk.w_c = 2 * pi * 100
+    u_s = ctrl.compute_output(0.0, fbk).u_s
+    fbk.u_sd_inj = 100.0
+    delta_u_s = ctrl.compute_output(0.0, fbk).u_s - u_s
+    advance = np.angle(delta_u_s) + ctrl.k_comp * cfg.T_s * fbk.w_c
+    assert abs(delta_u_s) == pytest.approx(100)
+    assert advance == pytest.approx(1.5 * cfg.T_s * fbk.w_c)
+
+
+def test_sensored_observers() -> None:
+    """The measured rotor angle (synchronous machines) or speed (induction machines)
+    alone gives the error signal of the sensored observers, which do not run without
+    it."""
+    angle_meas = sm_control.Measurements(1 + 2j, u_dc=540, theta_M=0.1)
+    speed_meas = sm_control.Measurements(1 + 2j, u_dc=540, w_M=5.0)
+    observer = sm_control.SpeedFluxObserver(ipmsm_par(), T_s=125e-6, sensorless=False)
+    assert observer.compute_output(100j, angle_meas).eps == pytest.approx(0.1)
+    with pytest.raises(ValueError, match="Rotor angle"):
+        observer.compute_output(100j, speed_meas)
+    observer = im_control.SpeedFluxObserver(im_par(), T_s=125e-6, sensorless=False)
+    assert observer.compute_output(100j, speed_meas).eps == pytest.approx(5.0)
+    with pytest.raises(ValueError, match="Rotor speed"):
+        observer.compute_output(100j, angle_meas)
 
 
 def test_im_flux_observer_at_low_sampling_rate() -> None:
@@ -550,8 +652,9 @@ def test_im_flux_observer_at_low_sampling_rate() -> None:
         model.VoltageSourceConverter(u_dc=540),
     )
     cfg = im_control.FluxVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6, T_s=1e-3)
-    vector_ctrl = im_control.FluxVectorController(im_par(), cfg)
-    vector_ctrl.observer.w_M = w_M
+    observer = im_control.SpeedFluxObserver(im_par(), cfg.T_s)
+    observer.w_M = w_M
+    vector_ctrl = im_control.FluxVectorController(im_par(), cfg, observer)
     ctrl = im_control.VectorControlSystem(vector_ctrl)
     ctrl.set_torque_ref(lambda t: 7.0)
     res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.5)
@@ -584,16 +687,17 @@ def test_im_vector_control_with_saturation(magnetics: str, controller: str) -> N
         par = im_mutual_gamma_par()
         mdl, w_M_ref, tau_L, tol = im_drive(im_mutual_par()), 100.0, 7.0, 0.1
     vector_ctrl: im_control.FluxVectorController | im_control.CurrentVectorController
+    observer = im_control.SpeedFluxObserver(par, T_s=125e-6, J=0.015)
     if controller == "fvc":
         cfg = im_control.FluxVectorControllerCfg(
-            psi_s_nom=0.99, i_s_max=10.6, J=0.015, alpha_i=0
+            psi_s_nom=0.99, i_s_max=10.6, alpha_i=0
         )
-        vector_ctrl = im_control.FluxVectorController(par, cfg)
+        vector_ctrl = im_control.FluxVectorController(par, cfg, observer)
     else:
         cfg = im_control.CurrentVectorControllerCfg(
-            psi_s_nom=0.99, i_s_max=10.6, J=0.015, discrete=controller == "cvc_discrete"
+            psi_s_nom=0.99, i_s_max=10.6, discrete=controller == "cvc_discrete"
         )
-        vector_ctrl = im_control.CurrentVectorController(par, cfg)
+        vector_ctrl = im_control.CurrentVectorController(par, cfg, observer)
     ctrl = speed_control(vector_ctrl)
     ctrl.set_speed_ref(lambda t: (t > 0.05) * w_M_ref)
     mdl.mechanics.set_external_load_torque(lambda t: (t > T_LOAD) * tau_L)
@@ -620,10 +724,12 @@ def test_im_current_model_with_deep_bars() -> None:
         model.VoltageSourceConverter(u_dc=650),
         sensors=model.DriveSensors(w_M=model.Sensor()),
     )
-    cfg = im_control.CurrentVectorControllerCfg(
-        psi_s_nom=1.0, i_s_max=20, sensorless=False, k_o=lambda w_m, alpha: 1
+    cfg = im_control.CurrentVectorControllerCfg(psi_s_nom=1.0, i_s_max=20)
+    observer = im_control.SpeedFluxObserver(
+        par, cfg.T_s, sensorless=False, k_o=lambda w_m, alpha: 1
     )
-    ctrl = im_control.VectorControlSystem(im_control.CurrentVectorController(par, cfg))
+    vector_ctrl = im_control.CurrentVectorController(par, cfg, observer)
+    ctrl = im_control.VectorControlSystem(vector_ctrl)
     ctrl.set_torque_ref(lambda t: (t > 0.3) * 20.0 * np.sign(np.sin(2 * pi * 10 * t)))
     res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.6)
 
@@ -682,10 +788,9 @@ def test_im_slip_frequency_with_deep_bars() -> None:
         model.VoltageSourceConverter(u_dc=650),
         sensors=sensors,
     )
-    cfg = im_control.CurrentVectorControllerCfg(
-        psi_s_nom=1.0, i_s_max=20, sensorless=False
-    )
-    ctrl = speed_control(im_control.CurrentVectorController(par, cfg), J=0.1)
+    cfg = im_control.CurrentVectorControllerCfg(psi_s_nom=1.0, i_s_max=20)
+    observer = im_control.SpeedFluxObserver(par, cfg.T_s, sensorless=False)
+    ctrl = speed_control(im_control.CurrentVectorController(par, cfg, observer), J=0.1)
     ctrl.set_speed_ref(lambda t: 0.0)
     res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.2)
 
@@ -733,7 +838,7 @@ def test_im_fvc_at_zero_rotor_flux(magnetics: str) -> None:
     par = {"inv_gamma": im_par(), "gamma": im_sat_par()}[magnetics]
     cfg = im_control.FluxVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
     vector_ctrl = im_control.FluxVectorController(par, cfg)
-    observer = vector_ctrl.observer.flux_observer
+    observer = im_control.FluxObserver(par, sensorless_k_o)
     for u_s, i_s in [(0j, 0j), (100 + 300j, 0j), (100 + 300j, 3j)]:
         fbk = observer.compute_output(u_s, i_s, 0)
         observer.update(125e-6, fbk)
@@ -763,7 +868,7 @@ def test_im_stator_resistance_adaptation_is_stabilizing() -> None:
     """With the default sensorless gain, the adaptation rate makes the linearized
     estimation-error dynamics (43) of [Hin2010] stable in the motoring, plugging, and
     regenerating modes."""
-    adaptation = im_control.StatorResistanceAdaptation()
+    adaptation = im_control.StatorResistanceAdaptation(psi_r_min=0.5)
     alpha, n_rates = 9.4, 0
     for w_m in np.linspace(-75, 75, 16):
         for w_r in np.linspace(-20, 20, 8):
@@ -796,18 +901,20 @@ def test_im_stator_resistance_adaptation(controller: str) -> None:
     par = im_par()
     mdl = im_drive()
     est_par = replace(par, R_s=0.9 * par.R_s)
-    adaptation = im_control.StatorResistanceAdaptation(k_R=1.0)
+    observer = im_control.SpeedFluxObserver(
+        est_par,
+        T_s=125e-6,
+        R_s_adaptation=im_control.StatorResistanceAdaptation(psi_r_min=0.5, k_R=1.0),
+    )
     vector_ctrl: im_control.FluxVectorController | im_control.CurrentVectorController
     if controller == "fvc":
         cfg = im_control.FluxVectorControllerCfg(
-            psi_s_nom=1.04, i_s_max=10.6, alpha_i=0, R_s_adaptation=adaptation
+            psi_s_nom=1.04, i_s_max=10.6, alpha_i=0
         )
-        vector_ctrl = im_control.FluxVectorController(est_par, cfg)
+        vector_ctrl = im_control.FluxVectorController(est_par, cfg, observer)
     else:
-        cfg = im_control.CurrentVectorControllerCfg(
-            psi_s_nom=1.04, i_s_max=10.6, R_s_adaptation=adaptation
-        )
-        vector_ctrl = im_control.CurrentVectorController(est_par, cfg)
+        cfg = im_control.CurrentVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
+        vector_ctrl = im_control.CurrentVectorController(est_par, cfg, observer)
     ctrl = speed_control(vector_ctrl)
     ctrl.set_speed_ref(lambda t: (t > 0.05) * 10.0)
     mdl.mechanics.set_external_load_torque(lambda t: (t > 0.2) * 14.6)
@@ -832,13 +939,15 @@ def test_im_noisy_start_with_resistance_adaptation() -> None:
             i_c=model.Sensor(std=0.13, rng=np.random.default_rng(0))
         ),
     )
-    cfg = im_control.CurrentVectorControllerCfg(
-        psi_s_nom=1.0,
-        i_s_max=20,
-        R_s_adaptation=im_control.StatorResistanceAdaptation(),
-    )
     est_par = replace(par, R_s=0.9 * par.R_s)
-    ctrl = speed_control(im_control.CurrentVectorController(est_par, cfg), J=0.1)
+    cfg = im_control.CurrentVectorControllerCfg(psi_s_nom=1.0, i_s_max=20)
+    observer = im_control.SpeedFluxObserver(
+        est_par,
+        cfg.T_s,
+        R_s_adaptation=im_control.StatorResistanceAdaptation(psi_r_min=0.5),
+    )
+    vector_ctrl = im_control.CurrentVectorController(est_par, cfg, observer)
+    ctrl = speed_control(vector_ctrl, J=0.1)
     ctrl.set_speed_ref(0.0)
     res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.3)
 
@@ -857,7 +966,20 @@ def test_im_reference_generators_at_operating_point(magnetics: str) -> None:
     psi_s = par.gamma_pars().psi_s(i_s, psi_r)
     tau_M = 1.5 * par.n_p * (i_s * psi_s.conjugate()).imag
     inv = op_par(par, abs(psi_s))
-    fbk = im_control.ObserverOutputs(i_s=i_s, psi_s=psi_s, psi_r=psi_r, u_dc=540)
+    fbk = im_control.ObserverOutputs(
+        i_s=i_s,
+        u_s_zoh=0j,
+        psi_s=psi_s,
+        psi_r=psi_r,
+        tau_M=tau_M,
+        w_c=0.0,
+        w_s=0.0,
+        w_m=0.0,
+        w_M=0.0,
+        theta_c=0.0,
+        R_s=par.R_s,
+        u_dc=540,
+    )
 
     ref_gen = im_control.ReferenceGenerator(abs(psi_s), abs(i_s), inf, 0.9, 0.9)
     psi_s_ref, tau_M_ref = ref_gen.compute_output(2 * tau_M, fbk, inv)
@@ -881,15 +1003,14 @@ def test_speed_observer_poles(machine: str, J: float | None) -> None:
     T_s, alpha_o = 1e-3, 2 * pi * 400
     if machine == "im":
         observer = im_control.SpeedFluxObserver(
-            im_par(), alpha_o, T_s, lambda w_m, alpha: 1, J
+            im_par(), T_s, sensorless=False, alpha_o=alpha_o, J=J
         )
         k_w, k_tau = observer.speed_observer.k_w, observer.speed_observer.k_tau
         # States: speed and load-torque estimation errors
         A = np.array([[-k_w, -1 / (J or 1)], [k_tau, 0]])
     else:
-        par = ipmsm_par()
         observer = sm_control.SpeedFluxObserver(
-            par, alpha_o, T_s, lambda w_m: 0, lambda w_m: 0, J
+            ipmsm_par(), T_s, sensorless=False, alpha_o=alpha_o, J=J
         )
         k_theta = observer.flux_observer.k_theta
         k_w, k_tau = observer.speed_observer.k_w, observer.speed_observer.k_tau
@@ -902,21 +1023,23 @@ def test_speed_observer_poles(machine: str, J: float | None) -> None:
     assert z == pytest.approx(np.full(len(A), np.exp(-alpha_o * T_s)), abs=1e-4)
 
 
+@pytest.mark.parametrize("J", [None, 0.015])
 @pytest.mark.parametrize("machine", ["sm", "im"])
-def test_sensored_speed_control_at_low_sampling_rate(machine: str) -> None:
-    """The default sensored speed estimation is stable at T_s = 1 ms."""
+def test_sensored_speed_control_at_low_sampling_rate(
+    machine: str, J: float | None
+) -> None:
+    """The default sensored speed estimation is stable at T_s = 1 ms. The load torque is
+    estimated if the inertia is given."""
+    T_s = 1e-3
     if machine == "im":
-        cfg = im_control.FluxVectorControllerCfg(
-            psi_s_nom=1.04, i_s_max=10.6, sensorless=False, T_s=1e-3
-        )
-        vector_ctrl = im_control.FluxVectorController(im_par(), cfg)
+        cfg = im_control.FluxVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6, T_s=T_s)
+        observer = im_control.SpeedFluxObserver(im_par(), T_s, sensorless=False, J=J)
+        vector_ctrl = im_control.FluxVectorController(im_par(), cfg, observer)
         mdl = im_drive(sensors=model.DriveSensors(w_M=model.Sensor()))
     else:
-        par = ipmsm_par()
-        cfg = sm_control.FluxVectorControllerCfg(
-            i_s_max=6.5, sensorless=False, T_s=1e-3
-        )
-        vector_ctrl = sm_control.FluxVectorController(par, cfg)
+        cfg = sm_control.FluxVectorControllerCfg(i_s_max=6.5, T_s=T_s)
+        observer = sm_control.SpeedFluxObserver(ipmsm_par(), T_s, sensorless=False, J=J)
+        vector_ctrl = sm_control.FluxVectorController(ipmsm_par(), cfg, observer)
         mdl = sm_drive(sensors=position_sensor())
     ctrl = speed_control(vector_ctrl)
     ctrl.set_speed_ref(lambda t: 50.0 * (t > 0.05))
@@ -927,6 +1050,8 @@ def test_sensored_speed_control_at_low_sampling_rate(machine: str) -> None:
     w_M = np.interp(res.ctrl.t, res.mdl.t, res.mdl.machine.w_M)
     assert np.mean(w_M[end]) == pytest.approx(50.0, abs=0.5)
     assert res.ctrl.fbk.w_M[end] == pytest.approx(w_M[end], abs=0.5)
+    if J is not None:
+        assert np.mean(res.ctrl.fbk.tau_L[end]) == pytest.approx(7.0, abs=TAU_TOL)
 
 
 def test_implicit_solver() -> None:
@@ -948,7 +1073,17 @@ def test_flux_torque_controller_without_torque_control() -> None:
     par = ipmsm_par()
     ctrl = _sm_flux_vector.FluxTorqueController(par, alpha_psi=100.0, alpha_tau=10.0)
     psi_s = 2.5 + 0j
-    fbk = sm_control.ObserverOutputs(psi_s=psi_s, i_s=(psi_s - par.psi_f) / par.L_d)
+    fbk = sm_control.ObserverOutputs(
+        i_s=(psi_s - par.psi_f) / par.L_d,
+        u_s_zoh=0j,
+        psi_s=psi_s,
+        tau_M=0.0,
+        w_c=0.0,
+        w_m=0.0,
+        w_M=0.0,
+        theta_c=0.0,
+        theta_m=0.0,
+    )
     u_s = [
         ctrl.compute_output(psi_s_ref, tau_M_ref, fbk)
         for psi_s_ref in (1.0, 3.0)
@@ -1088,8 +1223,8 @@ def test_zero_field_weakening_gain() -> None:
 
 
 def test_controller_stores_cfg() -> None:
-    """The controllers store their configurations, and the speed controller its
-    arguments, e.g., for exporting the controllers."""
+    """The controllers store their configurations, and the speed controller and the
+    observer their arguments, e.g., for exporting the controllers."""
     for par, control, kwargs in [
         (ipmsm_par(), sm_control, {"i_s_max": 6.5}),
         (im_par(), im_control, {"psi_s_nom": 1.04, "i_s_max": 10.6}),
@@ -1101,8 +1236,12 @@ def test_controller_stores_cfg() -> None:
         ]:
             cfg = cfg_type(**kwargs)
             assert controller(par, cfg).cfg is cfg
+        observer = control.SpeedFluxObserver(
+            par, T_s=125e-6, alpha_o=300, k_o=max, J=0.015
+        )
+        assert (observer.alpha_o, observer.speed_observer.J) == (300, 0.015)
+        assert observer.flux_observer.k_o is max
     cfg = sm_control.CurrentVectorControllerCfg(i_s_max=6.5)
-    assert sm_control.SignalInjectionController(ipmsm_par(), cfg).cfg is cfg
     ctrl = sm_control.SpeedController(J=0.015, alpha_s=25.0)
     assert (ctrl.J, ctrl.alpha_s, ctrl.alpha_i, ctrl.u_max) == (0.015, 25.0, 25.0, inf)
     ctrl = sm_control.SpeedController(J=0.015, alpha_s=25.0, alpha_i=5.0, tau_M_max=14)

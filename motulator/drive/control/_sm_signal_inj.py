@@ -4,11 +4,8 @@ from cmath import exp
 from collections import deque
 
 from motulator.common.utils._utils import wrap
-from motulator.drive.control._common import References, SpeedObserver, matched_pole
-from motulator.drive.control._sm_current_vector import (
-    CurrentVectorController,
-    CurrentVectorControllerCfg,
-)
+from motulator.drive.control._base import Measurements
+from motulator.drive.control._common import SpeedObserver, matched_pole
 from motulator.drive.control._sm_observers import ObserverOutputs, default_alpha_o
 from motulator.drive.utils._parameters import BaseSynchronousMachineControlPars
 
@@ -34,16 +31,20 @@ class SquareWaveInjection:
         L_s = par.incr_ind_mat(0j)
         self.k = 0.5 * L_s[0, 0] / (L_s[1, 1] - L_s[0, 0]) / par.n_p
         self.u_sd_inj: float = U_inj
-        self._sign: float = 1.0
         self._T_s = T_s
         self._psi_sq_history: deque[float] = deque(maxlen=2 * N_inj + 1)
-        # Injection voltages of the two previous sampling periods
+        # Injected voltages over the previous and the ongoing sampling periods
         self._u_sd_inj_history: deque[float] = deque([0.0, 0.0], maxlen=2)
         self._eps: float = 0.0
         self._inj_counter: int = 0
 
     def compute_error(self, i_s_ab: complex, theta_m: float) -> float:
         """Compute mechanical position error signal."""
+        if self._u_sd_inj_history[-1] == 0:  # No injection over the ongoing period
+            self._psi_sq_history.clear()
+            self._eps = 0.0
+            return self._eps
+
         # Apply the flux map to compensate the cross saturation
         i_s = exp(-1j * theta_m) * i_s_ab
         psi_sq = complex(self.par.psi_s_dq(i_s)).imag
@@ -66,132 +67,49 @@ class SquareWaveInjection:
         # Update the error signal at the transitions of the applied injection voltage,
         # using the voltage applied over the previous sampling period
         u_sd_inj = self._u_sd_inj_history[0]
-        if abs(u_sd_inj) > 0:
-            self._eps = self.k * d_psi_sq / (u_sd_inj * self.N_inj * self._T_s)
-        else:
-            self._eps = 0.0
-
+        self._eps = self.k * d_psi_sq / (u_sd_inj * self.N_inj * self._T_s)
         return self._eps
 
-    def update(self, T_s: float, scale: float = 1.0) -> None:
-        """Toggle the injection voltage, whose amplitude is scaled by `scale`."""
-        self._u_sd_inj_history.append(self.u_sd_inj)
+    def update(self, T_s: float, u_sd_inj: float) -> None:
+        """Update the states after injecting the voltage `u_sd_inj`."""
+        self._u_sd_inj_history.append(u_sd_inj)
         self._inj_counter = (self._inj_counter + 1) % self.N_inj
         if self._inj_counter == 0:
-            self._sign = -self._sign
-        self.u_sd_inj = self._sign * self.U_inj * scale
+            self.u_sd_inj = -self.u_sd_inj
         self._T_s = T_s
 
 
 # %%
 class SignalInjectionObserver:
-    """Signal-injection observer. While the voltage is unknown, no voltage is injected,
-    and the angle estimate follows the speed estimate."""
-
-    def __init__(
-        self,
-        par: BaseSynchronousMachineControlPars,
-        alpha_o: float,
-        U_inj: float,
-        T_s: float,
-        J: float | None = None,
-        N_inj: int = 1,
-    ) -> None:
-        # Configure observer gains for critically damped dynamics, with the poles
-        # matched to the sampling period
-        alpha_o = matched_pole(alpha_o, T_s)
-        if J is None:
-            self.k_theta = 2 * alpha_o
-            k_w = alpha_o**2
-            k_tau = 0.0
-        else:
-            self.k_theta = 3 * alpha_o
-            k_w = 3 * alpha_o**2
-            k_tau = J * alpha_o**3
-
-        self.speed_observer = SpeedObserver(k_w, k_tau, J)
-        self.injection = SquareWaveInjection(par, U_inj, T_s, N_inj)
-        self.theta_m: float = 0.0  # State
-        self.par = par
-        self._u_known: bool = True  # Voltage known at the latest sampling instant
-
-    @property
-    def w_M(self) -> float:
-        """Mechanical angular rotor speed estimate (rad/s), also an initial value."""
-        return self.speed_observer.w_M
-
-    @w_M.setter
-    def w_M(self, value: float) -> None:
-        self.speed_observer.w_M = value
-
-    def compute_output(
-        self, u_s_ab: complex | None, i_s_ab: complex
-    ) -> ObserverOutputs:
-        """Compute output, the open-circuit voltage used if `u_s_ab` is None."""
-        self._u_known = u_s_ab is not None
-        # Unpack and initialize the output signals
-        par = self.par
-        out = ObserverOutputs(psi_f=par.psi_f)
-        out.w_M, out.tau_L = self.speed_observer.compute_output()
-        out.theta_m = out.theta_c = self.theta_m
-        out.w_m = par.n_p * out.w_M
-
-        # Current vector in (estimated) rotor coordinates and the flux map
-        out.i_s = exp(-1j * out.theta_m) * i_s_ab
-        out.psi_s = psi_s = complex(par.psi_s_dq(out.i_s))
-
-        # Voltage vector, or the open-circuit voltage if unknown (blocked gates)
-        if u_s_ab is not None:
-            out.u_s_zoh = exp(-1j * out.theta_m) * u_s_ab
-        else:
-            out.u_s_zoh = 1j * out.w_m * psi_s + par.R_s * out.i_s
-
-        # Compute the mechanical position error signal, which is zero while the voltage
-        # is unknown, since no voltage is injected then
-        out.eps = self.injection.compute_error(i_s_ab, out.theta_m)
-        if not self._u_known:
-            out.eps = 0.0
-
-        # Coordinate system angular frequency
-        out.w_c = out.w_m + self.k_theta * par.n_p * out.eps
-
-        # Torque estimate based on the measured current and the flux map
-        out.tau_M = 1.5 * par.n_p * (out.i_s * psi_s.conjugate()).imag
-
-        return out
-
-    def update(self, T_s: float, out: ObserverOutputs) -> None:
-        """Update the states."""
-        self.speed_observer.update(T_s, out.eps, out.tau_M)
-        self.theta_m = wrap(self.theta_m + T_s * out.w_c)
-        self.injection.update(T_s, 1.0 if self._u_known else 0.0)
-
-
-# %%
-class SignalInjectionController(CurrentVectorController):
     """
-    Sensorless controller with signal injection for synchronous machine drives.
+    Speed and angle observer with signal injection.
 
     This class implements a square-wave signal injection for low-speed operation
     [#Yoo2011]_, with the demodulation according to [#Kim2012]_. Cross-saturation errors
     are compensated for using flux maps [#Cap2001]_. A related adjustable-frequency
     method is presented in [#Yu2022]_. The speed is estimated by a phase-locked loop or,
-    if the inertia `cfg.J` is given, by the speed observer based on the mechanical model
-    [#Kim2003]_.
+    if the inertia `J` is given, by the speed observer based on the mechanical model
+    [#Kim2003]_. While the voltage is unknown, no voltage is injected, and the angle
+    estimate follows the speed estimate.
 
     Parameters
     ----------
     par : BaseSynchronousMachineControlPars
         Machine model parameters.
-    cfg : CurrentVectorControllerCfg
-        Current-vector controller configuration, with `discrete` False. The drive is
-        always sensorless, and the fields `sensorless`, `k_o`, and `k_f` are not used.
+    T_s : float
+        Sampling period (s), used in the gain selection.
     U_inj : float, optional
         Injected voltage amplitude (V), defaults to 250.
     N_inj : int, optional
         Number of sampling periods per injection voltage half-period, defaults to 1. The
-        injection frequency is ``1/(2*N_inj*cfg.T_s)``. Reducing this frequency requires
-        reducing `cfg.alpha_o` accordingly.
+        injection frequency is ``1/(2*N_inj*T_s)``. Reducing this frequency requires
+        reducing `alpha_o` accordingly.
+    alpha_o : float | None, optional
+        Speed estimation poles (rad/s). Defaults to 2*pi*50, divided by sqrt(3) if `J`
+        is given.
+    J : float | None, optional
+        Inertia of the mechanical system (kgm²). Defaults to None, which means the
+        mechanical system model is not used.
 
     References
     ----------
@@ -217,24 +135,100 @@ class SignalInjectionController(CurrentVectorController):
 
     """
 
+    sensorless = True
+
     def __init__(
         self,
         par: BaseSynchronousMachineControlPars,
-        cfg: CurrentVectorControllerCfg,
+        T_s: float,
         U_inj: float = 250,
         N_inj: int = 1,
+        alpha_o: float | None = None,
+        J: float | None = None,
     ) -> None:
-        if cfg.discrete:
-            raise ValueError("Signal injection requires the continuous-time design")
-        super().__init__(par, cfg)
-        self.sensorless = True
-        alpha_o = default_alpha_o(True, cfg.J) if cfg.alpha_o is None else cfg.alpha_o
-        self.observer = SignalInjectionObserver(
-            par, alpha_o, U_inj, cfg.T_s, cfg.J, N_inj
+        self.alpha_o = default_alpha_o(True, J) if alpha_o is None else alpha_o
+
+        # Configure observer gains for critically damped dynamics, with the poles
+        # matched to the sampling period
+        alpha_o = matched_pole(self.alpha_o, T_s)
+        if J is None:
+            self.k_theta = 2 * alpha_o
+            k_w = alpha_o**2
+            k_tau = 0.0
+        else:
+            self.k_theta = 3 * alpha_o
+            k_w = 3 * alpha_o**2
+            k_tau = J * alpha_o**3
+
+        self.speed_observer = SpeedObserver(k_w, k_tau, J)
+        self.injection = SquareWaveInjection(par, U_inj, T_s, N_inj)
+        self.theta_m: float = 0.0  # State
+        self.par = par
+
+    @property
+    def w_M(self) -> float:
+        """Mechanical angular rotor speed estimate (rad/s), also an initial value."""
+        return self.speed_observer.w_M
+
+    @w_M.setter
+    def w_M(self, value: float) -> None:
+        self.speed_observer.w_M = value
+
+    def compute_output(
+        self, u_c_ab: complex | None, meas: Measurements
+    ) -> ObserverOutputs:
+        """
+        Compute the feedback signals for the control system.
+
+        Parameters
+        ----------
+        u_c_ab : complex | None
+            Converter voltage (V) in stationary coordinates, or None if unknown.
+        meas : Measurements
+            Measured signals.
+
+        Returns
+        -------
+        out : ObserverOutputs
+            Feedback signals for the control system.
+
+        """
+        par, i_s_ab = self.par, meas.i_c_ab
+        w_M, tau_L = self.speed_observer.compute_output()
+        w_m = par.n_p * w_M
+
+        # Current vector in (estimated) rotor coordinates and the flux map
+        i_s = exp(-1j * self.theta_m) * i_s_ab
+        psi_s = complex(par.psi_s_dq(i_s))
+
+        # Voltage vector, mechanical position error signal, and injected voltage
+        if u_c_ab is not None:
+            u_s_zoh = exp(-1j * self.theta_m) * u_c_ab
+            eps = self.injection.compute_error(i_s_ab, self.theta_m)
+            u_sd_inj = self.injection.u_sd_inj
+        else:  # Open-circuit voltage and no injection if the voltage is unknown
+            u_s_zoh = 1j * w_m * psi_s + par.R_s * i_s
+            eps, u_sd_inj = 0.0, 0.0
+
+        return ObserverOutputs(
+            i_s=i_s,
+            u_s_zoh=u_s_zoh,
+            psi_s=psi_s,
+            # Torque estimate based on the measured current and the flux map
+            tau_M=1.5 * par.n_p * (i_s * psi_s.conjugate()).imag,
+            w_c=w_m + self.k_theta * par.n_p * eps,
+            w_m=w_m,
+            w_M=w_M,
+            theta_c=self.theta_m,
+            theta_m=self.theta_m,
+            psi_f=par.psi_f,
+            tau_L=tau_L,
+            eps=eps,
+            u_sd_inj=u_sd_inj,
         )
 
-    def compute_output(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
-        """Compute the references, including the injected d-axis voltage."""
-        ref = super().compute_output(tau_M_ref, fbk)
-        ref.u_s += self.observer.injection.u_sd_inj
-        return ref
+    def update(self, T_s: float, out: ObserverOutputs) -> None:
+        """Update the states."""
+        self.speed_observer.update(T_s, out.eps, out.tau_M)
+        self.theta_m = wrap(self.theta_m + T_s * out.w_c)
+        self.injection.update(T_s, out.u_sd_inj)

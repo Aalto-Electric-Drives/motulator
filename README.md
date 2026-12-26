@@ -59,7 +59,7 @@ mdl = model.Drive(
 )
 
 # Discrete-time control system: sensorless flux-vector control
-cfg = control.FluxVectorControllerCfg(i_s_max=6.5, sensorless=True)
+cfg = control.FluxVectorControllerCfg(i_s_max=6.5)
 ctrl = control.VectorControlSystem(
     control.FluxVectorController(par, cfg), control.SpeedController(J=0.015, alpha_s=25)
 )

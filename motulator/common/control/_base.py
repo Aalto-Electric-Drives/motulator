@@ -66,11 +66,11 @@ def rotate_coordinates(ts: TimeSeries, theta: np.ndarray) -> None:
     new coordinates.
 
     """
-    T = np.exp(-1j * theta)
+    exp_j_theta = np.exp(1j * theta)
     for group in (ts.fbk, ts.ref):
         for name, x in list(vars(group).items()):
             if np.iscomplexobj(x) and not name.endswith("_ab"):
-                setattr(group, name, (T * x.T).T)
+                setattr(group, name, (exp_j_theta.conj() * x.T).T)
     ts.fbk.theta_c = wrap(ts.fbk.theta_c + theta)
 
 

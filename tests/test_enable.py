@@ -243,6 +243,7 @@ def test_drive_restart(sensorless: bool) -> None:
     # The flying start: the speed estimate holds while the current decays through the
     # diodes, and the standby output and the first output after the release are the
     # zero vector
+    assert np.any(res.ctrl.fbk.caught) == sensorless
     if sensorless:
         k = np.searchsorted(res.ctrl.t, 0.3)
         w_M_hold = res.ctrl.fbk.w_M[k - 1 : k + 16]
@@ -298,10 +299,10 @@ def test_catch_with_residual_current() -> None:
     mdl = sm_drive(par, drive_model.ExternalRotorSpeed(0))
     psi_s_dq = complex(par.psi_s_dq(5 + 0j))  # Residual d-axis current
     mdl.machine.state.psi_s_dq = psi_s_dq
-    vector_ctrl = sm_control.CurrentVectorController(
-        par, sm_control.CurrentVectorControllerCfg(i_s_max=6.5)
-    )
-    vector_ctrl.observer.flux_observer.psi_s = psi_s_dq
+    cfg = sm_control.CurrentVectorControllerCfg(i_s_max=6.5)
+    observer = sm_control.SpeedFluxObserver(par, cfg.T_s)
+    observer.flux_observer.psi_s = psi_s_dq
+    vector_ctrl = sm_control.CurrentVectorController(par, cfg, observer)
     ctrl = sm_control.VectorControlSystem(vector_ctrl)
     ctrl.set_torque_ref(0)
     ctrl.set_enable(lambda t: t >= 125e-6)  # Blocked for one sampling period
@@ -314,10 +315,7 @@ def test_catch_with_residual_current() -> None:
 
 def test_catch_without_magnets() -> None:
     """The flying start leaves the estimates of a machine without magnets."""
-    ctrl = sm_control.CurrentVectorController(
-        syrm_par(), sm_control.CurrentVectorControllerCfg(i_s_max=10, psi_s_min=0.5)
-    )
-    observer = ctrl.observer
+    observer = sm_control.SpeedFluxObserver(syrm_par(), T_s=125e-6)
     observer.w_M = 100
     observer.flux_observer.theta_m = 1
     assert not observer.catch(delta_i_s_ab=1j, i_s_ab=1j, T_s=125e-6)
@@ -353,18 +351,13 @@ def test_induction_machine_restart(ctrl_type: str, sensorless: bool) -> None:
     par = im_par()
     sensors = None if sensorless else drive_model.DriveSensors(w_M=drive_model.Sensor())
     mdl = im_drive(par, sensors=sensors)
+    observer = im_control.SpeedFluxObserver(par, T_s=125e-6, sensorless=sensorless)
     if ctrl_type == "fvc":
-        vector_ctrl = im_control.FluxVectorController(
-            par,
-            im_control.FluxVectorControllerCfg(
-                psi_s_nom=0.9, i_s_max=7, sensorless=sensorless
-            ),
-        )
+        cfg = im_control.FluxVectorControllerCfg(psi_s_nom=0.9, i_s_max=7)
+        vector_ctrl = im_control.FluxVectorController(par, cfg, observer)
     else:
-        cfg = im_control.CurrentVectorControllerCfg(
-            psi_s_nom=0.9, i_s_max=7, sensorless=sensorless
-        )
-        vector_ctrl = im_control.CurrentVectorController(par, cfg)
+        cfg = im_control.CurrentVectorControllerCfg(psi_s_nom=0.9, i_s_max=7)
+        vector_ctrl = im_control.CurrentVectorController(par, cfg, observer)
     ctrl = speed_control(vector_ctrl)
     ctrl.set_speed_ref(2 * pi * 30)
     ctrl.set_enable(lambda t: t < 0.3 or t >= 0.5)
@@ -384,9 +377,10 @@ def test_induction_machine_restart(ctrl_type: str, sensorless: bool) -> None:
 def test_signal_injection_coast() -> None:
     """The angle estimate of a signal-injection drive follows the speed estimate while
     the gates are blocked."""
-    mdl = sm_drive()
-    cfg = sm_control.CurrentVectorControllerCfg(i_s_max=6.5, J=0.015)
-    ctrl = speed_control(sm_control.SignalInjectionController(ipmsm_par(), cfg))
+    mdl, par = sm_drive(), ipmsm_par()
+    cfg = sm_control.CurrentVectorControllerCfg(i_s_max=6.5)
+    observer = sm_control.SignalInjectionObserver(par, cfg.T_s, J=0.015)
+    ctrl = speed_control(sm_control.CurrentVectorController(par, cfg, observer))
     ctrl.set_speed_ref(lambda t: (t > 0.02) * 2 * pi)  # Electrical 3 Hz
     ctrl.set_enable(lambda t: t >= 0.02 and not 0.3 <= t < 0.33)
     mdl.mechanics.set_external_load_torque(lambda t: (t > 0.15) * 5)
