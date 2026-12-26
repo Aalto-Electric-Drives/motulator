@@ -490,13 +490,13 @@
 
 <span class="sd">"""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">InitVar</span><span class="p">,</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ACPort</span><span class="p">,</span> <span class="n">Subsystem</span><span class="p">,</span> <span class="n">SubsystemTimeSeries</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">empty_array</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ACPort</span><span class="p">,</span> <span class="n">Subsystem</span>
 
 
 <span class="c1"># %%</span>
@@ -595,6 +595,13 @@
         <span class="k">return</span> <span class="p">[</span><span class="n">d_i_c_ab</span><span class="p">]</span></div>
 
 
+<div class="viewcode-block" id="LFilter.post_process">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.grid.model.LFilter.post_process">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ts</span><span class="p">:</span> <span class="n">SimpleNamespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add the grid current, equal to the converter current."""</span>
+        <span class="n">ts</span><span class="o">.</span><span class="n">i_g_ab</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">i_c_ab</span></div>
+
+
 <div class="viewcode-block" id="LFilter.compute_ac_port">
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.grid.model.LFilter.compute_ac_port">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_ac_port</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ACPort</span><span class="p">:</span>
@@ -602,40 +609,8 @@
         <span class="n">state</span><span class="p">,</span> <span class="n">inp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span>
         <span class="n">e</span> <span class="o">=</span> <span class="n">inp</span><span class="o">.</span><span class="n">e_g_ab</span> <span class="o">+</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">R_f</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_g</span><span class="p">)</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">i_c_ab</span>
         <span class="k">return</span> <span class="n">ACPort</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">i_c_ab</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">L_f</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_g</span><span class="p">))</span></div>
-
-
-<div class="viewcode-block" id="LFilter.create_time_series">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.grid.model.LFilter.create_time_series">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create_time_series</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubsystemTimeSeries</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create the time series."""</span>
-        <span class="k">return</span> <span class="n">LFilterTimeSeries</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span></div>
 </div>
 
-
-
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">LFilterTimeSeries</span><span class="p">(</span><span class="n">SubsystemTimeSeries</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Continuous time series."""</span>
-
-    <span class="n">t</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
-    <span class="n">subsystem</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">LFilter</span><span class="p">]</span>
-    <span class="c1"># State</span>
-    <span class="n">i_c_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="c1"># Inputs</span>
-    <span class="n">u_c_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">e_g_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="c1"># Outputs</span>
-    <span class="n">u_g_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">i_g_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">LFilter</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute output time series from the states."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_c_ab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"i_c_ab"</span><span class="p">])</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_g_ab</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_c_ab</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">LFilter</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the PCC voltage, which depends directly on the inputs."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">u_g_ab</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">_pcc_voltage</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
 
 
 <span class="c1"># %%</span>
@@ -710,7 +685,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">R_fg</span> <span class="o">=</span> <span class="n">R_fg</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">L_g</span> <span class="o">=</span> <span class="n">L_g</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">R_g</span> <span class="o">=</span> <span class="n">R_g</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">:</span> <span class="n">LCLFilterStates</span> <span class="o">=</span> <span class="n">LCLFilterStates</span><span class="p">(</span><span class="mi">0</span><span class="n">j</span><span class="p">,</span> <span class="n">u_f0_ab</span><span class="p">,</span> <span class="mi">0</span><span class="n">j</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">:</span> <span class="n">LCLFilterStates</span> <span class="o">=</span> <span class="n">LCLFilterStates</span><span class="p">(</span><span class="mi">0</span><span class="n">j</span><span class="p">,</span> <span class="nb">complex</span><span class="p">(</span><span class="n">u_f0_ab</span><span class="p">),</span> <span class="mi">0</span><span class="n">j</span><span class="p">)</span>
         <span class="c1"># The inputs, consistent with the initial capacitor voltage, are needed for the</span>
         <span class="c1"># initial PCC voltage, which has direct feedthrough</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">:</span> <span class="n">ACFilterInputs</span> <span class="o">=</span> <span class="n">ACFilterInputs</span><span class="p">(</span><span class="n">u_f0_ab</span><span class="p">,</span> <span class="n">u_f0_ab</span><span class="p">)</span>
@@ -765,42 +740,8 @@
         <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span>
         <span class="n">e</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">u_f_ab</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_fc</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">i_c_ab</span>
         <span class="k">return</span> <span class="n">ACPort</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">i_c_ab</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_fc</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="LCLFilter.create_time_series">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.grid.model.LCLFilter.create_time_series">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create_time_series</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubsystemTimeSeries</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create the time series."""</span>
-        <span class="k">return</span> <span class="n">LCLFilterTimeSeries</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span></div>
 </div>
 
-
-
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">LCLFilterTimeSeries</span><span class="p">(</span><span class="n">SubsystemTimeSeries</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Continuous time series for AC filters."""</span>
-
-    <span class="n">t</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
-    <span class="n">subsystem</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">LCLFilter</span><span class="p">]</span>
-    <span class="c1"># States</span>
-    <span class="n">i_c_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">u_f_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">i_g_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="c1"># Inputs</span>
-    <span class="n">u_c_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">e_g_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="c1"># Outputs</span>
-    <span class="n">u_g_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">LCLFilter</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute output time series from the states."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_c_ab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"i_c_ab"</span><span class="p">])</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_g_ab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"i_g_ab"</span><span class="p">])</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">u_f_ab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"u_f_ab"</span><span class="p">])</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">LCLFilter</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the PCC voltage, which depends directly on the grid voltage."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">u_g_ab</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">_pcc_voltage</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
 </pre></div>
 
                 </article>

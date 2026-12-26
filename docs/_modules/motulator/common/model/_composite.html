@@ -485,9 +485,6 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.integrate._ivp.ivp</span><span class="w"> </span><span class="kn">import</span> <span class="n">OdeResult</span>
-
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">Model</span><span class="p">,</span>
     <span class="n">ModelTimeSeries</span><span class="p">,</span>
@@ -506,7 +503,8 @@
 
 <span class="sd">    The models are coupled through shared subsystem objects, e.g., a DC bus given to the</span>
 <span class="sd">    models of a grid converter and a drive. The model of each controlled converter is</span>
-<span class="sd">    driven by its own control system, see `Simulation`.</span>
+<span class="sd">    driven by its own control system, see `Simulation`. The simulation starts from the</span>
+<span class="sd">    common time of the models.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -539,16 +537,9 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">converters</span> <span class="o">=</span> <span class="n">converters</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">models</span> <span class="o">=</span> <span class="n">models</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_wire</span><span class="p">(</span><span class="n">subsystems</span><span class="p">,</span> <span class="n">wiring</span><span class="p">)</span>
-
-<div class="viewcode-block" id="CompositeModel.save">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.common.model.CompositeModel.save">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sol</span><span class="p">:</span> <span class="n">OdeResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Save the solution and the time histories of the models."""</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">sol</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">mdl</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-            <span class="n">mdl</span><span class="o">.</span><span class="n">_t</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">t</span><span class="p">)</span></div>
-</div>
+        <span class="c1"># The simulation checks that the models are at the same time</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t0</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">mdl</span><span class="o">.</span><span class="n">t0</span> <span class="k">for</span> <span class="n">mdl</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_wire</span><span class="p">(</span><span class="n">subsystems</span><span class="p">,</span> <span class="n">wiring</span><span class="p">)</span></div>
 
 
 
@@ -560,9 +551,8 @@
 <span class="sd">    Time series of the simulation results of a composite model.</span>
 
 <span class="sd">    The time series of each model is stored as an attribute by the model name (e.g.,</span>
-<span class="sd">    `drive`), see `ModelTimeSeries`. The time series are computed with the wiring of the</span>
-<span class="sd">    composite, so a subsystem shared by the models has the same time series in each of</span>
-<span class="sd">    them.</span>
+<span class="sd">    `drive`), see `ModelTimeSeries`. A subsystem shared by the models has the same time</span>
+<span class="sd">    series in each of them.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -572,8 +562,8 @@
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mdl</span><span class="p">:</span> <span class="n">CompositeModel</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">mdl</span><span class="o">.</span><span class="n">_t</span><span class="p">)</span>
-        <span class="n">ts</span> <span class="o">=</span> <span class="n">mdl</span><span class="o">.</span><span class="n">time_series</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">)</span>
+        <span class="n">ts</span> <span class="o">=</span> <span class="n">mdl</span><span class="o">.</span><span class="n">get_time_series</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span> <span class="o">=</span> <span class="n">ts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">sub_mdl</span> <span class="ow">in</span> <span class="n">mdl</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">ModelTimeSeries</span><span class="p">(</span><span class="n">sub_mdl</span><span class="p">,</span> <span class="n">ts</span><span class="p">))</span>
 

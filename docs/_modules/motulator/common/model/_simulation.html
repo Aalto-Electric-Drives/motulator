@@ -487,6 +487,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">asdict</span><span class="p">,</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isclose</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
@@ -688,6 +689,9 @@
 <span class="sd">            Results from the beginning of the simulation, including the earlier calls.</span>
 
 <span class="sd">        """</span>
+        <span class="c1"># The tolerance covers the rounding errors of the accumulated sampling periods</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">isclose</span><span class="p">(</span><span class="n">mdl</span><span class="o">.</span><span class="n">t0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">t0</span><span class="p">)</span> <span class="k">for</span> <span class="n">mdl</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_models</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The models of a composite model must be at the same time"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">t0</span> <span class="o">&lt;=</span> <span class="n">t_stop</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"The model is at t = </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">t0</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2"> s. Give a later t_stop to "</span>
@@ -711,8 +715,8 @@
 
         <span class="n">error</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="c1"># Initialize outputs based on the current states</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">t0</span><span class="p">)</span>
+            <span class="c1"># Initialize the outputs based on the current states</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_point</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">t0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">get_states</span><span class="p">())</span>
 
             <span class="c1"># Main simulation loop</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_run_simulation_loop</span><span class="p">(</span><span class="n">t_stop</span><span class="p">,</span> <span class="n">update_progress</span><span class="p">,</span> <span class="n">N_eval</span><span class="p">)</span>
@@ -804,53 +808,63 @@
 
         <span class="n">n_stuck</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># Consecutive transitions at the same instant</span>
         <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">get_states</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">complex</span><span class="p">)</span>
             <span class="n">first_step</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">t1</span> <span class="o">-</span> <span class="n">t0</span><span class="p">,</span> <span class="n">solver</span><span class="p">[</span><span class="s2">"max_step"</span><span class="p">])</span> <span class="k">if</span> <span class="n">explicit</span> <span class="k">else</span> <span class="kc">None</span>
-            <span class="n">sol</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">rhs</span><span class="p">,</span>
-                <span class="p">(</span><span class="n">t0</span><span class="p">,</span> <span class="n">t1</span><span class="p">),</span>
-                <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">get_states</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">complex</span><span class="p">),</span>
-                <span class="n">t_eval</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">t_eval</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">t_eval</span><span class="p">[</span><span class="n">t_eval</span> <span class="o">&gt;=</span> <span class="n">t0</span><span class="p">],</span>
-                <span class="n">events</span><span class="o">=</span><span class="n">events</span> <span class="k">if</span> <span class="n">events</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-                <span class="n">first_step</span><span class="o">=</span><span class="n">first_step</span><span class="p">,</span>
-                <span class="o">**</span><span class="n">solver</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">sol</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">FloatingPointError</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">sol</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">rhs</span><span class="p">,</span>
+                    <span class="p">(</span><span class="n">t0</span><span class="p">,</span> <span class="n">t1</span><span class="p">),</span>
+                    <span class="n">state</span><span class="p">,</span>
+                    <span class="n">t_eval</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">t_eval</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">t_eval</span><span class="p">[</span><span class="n">t_eval</span> <span class="o">&gt;=</span> <span class="n">t0</span><span class="p">],</span>
+                    <span class="n">events</span><span class="o">=</span><span class="n">events</span> <span class="k">if</span> <span class="n">events</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                    <span class="n">first_step</span><span class="o">=</span><span class="n">first_step</span><span class="p">,</span>
+                    <span class="o">**</span><span class="n">solver</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">sol</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">FloatingPointError</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_set_point</span><span class="p">(</span><span class="n">t0</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>  <span class="c1"># The solver stopped at a trial point</span>
+                <span class="k">raise</span>
 
-            <span class="c1"># Set the final state, since the last call to rhs may be at an earlier</span>
-            <span class="c1"># instant (e.g., DOP853 with t_eval), or the state at the first event</span>
-            <span class="k">if</span> <span class="n">sol</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-                <span class="n">fired</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">t_e</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">t_events</span><span class="p">)</span> <span class="k">if</span> <span class="n">t_e</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
-                <span class="n">k</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">fired</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="n">sol</span><span class="o">.</span><span class="n">t_events</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
-                <span class="n">t_e</span><span class="p">,</span> <span class="n">state</span> <span class="o">=</span> <span class="n">sol</span><span class="o">.</span><span class="n">t_events</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">sol</span><span class="o">.</span><span class="n">y_events</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
-                <span class="n">n_stuck</span> <span class="o">=</span> <span class="n">n_stuck</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">t_e</span> <span class="o">&lt;=</span> <span class="n">t0</span> <span class="o">+</span> <span class="n">_T_TOL</span> <span class="k">else</span> <span class="mi">0</span>
-                <span class="n">t0</span> <span class="o">=</span> <span class="n">t_e</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">t0</span><span class="p">,</span> <span class="n">state</span> <span class="o">=</span> <span class="n">t1</span><span class="p">,</span> <span class="n">sol</span><span class="o">.</span><span class="n">y</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-            <span class="c1"># The models of a composite model have their own clocks, which advance with</span>
-            <span class="c1"># the integration, regardless of the saved points</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">t0</span> <span class="o">=</span> <span class="n">t0</span>
-            <span class="k">for</span> <span class="n">mdl</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_models</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-                <span class="n">mdl</span><span class="o">.</span><span class="n">t0</span> <span class="o">=</span> <span class="n">t0</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">set_states</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">set_outputs</span><span class="p">(</span><span class="n">t0</span><span class="p">)</span>
-
-            <span class="c1"># Save the solution (excluding the end point if N_eval is given). With</span>
-            <span class="c1"># t_eval, the solution may contain no points before the event.</span>
-            <span class="k">if</span> <span class="n">N_eval</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">t</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">sol</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">t1</span><span class="p">:</span>
-                <span class="n">sol</span><span class="o">.</span><span class="n">t</span><span class="p">,</span> <span class="n">sol</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">sol</span><span class="o">.</span><span class="n">t</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">sol</span><span class="o">.</span><span class="n">y</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">t</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">sol</span><span class="p">)</span>
+            <span class="c1"># Save the solution, excluding the end point if N_eval is given</span>
+            <span class="n">t_end</span><span class="p">,</span> <span class="n">state</span> <span class="o">=</span> <span class="n">_get_end_point</span><span class="p">(</span><span class="n">sol</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">t</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">y</span><span class="p">),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;</span> <span class="n">t_end</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_set_point</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_point</span><span class="p">(</span><span class="n">t_end</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">N_eval</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">t_end</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">sol</span><span class="o">.</span><span class="n">status</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="k">return</span>
+
+            <span class="c1"># Restart the integration after the transition of the diode states</span>
+            <span class="n">n_stuck</span> <span class="o">=</span> <span class="n">n_stuck</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">t_end</span> <span class="o">&lt;=</span> <span class="n">t0</span> <span class="o">+</span> <span class="n">_T_TOL</span> <span class="k">else</span> <span class="mi">0</span>
             <span class="k">if</span> <span class="n">n_stuck</span> <span class="o">&gt;</span> <span class="n">_MAX_STUCK</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">FloatingPointError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Diode transitions stuck at </span><span class="si">{</span><span class="n">t0</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="ne">FloatingPointError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Diode transitions stuck at </span><span class="si">{</span><span class="n">t_end</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">converter</span> <span class="ow">in</span> <span class="n">blocked</span><span class="p">:</span>
                 <span class="n">converter</span><span class="o">.</span><span class="n">update_diodes</span><span class="p">()</span>
+            <span class="n">t0</span> <span class="o">=</span> <span class="n">t_end</span>
             <span class="k">if</span> <span class="n">t0</span> <span class="o">&gt;=</span> <span class="n">t1</span><span class="p">:</span>  <span class="c1"># Transition at the end of the interval</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">set_outputs</span><span class="p">(</span><span class="n">t0</span><span class="p">)</span>
-                <span class="k">return</span></div>
+                <span class="k">return</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_point</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">state_list</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set the model to a solution point."""</span>
+        <span class="c1"># The models of a composite model have their own clocks</span>
+        <span class="k">for</span> <span class="n">mdl</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_models</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+            <span class="n">mdl</span><span class="o">.</span><span class="n">t0</span> <span class="o">=</span> <span class="n">t</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">set_states</span><span class="p">(</span><span class="n">state_list</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mdl</span><span class="o">.</span><span class="n">set_outputs</span><span class="p">(</span><span class="n">t</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_end_point</span><span class="p">(</span><span class="n">sol</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Get the end point of the solution, the first event if there are events."""</span>
+    <span class="k">if</span> <span class="n">sol</span><span class="o">.</span><span class="n">status</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">sol</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">sol</span><span class="o">.</span><span class="n">y</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">events</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">t_events</span><span class="p">,</span> <span class="n">sol</span><span class="o">.</span><span class="n">y_events</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">min</span><span class="p">(((</span><span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">events</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">_DiodeEvent</span><span class="p">:</span>

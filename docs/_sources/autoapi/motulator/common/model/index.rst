@@ -58,7 +58,6 @@ Classes
    motulator.common.model.SimulationResults
    motulator.common.model.SolverCfg
    motulator.common.model.Subsystem
-   motulator.common.model.SubsystemTimeSeries
    motulator.common.model.ThreePhaseSource
    motulator.common.model.TwoLevelModulator
    motulator.common.model.VoltageSourceConverter
@@ -237,7 +236,8 @@ Package Contents
 
    The models are coupled through shared subsystem objects, e.g., a DC bus given to the
    models of a grid converter and a drive. The model of each controlled converter is
-   driven by its own control system, see `Simulation`.
+   driven by its own control system, see `Simulation`. The simulation starts from the
+   common time of the models.
 
    :param models: Models by name. The names are used for the control systems and the results, so
                   they must be valid attribute names (not starting with an underscore, and not
@@ -261,39 +261,14 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: save(sol)
-
-      
-      Save the solution and the time histories of the models.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
 .. py:class:: CompositeModelTimeSeries(mdl)
 
    
    Time series of the simulation results of a composite model.
 
    The time series of each model is stored as an attribute by the model name (e.g.,
-   `drive`), see `ModelTimeSeries`. The time series are computed with the wiring of the
-   composite, so a subsystem shared by the models has the same time series in each of
-   them.
+   `drive`), see `ModelTimeSeries`. A subsystem shared by the models has the same time
+   series in each of them.
 
    :param mdl: Composite model whose models the time series cover.
    :type mdl: CompositeModel
@@ -503,60 +478,12 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: extend_history(n, samples, /)
-
-      
-      Extend the history over `n` solution points, the `samples` if blocked.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
    .. py:property:: margin
       :type: float
 
 
       
       Margin of the diode states, zero at their transition.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: sample()
-
-      
-      Signals evaluated at the solution points while blocked, the voltage.
 
 
 
@@ -646,30 +573,6 @@ Package Contents
 
       :returns: Connections from the DC bus to the converter, see `Model`.
       :rtype: dict[tuple[Subsystem, str], tuple[Subsystem, str]]
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: create_time_series(t)
-
-      
-      Create the time series.
-
 
 
 
@@ -884,84 +787,6 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: create_time_series(t)
-
-      
-      Create time series.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: extend_history(n, samples)
-
-      
-      Extend the history over the solution points of an integration interval.
-
-      :param n: Number of solution points.
-      :type n: int
-      :param samples: Voltages (V) evaluated at the solution points if only the diodes conduct,
-                      otherwise None. For a current-fed bridge, each sample consists of the
-                      converter voltage, the DC voltage, and the DC current, see `sample`.
-      :type samples: Sequence[Any] | None
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: init_state_history()
-
-      
-      Initialize the history of the voltages, which are evaluated by the model.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
    .. py:property:: margin
       :type: float
 
@@ -988,10 +813,10 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: sample()
+   .. py:method:: post_process(ts)
 
       
-      Voltage, and the DC voltage and current of a current-fed bridge.
+      Add the internal DC current.
 
 
 
@@ -1151,6 +976,30 @@ Package Contents
           !! processed by numpydoc !!
 
 
+   .. py:method:: get_time_series()
+
+      
+      Get the time and the time series of the subsystems.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
    .. py:method:: rhs(t, state_list)
 
       
@@ -1175,11 +1024,39 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: save(sol)
+   .. py:method:: save(t)
 
       
-      Save the solution and the signals of the converters.
+      Save the present signals of the subsystems.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: save_arrays(t, signals)
+
+      
+      Save signals computed outside the model, e.g., in compiled code.
+
+      :param t: Time (s).
+      :type t: ndarray, shape (N,)
+      :param signals: All the signals of each subsystem by name, the first axis being the time.
+      :type signals: dict[Subsystem, dict[str, ndarray]]
 
 
 
@@ -1226,31 +1103,8 @@ Package Contents
    .. py:method:: set_states(state_list)
 
       
-      Set states in all subsystems.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: time_series(t)
-
-      
-      Compute the time series of the subsystems, connected as in the model.
+      Set the states from the complex state vector of the solver. The real states
+      take the real part.
 
 
 
@@ -1277,16 +1131,15 @@ Package Contents
    Time series of the simulation results.
 
    The time series of each subsystem is stored as an attribute by the name of the
-   subsystem in the model (e.g., `machine`). It also contains the time series of the
-   subsystem inputs, which are used for plotting and for computing the signals that
-   depend directly on the inputs.
+   subsystem in the model (e.g., `machine`). It contains the inputs, states, and
+   outputs of the subsystem.
 
    :param mdl: Model whose subsystems the time series cover.
    :type mdl: Model
-   :param ts: Time series of the subsystems, computed with the wiring of a composite model
-              (see `CompositeModelTimeSeries`). Defaults to None, in which case they are
-              computed from the model, see `Model.time_series`.
-   :type ts: dict[Subsystem, SubsystemTimeSeries], optional
+   :param ts: Time and time series from the simulated composite model that contains the model,
+              see `Model.get_time_series`. Defaults to None, in which case they are taken from
+              the model itself.
+   :type ts: tuple[ndarray, dict[Subsystem, SimpleNamespace]], optional
 
 
 
@@ -1478,30 +1331,6 @@ Package Contents
 
    ..
        !! processed by numpydoc !!
-
-   .. py:method:: create_time_series(t)
-
-      
-      Create the time series.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
 
    .. py:method:: rhs(t)
 
@@ -1743,10 +1572,14 @@ Package Contents
    A subsystem has the inputs `inp`, the outputs `out`, and the states `state`,
    typically dataclasses. The model connects the outputs to the inputs by their field
    names, see `Model`, and gathers the states into the state vector of the solver in
-   their declaration order. A state is a complex number or, for a variable number of
-   states (e.g., a ladder circuit), a one-dimensional complex array. A subsystem lists
-   in `feedthrough` the inputs its outputs depend on directly and in `angles` the angle
-   states, which are kept within [-pi, pi).
+   their declaration order. A state is a number or, for a variable number of states
+   (e.g., a ladder circuit), a one-dimensional array. It is real or complex depending
+   on its value when the model is created. A subsystem lists in `feedthrough` the
+   inputs its outputs depend on directly and in `angles` the angle states, which are
+   kept within [-pi, pi).
+
+   All the fields of the inputs, outputs, and states are saved to the results. Fields
+   with the same name are the same signal.
 
 
 
@@ -1813,54 +1646,6 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: create_time_series(t)
-
-      
-      Create time-series representation of this subsystem.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: extend_state_history(sol_y, index)
-
-      
-      Extend the state history with values from solver output.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
    .. py:method:: get_states()
 
       
@@ -1885,10 +1670,10 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: init_state_history()
+   .. py:method:: post_process(ts)
 
       
-      Initialize the state history with an empty list for each state field.
+      Add derived signals to the time series, none by default.
 
 
 
@@ -1981,83 +1766,6 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: SubsystemTimeSeries
-
-   Bases: :py:obj:`Protocol`
-
-
-   
-   Base class for subsystem time series.
-
-   The outputs are computed when the time series is created or, if they depend directly
-   on the inputs, in `set_outputs`. The signals computed in `compute_derived_signals`
-   are not passed to other subsystems.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
-   .. py:method:: compute_derived_signals(t, subsystem)
-
-      
-      Compute the other signals that depend on the inputs.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: set_outputs(t, subsystem)
-
-      
-      Compute the outputs that depend directly on the inputs.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
 .. py:data:: SwitchingTimes
 
    
@@ -2122,10 +1830,10 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: create_time_series(t)
+   .. py:method:: generate_space_vector(t, exp_j_theta_g)
 
       
-      Create the time series.
+      Generate the space vector in stationary coordinates.
 
 
 
@@ -2146,10 +1854,10 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: generate_space_vector(t, exp_j_theta_g)
+   .. py:method:: post_process(ts)
 
       
-      Generate the space vector in stationary coordinates.
+      Add derived signals to the time series.
 
 
 
@@ -2329,78 +2037,6 @@ Package Contents
 
       
       Compute the internal DC current (A).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: create_time_series(t)
-
-      
-      Create time series.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: extend_history(n, samples)
-
-      
-      Extend the history, the switching state held constant, see `DiodeBridge`.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: init_state_history()
-
-      
-      Initialize the history of the switching state and the voltage.
 
 
 

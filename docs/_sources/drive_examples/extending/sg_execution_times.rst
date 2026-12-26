@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:14.242** total execution time for 2 files **from drive_examples/extending**:
+**00:16.954** total execution time for 2 files **from drive_examples/extending**:
 
 .. container::
 
@@ -33,8 +33,8 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_drive_examples_extending_plot_2kw_ipmsm_custom_model.py` (``plot_2kw_ipmsm_custom_model.py``)
-     - 00:09.580
+     - 00:11.315
      - 0.0
    * - :ref:`sphx_glr_drive_examples_extending_plot_2kw_ipmsm_custom_controller.py` (``plot_2kw_ipmsm_custom_controller.py``)
-     - 00:04.662
+     - 00:05.640
      - 0.0

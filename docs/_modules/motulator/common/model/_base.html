@@ -483,14 +483,14 @@
   <h1>Source code for motulator.common.model._base</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Base classes for models."""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">runtime_checkable</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.integrate._ivp.ivp</span><span class="w"> </span><span class="kn">import</span> <span class="n">OdeResult</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._ac_port</span><span class="w"> </span><span class="kn">import</span> <span class="n">ACPort</span><span class="p">,</span> <span class="n">DCPort</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._history</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalHistory</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._pwm</span><span class="w"> </span><span class="kn">import</span> <span class="n">GateStates</span><span class="p">,</span> <span class="n">SwitchingTimes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrap</span>
 
@@ -508,10 +508,14 @@
 <span class="sd">    A subsystem has the inputs `inp`, the outputs `out`, and the states `state`,</span>
 <span class="sd">    typically dataclasses. The model connects the outputs to the inputs by their field</span>
 <span class="sd">    names, see `Model`, and gathers the states into the state vector of the solver in</span>
-<span class="sd">    their declaration order. A state is a complex number or, for a variable number of</span>
-<span class="sd">    states (e.g., a ladder circuit), a one-dimensional complex array. A subsystem lists</span>
-<span class="sd">    in `feedthrough` the inputs its outputs depend on directly and in `angles` the angle</span>
-<span class="sd">    states, which are kept within [-pi, pi).</span>
+<span class="sd">    their declaration order. A state is a number or, for a variable number of states</span>
+<span class="sd">    (e.g., a ladder circuit), a one-dimensional array. It is real or complex depending</span>
+<span class="sd">    on its value when the model is created. A subsystem lists in `feedthrough` the</span>
+<span class="sd">    inputs its outputs depend on directly and in `angles` the angle states, which are</span>
+<span class="sd">    kept within [-pi, pi).</span>
+
+<span class="sd">    All the fields of the inputs, outputs, and states are saved to the results. Fields</span>
+<span class="sd">    with the same name are the same signal.</span>
 
 <span class="sd">    """</span>
 
@@ -520,7 +524,6 @@
     <span class="n">state</span><span class="p">:</span> <span class="n">Any</span>  <span class="c1"># None if the subsystem has no states</span>
     <span class="n">feedthrough</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">()</span>  <span class="c1"># Inputs the outputs depend on directly</span>
     <span class="n">angles</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">()</span>  <span class="c1"># Angle states, kept within [-pi, pi)</span>
-    <span class="n">_history</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span>
 
 <div class="viewcode-block" id="Subsystem.get_states">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Subsystem.get_states">[docs]</a>
@@ -544,7 +547,8 @@
             <span class="k">for</span> <span class="n">attr</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
                 <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
                     <span class="k">if</span> <span class="n">n</span> <span class="o">:=</span> <span class="n">value</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
-                        <span class="n">value</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">state_list</span><span class="p">[</span><span class="n">index</span> <span class="p">:</span> <span class="n">index</span> <span class="o">+</span> <span class="n">n</span><span class="p">]</span>
+                        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">state_list</span><span class="p">[</span><span class="n">index</span> <span class="p">:</span> <span class="n">index</span> <span class="o">+</span> <span class="n">n</span><span class="p">])</span>
+                        <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="n">attr</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
                         <span class="n">index</span> <span class="o">+=</span> <span class="n">n</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">x</span> <span class="o">=</span> <span class="n">state_list</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
@@ -568,6 +572,13 @@
         <span class="k">return</span> <span class="p">[]</span></div>
 
 
+<div class="viewcode-block" id="Subsystem.post_process">
+<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Subsystem.post_process">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ts</span><span class="p">:</span> <span class="n">SimpleNamespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add derived signals to the time series, none by default."""</span>
+        <span class="k">return</span></div>
+
+
 <div class="viewcode-block" id="Subsystem.compute_ac_port">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Subsystem.compute_ac_port">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_ac_port</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ACPort</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -580,37 +591,6 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_dc_port</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DCPort</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compute the DC port for a current-fed converter, see `DCPort`."""</span>
         <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># Not available by default</span></div>
-
-
-<div class="viewcode-block" id="Subsystem.init_state_history">
-<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Subsystem.init_state_history">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">init_state_history</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the state history with an empty list for each state field."""</span>
-        <span class="n">states</span> <span class="o">=</span> <span class="nb">vars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_history</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">states</span><span class="p">}</span></div>
-
-
-<div class="viewcode-block" id="Subsystem.extend_state_history">
-<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Subsystem.extend_state_history">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">extend_state_history</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sol_y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Extend the state history with values from solver output."""</span>
-        <span class="n">states</span> <span class="o">=</span> <span class="nb">vars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">states</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-                <span class="k">if</span> <span class="n">n</span> <span class="o">:=</span> <span class="n">value</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">sol_y</span><span class="p">[</span><span class="n">index</span> <span class="p">:</span> <span class="n">index</span> <span class="o">+</span> <span class="n">n</span><span class="p">])</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
-                    <span class="n">index</span> <span class="o">+=</span> <span class="n">n</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">sol_y</span><span class="p">[</span><span class="n">index</span><span class="p">])</span>
-                <span class="n">index</span> <span class="o">+=</span> <span class="mi">1</span>
-        <span class="k">return</span> <span class="n">index</span></div>
-
-
-<div class="viewcode-block" id="Subsystem.create_time_series">
-<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Subsystem.create_time_series">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create_time_series</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SubsystemTimeSeries"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create time-series representation of this subsystem."""</span>
-        <span class="o">...</span></div>
 </div>
 
 
@@ -659,20 +639,6 @@
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> must override compute_internal_dc_current to be "</span>
             <span class="s2">"fed from a DC bus"</span>
         <span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="Converter.sample">
-<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Converter.sample">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Signals evaluated at the solution points while blocked, the voltage."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">u_c_ab</span></div>
-
-
-<div class="viewcode-block" id="Converter.extend_history">
-<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Converter.extend_history">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">extend_history</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">samples</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Extend the history over `n` solution points, the `samples` if blocked."""</span>
-        <span class="o">...</span></div>
 </div>
 
 
@@ -792,13 +758,26 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">converter</span><span class="p">:</span> <span class="n">C</span> <span class="o">=</span> <span class="n">converter</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Converter</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">converter</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="n">converter</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus</span> <span class="o">=</span> <span class="n">dc_bus</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_wire</span><span class="p">(</span><span class="n">subsystems</span><span class="p">,</span> <span class="n">wiring</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_wire</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">subsystems</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Subsystem</span><span class="p">],</span> <span class="n">wiring</span><span class="p">:</span> <span class="n">Wiring</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Set the subsystems and group the connections by the source."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">subsystems</span> <span class="o">=</span> <span class="n">subsystems</span>
-        <span class="c1"># Subsystems with states, which the solver integrates</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="c1"># Subsystems with states, which the solver integrates, and the number of states</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">get_states</span><span class="p">()))</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="p">]</span>
+        <span class="c1"># Names of the real states by the index in the state vector, which is complex</span>
+        <span class="n">states</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">attr</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">s</span><span class="o">.</span><span class="n">angles</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">iscomplexobj</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span>
+            <span class="k">for</span> <span class="n">attr</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+        <span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_real</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">name</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">real</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">states</span><span class="p">)</span> <span class="k">if</span> <span class="n">real</span><span class="p">}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_outgoing</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">s</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
         <span class="p">}</span>
@@ -820,10 +799,7 @@
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">"Unknown input </span><span class="si">{</span><span class="n">inp</span><span class="si">}</span><span class="s2"> in the feedthrough of </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
                     <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">t0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_t</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># Time history</span>
-        <span class="k">for</span> <span class="n">subsystem</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-            <span class="n">subsystem</span><span class="o">.</span><span class="n">init_state_history</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_history</span> <span class="o">=</span> <span class="n">SignalHistory</span><span class="p">(</span><span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
         <span class="c1"># Evaluation plans of the outputs by the blocked converters, see `_plan`</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_plans</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Plan</span><span class="p">,</span> <span class="n">Plan</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_plan</span><span class="p">((</span><span class="kc">False</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">))</span>
@@ -874,19 +850,33 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">get_states</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Get the states of all subsystems as a list."""</span>
         <span class="n">states</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">subsystem</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span><span class="p">:</span>
             <span class="n">states</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">get_states</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_check_real</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">states</span></div>
 
 
 <div class="viewcode-block" id="Model.set_states">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Model.set_states">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_states</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set states in all subsystems."""</span>
+<span class="w">        </span><span class="sd">"""Set the states from the complex state vector of the solver. The real states</span>
+<span class="sd">        take the real part."""</span>
+        <span class="n">states</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">state_list</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_real</span><span class="p">:</span>
+            <span class="n">states</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">real</span>
         <span class="n">index</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="k">for</span> <span class="n">subsystem</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span><span class="p">:</span>
-            <span class="n">index</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">set_states</span><span class="p">(</span><span class="n">state_list</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span></div>
+        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span><span class="p">:</span>
+            <span class="n">index</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">set_states</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span></div>
 
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_real</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">],</span> <span class="n">quantity</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Check that the values or the derivatives of the real states are real."""</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_real</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">x</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">imag</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"The </span><span class="si">{</span><span class="n">quantity</span><span class="si">}</span><span class="s2"> of the real state </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is complex. A complex "</span>
+                    <span class="s2">"state must have a complex value when the model is created."</span>
+                <span class="p">)</span>
 
 <div class="viewcode-block" id="Model.set_outputs">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Model.set_outputs">[docs]</a>
@@ -912,90 +902,56 @@
         <span class="n">_</span><span class="p">,</span> <span class="n">plan</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plan</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">blocked</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_set_outputs</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">plan</span><span class="p">)</span>
         <span class="n">rhs_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">subsystem</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span><span class="p">:</span>
-            <span class="n">rhs_list</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">rhs</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">rhs_list</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">state_list</span><span class="p">):</span>
-            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">subsystems</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                <span class="n">n</span><span class="p">,</span> <span class="n">n_rhs</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">get_states</span><span class="p">()),</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">rhs</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>
-                <span class="k">if</span> <span class="n">n_rhs</span> <span class="o">!=</span> <span class="n">n</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> has </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> states but </span><span class="si">{</span><span class="n">n_rhs</span><span class="si">}</span><span class="s2"> derivatives"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span><span class="p">:</span>
+            <span class="n">d_states</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">rhs</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">d_states</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> has </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> states but </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">d_states</span><span class="p">)</span><span class="si">}</span><span class="s2"> derivatives"</span>
+                <span class="p">)</span>
+            <span class="n">rhs_list</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">d_states</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_check_real</span><span class="p">(</span><span class="n">rhs_list</span><span class="p">,</span> <span class="s2">"derivative"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">rhs_list</span></div>
 
 
 <div class="viewcode-block" id="Model.save">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Model.save">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sol</span><span class="p">:</span> <span class="n">OdeResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Save the solution and the signals of the converters."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_t</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">t</span><span class="p">)</span>
-        <span class="n">index</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="k">for</span> <span class="n">subsystem</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span><span class="p">:</span>
-            <span class="n">index</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">extend_state_history</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
-        <span class="c1"># The voltage of a blocked converter varies within the integration interval, so</span>
-        <span class="c1"># its samples are evaluated at the solution points</span>
-        <span class="n">samples</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Converter</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">if</span> <span class="n">blocked</span> <span class="o">:=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">converters</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">blocked</span><span class="p">]:</span>
-            <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_states</span><span class="p">()</span>
-            <span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">t</span><span class="p">,</span> <span class="n">sol</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">set_states</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">set_outputs</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
-                <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">c</span><span class="o">.</span><span class="n">sample</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">blocked</span><span class="p">])</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">set_states</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">t0</span><span class="p">)</span>
-            <span class="n">samples</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">blocked</span><span class="p">,</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">values</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-        <span class="k">for</span> <span class="n">converter</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">:</span>
-            <span class="n">converter</span><span class="o">.</span><span class="n">extend_history</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">t</span><span class="p">),</span> <span class="n">samples</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">converter</span><span class="p">))</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Save the present signals of the subsystems."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">t</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Model.time_series">
-<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Model.time_series">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">time_series</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="s2">"SubsystemTimeSeries"</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Compute the time series of the subsystems, connected as in the model."""</span>
-        <span class="n">ts</span> <span class="o">=</span> <span class="p">{</span><span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">create_time_series</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">()}</span>
-        <span class="c1"># Outputs in the evaluation order of the simulation (the voltage of a blocked</span>
-        <span class="c1"># converter is in its history), passed to the inputs immediately, see</span>
-        <span class="c1"># `set_outputs`</span>
-        <span class="k">for</span> <span class="n">subsystem</span><span class="p">,</span> <span class="n">outgoing</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plan</span><span class="p">((</span><span class="kc">False</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">))[</span><span class="mi">0</span><span class="p">]:</span>
-            <span class="n">ts</span><span class="p">[</span><span class="n">subsystem</span><span class="p">]</span><span class="o">.</span><span class="n">set_outputs</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">target</span><span class="p">,</span> <span class="n">inp</span><span class="p">,</span> <span class="n">out</span> <span class="ow">in</span> <span class="n">outgoing</span><span class="p">:</span>
-                <span class="nb">setattr</span><span class="p">(</span><span class="n">ts</span><span class="p">[</span><span class="n">target</span><span class="p">],</span> <span class="n">inp</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">ts</span><span class="p">[</span><span class="n">subsystem</span><span class="p">],</span> <span class="n">out</span><span class="p">)))</span>
-        <span class="c1"># Signals derived from the inputs, which are all available now</span>
-        <span class="k">for</span> <span class="n">subsystem</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-            <span class="n">ts</span><span class="p">[</span><span class="n">subsystem</span><span class="p">]</span><span class="o">.</span><span class="n">compute_derived_signals</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">ts</span></div>
+<div class="viewcode-block" id="Model.save_arrays">
+<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Model.save_arrays">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save_arrays</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">signals</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Save signals computed outside the model, e.g., in compiled code.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        t : ndarray, shape (N,)</span>
+<span class="sd">            Time (s).</span>
+<span class="sd">        signals : dict[Subsystem, dict[str, ndarray]]</span>
+<span class="sd">            All the signals of each subsystem by name, the first axis being the time.</span>
+
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="o">.</span><span class="n">save_arrays</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">signals</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Model.get_time_series">
+<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Model.get_time_series">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_time_series</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="n">SimpleNamespace</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Get the time and the time series of the subsystems."""</span>
+        <span class="n">t</span><span class="p">,</span> <span class="n">ts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="o">.</span><span class="n">get_arrays</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">subsystem</span><span class="p">,</span> <span class="n">signals</span> <span class="ow">in</span> <span class="n">ts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">subsystem</span><span class="o">.</span><span class="n">post_process</span><span class="p">(</span><span class="n">signals</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">t</span><span class="p">,</span> <span class="n">ts</span></div>
 </div>
 
 
 
 <span class="c1"># %%</span>
-<div class="viewcode-block" id="SubsystemTimeSeries">
-<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.SubsystemTimeSeries">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SubsystemTimeSeries</span><span class="p">[</span><span class="n">S</span><span class="p">:</span> <span class="n">Subsystem</span><span class="p">](</span><span class="n">Protocol</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Base class for subsystem time series.</span>
-
-<span class="sd">    The outputs are computed when the time series is created or, if they depend directly</span>
-<span class="sd">    on the inputs, in `set_outputs`. The signals computed in `compute_derived_signals`</span>
-<span class="sd">    are not passed to other subsystems.</span>
-
-<span class="sd">    """</span>
-
-<div class="viewcode-block" id="SubsystemTimeSeries.set_outputs">
-<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.SubsystemTimeSeries.set_outputs">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">S</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the outputs that depend directly on the inputs."""</span>
-        <span class="k">pass</span></div>
-
-
-<div class="viewcode-block" id="SubsystemTimeSeries.compute_derived_signals">
-<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.SubsystemTimeSeries.compute_derived_signals">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_derived_signals</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">S</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the other signals that depend on the inputs."""</span>
-        <span class="k">pass</span></div>
-</div>
-
-
-
 <div class="viewcode-block" id="ModelTimeSeries">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.ModelTimeSeries">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ModelTimeSeries</span><span class="p">:</span>
@@ -1003,29 +959,28 @@
 <span class="sd">    Time series of the simulation results.</span>
 
 <span class="sd">    The time series of each subsystem is stored as an attribute by the name of the</span>
-<span class="sd">    subsystem in the model (e.g., `machine`). It also contains the time series of the</span>
-<span class="sd">    subsystem inputs, which are used for plotting and for computing the signals that</span>
-<span class="sd">    depend directly on the inputs.</span>
+<span class="sd">    subsystem in the model (e.g., `machine`). It contains the inputs, states, and</span>
+<span class="sd">    outputs of the subsystem.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    mdl : Model</span>
 <span class="sd">        Model whose subsystems the time series cover.</span>
-<span class="sd">    ts : dict[Subsystem, SubsystemTimeSeries], optional</span>
-<span class="sd">        Time series of the subsystems, computed with the wiring of a composite model</span>
-<span class="sd">        (see `CompositeModelTimeSeries`). Defaults to None, in which case they are</span>
-<span class="sd">        computed from the model, see `Model.time_series`.</span>
+<span class="sd">    ts : tuple[ndarray, dict[Subsystem, SimpleNamespace]], optional</span>
+<span class="sd">        Time and time series from the simulated composite model that contains the model,</span>
+<span class="sd">        see `Model.get_time_series`. Defaults to None, in which case they are taken from</span>
+<span class="sd">        the model itself.</span>
 
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">mdl</span><span class="p">:</span> <span class="n">Model</span><span class="p">,</span> <span class="n">ts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="n">SubsystemTimeSeries</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">mdl</span><span class="p">:</span> <span class="n">Model</span><span class="p">,</span>
+        <span class="n">ts</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="n">SimpleNamespace</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">mdl</span><span class="o">.</span><span class="n">_t</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">ts</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">ts</span> <span class="o">=</span> <span class="n">mdl</span><span class="o">.</span><span class="n">time_series</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">,</span> <span class="n">signals</span> <span class="o">=</span> <span class="n">mdl</span><span class="o">.</span><span class="n">get_time_series</span><span class="p">()</span> <span class="k">if</span> <span class="n">ts</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ts</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">subsystem</span> <span class="ow">in</span> <span class="n">mdl</span><span class="o">.</span><span class="n">subsystems</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">ts</span><span class="p">[</span><span class="n">subsystem</span><span class="p">])</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">signals</span><span class="p">[</span><span class="n">subsystem</span><span class="p">])</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Declare the time series of the subsystems for type checkers."""</span>

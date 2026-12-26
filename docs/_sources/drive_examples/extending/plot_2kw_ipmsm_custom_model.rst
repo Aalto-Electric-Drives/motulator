@@ -26,18 +26,17 @@ A 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drives the drum o
 washing machine with unbalanced laundry. The drum model and its parameters are from
 [#Mar2021]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-26
+.. GENERATED FROM PYTHON SOURCE LINES 13-25
 
 .. code-block:: Python
 
-    from dataclasses import dataclass, field
-    from math import pi
+    from dataclasses import dataclass
+    from math import pi, sin
 
-    import numpy as np
     from scipy.constants import g
 
     import motulator.drive.control.sm as control
-    from motulator.common.model import Subsystem, SubsystemTimeSeries
+    from motulator.common.model import Subsystem
     from motulator.drive import model, utils
 
     nom = utils.NominalValues(U=370, I=4.3, f=75, P=2.2e3, tau=14)
@@ -50,12 +49,12 @@ washing machine with unbalanced laundry. The drum model and its parameters are f
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-29
+.. GENERATED FROM PYTHON SOURCE LINES 26-28
 
 Define the inputs, outputs, and states. The drive model connects the signals by their
-names.
+names, and all the signals are saved to the results.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-54
+.. GENERATED FROM PYTHON SOURCE LINES 28-54
 
 .. code-block:: Python
 
@@ -74,14 +73,15 @@ names.
 
         w_M: float = 0.0  # Rotor speed (rad/s)
         theta_M: float = 0.0  # Rotor angle (rad)
+        tau_L_tot: float = 0.0  # Total load torque (Nm)
 
 
     @dataclass
     class States:
         """State variables."""
 
-        w_M: complex = 0j
-        theta_M: complex = 0j
+        w_M: float = 0.0
+        theta_M: float = 0.0
 
 
 
@@ -93,36 +93,9 @@ names.
 
 .. GENERATED FROM PYTHON SOURCE LINES 55-56
 
-Define the time series of the results.
-
-.. GENERATED FROM PYTHON SOURCE LINES 56-68
-
-.. code-block:: Python
-
-
-
-    @dataclass
-    class UnbalancedDrumTimeSeries(SubsystemTimeSeries):
-        """Time series of the drum."""
-
-        w_M: np.ndarray
-        theta_M: np.ndarray
-        tau_L_tot: np.ndarray  # Total load torque
-        tau_M: np.ndarray = field(init=False)  # Set by the drive model
-
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 69-70
-
 Define the model. The derivatives in `rhs` are in the order of the states.
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-124
+.. GENERATED FROM PYTHON SOURCE LINES 56-102
 
 .. code-block:: Python
 
@@ -158,26 +131,18 @@ Define the model. The derivatives in `rhs` are in the order of the states.
             self.m = m
             self.r = r
 
-        def load_torque(self, w_M, theta_M):
-            """Total load torque (Nm) due to the friction and the gravity."""
-            return self.B * w_M + self.m * g * self.r * np.sin(theta_M)
-
         def set_outputs(self, t: float) -> None:
             """Set the output signals."""
-            self.out.w_M = self.state.w_M.real
-            self.out.theta_M = self.state.theta_M.real
+            w_M, theta_M = self.state.w_M, self.state.theta_M
+            self.out.w_M = w_M
+            self.out.theta_M = theta_M
+            self.out.tau_L_tot = self.B * w_M + self.m * g * self.r * sin(theta_M)
 
         def rhs(self, t: float) -> list[complex]:
             """Compute the state derivatives."""
-            w_M, theta_M = self.state.w_M.real, self.state.theta_M.real
-            d_w_M = (self.inp.tau_M - self.load_torque(w_M, theta_M)) / self.J
-            return [d_w_M, w_M]
-
-        def create_time_series(self, t: np.ndarray) -> UnbalancedDrumTimeSeries:
-            """Create the time series from the saved states."""
-            w_M = np.real(self._history["w_M"])
-            theta_M = np.angle(np.exp(1j * np.real(self._history["theta_M"])))
-            return UnbalancedDrumTimeSeries(w_M, theta_M, self.load_torque(w_M, theta_M))
+            d_w_M = (self.inp.tau_M - self.out.tau_L_tot) / self.J
+            d_theta_M = self.state.w_M
+            return [d_w_M, d_theta_M]
 
 
 
@@ -187,11 +152,11 @@ Define the model. The derivatives in `rhs` are in the order of the states.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 125-126
+.. GENERATED FROM PYTHON SOURCE LINES 103-104
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 126-134
+.. GENERATED FROM PYTHON SOURCE LINES 104-112
 
 .. code-block:: Python
 
@@ -210,11 +175,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 135-136
+.. GENERATED FROM PYTHON SOURCE LINES 113-114
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-143
+.. GENERATED FROM PYTHON SOURCE LINES 114-121
 
 .. code-block:: Python
 
@@ -232,12 +197,12 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 144-146
+.. GENERATED FROM PYTHON SOURCE LINES 122-124
 
 Set the speed reference to 100 r/min, simulate, and plot the results. The unbalance
 causes a speed ripple.
 
-.. GENERATED FROM PYTHON SOURCE LINES 146-152
+.. GENERATED FROM PYTHON SOURCE LINES 124-130
 
 .. code-block:: Python
 
@@ -259,7 +224,7 @@ causes a speed ripple.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 153-158
+.. GENERATED FROM PYTHON SOURCE LINES 131-136
 
 .. rubric:: References
 
@@ -270,7 +235,7 @@ causes a speed ripple.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 9.580 seconds)
+   **Total running time of the script:** (0 minutes 11.315 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_model.py:

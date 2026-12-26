@@ -517,7 +517,8 @@ Package Contents
 
    The models are coupled through shared subsystem objects, e.g., a DC bus given to the
    models of a grid converter and a drive. The model of each controlled converter is
-   driven by its own control system, see `Simulation`.
+   driven by its own control system, see `Simulation`. The simulation starts from the
+   common time of the models.
 
    :param models: Models by name. The names are used for the control systems and the results, so
                   they must be valid attribute names (not starting with an underscore, and not
@@ -540,30 +541,6 @@ Package Contents
 
    ..
        !! processed by numpydoc !!
-
-   .. py:method:: save(sol)
-
-      
-      Save the solution and the time histories of the models.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
 
 .. py:class:: DCBus(C_dc, u_dc)
 
@@ -610,30 +587,6 @@ Package Contents
 
       :returns: Connections from the DC bus to the converter, see `Model`.
       :rtype: dict[tuple[Subsystem, str], tuple[Subsystem, str]]
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: create_time_series(t)
-
-      
-      Create the time series.
-
 
 
 
@@ -839,30 +792,6 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: create_time_series(t)
-
-      
-      Create the time series.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
    .. py:method:: rhs(t)
 
       
@@ -1006,10 +935,10 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: create_time_series(t)
+   .. py:method:: post_process(ts)
 
       
-      Create the time series.
+      Add derived signals to the time series.
 
 
 
@@ -1453,30 +1382,6 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: create_time_series(t)
-
-      
-      Create the time series.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
    .. py:method:: rhs(t)
 
       
@@ -1557,10 +1462,10 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: create_time_series(t)
+   .. py:method:: post_process(ts)
 
       
-      Create the time series.
+      Add the total load torque.
 
 
 
@@ -2035,30 +1940,6 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: create_time_series(t)
-
-      
-      Create the time series.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
    .. py:method:: rhs(t)
 
       
@@ -2518,10 +2399,10 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: create_time_series(t)
+   .. py:method:: post_process(ts)
 
       
-      Create the time series.
+      Add derived signals to the time series.
 
 
 
@@ -2790,10 +2671,10 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: create_time_series(t)
+   .. py:method:: generate_space_vector(t, exp_j_theta_g)
 
       
-      Create the time series.
+      Generate the space vector in stationary coordinates.
 
 
 
@@ -2814,10 +2695,10 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: generate_space_vector(t, exp_j_theta_g)
+   .. py:method:: post_process(ts)
 
       
-      Generate the space vector in stationary coordinates.
+      Add derived signals to the time series.
 
 
 
@@ -2924,10 +2805,10 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: create_time_series(t)
+   .. py:method:: post_process(ts)
 
       
-      Create the time series.
+      Add the total load torque.
 
 
 
@@ -3100,78 +2981,6 @@ Package Contents
 
       
       Compute the internal DC current (A).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: create_time_series(t)
-
-      
-      Create time series.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: extend_history(n, samples)
-
-      
-      Extend the history, the switching state held constant, see `DiodeBridge`.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: init_state_history()
-
-      
-      Initialize the history of the switching state and the voltage.
 
 
 

@@ -492,13 +492,13 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">cmath</span><span class="w"> </span><span class="kn">import</span> <span class="n">exp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">InitVar</span><span class="p">,</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ACPort</span><span class="p">,</span> <span class="n">Subsystem</span><span class="p">,</span> <span class="n">SubsystemTimeSeries</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ACPort</span><span class="p">,</span> <span class="n">Subsystem</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._ac_port</span><span class="w"> </span><span class="kn">import</span> <span class="n">derivative</span><span class="p">,</span> <span class="n">jacobian</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">empty_array</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.utils._parameters</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">BaseInductionMachinePars</span><span class="p">,</span>
     <span class="n">BaseSynchronousMachinePars</span><span class="p">,</span>
@@ -544,6 +544,13 @@
     <span class="k">return</span> <span class="n">ACPort</span><span class="p">(</span><span class="n">i_s_dq</span> <span class="o">*</span> <span class="n">exp_j_theta_m</span><span class="p">,</span> <span class="n">e_ab</span><span class="p">,</span> <span class="n">Y</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_derived_signals</span><span class="p">(</span><span class="n">ts</span><span class="p">:</span> <span class="n">SimpleNamespace</span><span class="p">,</span> <span class="n">n_p</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Add the electrical speed and the flux linkage in stator coordinates."""</span>
+    <span class="n">ts</span><span class="o">.</span><span class="n">exp_j_theta_m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">ts</span><span class="o">.</span><span class="n">theta_m</span><span class="p">)</span>
+    <span class="n">ts</span><span class="o">.</span><span class="n">psi_s_ab</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">exp_j_theta_m</span> <span class="o">*</span> <span class="n">ts</span><span class="o">.</span><span class="n">psi_s_dq</span>
+    <span class="n">ts</span><span class="o">.</span><span class="n">w_m</span> <span class="o">=</span> <span class="n">n_p</span> <span class="o">*</span> <span class="n">ts</span><span class="o">.</span><span class="n">w_M</span>
+
+
 <span class="c1"># %%</span>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MachineInputs</span><span class="p">:</span>
@@ -570,7 +577,7 @@
     <span class="n">cage</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">CageImpedance</span><span class="p">]</span>
     <span class="n">psi_s_dq</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>
     <span class="n">psi_r_dq</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>
-    <span class="n">theta_m</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Electrical rotor angle (rad), imaginary part always zero</span>
+    <span class="n">theta_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Electrical rotor angle (rad)</span>
     <span class="n">psi_c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># Flux linkages of the cage inductances</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cage</span><span class="p">:</span> <span class="n">CageImpedance</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -626,7 +633,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Set output variables."""</span>
         <span class="n">out</span><span class="p">,</span> <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span>
-        <span class="n">exp_j_theta_m</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
+        <span class="n">exp_j_theta_m</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="p">)</span>
         <span class="n">out</span><span class="o">.</span><span class="n">i_s_dq</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">i_r_dq</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">i_s_ab</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">tau_M</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_outputs</span><span class="p">(</span>
             <span class="n">state</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">state</span><span class="o">.</span><span class="n">psi_r_dq</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="o">.</span><span class="n">u_s_ab</span><span class="p">,</span> <span class="n">exp_j_theta_m</span>
         <span class="p">)</span></div>
@@ -637,7 +644,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">rhs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Compute state derivatives."""</span>
         <span class="n">state</span><span class="p">,</span> <span class="n">inp</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">par</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span>
-        <span class="n">u_s_dq</span> <span class="o">=</span> <span class="n">inp</span><span class="o">.</span><span class="n">u_s_ab</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
+        <span class="n">u_s_dq</span> <span class="o">=</span> <span class="n">inp</span><span class="o">.</span><span class="n">u_s_ab</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="p">)</span>
         <span class="n">w_m</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="n">inp</span><span class="o">.</span><span class="n">w_M</span>
         <span class="n">d_psi_s_dq</span> <span class="o">=</span> <span class="n">u_s_dq</span> <span class="o">-</span> <span class="n">par</span><span class="o">.</span><span class="n">R_s</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">i_s_dq</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_m</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">psi_s_dq</span>
         <span class="c1"># The rotor winding is short-circuited, so only the cage impedance remains</span>
@@ -647,6 +654,13 @@
         <span class="k">return</span> <span class="p">[</span><span class="n">d_psi_s_dq</span><span class="p">,</span> <span class="n">d_psi_r_dq</span><span class="p">,</span> <span class="n">d_theta_m</span><span class="p">,</span> <span class="o">*</span><span class="n">d_psi_c</span><span class="p">]</span></div>
 
 
+<div class="viewcode-block" id="InductionMachine.post_process">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.model.InductionMachine.post_process">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ts</span><span class="p">:</span> <span class="n">SimpleNamespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add derived signals to the time series."""</span>
+        <span class="n">_add_derived_signals</span><span class="p">(</span><span class="n">ts</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="InductionMachine.compute_ac_port">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.model.InductionMachine.compute_ac_port">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_ac_port</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ACPort</span><span class="p">:</span>
@@ -654,7 +668,7 @@
         <span class="n">state</span><span class="p">,</span> <span class="n">inp</span><span class="p">,</span> <span class="n">par</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span>
         <span class="k">if</span> <span class="n">par</span><span class="o">.</span><span class="n">G_c</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"Gate blocking is not supported with core losses"</span><span class="p">)</span>
-        <span class="n">theta_m</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="o">.</span><span class="n">real</span>
+        <span class="n">theta_m</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span>
         <span class="n">exp_j_theta_m</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">theta_m</span><span class="p">)</span>
         <span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">psi_r_dq</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">state</span><span class="o">.</span><span class="n">psi_r_dq</span>
         <span class="n">i_r_dq</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">par</span><span class="o">.</span><span class="n">magnetic_map</span><span class="p">(</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="n">psi_r_dq</span><span class="p">,</span> <span class="n">exp_j_theta_m</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
@@ -673,67 +687,8 @@
             <span class="n">par</span><span class="o">.</span><span class="n">R_s</span><span class="p">,</span>
             <span class="n">d_i_s_dq</span><span class="p">,</span>
         <span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="InductionMachine.create_time_series">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.model.InductionMachine.create_time_series">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create_time_series</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubsystemTimeSeries</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create the time series."""</span>
-        <span class="k">return</span> <span class="n">InductionMachineTimeSeries</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span></div>
 </div>
 
-
-
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">InductionMachineTimeSeries</span><span class="p">(</span><span class="n">SubsystemTimeSeries</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Continuous time series."""</span>
-
-    <span class="n">t</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
-    <span class="n">subsystem</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">InductionMachine</span><span class="p">]</span>
-    <span class="c1"># States</span>
-    <span class="n">psi_s_dq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">psi_r_dq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">theta_m</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">psi_c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="c1"># Outputs</span>
-    <span class="n">i_s_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">i_s_dq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">i_r_dq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">tau_M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="c1"># Inputs</span>
-    <span class="n">u_s_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">w_M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="c1"># Derived signals</span>
-    <span class="n">psi_s_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">exp_j_theta_m</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">w_m</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">InductionMachine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute time series from states."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"psi_s_dq"</span><span class="p">])</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">psi_r_dq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"psi_r_dq"</span><span class="p">])</span>
-        <span class="n">psi_c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"psi_c"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">complex</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">psi_c</span> <span class="o">=</span> <span class="n">psi_c</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">cage</span><span class="o">.</span><span class="n">L</span><span class="p">))</span>
-        <span class="n">theta_m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"theta_m"</span><span class="p">]))</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">exp_j_theta_m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">theta_m</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">theta_m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">exp_j_theta_m</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_ab</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">exp_j_theta_m</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">InductionMachine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the outputs, which depend on the voltage due to core losses."""</span>
-        <span class="n">i_s_dq</span><span class="p">,</span> <span class="n">i_r_dq</span><span class="p">,</span> <span class="n">i_s_ab</span><span class="p">,</span> <span class="n">tau_M</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">_compute_outputs</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_r_dq</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_s_ab</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">exp_j_theta_m</span>
-        <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_s_dq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">i_s_dq</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_r_dq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">i_r_dq</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">i_s_ab</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">tau_M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">tau_M</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_derived_signals</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">InductionMachine</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the electrical rotor speed."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">w_m</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">w_M</span>
 
 
 <span class="c1"># %%</span>
@@ -752,7 +707,7 @@
 
     <span class="n">par</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">BaseSynchronousMachinePars</span><span class="p">]</span>
     <span class="n">psi_s_dq</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>
-    <span class="n">theta_m</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Electrical rotor angle (rad), imaginary part always zero</span>
+    <span class="n">theta_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Electrical rotor angle (rad)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">par</span><span class="p">:</span> <span class="n">BaseSynchronousMachinePars</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">par</span><span class="o">.</span><span class="n">psi_f</span><span class="p">)</span>
@@ -806,7 +761,7 @@
 <span class="w">        </span><span class="sd">"""Set output variables."""</span>
         <span class="n">out</span><span class="p">,</span> <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span>
         <span class="n">out</span><span class="o">.</span><span class="n">i_s_dq</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">i_s_ab</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">tau_M</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_outputs</span><span class="p">(</span>
-            <span class="n">state</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="o">.</span><span class="n">u_s_ab</span><span class="p">,</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
+            <span class="n">state</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="o">.</span><span class="n">u_s_ab</span><span class="p">,</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="p">)</span>
         <span class="p">)</span></div>
 
 
@@ -815,11 +770,18 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">rhs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Compute state derivatives."""</span>
         <span class="n">state</span><span class="p">,</span> <span class="n">inp</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">par</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span>
-        <span class="n">u_s_dq</span> <span class="o">=</span> <span class="n">inp</span><span class="o">.</span><span class="n">u_s_ab</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
+        <span class="n">u_s_dq</span> <span class="o">=</span> <span class="n">inp</span><span class="o">.</span><span class="n">u_s_ab</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="p">)</span>
         <span class="n">w_m</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="n">inp</span><span class="o">.</span><span class="n">w_M</span>
         <span class="n">d_psi_s_dq</span> <span class="o">=</span> <span class="n">u_s_dq</span> <span class="o">-</span> <span class="n">par</span><span class="o">.</span><span class="n">R_s</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">i_s_dq</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_m</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">psi_s_dq</span>
         <span class="n">d_theta_m</span> <span class="o">=</span> <span class="n">w_m</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">d_psi_s_dq</span><span class="p">,</span> <span class="n">d_theta_m</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="SynchronousMachine.post_process">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.model.SynchronousMachine.post_process">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ts</span><span class="p">:</span> <span class="n">SimpleNamespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add derived signals to the time series."""</span>
+        <span class="n">_add_derived_signals</span><span class="p">(</span><span class="n">ts</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="SynchronousMachine.compute_ac_port">
@@ -832,64 +794,12 @@
         <span class="k">return</span> <span class="n">_compute_ac_port</span><span class="p">(</span>
             <span class="k">lambda</span> <span class="n">psi</span><span class="p">,</span> <span class="n">ej</span><span class="p">:</span> <span class="n">par</span><span class="o">.</span><span class="n">magnetic_map</span><span class="p">(</span><span class="n">psi</span><span class="p">,</span> <span class="n">ej</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
             <span class="n">state</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">,</span>
-            <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="o">.</span><span class="n">real</span><span class="p">,</span>
+            <span class="n">state</span><span class="o">.</span><span class="n">theta_m</span><span class="p">,</span>
             <span class="n">par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="n">inp</span><span class="o">.</span><span class="n">w_M</span><span class="p">,</span>
             <span class="n">par</span><span class="o">.</span><span class="n">R_s</span><span class="p">,</span>
         <span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="SynchronousMachine.create_time_series">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.model.SynchronousMachine.create_time_series">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create_time_series</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubsystemTimeSeries</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create the time series."""</span>
-        <span class="k">return</span> <span class="n">SynchronousMachineTimeSeries</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span></div>
 </div>
 
-
-
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">SynchronousMachineTimeSeries</span><span class="p">(</span><span class="n">SubsystemTimeSeries</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Continuous time series."""</span>
-
-    <span class="n">t</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
-    <span class="n">subsystem</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">SynchronousMachine</span><span class="p">]</span>
-    <span class="c1"># States</span>
-    <span class="n">psi_s_dq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">theta_m</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="c1"># Outputs</span>
-    <span class="n">i_s_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">i_s_dq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">tau_M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="c1"># Inputs</span>
-    <span class="n">u_s_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">w_M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="c1"># Derived signals</span>
-    <span class="n">psi_s_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">exp_j_theta_m</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">w_m</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">SynchronousMachine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute time series from states."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"psi_s_dq"</span><span class="p">])</span>
-        <span class="n">theta_m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"theta_m"</span><span class="p">]))</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">exp_j_theta_m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">theta_m</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">theta_m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">exp_j_theta_m</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_ab</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">exp_j_theta_m</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">SynchronousMachine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the outputs, which depend on the voltage due to core losses."""</span>
-        <span class="n">i_s_dq</span><span class="p">,</span> <span class="n">i_s_ab</span><span class="p">,</span> <span class="n">tau_M</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">_compute_outputs</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_s_ab</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">exp_j_theta_m</span>
-        <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_s_dq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">i_s_dq</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">i_s_ab</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">tau_M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">tau_M</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_derived_signals</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">SynchronousMachine</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the electrical rotor speed."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">w_m</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">w_M</span>
 </pre></div>
 
                 </article>

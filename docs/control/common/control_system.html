@@ -576,7 +576,7 @@
 <dt><code class="docutils literal notranslate"><span class="pre">ref</span></code></dt><dd><p>Contains reference signals, both external references (such as <code class="docutils literal notranslate"><span class="pre">ref.w_M</span></code> for speed reference) and internally generated control outputs (such as <code class="docutils literal notranslate"><span class="pre">ref.d_abc</span></code> for converter duty ratios). The <code class="docutils literal notranslate"><span class="pre">ref</span></code> object is saved at each controller time step.</p>
 </dd>
 </dl>
-<p>The states of the continuous-time system model and the switching states of the converters are saved at the solution points of the solver. The other signals, such as the inputs and outputs of the subsystems, are computed from them after the simulation.</p>
+<p>The inputs, states, and outputs of the subsystems of the system model are saved at the solution points of the solver.</p>
 <figure class="align-center" id="fig-overall-system">
 <a class="invert-colors-dark reference internal image-reference" href="../../_images/overall_system.svg"><img alt="Block diagram of the control system" class="invert-colors-dark" src="../../_images/overall_system.svg" style="width: 100%;" />
 </a>

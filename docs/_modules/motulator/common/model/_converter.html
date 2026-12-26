@@ -483,8 +483,10 @@
   <h1>Source code for motulator.common.model._converter</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Converter and DC-bus models."""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">InitVar</span><span class="p">,</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">nan</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -499,24 +501,14 @@
     <span class="n">rectified_current</span><span class="p">,</span>
     <span class="n">update_diodes</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">ControlledConverter</span><span class="p">,</span>
-    <span class="n">Converter</span><span class="p">,</span>
-    <span class="n">Subsystem</span><span class="p">,</span>
-    <span class="n">SubsystemTimeSeries</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ControlledConverter</span><span class="p">,</span> <span class="n">Converter</span><span class="p">,</span> <span class="n">Subsystem</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._pwm</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">ZOH</span><span class="p">,</span>
     <span class="n">GateStates</span><span class="p">,</span>
     <span class="n">SwitchingTimes</span><span class="p">,</span>
     <span class="n">TwoLevelModulator</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">abc2complex</span><span class="p">,</span>
-    <span class="n">complex2abc</span><span class="p">,</span>
-    <span class="n">empty_array</span><span class="p">,</span>
-    <span class="n">get_value</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">abc2complex</span><span class="p">,</span> <span class="n">complex2abc</span><span class="p">,</span> <span class="n">get_value</span>
 
 
 <span class="c1"># %%</span>
@@ -534,7 +526,7 @@
 
     <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span>
     <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="n">i_dc</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># DC current (A) fed to the DC load of a current-fed bridge</span>
+    <span class="n">i_dc</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">nan</span>  <span class="c1"># DC current (A) fed to the DC load of a current-fed bridge</span>
 
 
 <div class="viewcode-block" id="DiodeBridge">
@@ -621,6 +613,13 @@
         <span class="k">return</span> <span class="o">-</span><span class="n">rectified_current</span><span class="p">(</span><span class="n">inp</span><span class="o">.</span><span class="n">i_c_ab</span><span class="p">)</span></div>
 
 
+<div class="viewcode-block" id="DiodeBridge.post_process">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.common.model.DiodeBridge.post_process">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ts</span><span class="p">:</span> <span class="n">SimpleNamespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add the internal DC current."""</span>
+        <span class="n">ts</span><span class="o">.</span><span class="n">i_dc_int</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_internal_dc_current</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span></div>
+
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_set_dc_voltage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Set the DC-bus voltage from the input."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span><span class="o">.</span><span class="n">u_dc</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -649,86 +648,8 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">i_dc</span> <span class="o">=</span> <span class="n">rectified_current</span><span class="p">(</span><span class="n">port</span><span class="o">.</span><span class="n">i</span><span class="p">)</span>
         <span class="c1"># The margin is computed on demand, only for locating the transitions</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_latest</span> <span class="o">=</span> <span class="p">(</span><span class="n">port</span><span class="p">,</span> <span class="n">u_dc</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_diodes</span><span class="p">,</span> <span class="n">u_abc</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="DiodeBridge.init_state_history">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.common.model.DiodeBridge.init_state_history">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">init_state_history</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the history of the voltages, which are evaluated by the model."""</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">init_state_history</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_history</span> <span class="o">|=</span> <span class="p">{</span><span class="s2">"u_c_ab"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"u_dc"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"i_dc"</span><span class="p">:</span> <span class="p">[]}</span></div>
-
-
-<div class="viewcode-block" id="DiodeBridge.sample">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.common.model.DiodeBridge.sample">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Voltage, and the DC voltage and current of a current-fed bridge."""</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dc_load</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">u_c_ab</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">u_c_ab</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">u_dc</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">i_dc</span></div>
-
-
-<div class="viewcode-block" id="DiodeBridge.extend_history">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.common.model.DiodeBridge.extend_history">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">extend_history</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">samples</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Extend the history over the solution points of an integration interval.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        n : int</span>
-<span class="sd">            Number of solution points.</span>
-<span class="sd">        samples : Sequence[Any] | None</span>
-<span class="sd">            Voltages (V) evaluated at the solution points if only the diodes conduct,</span>
-<span class="sd">            otherwise None. For a current-fed bridge, each sample consists of the</span>
-<span class="sd">            converter voltage, the DC voltage, and the DC current, see `sample`.</span>
-
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="n">samples</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"u_c_ab"</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">dc_load</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"u_c_ab"</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">u_c_ab</span><span class="p">,</span> <span class="n">u_dc</span><span class="p">,</span> <span class="n">i_dc</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">samples</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"u_c_ab"</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">u_c_ab</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"u_dc"</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">u_dc</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"i_dc"</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">i_dc</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="DiodeBridge.create_time_series">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.common.model.DiodeBridge.create_time_series">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create_time_series</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubsystemTimeSeries</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create time series."""</span>
-        <span class="k">return</span> <span class="n">DiodeBridgeTimeSeries</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span></div>
 </div>
 
-
-
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">DiodeBridgeTimeSeries</span><span class="p">[</span><span class="n">T</span><span class="p">:</span> <span class="n">DiodeBridge</span><span class="p">](</span><span class="n">SubsystemTimeSeries</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Continuous time series."""</span>
-
-    <span class="n">t</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
-    <span class="n">subsystem</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">T</span><span class="p">]</span>
-    <span class="n">u_dc</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">i_c_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">u_c_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">i_dc</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">i_dc_int</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">T</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="c1"># Constant DC-bus voltage, replaced by the DC-bus time series if connected, or</span>
-        <span class="c1"># the DC voltage of a current-fed bridge</span>
-        <span class="k">if</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"u_dc"</span><span class="p">]:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"u_dc"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">i_dc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"i_dc"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">inp</span><span class="o">.</span><span class="n">u_dc</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">u_c_ab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"u_c_ab"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">complex</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_derived_signals</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">T</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the internal DC current."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_dc_int</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">compute_internal_dc_current</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
 
 <span class="c1"># %%</span>
@@ -871,55 +792,8 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">_set_dc_voltage</span><span class="p">()</span>
             <span class="n">inp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">u_c_ab</span> <span class="o">=</span> <span class="n">inp</span><span class="o">.</span><span class="n">q_c_ab</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_th</span> <span class="o">*</span> <span class="n">inp</span><span class="o">.</span><span class="n">s_c_ab</span></div>
-
-
-<div class="viewcode-block" id="VoltageSourceConverter.init_state_history">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.common.model.VoltageSourceConverter.init_state_history">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">init_state_history</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the history of the switching state and the voltage."""</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">init_state_history</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_history</span> <span class="o">|=</span> <span class="p">{</span><span class="s2">"q_c_ab"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"s_c_ab"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"enabled"</span><span class="p">:</span> <span class="p">[]}</span></div>
-
-
-<div class="viewcode-block" id="VoltageSourceConverter.extend_history">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.common.model.VoltageSourceConverter.extend_history">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">extend_history</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">samples</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Extend the history, the switching state held constant, see `DiodeBridge`."""</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">extend_history</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">samples</span><span class="p">)</span>
-        <span class="n">inp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"q_c_ab"</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">inp</span><span class="o">.</span><span class="n">q_c_ab</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"s_c_ab"</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">inp</span><span class="o">.</span><span class="n">s_c_ab</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"enabled"</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">inp</span><span class="o">.</span><span class="n">enabled</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="VoltageSourceConverter.create_time_series">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.common.model.VoltageSourceConverter.create_time_series">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create_time_series</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubsystemTimeSeries</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create time series."""</span>
-        <span class="k">return</span> <span class="n">VoltageSourceConverterTimeSeries</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span></div>
 </div>
 
-
-
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">VoltageSourceConverterTimeSeries</span><span class="p">(</span><span class="n">DiodeBridgeTimeSeries</span><span class="p">[</span><span class="n">VoltageSourceConverter</span><span class="p">]):</span>
-<span class="w">    </span><span class="sd">"""Continuous time series."""</span>
-
-    <span class="n">subsystem</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">VoltageSourceConverter</span><span class="p">]</span>
-    <span class="n">q_c_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">s_c_ab</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">enabled</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">VoltageSourceConverter</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__post_init__</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">q_c_ab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"q_c_ab"</span><span class="p">])</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">s_c_ab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"s_c_ab"</span><span class="p">])</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">enabled</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"enabled"</span><span class="p">])</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">VoltageSourceConverter</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the voltage, which is saved by the model with blocked gates."""</span>
-        <span class="n">u_c_ab</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q_c_ab</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">-</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">u_th</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">s_c_ab</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">u_c_ab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">enabled</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_c_ab</span><span class="p">)</span>
 
 
 <span class="c1"># %%</span>
@@ -941,7 +815,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DCBusStates</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""State variables."""</span>
 
-    <span class="n">u_dc</span><span class="p">:</span> <span class="nb">complex</span>  <span class="c1"># Imaginary part always zero</span>
+    <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span>
 
 
 <div class="viewcode-block" id="DCBus">
@@ -1011,7 +885,7 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.common.model.DCBus.set_outputs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Set output variables for interconnection."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">u_dc</span><span class="o">.</span><span class="n">real</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">u_dc</span></div>
 
 
 <div class="viewcode-block" id="DCBus.rhs">
@@ -1019,30 +893,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">rhs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Compute state derivatives."""</span>
         <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_compute_dc_current</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">C_dc</span><span class="p">]</span></div>
-
-
-<div class="viewcode-block" id="DCBus.create_time_series">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.common.model.DCBus.create_time_series">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create_time_series</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubsystemTimeSeries</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create the time series."""</span>
-        <span class="k">return</span> <span class="n">DCBusTimeSeries</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span></div>
 </div>
 
-
-
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">DCBusTimeSeries</span><span class="p">(</span><span class="n">SubsystemTimeSeries</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Continuous time series."""</span>
-
-    <span class="n">t</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
-    <span class="n">subsystem</span><span class="p">:</span> <span class="n">InitVar</span><span class="p">[</span><span class="n">DCBus</span><span class="p">]</span>
-    <span class="n">u_dc</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-    <span class="n">i_dc</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">empty_array</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">:</span> <span class="n">DCBus</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">_history</span><span class="p">[</span><span class="s2">"u_dc"</span><span class="p">]))</span>
-        <span class="c1"># External current, replaced by the connected one if any</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_dc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">get_value</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">inp</span><span class="o">.</span><span class="n">i_dc</span><span class="p">,</span> <span class="n">t_k</span><span class="p">)</span> <span class="k">for</span> <span class="n">t_k</span> <span class="ow">in</span> <span class="n">t</span><span class="p">])</span>
 </pre></div>
 
                 </article>

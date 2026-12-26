@@ -30,7 +30,7 @@ In discrete-time control systems, the signals are collected into these key objec
 `ref`
 : Contains reference signals, both external references (such as `ref.w_M` for speed reference) and internally generated control outputs (such as `ref.d_abc` for converter duty ratios). The `ref` object is saved at each controller time step.
 
-The states of the continuous-time system model and the switching states of the converters are saved at the solution points of the solver. The other signals, such as the inputs and outputs of the subsystems, are computed from them after the simulation.
+The inputs, states, and outputs of the subsystems of the system model are saved at the solution points of the solver.
 
 ```{figure} ../figs/overall_system.svg
 ---
