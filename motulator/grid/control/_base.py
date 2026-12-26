@@ -43,6 +43,42 @@ class Measurements:
 
 
 # %%
+class Observer[Out](Protocol):
+    """
+    Interface of the observers of the vector controllers.
+
+    The type parameter is the type of the output signals. At every sampling instant,
+    `compute_output` is called before the control law and `update` after it. An observer
+    has states, so every controller needs its own.
+
+    """
+
+    def compute_output(self, u_c_ab: complex, meas: Measurements) -> Out:
+        """
+        Compute the feedback signals for the control system.
+
+        Parameters
+        ----------
+        u_c_ab : complex
+            Converter voltage (V) in stationary coordinates, averaged over the ongoing
+            sampling period.
+        meas : Measurements
+            Measured signals.
+
+        Returns
+        -------
+        out : Out
+            Feedback signals for the control system.
+
+        """
+        ...
+
+    def update(self, T_s: float, out: Any) -> None:
+        """Update the states, `out` given by `compute_output`."""
+        ...
+
+
+# %%
 class GridController(InnerController, Protocol):
     """
     Interface of the inner controllers of grid converters.
@@ -57,11 +93,11 @@ class GridController(InnerController, Protocol):
     grid_forming: bool
     dc_bus_forming: bool
 
-    def get_feedback(self, u_c_ab: complex, meas: Measurements) -> Any:
+    def get_feedback(self, u_c_ab: complex, meas: Measurements) -> Feedbacks:
         """Get feedback signals, `u_c_ab` being the voltage of the ongoing period."""
         ...
 
-    def compute_output(self, dc_ref: float, ac_ref: float, fbk: Any, /) -> Any:
+    def compute_output(self, dc_ref: float, ac_ref: float, fbk: Any, /) -> References:
         """
         Compute control output.
 
@@ -71,7 +107,7 @@ class GridController(InnerController, Protocol):
         """
         ...
 
-    def compute_standby_output(self, fbk: Any) -> Any:
+    def compute_standby_output(self, fbk: Any) -> References:
         """Compute control output while the gates are blocked."""
         ...
 

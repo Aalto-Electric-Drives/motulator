@@ -6,13 +6,12 @@ from math import inf, pi, sqrt
 
 from motulator.common.control._base import TimeSeries
 from motulator.common.utils._utils import sign
+from motulator.drive.control._base import Measurements, Observer
 from motulator.drive.control._common import FluxTorqueControllerBase, References
 from motulator.drive.control._im_observers import (
     FluxObserver,
     ObserverOutputs,
-    StatorResistanceAdaptation,
-    compute_feedback,
-    create_speed_flux_observer,
+    SpeedFluxObserver,
     sensorless_k_o,
     to_rotor_flux_coordinates,
 )
@@ -182,30 +181,12 @@ class FluxVectorControllerCfg:
         Flux-control bandwidth (rad/s), defaults to `alpha_tau`.
     alpha_i : float | None, optional
         Integral-action bandwidth (rad/s), defaults to `alpha_tau`.
-    alpha_o : float | None, optional
-        Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
-        otherwise 2*pi*400, halved if `J` is given.
-    k_o : Callable[[float, float], complex] | None, optional
-        Observer gain as a function of the electrical rotor angular speed and the
-        inverse rotor time constant at the operating point. If None, defaults to
-        ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
-        `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
-        1j*w_m)``.
     tau_M_max : float, optional
         Maximum torque reference (Nm), defaults to `inf`.
     k_u : float, optional
         Voltage utilization factor, defaults to 0.9.
     k_b : float, optional
         Breakdown torque margin, defaults to 0.9.
-    J : float | None, optional
-        Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
-        used in speed estimation.
-    R_s_adaptation : StatorResistanceAdaptation | None, optional
-        Stator resistance adaptation in sensorless control, held while the rotor flux is
-        below half of its value at no load at `psi_s_nom`. Defaults to None, i.e., the
-        stator resistance estimate is `par.R_s`.
-    sensorless : bool, optional
-        If True, sensorless control is used, defaults to True.
     T_s : float, optional
         Sampling period (s), defaults to 125e-6.
 
@@ -216,14 +197,9 @@ class FluxVectorControllerCfg:
     alpha_tau: float = 2 * pi * 100
     alpha_psi: float | None = None
     alpha_i: float | None = None
-    alpha_o: float | None = None
-    k_o: Callable[[float, float], complex] | None = None
     tau_M_max: float = inf
     k_u: float = 0.9
     k_b: float = 0.9
-    J: float | None = None
-    R_s_adaptation: StatorResistanceAdaptation | None = None
-    sensorless: bool = True
     T_s: float = 125e-6
 
 
@@ -241,6 +217,8 @@ class FluxVectorController:
         Machine model parameters.
     cfg : FluxVectorControllerCfg
         Flux-vector controller configuration.
+    observer : Observer[ObserverOutputs], optional
+        Observer, defaults to a sensorless :class:`SpeedFluxObserver`.
 
     References
     ----------
@@ -253,7 +231,10 @@ class FluxVectorController:
     k_comp = 1.5
 
     def __init__(
-        self, par: BaseInductionMachineControlPars, cfg: FluxVectorControllerCfg
+        self,
+        par: BaseInductionMachineControlPars,
+        cfg: FluxVectorControllerCfg,
+        observer: Observer[ObserverOutputs] | None = None,
     ) -> None:
         self.par = par.gamma_pars()
         self.cfg = cfg
@@ -266,30 +247,21 @@ class FluxVectorController:
         self.flux_torque_ctrl = FluxTorqueController(
             self.par, alpha_psi, cfg.alpha_tau, alpha_i
         )
-        self.observer = create_speed_flux_observer(
-            self.par,
-            cfg.alpha_o,
-            cfg.T_s,
-            cfg.k_o,
-            cfg.sensorless,
-            cfg.J,
-            cfg.R_s_adaptation,
-            cfg.psi_s_nom,
+        self.observer: Observer[ObserverOutputs] = (
+            SpeedFluxObserver(self.par, cfg.T_s) if observer is None else observer
         )
-        self.sensorless = cfg.sensorless
         self.T_s = cfg.T_s
 
+    @property
+    def sensorless(self) -> bool:
+        """True if the rotor speed and angle are estimated instead of measured."""
+        return self.observer.sensorless
+
     def get_feedback(
-        self,
-        u_s_ab: complex | None,
-        i_s_ab: complex,
-        w_M_meas: float | None,
-        theta_M_meas: float | None,
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
         """Get the feedback signals."""
-        return compute_feedback(
-            self.observer, self.sensorless, u_s_ab, i_s_ab, w_M_meas
-        )
+        return self.observer.compute_output(u_c_ab, meas)
 
     def compute_output(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
         """Compute references."""
@@ -388,10 +360,10 @@ class ObserverBasedVHzController:
         self.T_s = cfg.T_s
 
     def get_feedback(
-        self, u_s_ab: complex | None, i_s_ab: complex, w_M_ref: float
+        self, u_c_ab: complex | None, meas: Measurements, w_M_ref: float
     ) -> ObserverOutputs:
-        """Get feedback signals."""
-        return self.observer.compute_output(u_s_ab, i_s_ab, w_M_ref)
+        """Get the feedback signals."""
+        return self.observer.compute_output(u_c_ab, meas.i_c_ab, w_M_ref)
 
     def compute_output(self, fbk: ObserverOutputs) -> References:
         """Compute references."""

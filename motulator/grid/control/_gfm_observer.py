@@ -13,32 +13,24 @@ from motulator.grid.control._common import CurrentLimiter, References
 
 
 # %%
-@dataclass
-class ObserverStates:
-    """States of the observer."""
+@dataclass(kw_only=True)
+class DisturbanceObserverOutputs:
+    """Feedback signals for the control system in synchronous coordinates."""
 
-    theta_c: float = 0.0
-    u_g: complex = 0j  # Predicted grid voltage
-    i_c: complex = 0j  # Predicted converter current
-
-
-@dataclass
-class ObserverOutputs:
-    """Feedback signals for the control system."""
-
-    i_c: complex = 0j
-    u_c: complex = 0j  # Converter voltage (set by the control system)
-    u_c_zoh: complex = 0j  # Converter voltage of the ongoing sampling period
-    v_c: complex = 0j
-    u_g: complex = 0j
-    p_g: float = 0.0
-    q_g: float = 0.0
-    theta_c: float = 0.0  # Angle of the coordinate system (rad)
-    w_c: float = 0.0  # Angular speed of the coordinate system (rad/s)
-    u_dc: float = 0.0  # DC-bus voltage (set by the control system)
+    i_c: complex  # Converter current
+    u_c_zoh: complex  # Converter voltage averaged over the ongoing sampling period
+    u_g: complex  # Grid voltage estimate
+    v_c: complex  # Quasi-static converter voltage estimate
+    p_g: float  # Active power
+    q_g: float  # Reactive power
+    w_c: float  # Angular speed of the coordinate system
+    theta_c: float  # Coordinate system angle
+    # Set by the control system
+    u_dc: float = 0.0  # DC-bus voltage
+    u_c: complex = 0j  # Average converter voltage of the previous and ongoing periods
 
 
-class Observer:
+class DisturbanceObserver:
     """
     Disturbance observer of the grid voltage, designed in discrete time.
 
@@ -60,40 +52,50 @@ class Observer:
         self.R: float = R
         self.w_g: float = w_nom
         # Coefficients of the hold-equivalent model
-        self.phi = exp(-1j * w_nom * T_s)
-        self.gamma_c = T_s * self.phi / L
-        self.gamma_g = (self.phi - 1) / (1j * w_nom * L)
+        self.Phi = exp(-1j * w_nom * T_s)
+        self.gamma_c = T_s * self.Phi / L
+        self.gamma_g = (self.Phi - 1) / (1j * w_nom * L)
         self.k_o = (1 - exp(-alpha_o * T_s)) / self.gamma_g  # Observer gain
-        self.state = ObserverStates(u_g=u_nom)
+        # States: predicted grid voltage and converter current, and the angle
+        self.u_g: complex = complex(u_nom)
+        self.i_c: complex = 0j
+        self.theta_c: float = 0.0
 
-    def compute_output(self, u_c_ab: complex, i_c_ab: complex) -> ObserverOutputs:
-        """Compute the estimates."""
-        out = ObserverOutputs(theta_c=self.state.theta_c, w_c=self.w_g)
-
-        # Transform the measured values into synchronous coordinates
-        out.i_c = exp(-1j * out.theta_c) * i_c_ab
-        out.u_c_zoh = exp(-1j * out.theta_c) * u_c_ab
+    def compute_output(
+        self, u_c_ab: complex, meas: Measurements
+    ) -> DisturbanceObserverOutputs:
+        """Compute the feedback signals for the control system."""
+        # Transform the current and the voltage into synchronous coordinates
+        i_c = exp(-1j * self.theta_c) * meas.i_c_ab
+        u_c_zoh = exp(-1j * self.theta_c) * u_c_ab
 
         # Correct the predicted grid-voltage estimate
-        out.u_g = self.state.u_g + self.k_o * (out.i_c - self.state.i_c)
-        out.v_c = out.u_g + 1j * self.w_g * self.L * out.i_c
+        u_g = self.u_g + self.k_o * (i_c - self.i_c)
 
-        # Active and reactive powers
-        s_g = 1.5 * out.u_g * out.i_c.conjugate()
-        out.p_g, out.q_g = s_g.real, s_g.imag
+        # Complex power
+        s_g = 1.5 * u_g * i_c.conjugate()
 
-        return out
+        return DisturbanceObserverOutputs(
+            i_c=i_c,
+            u_c_zoh=u_c_zoh,
+            u_g=u_g,
+            v_c=u_g + 1j * self.w_g * self.L * i_c,
+            p_g=s_g.real,
+            q_g=s_g.imag,
+            w_c=self.w_g,
+            theta_c=self.theta_c,
+        )
 
-    def update(self, T_s: float, out: ObserverOutputs) -> None:
+    def update(self, T_s: float, out: DisturbanceObserverOutputs) -> None:
         """Update the states."""
         # Predict the current, the grid voltage being constant in these coordinates
-        self.state.i_c = (
-            self.phi * out.i_c
+        self.i_c = (
+            self.Phi * out.i_c
             + self.gamma_c * out.u_c_zoh
             + self.gamma_g * (out.u_g + self.R * out.i_c)
         )
-        self.state.u_g = out.u_g
-        self.state.theta_c = wrap(self.state.theta_c + T_s * self.w_g)
+        self.u_g = out.u_g
+        self.theta_c = wrap(self.theta_c + T_s * self.w_g)
 
 
 # %%
@@ -175,7 +177,7 @@ class ObserverBasedGridFormingController:
 
     def __init__(self, cfg: ObserverBasedGridFormingControllerCfg) -> None:
         self.cfg = cfg
-        self.observer = Observer(
+        self.observer = DisturbanceObserver(
             u_nom=cfg.u_nom,
             w_nom=cfg.w_nom,
             L=cfg.L,
@@ -187,14 +189,16 @@ class ObserverBasedGridFormingController:
         self.R_a = 0.25 * cfg.u_nom / cfg.i_max if cfg.R_a is None else cfg.R_a
         self.k_v = cfg.alpha_o / cfg.w_nom if cfg.k_v is None else cfg.k_v
         self.k_c = cfg.alpha_c * cfg.L  # Current control gain
-        self.T_s: float = cfg.T_s
+        self.T_s = cfg.T_s
 
-    def get_feedback(self, u_c_ab: complex, meas: Measurements) -> ObserverOutputs:
+    def get_feedback(
+        self, u_c_ab: complex, meas: Measurements
+    ) -> DisturbanceObserverOutputs:
         """Get the feedback signals."""
-        return self.observer.compute_output(u_c_ab, meas.i_c_ab)
+        return self.observer.compute_output(u_c_ab, meas)
 
     def compute_output(
-        self, p_g_ref: float, v_c_ref: float, fbk: ObserverOutputs
+        self, p_g_ref: float, v_c_ref: float, fbk: DisturbanceObserverOutputs
     ) -> References:
         """Compute references."""
         ref = References(T_s=self.T_s, v_c=v_c_ref)
@@ -219,17 +223,17 @@ class ObserverBasedGridFormingController:
 
         # Voltage reference
         e_c = self.k_c * (ref.i_c - fbk.i_c)
-        ref.u_c = e_c + fbk.v_c + self.observer.R * fbk.i_c
+        ref.u_c = e_c + fbk.v_c + self.cfg.R * fbk.i_c
         return ref
 
-    def compute_standby_output(self, fbk: ObserverOutputs) -> References:
+    def compute_standby_output(self, fbk: DisturbanceObserverOutputs) -> References:
         """Compute references while the gates are blocked."""
         # The voltage reference equals the estimated quasi-static converter voltage
         ref = References(T_s=self.T_s, p_g=fbk.p_g, v_c=abs(fbk.v_c), i_c=fbk.i_c)
-        ref.u_c = fbk.v_c + self.observer.R * fbk.i_c
+        ref.u_c = fbk.v_c + self.cfg.R * fbk.i_c
         return ref
 
-    def update(self, ref: References, fbk: ObserverOutputs) -> None:
+    def update(self, ref: References, fbk: DisturbanceObserverOutputs) -> None:
         """Update states."""
         self.observer.update(ref.T_s, fbk)
 

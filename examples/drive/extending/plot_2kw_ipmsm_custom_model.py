@@ -113,8 +113,9 @@ mdl = model.Drive(machine, mechanics, converter, sensors=sensors)
 # Configure the control system.
 
 est_par = par  # Assume accurate model parameter estimates
-cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i, sensorless=False)
-vector_ctrl = control.FluxVectorController(est_par, cfg)
+cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i)
+observer = control.SpeedFluxObserver(est_par, cfg.T_s, sensorless=False)
+vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
 speed_ctrl = control.SpeedController(J=0.2, alpha_s=2 * pi * 1)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

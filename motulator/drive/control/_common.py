@@ -242,8 +242,8 @@ def hold_equivalent(T_s: float, w_c: float) -> tuple[complex, complex]:
 
     """
     # Half-angle form, requiring a single sine-cosine pair
-    x = 0.5 * w_c * T_s
-    exp_jx = exp(-1j * x)
+    x = -0.5 * w_c * T_s
+    exp_jx = exp(1j * x)
     return exp_jx * exp_jx, T_s * float(np.sinc(x / pi)) * exp_jx
 
 

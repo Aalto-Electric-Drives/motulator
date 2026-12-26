@@ -15,19 +15,23 @@ from typing import Any
 
 import numpy as np
 import pytest
+from helpers import im_par
 
 from motulator.common.control import ControlSystem, TimeSeries
+from motulator.drive.control._base import Measurements
 from motulator.drive.control._common import References as DriveReferences
 from motulator.drive.control._im_observers import (
-    ObserverOutputs as InductionMachineObserverOutputs,
+    SpeedFluxObserver,
+    to_rotor_flux_coordinates,
 )
-from motulator.drive.control._im_observers import to_rotor_flux_coordinates
 from motulator.grid import control
 from motulator.grid.control._common import References as GridReferences
-from motulator.grid.control._gfm_observer import ObserverOutputs as GridObserverOutputs
-from motulator.grid.control._gfm_observer import transform_to_v_c_coordinates
+from motulator.grid.control._gfm_observer import (
+    DisturbanceObserver,
+    transform_to_v_c_coordinates,
+)
 from motulator.grid.control._gfm_sequence_observer import (
-    SequenceObserverOutputs,
+    SequenceObserver,
     SequenceReferences,
 )
 
@@ -37,6 +41,18 @@ THETA_C = np.array([0.0, 3.1, -3.1, 1.2, -2.0])
 X = np.array([0j, 2 + 3j, 1 - 2j, -2 + 1j, 3j])
 # Vectors with which the new coordinates are aligned, including zero
 ALIGN = np.array([0j, np.exp(0.8j), np.exp(-0.9j), 2 * np.exp(2j), np.exp(-2.5j)])
+# Feedback signals of an induction machine drive
+FBK_IM = SpeedFluxObserver(im_par(), T_s=125e-6).compute_output(
+    0j, Measurements(0j, u_dc=540)
+)
+# Feedback signals of the grid-forming controllers
+MEAS_G = control.Measurements(0j, 0j, u_dc=650)
+FBK_DO = DisturbanceObserver(
+    325, 2 * pi * 50, L=3e-3, alpha_o=2 * pi * 50, T_s=250e-6
+).compute_output(0j, MEAS_G)
+FBK_SEQ = SequenceObserver(
+    325, 2 * pi * 50, L=3e-3, w_o=2 * pi * 50, zeta_o=1, T_s=250e-6
+).compute_output(0j, MEAS_G)
 
 
 def time_series(fbk: Any, ref: Any, align: str) -> TimeSeries:
@@ -69,24 +85,9 @@ def sequence_post_process(ts: TimeSeries) -> None:
 
 
 CASES: dict[str, tuple[Any, Any, str, Callable[[TimeSeries], None]]] = {
-    "im_rotor_flux": (
-        InductionMachineObserverOutputs(),
-        DriveReferences(),
-        "psi_r",
-        to_rotor_flux_coordinates,
-    ),
-    "gfm_v_c": (
-        GridObserverOutputs(),
-        GridReferences(),
-        "v_c",
-        transform_to_v_c_coordinates,
-    ),
-    "gfm_sequence_v_cp": (
-        SequenceObserverOutputs(),
-        SequenceReferences(),
-        "v_cp",
-        sequence_post_process,
-    ),
+    "im_rotor_flux": (FBK_IM, DriveReferences(), "psi_r", to_rotor_flux_coordinates),
+    "gfm_v_c": (FBK_DO, GridReferences(), "v_c", transform_to_v_c_coordinates),
+    "gfm_sequence_v_cp": (FBK_SEQ, SequenceReferences(), "v_cp", sequence_post_process),
 }
 
 
@@ -119,7 +120,7 @@ def test_own_signals() -> None:
     ctrl.save(1e-4, own=signals)
     assert ctrl.post_process().own.x.tolist() == [[0, 0], [1, 1]]
 
-    ts = time_series(InductionMachineObserverOutputs(), DriveReferences(), "psi_r")
+    ts = time_series(FBK_IM, DriveReferences(), "psi_r")
     ts.fbk.own, ts.fbk.own_ab = np.column_stack([X, 2 * X]), X
     to_rotor_flux_coordinates(ts)
     assert ts.fbk.own == pytest.approx(np.column_stack([ts.fbk.i_s, 2 * ts.fbk.i_s]))

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from math import inf, pi
 
 from motulator.common.control._base import TimeSeries
+from motulator.drive.control._base import Measurements, Observer
 from motulator.drive.control._common import (
     FluxTorqueControllerBase,
     References,
@@ -13,8 +14,7 @@ from motulator.drive.control._common import (
 from motulator.drive.control._sm_observers import (
     FluxObserver,
     ObserverOutputs,
-    compute_feedback,
-    create_speed_flux_observer,
+    SpeedFluxObserver,
     default_sensorless_k_o,
     zero_k_f,
 )
@@ -75,25 +75,9 @@ class FluxVectorControllerCfg:
         Flux-control bandwidth (rad/s), defaults to `alpha_tau`.
     alpha_i : float | None, optional
         Integral-action bandwidth (rad/s), defaults to `alpha_tau`.
-    alpha_o : float | None, optional
-        Speed estimation poles (rad/s). Defaults to 2*pi*50 if `sensorless` is True,
-        otherwise 2*pi*400, divided by sqrt(3) if `J` is given.
     alpha_ref : float, optional
         Bandwidth of the online reference generation (rad/s), used if `online_ref` is
         True, defaults to 2*pi*100.
-    k_o : Callable[[float], float] | None, optional
-        Observer gain as a function of the electrical rotor angular speed. If None,
-        defaults to ``lambda w_m: 0.25*R_s*(1/L_d + 1/L_q) + 0.2*abs(w_m)`` if
-        `sensorless` is True (incremental inductances at zero current), otherwise
-        ``lambda w_m: 2*pi*15``.
-    k_f : Callable[[float], float] | None, optional
-        PM-flux estimation gain (V) as a function of the electrical rotor angular speed.
-        If None, the gain is zero, i.e., the PM-flux linkage is not estimated.
-    c_q : float, optional
-        Scaling factor of the q-axis flux linkage of the model in the position error
-        signal of sensorless operation, in the range 0 < c_q <= 1, defaults to 1. A
-        value slightly below 1 gives a margin against an overestimated q-axis
-        inductance.
     psi_s_min : float | None, optional
         Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for
         machines without PMs.
@@ -103,11 +87,6 @@ class FluxVectorControllerCfg:
         Voltage utilization factor, defaults to 0.9.
     k_mtpv : float, optional
         MTPV margin, defaults to 0.85.
-    J : float | None, optional
-        Inertia (kgm²). Defaults to None, meaning the mechanical system model is not
-        used in speed estimation.
-    sensorless : bool, optional
-        If True, sensorless control is used, defaults to True.
     online_ref : bool, optional
         If True, the online reference generation is used, defaults to False.
     T_s : float, optional
@@ -119,17 +98,11 @@ class FluxVectorControllerCfg:
     alpha_tau: float = 2 * pi * 100
     alpha_psi: float | None = None
     alpha_i: float | None = None
-    alpha_o: float | None = None
     alpha_ref: float = 2 * pi * 100
-    k_o: Callable[[float], float] | None = None
-    k_f: Callable[[float], float] | None = None
-    c_q: float = 1.0
     psi_s_min: float | None = None
     psi_s_max: float = inf
     k_u: float = 0.9
     k_mtpv: float = 0.85
-    J: float | None = None
-    sensorless: bool = True
     online_ref: bool = False
     T_s: float = 125e-6
 
@@ -151,6 +124,8 @@ class FluxVectorController:
         Machine model parameters.
     cfg : FluxVectorControllerCfg
         Flux-vector controller configuration.
+    observer : Observer[ObserverOutputs], optional
+        Observer, defaults to a sensorless :class:`SpeedFluxObserver`.
 
     References
     ----------
@@ -172,7 +147,10 @@ class FluxVectorController:
     k_comp = 1.5
 
     def __init__(
-        self, par: BaseSynchronousMachineControlPars, cfg: FluxVectorControllerCfg
+        self,
+        par: BaseSynchronousMachineControlPars,
+        cfg: FluxVectorControllerCfg,
+        observer: Observer[ObserverOutputs] | None = None,
     ) -> None:
         reference_generator = (
             ReferenceGeneratorOnline if cfg.online_ref else ReferenceGenerator
@@ -191,25 +169,23 @@ class FluxVectorController:
         self.flux_torque_ctrl = FluxTorqueController(
             par, alpha_psi, cfg.alpha_tau, alpha_i
         )
-        self.observer = create_speed_flux_observer(
-            par, cfg.alpha_o, cfg.T_s, cfg.k_o, cfg.k_f, cfg.sensorless, cfg.J, cfg.c_q
+        self.observer: Observer[ObserverOutputs] = (
+            SpeedFluxObserver(par, cfg.T_s) if observer is None else observer
         )
         self.cfg = cfg
         self.par = par
-        self.sensorless = cfg.sensorless
         self.T_s = cfg.T_s
 
+    @property
+    def sensorless(self) -> bool:
+        """True if the rotor speed and angle are estimated instead of measured."""
+        return self.observer.sensorless
+
     def get_feedback(
-        self,
-        u_s_ab: complex | None,
-        i_s_ab: complex,
-        w_M_meas: float | None,  # Not used, needed for the interface
-        theta_M_meas: float | None,
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
         """Get the feedback signals."""
-        return compute_feedback(
-            self.observer, self.sensorless, u_s_ab, i_s_ab, theta_M_meas
-        )
+        return self.observer.compute_output(u_c_ab, meas)
 
     def compute_output(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
         """Compute references."""
@@ -218,6 +194,7 @@ class FluxVectorController:
             ref.tau_M, fbk.w_m, fbk.u_dc
         )
         ref.u_s = self.flux_torque_ctrl.compute_output(ref.psi_s, ref.tau_M, fbk)
+        ref.u_s += fbk.u_sd_inj
         return ref
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:
@@ -316,10 +293,10 @@ class ObserverBasedVHzController:
         self.T_s = cfg.T_s
 
     def get_feedback(
-        self, u_s_ab: complex | None, i_s_ab: complex, w_M_ref: float
+        self, u_c_ab: complex | None, meas: Measurements, w_M_ref: float
     ) -> ObserverOutputs:
-        """Get feedback signals."""
-        return self.observer.compute_output(u_s_ab, i_s_ab, w_M_ref)
+        """Get the feedback signals."""
+        return self.observer.compute_output(u_c_ab, meas.i_c_ab, w_M_ref)
 
     def compute_output(self, fbk: ObserverOutputs) -> References:
         """Calculate references."""

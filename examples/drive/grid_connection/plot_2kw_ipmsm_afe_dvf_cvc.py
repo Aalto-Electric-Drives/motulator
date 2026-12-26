@@ -82,10 +82,9 @@ ctrl_g = grid_control.GridConverterControlSystem(
 )
 
 est_par = par  # Assume accurate model parameter estimates
-cfg_m = sm_control.CurrentVectorControllerCfg(
-    i_s_max=1.5 * base_m.i, alpha_o=2 * pi * 100, T_s=125e-6
-)
-vector_ctrl = sm_control.CurrentVectorController(est_par, cfg_m)
+cfg_m = sm_control.CurrentVectorControllerCfg(i_s_max=1.5 * base_m.i, T_s=125e-6)
+observer = sm_control.SpeedFluxObserver(est_par, cfg_m.T_s, alpha_o=2 * pi * 100)
+vector_ctrl = sm_control.CurrentVectorController(est_par, cfg_m, observer)
 speed_ctrl = sm_control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
 ctrl_m = sm_control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

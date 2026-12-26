@@ -40,12 +40,13 @@ class Feedbacks:
 
 
 # %%
-# Define the controller. At every sampling instant, the control system calls the methods
-# `get_feedback`, `compute_output`, and `update`. For simplicity, the d-axis current is
-# controlled to zero.
+# Define the controller, whose interface is
+# :class:`motulator.drive.control.sm.VectorController`. At every sampling instant, the
+# control system calls the methods `get_feedback`, `compute_output`, and `update`. For
+# simplicity, the d-axis current is controlled to zero.
 
 
-class PICurrentController(control.VectorController):
+class PICurrentController:
     """
     PI current controller with decoupling.
 
@@ -79,20 +80,20 @@ class PICurrentController(control.VectorController):
         self.k_tau = 1.5 * par.n_p * par.psi_f  # Torque constant
         self.u_i = 0j  # Integral state
 
-    def get_feedback(self, u_s_ab, i_s_ab, w_M_meas, theta_M_meas) -> Feedbacks:
+    def get_feedback(self, u_c_ab, meas) -> Feedbacks:
         """Transform the measured current to rotor coordinates."""
-        if w_M_meas is None or theta_M_meas is None:
+        if meas.w_M is None or meas.theta_M is None:
             raise ValueError("Speed and position sensors are needed")
         n_p = self.par.n_p
-        w_c, theta_c = n_p * w_M_meas, n_p * theta_M_meas
-        i_s = exp(-1j * theta_c) * i_s_ab
+        w_c, theta_c = n_p * meas.w_M, n_p * meas.theta_M
+        i_s = exp(-1j * theta_c) * meas.i_c_ab
         psi_s = complex(self.par.psi_s_dq(i_s))
         tau_M = 1.5 * n_p * (i_s * psi_s.conjugate()).imag
-        if u_s_ab is None:  # Gates blocked
+        if u_c_ab is None:  # Gates blocked
             u_s_zoh = 1j * w_c * psi_s
         else:
-            u_s_zoh = exp(-1j * theta_c) * u_s_ab
-        return Feedbacks(i_s, psi_s, tau_M, w_M_meas, w_c, theta_c, u_s_zoh)
+            u_s_zoh = exp(-1j * theta_c) * u_c_ab
+        return Feedbacks(i_s, psi_s, tau_M, meas.w_M, w_c, theta_c, u_s_zoh)
 
     def compute_output(self, tau_M_ref: float, fbk: Feedbacks) -> control.References:
         """Compute the voltage reference from the torque reference."""

@@ -11,16 +11,18 @@ from motulator.grid.control._common import CurrentLimiter, References
 
 
 # %%
-@dataclass
+@dataclass(kw_only=True)
 class PowerSynchronizationFeedbacks:
-    """Feedback signals for the control system."""
+    """Feedback signals for the control system in synchronous coordinates."""
 
-    i_c: complex = 0j
-    u_c: complex = 0j  # Converter voltage (set by the control system)
-    p_g: float = 0.0
-    theta_c: float = 0.0  # Angle of the coordinate system (rad)
-    w_c: float = 0.0  # Angular speed of the coordinate system (rad/s)
-    u_dc: float = 0.0  # DC-bus voltage (set by the control system)
+    i_c: complex  # Converter current
+    theta_c: float  # Coordinate system angle
+    # Set by the control law
+    p_g: float = 0.0  # Active power
+    w_c: float = 0.0  # Angular speed of the coordinate system
+    # Set by the control system
+    u_dc: float = 0.0  # DC-bus voltage
+    u_c: complex = 0j  # Average converter voltage of the previous and ongoing periods
 
 
 @dataclass(kw_only=True)
@@ -89,22 +91,21 @@ class PowerSynchronizationController:
         self.current_limiter = CurrentLimiter(cfg.i_max)
         self.R_a = 0.25 * cfg.u_nom / cfg.i_max if cfg.R_a is None else cfg.R_a
         self.k_p_psc = cfg.w_nom * self.R_a / (1.5 * cfg.u_nom**2)
+        self.T_s = cfg.T_s
 
     def get_feedback(
         self, u_c_ab: complex, meas: Measurements
     ) -> PowerSynchronizationFeedbacks:
         """Get the feedback signals."""
-        out = PowerSynchronizationFeedbacks(theta_c=self.theta_c)
-
         # Transform the measured current into synchronous coordinates
-        out.i_c = exp(-1j * out.theta_c) * meas.i_c_ab
-        return out
+        i_c = exp(-1j * self.theta_c) * meas.i_c_ab
+        return PowerSynchronizationFeedbacks(i_c=i_c, theta_c=self.theta_c)
 
     def compute_output(
         self, p_g_ref: float, v_c_ref: float, fbk: PowerSynchronizationFeedbacks
     ) -> References:
         """Compute references."""
-        ref = References(T_s=self.cfg.T_s, v_c=v_c_ref, p_g=p_g_ref)
+        ref = References(T_s=self.T_s, v_c=v_c_ref, p_g=p_g_ref)
 
         # Active power, using the realized converter voltage
         p_loss = 1.5 * self.cfg.R * abs(fbk.i_c) ** 2

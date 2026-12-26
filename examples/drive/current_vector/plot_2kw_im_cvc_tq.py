@@ -32,9 +32,7 @@ mdl = model.Drive(machine, mechanics, converter)
 # Configure the control system.
 
 est_par = par  # Assume accurate model parameter estimates
-cfg = control.CurrentVectorControllerCfg(
-    psi_s_nom=base.psi, i_s_max=1.5 * base.i, sensorless=True
-)
+cfg = control.CurrentVectorControllerCfg(psi_s_nom=base.psi, i_s_max=1.5 * base.i)
 vector_ctrl = control.CurrentVectorController(est_par, cfg)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl=None)
 

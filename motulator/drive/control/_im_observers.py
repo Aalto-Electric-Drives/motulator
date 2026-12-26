@@ -9,6 +9,7 @@ import numpy as np
 
 from motulator.common.control._base import TimeSeries, rotate_coordinates
 from motulator.common.utils._utils import get_value, wrap
+from motulator.drive.control._base import Measurements
 from motulator.drive.control._common import SpeedObserver, hold_equivalent, matched_pole
 from motulator.drive.utils._parameters import (
     BaseInductionMachineControlPars,
@@ -17,30 +18,29 @@ from motulator.drive.utils._parameters import (
 
 
 # %%
-@dataclass
+@dataclass(kw_only=True)
 class ObserverOutputs:
-    """Feedback signals for the control system."""
+    """Feedback signals for the control system in synchronous coordinates."""
 
-    u_dc: float = 0.0  # DC-bus voltage
-    i_s: complex = 0j  # Stator current
-    # Stator voltage averaged over the previous and ongoing sampling periods, set by the
-    # control system for the control laws
-    u_s: complex = 0j
-    u_s_zoh: complex = 0j  # Stator voltage averaged over the ongoing sampling period
-    psi_s: complex = 0j  # Stator flux estimate
-    psi_r: complex = 0j  # Rotor flux estimate of the Γ model
-    tau_M: float = 0.0  # Electromagnetic torque estimate
-    tau_L: float = 0.0  # Load torque estimate
-    w_c: float = 0.0  # Angular speed of the coordinate system
-    w_s: float = 0.0  # Stator angular frequency, w_s = w_m + w_r
+    i_s: complex  # Stator current
+    u_s_zoh: complex  # Stator voltage averaged over the ongoing sampling period
+    psi_s: complex  # Stator flux estimate
+    psi_r: complex  # Rotor flux estimate of the Γ model
+    tau_M: float  # Electromagnetic torque estimate
+    w_c: float  # Angular speed of the coordinate system
+    w_s: float  # Stator angular frequency, w_s = w_m + w_r
+    w_m: float  # Electrical angular rotor speed estimate
+    w_M: float  # Mechanical angular rotor speed estimate
+    theta_c: float  # Coordinate system angle
+    R_s: float  # Stator resistance estimate
     w_r: float = 0.0  # Slip angular frequency estimate
-    w_m: float = 0.0  # Electrical angular rotor speed estimate
-    w_M: float = 0.0  # Mechanical angular rotor speed estimate
-    theta_c: float = 0.0  # Coordinate system angle
+    tau_L: float = 0.0  # Load torque estimate
     e_o: complex = 0j  # Estimation error of the rotor flux rate of the Γ model
     eps: float = 0.0  # Mechanical rotor speed estimation error signal
     h: float = 0.0  # Weight of the external speed error signal
-    R_s: float = 0.0  # Stator resistance estimate
+    # Set by the control system
+    u_dc: float = 0.0  # DC-bus voltage
+    u_s: complex = 0j  # Stator voltage averaged over the previous and ongoing periods
 
 
 # %%
@@ -111,6 +111,10 @@ class StatorResistanceAdaptation:
 
     Parameters
     ----------
+    psi_r_min : float
+        Rotor flux magnitude (Vs) below which the stator resistance estimate is held,
+        e.g., half of the nominal stator flux. The error signal is unreliable at a low
+        flux.
     k_R : float, optional
         Adaptation rate relative to the slip angular frequency, defaults to 0.25.
     w_D : float, optional
@@ -121,6 +125,7 @@ class StatorResistanceAdaptation:
 
     """
 
+    psi_r_min: float
     k_R: float = 0.25
     w_D: float = 2 * pi * 12.5
     r: float = 0.2
@@ -178,10 +183,6 @@ class FluxObserver:
     R_s_adaptation : StatorResistanceAdaptation | None, optional
         Stator resistance adaptation, defaults to None, i.e., the stator resistance
         estimate is `par.R_s`.
-    psi_r_min : float, optional
-        Rotor flux magnitude (Vs) below which the stator resistance estimate is held,
-        since the error signal of the adaptation is unreliable at a low flux, defaults
-        to 0.
 
     References
     ----------
@@ -204,12 +205,10 @@ class FluxObserver:
         par: BaseInductionMachineControlPars,
         k_o: Callable[[float, float], complex],
         R_s_adaptation: StatorResistanceAdaptation | None = None,
-        psi_r_min: float = 0.0,
     ) -> None:
         self.par = par.gamma_pars()
         self.k_o = k_o
         self.R_s_adaptation = R_s_adaptation
-        self.psi_r_min = psi_r_min
         self._cage = _RotorCage(self.par.cage)
         self.psi_s: complex = 0j
         self.theta_c: float = 0.0
@@ -257,84 +256,87 @@ class FluxObserver:
 
         """
         par = self.par
-
-        rotation = exp(-1j * self.theta_c)
-        out = ObserverOutputs(
-            i_s=rotation * i_s_ab,
-            theta_c=self.theta_c,
-            w_M=w_M,
-            w_m=par.n_p * w_M,
-            R_s=self.R_s,
-            h=h,
-        )
+        w_m = par.n_p * w_M
+        i_s = exp(-1j * self.theta_c) * i_s_ab
 
         # Rotor flux predicted by the voltage model. The current model is used alone
         # during and immediately after an unknown voltage.
-        psi_r = self._psi_r_pred
+        psi_r_vm = self._psi_r_pred
         if (u_s_ab is not None and self._u_s_known) or self._T_s == 0:
-            psi_r = par.psi_r(out.i_s, self.psi_s)
+            psi_r_vm = par.psi_r(i_s, self.psi_s)
         self._u_s_known = u_s_ab is not None
 
         # Difference between the rotor flux predictions of the current model and the
         # voltage model over the previous sampling period
-        d_psi_r = self._psi_r_pred - psi_r
+        d_psi_r = self._psi_r_pred - psi_r_vm
         # Rotor inductance, including the DC inductance of the cage, and the inverse
         # rotor time constant R_R/L_M of the inverse-Γ parameters at the operating point
         L_s = get_value(par.L_s, abs(self.psi_s))
         L_r = L_s + par.L_ell + self._cage.L_0
         alpha = self._cage.R_0 / L_r
-        k_o1 = self.k_o(out.w_m, alpha)
+        k_o1 = self.k_o(w_m, alpha)
+        e_o = 0j
         if self._T_s > 0:
-            out.e_o = d_psi_r / self._T_s
+            e_o = d_psi_r / self._T_s
             # The conjugate-error gain fades out with the model-based error signal.
-            proj = psi_r / psi_r.conjugate() if abs(psi_r) > 0.0 else 0.0
+            proj = psi_r_vm / psi_r_vm.conjugate() if abs(psi_r_vm) > 0.0 else 0.0
             k_o2 = (1 - h) * k_o1 * proj
             # Correct the estimates toward the current model, which leaves the
             # uncorrected part of the difference
             d_psi_r -= k_o1 * d_psi_r + k_o2 * d_psi_r.conjugate()
-        out.psi_r = self._psi_r_pred - d_psi_r
+        psi_r = self._psi_r_pred - d_psi_r
         # A rotor flux at the rounding-error level of the flux of the leakage inductance
         # is zero, e.g., when the magnetization starts at standstill.
-        if abs(out.psi_r) <= 1e-8 * abs(par.L_ell * out.i_s):
-            out.psi_r = 0j
-        out.psi_s = par.psi_s(out.i_s, out.psi_r)
-        self._i_r = (out.psi_r - out.psi_s) / par.L_ell
+        if abs(psi_r) <= 1e-8 * abs(par.L_ell * i_s):
+            psi_r = 0j
+        psi_s = par.psi_s(i_s, psi_r)
+        self._i_r = (psi_r - psi_s) / par.L_ell
 
         # The cage flux changes at the rate -(R_0*i_r + 1j*w_r*psi_c) in these
         # coordinates. It gives the slip angular frequency without the transients of
         # the branches.
-        out.w_r = _slip_frequency(
-            out.psi_s, self._cage.flux(out.psi_r), self._cage.R_0 * self._i_r
-        )
-        out.w_c = out.w_s = out.w_m + out.w_r
+        w_r = _slip_frequency(psi_s, self._cage.flux(psi_r), self._cage.R_0 * self._i_r)
+        w_s = w_m + w_r
 
         if u_s_ab is not None:
-            out.u_s_zoh = rotation * u_s_ab
+            u_s_zoh = exp(-1j * self.theta_c) * u_s_ab
         else:
             # Voltage at which the stator flux follows the current model at a constant
             # stator current, for the control laws (the flux estimate follows the
             # current model while the voltage is unknown). From psi_s = gamma*(psi_r +
             # L_ell*i_s) with gamma frozen at the present stator flux magnitude, it is
             # exact for a constant L_s and approximate under saturation.
-            d_psi_r = -self._cage.voltage(self._i_r) - 1j * out.w_r * out.psi_r
-            gamma = 1 / (1 + par.L_ell / get_value(par.L_s, abs(out.psi_s)))
-            out.u_s_zoh = out.R_s * out.i_s + 1j * out.w_c * out.psi_s + gamma * d_psi_r
+            d_psi_r = -self._cage.voltage(self._i_r) - 1j * w_r * psi_r
+            gamma = 1 / (1 + par.L_ell / get_value(par.L_s, abs(psi_s)))
+            u_s_zoh = self.R_s * i_s + 1j * w_s * psi_s + gamma * d_psi_r
 
-        out.tau_M = 1.5 * par.n_p * (out.i_s * out.psi_s.conjugate()).imag
         # The error signals are taken along the same rotor flux as the gain k_o2.
-        e_r = out.e_o / psi_r if abs(psi_r) > 0 else 0j
-        eps_o = -e_r.imag / par.n_p
-        out.eps = h * eps_ext + (1 - h) * eps_o
+        e_r = e_o / psi_r_vm if abs(psi_r_vm) > 0 else 0j
         self._d_R_s = 0.0
-        if self.R_s_adaptation is not None and abs(out.psi_r) >= self.psi_r_min:
-            kappa = (1 - h) * self.R_s_adaptation._rate(
-                alpha, out.w_m, out.w_s, 2 * k_o1
-            )
+        adaptation = self.R_s_adaptation
+        if adaptation is not None and abs(psi_r) >= adaptation.psi_r_min:
+            kappa = (1 - h) * adaptation._rate(alpha, w_m, w_s, 2 * k_o1)
             # Magnetizing inductance of the inverse-Γ parameters at the operating point
             L_M = L_s**2 / L_r
             self._d_R_s = kappa * L_M * e_r.real
 
-        return out
+        return ObserverOutputs(
+            i_s=i_s,
+            u_s_zoh=u_s_zoh,
+            psi_s=psi_s,
+            psi_r=psi_r,
+            tau_M=1.5 * par.n_p * (i_s * psi_s.conjugate()).imag,
+            w_c=w_s,
+            w_s=w_s,
+            w_m=w_m,
+            w_M=w_M,
+            theta_c=self.theta_c,
+            R_s=self.R_s,
+            w_r=w_r,
+            e_o=e_o,
+            eps=h * eps_ext - (1 - h) * e_r.imag / par.n_p,
+            h=h,
+        )
 
     def update(self, T_s: float, out: ObserverOutputs) -> None:
         """Update the state estimates."""
@@ -360,33 +362,47 @@ class SpeedFluxObserver:
     ----------
     par : BaseInductionMachineControlPars
         Machine model parameters.
-    alpha_o : float
-        Speed estimation pole (rad/s).
     T_s : float
-        Sampling period (s).
-    k_o : Callable[[float, float], complex]
-        Observer gain, see :class:`FluxObserver`.
+        Sampling period (s), used in the gain selection.
+    sensorless : bool, optional
+        If False, the measured rotor speed is used, defaults to True.
+    alpha_o : float | None, optional
+        Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
+        otherwise 2*pi*400, halved if `J` is given.
+    k_o : Callable[[float, float], complex] | None, optional
+        Observer gain as a function of the electrical rotor angular speed and the
+        inverse rotor time constant at the operating point. If None, defaults to
+        ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
+        `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
+        1j*w_m)``.
     J : float | None, optional
         Inertia of the mechanical system (kgm²). Defaults to None, which means the
         mechanical system model is not used.
     R_s_adaptation : StatorResistanceAdaptation | None, optional
-        Stator resistance adaptation, see :class:`FluxObserver`.
-    psi_r_min : float, optional
-        Rotor flux magnitude (Vs) below which the stator resistance estimate is held,
-        see :class:`FluxObserver`.
+        Stator resistance adaptation in sensorless operation. Defaults to None, i.e.,
+        the stator resistance estimate is `par.R_s`.
 
     """
 
     def __init__(
         self,
         par: BaseInductionMachineControlPars,
-        alpha_o: float,
         T_s: float,
-        k_o: Callable[[float, float], complex],
+        sensorless: bool = True,
+        alpha_o: float | None = None,
+        k_o: Callable[[float, float], complex] | None = None,
         J: float | None = None,
         R_s_adaptation: StatorResistanceAdaptation | None = None,
-        psi_r_min: float = 0.0,
     ) -> None:
+        self.sensorless = sensorless
+        if alpha_o is None:
+            alpha_o = 2 * pi * 60 if sensorless else 2 * pi * 400
+            # With J, the double pole at alpha_o/2 keeps the speed gain about the same
+            alpha_o = alpha_o if J is None else 0.5 * alpha_o
+        self.alpha_o = alpha_o
+        if k_o is None:
+            k_o = sensorless_k_o if sensorless else _sensored_k_o
+
         # Configure observer gains for critically damped dynamics
         alpha_o = matched_pole(alpha_o, T_s)
         if J is None:
@@ -396,7 +412,7 @@ class SpeedFluxObserver:
             k_w = 2 * alpha_o
             k_tau = J * alpha_o**2
         self.speed_observer = SpeedObserver(k_w, k_tau, J)
-        self.flux_observer = FluxObserver(par, k_o, R_s_adaptation, psi_r_min)
+        self.flux_observer = FluxObserver(par, k_o, R_s_adaptation)
 
     @property
     def w_M(self) -> float:
@@ -408,64 +424,40 @@ class SpeedFluxObserver:
         self.speed_observer.w_M = value
 
     def compute_output(
-        self,
-        u_s_ab: complex | None,
-        i_s_ab: complex,
-        eps_ext: float = 0.0,
-        h: float = 0.0,
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
         """
-        Compute feedback signals with speed estimation.
+        Compute the feedback signals for the control system.
 
         Parameters
         ----------
-        u_s_ab : complex | None
-            Stator voltage (V) in stator coordinates, or None if unknown, see
+        u_c_ab : complex | None
+            Converter voltage (V) in stationary coordinates, or None if unknown, see
             :class:`FluxObserver`.
-        i_s_ab : complex
-            Stator current (A) in stator coordinates.
-        eps_ext : float, optional
-            External rotor speed error signal (mechanical rad/s), defaults to 0.
-        h : float, optional
-            Weight of `eps_ext` in the range [0, 1], defaults to 0, i.e., the
-            model-based error signal is used exclusively.
+        meas : Measurements
+            Measured signals, including the rotor speed if `sensorless` is False.
 
         Returns
         -------
         out : ObserverOutputs
-            Estimated feedback signals for the control system.
+            Feedback signals for the control system.
 
         """
+        if self.sensorless:
+            eps_ext, h = 0.0, 0.0
+        elif meas.w_M is None:
+            raise ValueError("Rotor speed must be measured in sensored mode")
+        else:  # The measured speed alone drives the speed estimate
+            eps_ext, h = meas.w_M - self.w_M, 1.0
         w_M, tau_L = self.speed_observer.compute_output()
-        out = self.flux_observer.compute_output(u_s_ab, i_s_ab, w_M, eps_ext, h)
+        out = self.flux_observer.compute_output(u_c_ab, meas.i_c_ab, w_M, eps_ext, h)
         out.tau_L = tau_L
         return out
 
     def update(self, T_s: float, out: ObserverOutputs) -> None:
-        """Update state observers."""
+        """Update the state estimates."""
         self.speed_observer.update(T_s, out.eps, out.tau_M)
         self.flux_observer.update(T_s, out)
-
-
-def compute_feedback(
-    observer: SpeedFluxObserver,
-    sensorless: bool,
-    u_s_ab: complex | None,
-    i_s_ab: complex,
-    w_M_meas: float | None,
-) -> ObserverOutputs:
-    """
-    Compute the feedback signals in sensorless or sensored mode.
-
-    In sensored mode, the measured rotor speed gives the external speed error signal,
-    which is used exclusively (`h = 1`).
-
-    """
-    if sensorless:
-        return observer.compute_output(u_s_ab, i_s_ab)
-    if w_M_meas is None:
-        raise ValueError("Rotor speed must be provided in sensored mode")
-    return observer.compute_output(u_s_ab, i_s_ab, w_M_meas - observer.w_M, 1.0)
 
 
 def to_rotor_flux_coordinates(ts: TimeSeries) -> None:
@@ -482,27 +474,3 @@ def sensorless_k_o(w_m: float, alpha: float) -> complex:
 
 def _sensored_k_o(w_m: float, alpha: float) -> complex:
     return 1.0 + 0.2 * abs(w_m) / (alpha - 1j * w_m)
-
-
-def create_speed_flux_observer(
-    par: BaseInductionMachineControlPars,
-    alpha_o: float | None,
-    T_s: float,
-    k_o: Callable[[float, float], complex] | None,
-    sensorless: bool,
-    J: float | None,
-    R_s_adaptation: StatorResistanceAdaptation | None,
-    psi_s_nom: float,
-) -> SpeedFluxObserver:
-    """Create the observer, with the defaults of the controller configurations."""
-    if alpha_o is None:
-        alpha_o = 2 * pi * 60 if sensorless else 2 * pi * 400
-        # With J, the double pole at alpha_o/2 keeps the speed gain about the same
-        alpha_o = alpha_o if J is None else 0.5 * alpha_o
-    if k_o is None:
-        k_o = sensorless_k_o if sensorless else _sensored_k_o
-    # The stator resistance adaptation is held below half of the rotor flux at no load
-    # at the nominal stator flux (a tuning choice). In the Γ model, the rotor flux at no
-    # load equals the stator flux.
-    psi_r_min = 0.5 * psi_s_nom if R_s_adaptation is not None else 0.0
-    return SpeedFluxObserver(par, alpha_o, T_s, k_o, J, R_s_adaptation, psi_r_min)

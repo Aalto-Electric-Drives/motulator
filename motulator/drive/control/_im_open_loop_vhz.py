@@ -6,24 +6,24 @@ from dataclasses import dataclass
 
 from motulator.common.control._base import TimeSeries
 from motulator.common.utils._utils import wrap
+from motulator.drive.control._base import Measurements
 from motulator.drive.control._common import References
 
 
 # %%
-@dataclass
+@dataclass(kw_only=True)
 class OpenLoopVHzFeedbacks:
     """Feedback signals of the open-loop V/Hz controller."""
 
+    i_s: complex  # Stator current
+    u_s_zoh: complex  # Stator voltage averaged over the ongoing sampling period
+    w_M: float  # Rate-limited speed reference (mechanical rad/s)
+    w_s: float  # Stator angular frequency
+    w_c: float  # Angular speed of the coordinate system
+    theta_c: float  # Coordinate system angle
+    # Set by the control system
     u_dc: float = 0.0  # DC-bus voltage
-    i_s: complex = 0j  # Stator current
-    # Stator voltage averaged over the previous and ongoing sampling periods, set by the
-    # control system
-    u_s: complex = 0j
-    u_s_zoh: complex = 0j  # Stator voltage averaged over the ongoing sampling period
-    w_M: float = 0.0  # Rate-limited speed reference (mechanical rad/s)
-    w_s: float = 0.0  # Stator angular frequency
-    w_c: float = 0.0  # Angular speed of the coordinate system
-    theta_c: float = 0.0  # Coordinate system angle
+    u_s: complex = 0j  # Stator voltage averaged over the previous and ongoing periods
 
 
 # %%
@@ -59,15 +59,18 @@ class OpenLoopVHzController:
         self.theta_c: float = 0.0  # Angle of the coordinate system
 
     def get_feedback(
-        self, u_s_ab: complex | None, i_s_ab: complex, w_M_ref: float
+        self, u_c_ab: complex | None, meas: Measurements, w_M_ref: float
     ) -> OpenLoopVHzFeedbacks:
-        """Get feedback signals, `u_s_ab` None if unknown (blocked gates)."""
-        fbk = OpenLoopVHzFeedbacks(w_M=w_M_ref, theta_c=self.theta_c)
-        fbk.w_c = fbk.w_s = self.n_p * w_M_ref
-        fbk.i_s = exp(-1j * fbk.theta_c) * i_s_ab
-        if u_s_ab is not None:
-            fbk.u_s_zoh = exp(-1j * fbk.theta_c) * u_s_ab
-        return fbk
+        """Get the feedback signals, `u_c_ab` None if unknown (blocked gates)."""
+        w_s = self.n_p * w_M_ref
+        return OpenLoopVHzFeedbacks(
+            i_s=exp(-1j * self.theta_c) * meas.i_c_ab,
+            u_s_zoh=0j if u_c_ab is None else exp(-1j * self.theta_c) * u_c_ab,
+            w_M=w_M_ref,
+            w_s=w_s,
+            w_c=w_s,
+            theta_c=self.theta_c,
+        )
 
     def compute_output(self, fbk: OpenLoopVHzFeedbacks) -> References:
         """Compute references."""

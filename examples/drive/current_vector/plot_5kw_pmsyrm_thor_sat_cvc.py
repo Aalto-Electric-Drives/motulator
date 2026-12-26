@@ -48,16 +48,15 @@ converter = model.VoltageSourceConverter(u_dc=310)
 mdl = model.Drive(machine, mechanics, converter)
 
 # %%
-# Configure the control system. Since the inertia estimate `J` is provided in
-# `CurrentVectorControllerCfg`, the mechanical-model-based speed observer is used.
+# Configure the control system. Since the inertia estimate `J` is given to the observer,
+# the mechanical-model-based speed observer is used.
 
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.2, psi_s_dq_fcn=fem_flux_map
 )
-cfg = control.CurrentVectorControllerCfg(
-    i_s_max=2 * base.i, J=2 * 0.0042, sensorless=True
-)
-vector_ctrl = control.CurrentVectorController(est_par, cfg)
+cfg = control.CurrentVectorControllerCfg(i_s_max=2 * base.i)
+observer = control.SpeedFluxObserver(est_par, cfg.T_s, J=2 * 0.0042)
+vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
 speed_ctrl = control.SpeedController(J=2 * 0.0042, alpha_s=2 * pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

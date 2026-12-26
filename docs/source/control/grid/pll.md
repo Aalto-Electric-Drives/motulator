@@ -96,4 +96,4 @@ label: closed_loop_pll_frequency_tracking
 
 Choosing $k_\upomega = \alphapll^2$ and $\alphao = 2\alphapll$ yields the double pole at $s = -\alphapll$, where $\alphapll$ is the frequency-tracking bandwidth.
 
-This PLL in estimated PCC voltage coordinates is implemented in the class {class}`motulator.grid.control.PLL`. The {doc}`/grid_examples/grid_following/index` examples use the PLL to synchronize with the grid.
+This PLL in estimated PCC voltage coordinates is implemented in the class {class}`motulator.grid.control.PLL`. The grid-following controller takes it as an argument. You can also use your own observer, see the {class}`motulator.grid.control.Observer` class. The {doc}`/grid_examples/grid_following/index` examples use the PLL to synchronize with the grid.

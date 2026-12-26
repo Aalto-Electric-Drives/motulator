@@ -100,9 +100,10 @@ est_par = model.InductionMachinePars(
     n_p=2, R_s=R_s, R_r=cage_fit, L_ell=L_ell, L_s=L_s_fit
 )
 cfg = control.FluxVectorControllerCfg(
-    psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, J=0.015, alpha_i=0, sensorless=True
+    psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, alpha_i=0
 )
-vector_ctrl = control.FluxVectorController(est_par, cfg)
+observer = control.SpeedFluxObserver(est_par, cfg.T_s, J=0.015)
+vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
 speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 ctrl.set_speed_ref(lambda t: (t > 0.2) * 2 * base.w_M)

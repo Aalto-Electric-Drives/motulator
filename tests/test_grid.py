@@ -8,12 +8,12 @@ state, with loose tolerances.
 
 import numpy as np
 import pytest
-from helpers import L_BASE, U_NOM, W_NOM, Z_BASE, grid_source
+from helpers import L_BASE, U_NOM, W_NOM, Z_BASE, OwnObserver, grid_source
 
 from motulator.common.model import SimulationResults
 from motulator.grid import control, model
 from motulator.grid.control._common import PowerReferenceLimiter
-from motulator.grid.control._gfm_observer import Observer
+from motulator.grid.control._gfm_observer import DisturbanceObserver
 from motulator.grid.control._gfm_sequence_observer import SequenceObserver
 
 
@@ -65,6 +65,47 @@ def test_grid_following() -> None:
     assert p_g == pytest.approx(p_g_ref, abs=0.02 * 10e3)
     assert q_g == pytest.approx(q_g_ref, abs=0.02 * 10e3)
     assert_controller_coordinates(res)
+
+
+def test_pll() -> None:
+    """The frequency estimate has a double pole at `-alpha_pll`, and the voltage is
+    filtered with the bandwidth `2*alpha_pll`."""
+    alpha_pll, T_s = 2 * np.pi * 10, 1e-5
+    t = T_s * np.arange(5000)
+    u_g, w_g = 0.99 * U_NOM, W_NOM + 1
+    pll = control.PLL(U_NOM, W_NOM, alpha_pll)
+    outputs = []
+    for u_g_ab in u_g * np.exp(1j * w_g * t):
+        out = pll.compute_output(0j, control.Measurements(0j, u_g_ab, u_dc=650))
+        pll.update(T_s, out)
+        outputs.append((out.w_g, out.u_g))
+    d_w_g = -(1 + alpha_pll * t) * np.exp(-alpha_pll * t)
+    d_u_g = (U_NOM - u_g) * np.exp(-2 * alpha_pll * t)
+    np.testing.assert_allclose(
+        np.array(outputs).T, [w_g + d_w_g, u_g + d_u_g], atol=0.02
+    )
+
+
+def test_own_observer() -> None:
+    """The grid-following controller needs only the interface and the required signals
+    of the observer. An own observer gives the same response as the default one, also
+    after the gates have been blocked."""
+    cfg = control.CurrentVectorControllerCfg(i_max=30, L=0.2 * L_BASE)
+
+    def simulate(observer: control.Observer | None) -> np.ndarray:
+        ctrl = control.GridConverterControlSystem(
+            control.CurrentVectorController(cfg, observer)
+        )
+        ctrl.set_power_ref(5e3)
+        ctrl.set_reactive_power_ref(4e3)
+        ctrl.set_enable(lambda t: not 0.02 <= t < 0.03)
+        res = model.Simulation(system(), ctrl, show_progress=False).simulate(0.05)
+        assert res.success
+        return res.mdl.ac_filter.i_c_ab
+
+    i_c_ab = simulate(None)
+    np.testing.assert_array_equal(simulate(OwnObserver(control.PLL())), i_c_ab)
+    assert not np.array_equal(simulate(control.PLL(alpha_pll=2 * np.pi * 5)), i_c_ab)
 
 
 def test_dual_voltage_forming() -> None:
@@ -201,9 +242,9 @@ def test_observers() -> None:
 
     # The error of the balanced observer decays at the pole exp(-alpha_o*T_s)
     u_g, err = 0.8 * U_NOM, []
-    observer = Observer(U_NOM, W_NOM, L, alpha_o, T_s)
+    observer = DisturbanceObserver(U_NOM, W_NOM, L, alpha_o, T_s)
     for u_c_ab, i_c_ab in zip(*exact_model(u_g, 0, L, t), strict=True):
-        out = observer.compute_output(u_c_ab, i_c_ab)
+        out = observer.compute_output(u_c_ab, control.Measurements(i_c_ab, 0j, 650))
         observer.update(T_s, out)
         err.append(u_g - out.u_g)
     e = np.array(err)
@@ -219,7 +260,7 @@ def test_observers() -> None:
     ]:
         observer, err = SequenceObserver(U_NOM, W_NOM, L, w_o, zeta_o, T_s), []
         for u_c_ab, i_c_ab, t_k in zip(u_c, i_c, t, strict=True):
-            out = observer.compute_output(u_c_ab, i_c_ab)
+            out = observer.compute_output(u_c_ab, control.Measurements(i_c_ab, 0j, 650))
             observer.update(T_s, out)
             err.append([u_gp - out.u_gp, u_gn * np.exp(-2j * W_NOM * t_k) - out.u_gn])
         e = np.array(err)
@@ -232,7 +273,7 @@ def test_observers() -> None:
     i_cp, i_cn, seq = 10.0, 4j, []
     for t_k in T_s * np.arange(1000):
         i_c_ab = i_cp * np.exp(1j * W_NOM * t_k) + i_cn * np.exp(-1j * W_NOM * t_k)
-        out = observer.compute_output(0j, i_c_ab)
+        out = observer.compute_output(0j, control.Measurements(i_c_ab, 0j, 650))
         observer.update(T_s, out)
         seq.append((out.i_cp, out.i_cn * np.exp(2j * W_NOM * t_k)))
     assert seq[-1] == pytest.approx((i_cp, i_cn))
@@ -268,7 +309,8 @@ def test_power_references_follow_current_limit() -> None:
     """The power references correspond to the limited current reference."""
     cfg = control.CurrentVectorControllerCfg(i_max=10, L=L_BASE)
     inner_ctrl = control.CurrentVectorController(cfg)
-    fbk = control.PLLOutputs(u_g=300.0)
+    observer = control.PLL(u_nom=300.0)
+    fbk = observer.compute_output(0j, control.Measurements(0j, 300.0, u_dc=650))
     ref = inner_ctrl.compute_output(9e3, 3e3, fbk)
     assert abs(ref.i_c) == pytest.approx(10)
     s_g = 1.5 * fbk.u_g * ref.i_c.conjugate()
@@ -280,7 +322,7 @@ def test_power_references_follow_current_limit() -> None:
     )
     psc = control.PowerSynchronizationController(cfg_psc)
     for p_g_ref in (9e3, -9e3, 1e3):
-        fbk_psc = control.PowerSynchronizationFeedbacks(u_c=U_NOM)
+        fbk_psc = control.PowerSynchronizationFeedbacks(i_c=0j, theta_c=0.0, u_c=U_NOM)
         ref = psc.compute_output(p_g_ref, U_NOM, fbk_psc)
         p_max = 1.5 * U_NOM * 10
         assert ref.p_g == pytest.approx(np.clip(p_g_ref, -p_max, p_max))
@@ -299,7 +341,8 @@ def test_power_reference_limiter() -> None:
 
 
 def test_controller_stores_cfg() -> None:
-    """The controllers store their configurations, e.g., for exporting them."""
+    """The controllers store their configurations, and the PLL its arguments, e.g., for
+    exporting them."""
     controllers = [
         control.CurrentVectorController,
         control.ObserverBasedGridFormingController,
@@ -318,3 +361,5 @@ def test_controller_stores_cfg() -> None:
     ]
     for controller, cfg in zip(controllers, cfgs, strict=True):
         assert controller(cfg).cfg is cfg
+    pll = control.PLL(u_nom=300, w_nom=310, alpha_pll=100)
+    assert (pll.u_nom, pll.w_nom, pll.alpha_pll) == (300, 310, 100)

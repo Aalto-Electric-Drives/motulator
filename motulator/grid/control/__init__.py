@@ -6,6 +6,7 @@ from motulator.grid.control._base import (
     GridController,
     GridConverterControlSystem,
     Measurements,
+    Observer,
     References,
 )
 from motulator.grid.control._common import CurrentLimiter, DCBusVoltageController
@@ -14,17 +15,17 @@ from motulator.grid.control._gfl_current_vector import (
     CurrentController,
     CurrentVectorController,
     CurrentVectorControllerCfg,
-    PLLOutputs,
+    ObserverOutputs,
 )
 from motulator.grid.control._gfm_dual_voltage import (
     DualVoltageFormingController,
     DualVoltageFormingControllerCfg,
-    DualVoltageFormingOutputs,
+    DualVoltageFormingFeedbacks,
 )
 from motulator.grid.control._gfm_observer import (
+    DisturbanceObserverOutputs,
     ObserverBasedGridFormingController,
     ObserverBasedGridFormingControllerCfg,
-    ObserverOutputs,
 )
 from motulator.grid.control._gfm_psc import (
     PowerSynchronizationController,
@@ -46,18 +47,19 @@ __all__ = [
     "CurrentVectorController",
     "CurrentVectorControllerCfg",
     "DCBusVoltageController",
+    "DisturbanceObserverOutputs",
     "DualVoltageFormingController",
     "DualVoltageFormingControllerCfg",
-    "DualVoltageFormingOutputs",
+    "DualVoltageFormingFeedbacks",
     "Feedbacks",
     "GridController",
     "GridConverterControlSystem",
     "Measurements",
+    "Observer",
     "ObserverBasedGridFormingController",
     "ObserverBasedGridFormingControllerCfg",
     "ObserverOutputs",
     "PLL",
-    "PLLOutputs",
     "PowerSynchronizationController",
     "PowerSynchronizationControllerCfg",
     "PowerSynchronizationFeedbacks",

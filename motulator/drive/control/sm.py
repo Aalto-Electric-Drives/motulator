@@ -5,6 +5,7 @@ from motulator.drive.control._base import (
     DriveControlSystem,
     Feedbacks,
     Measurements,
+    Observer,
     VectorController,
     VectorControlSystem,
     VHzController,
@@ -36,7 +37,7 @@ from motulator.drive.control._sm_reference_gen import (
     ReferenceGeneratorBase,
     ReferenceGeneratorOnline,
 )
-from motulator.drive.control._sm_signal_inj import SignalInjectionController
+from motulator.drive.control._sm_signal_inj import SignalInjectionObserver
 from motulator.drive.utils._parameters import (
     BaseSynchronousMachineControlPars,
     SaturatedSynchronousMachinePars,
@@ -61,6 +62,7 @@ __all__ = [
     "CurrentVectorController",
     "FluxVectorController",
     "FluxVectorControllerCfg",
+    "Observer",
     "ObserverBasedVHzController",
     "ObserverBasedVHzControllerCfg",
     "ObserverOutputs",
@@ -69,7 +71,7 @@ __all__ = [
     "References",
     "ReferenceGeneratorOnline",
     "SaturatedSynchronousMachinePars",
-    "SignalInjectionController",
+    "SignalInjectionObserver",
     "SpeedController",
     "SpeedObserver",
     "SynchronousMachinePars",
