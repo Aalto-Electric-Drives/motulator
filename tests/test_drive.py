@@ -929,6 +929,19 @@ def test_sensored_speed_control_at_low_sampling_rate(machine: str) -> None:
     assert res.ctrl.fbk.w_M[end] == pytest.approx(w_M[end], abs=0.5)
 
 
+def test_implicit_solver() -> None:
+    """An implicit solver gives the same speed, although it leaves small imaginary parts
+    in the real states."""
+    w_M = []
+    for method in ("RK45", "BDF"):
+        ctrl = ipmsm_cvc()
+        ctrl.set_speed_ref(50.0)
+        cfg = model.SolverCfg(method=method)
+        sim = model.Simulation(sm_drive(), ctrl, show_progress=False, cfg=cfg)
+        w_M.append(sim.simulate(t_stop=0.02).mdl.mechanics.w_M[-1])
+    assert w_M[1] == pytest.approx(w_M[0], rel=0.01)
+
+
 def test_flux_torque_controller_without_torque_control() -> None:
     """Without torque controllability, the torque reference is ignored."""
     # PM machine at a high flux and a small load angle (c_tau < 0): the flux is reduced

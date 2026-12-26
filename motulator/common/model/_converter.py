@@ -1,7 +1,9 @@
 """Converter and DC-bus models."""
 
-from collections.abc import Callable, Sequence
-from dataclasses import InitVar, dataclass, field
+from collections.abc import Callable
+from dataclasses import dataclass
+from math import nan
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -16,24 +18,14 @@ from motulator.common.model._ac_port import (
     rectified_current,
     update_diodes,
 )
-from motulator.common.model._base import (
-    ControlledConverter,
-    Converter,
-    Subsystem,
-    SubsystemTimeSeries,
-)
+from motulator.common.model._base import ControlledConverter, Converter, Subsystem
 from motulator.common.model._pwm import (
     ZOH,
     GateStates,
     SwitchingTimes,
     TwoLevelModulator,
 )
-from motulator.common.utils._utils import (
-    abc2complex,
-    complex2abc,
-    empty_array,
-    get_value,
-)
+from motulator.common.utils._utils import abc2complex, complex2abc, get_value
 
 
 # %%
@@ -51,7 +43,7 @@ class DiodeBridgeOutputs:
 
     u_c_ab: complex
     u_dc: float
-    i_dc: float = 0.0  # DC current (A) fed to the DC load of a current-fed bridge
+    i_dc: float = nan  # DC current (A) fed to the DC load of a current-fed bridge
 
 
 class DiodeBridge(Converter):
@@ -130,6 +122,10 @@ class DiodeBridge(Converter):
         """Compute the internal DC current (A), rectified by the diodes."""
         return -rectified_current(inp.i_c_ab)
 
+    def post_process(self, ts: SimpleNamespace) -> None:
+        """Add the internal DC current."""
+        ts.i_dc_int = self.compute_internal_dc_current(ts)
+
     def _set_dc_voltage(self) -> None:
         """Set the DC-bus voltage from the input."""
         if self.inp.u_dc is None:
@@ -156,72 +152,6 @@ class DiodeBridge(Converter):
             self.out.i_dc = rectified_current(port.i)
         # The margin is computed on demand, only for locating the transitions
         self._latest = (port, u_dc, self._diodes, u_abc)
-
-    def init_state_history(self) -> None:
-        """Initialize the history of the voltages, which are evaluated by the model."""
-        super().init_state_history()
-        self._history |= {"u_c_ab": [], "u_dc": [], "i_dc": []}
-
-    def sample(self) -> Any:
-        """Voltage, and the DC voltage and current of a current-fed bridge."""
-        if self.dc_load is None:
-            return self.out.u_c_ab
-        return self.out.u_c_ab, self.out.u_dc, self.out.i_dc
-
-    def extend_history(self, n: int, samples: Sequence[Any] | None) -> None:
-        """
-        Extend the history over the solution points of an integration interval.
-
-        Parameters
-        ----------
-        n : int
-            Number of solution points.
-        samples : Sequence[Any] | None
-            Voltages (V) evaluated at the solution points if only the diodes conduct,
-            otherwise None. For a current-fed bridge, each sample consists of the
-            converter voltage, the DC voltage, and the DC current, see `sample`.
-
-        """
-        if samples is None:
-            self._history["u_c_ab"].extend([np.nan] * n)
-        elif self.dc_load is None:
-            self._history["u_c_ab"].extend(samples)
-        else:
-            u_c_ab, u_dc, i_dc = zip(*samples, strict=True)
-            self._history["u_c_ab"].extend(u_c_ab)
-            self._history["u_dc"].extend(u_dc)
-            self._history["i_dc"].extend(i_dc)
-
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create time series."""
-        return DiodeBridgeTimeSeries(t, self)
-
-
-@dataclass
-class DiodeBridgeTimeSeries[T: DiodeBridge](SubsystemTimeSeries):
-    """Continuous time series."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[T]
-    u_dc: np.ndarray = field(default_factory=empty_array)
-    i_c_ab: np.ndarray = field(default_factory=empty_array)
-    u_c_ab: np.ndarray = field(default_factory=empty_array)
-    i_dc: np.ndarray = field(default_factory=empty_array)
-    i_dc_int: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: T) -> None:
-        # Constant DC-bus voltage, replaced by the DC-bus time series if connected, or
-        # the DC voltage of a current-fed bridge
-        if subsystem._history["u_dc"]:
-            self.u_dc = np.array(subsystem._history["u_dc"], dtype=float)
-            self.i_dc = np.array(subsystem._history["i_dc"], dtype=float)
-        else:
-            self.u_dc = np.full(np.size(t), subsystem.inp.u_dc, dtype=float)
-        self.u_c_ab = np.array(subsystem._history["u_c_ab"], dtype=complex)
-
-    def compute_derived_signals(self, t: np.ndarray, subsystem: T) -> None:
-        """Compute the internal DC current."""
-        self.i_dc_int = subsystem.compute_internal_dc_current(self)
 
 
 # %%
@@ -349,44 +279,6 @@ class VoltageSourceConverter(DiodeBridge, ControlledConverter):
             inp = self.inp
             self.out.u_c_ab = inp.q_c_ab * self.out.u_dc - self.u_th * inp.s_c_ab
 
-    def init_state_history(self) -> None:
-        """Initialize the history of the switching state and the voltage."""
-        super().init_state_history()
-        self._history |= {"q_c_ab": [], "s_c_ab": [], "enabled": []}
-
-    def extend_history(self, n: int, samples: Sequence[Any] | None) -> None:
-        """Extend the history, the switching state held constant, see `DiodeBridge`."""
-        super().extend_history(n, samples)
-        inp = self.inp
-        self._history["q_c_ab"].extend([inp.q_c_ab] * n)
-        self._history["s_c_ab"].extend([inp.s_c_ab] * n)
-        self._history["enabled"].extend([inp.enabled] * n)
-
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create time series."""
-        return VoltageSourceConverterTimeSeries(t, self)
-
-
-@dataclass
-class VoltageSourceConverterTimeSeries(DiodeBridgeTimeSeries[VoltageSourceConverter]):
-    """Continuous time series."""
-
-    subsystem: InitVar[VoltageSourceConverter]
-    q_c_ab: np.ndarray = field(default_factory=empty_array)
-    s_c_ab: np.ndarray = field(default_factory=empty_array)
-    enabled: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: VoltageSourceConverter) -> None:
-        super().__post_init__(t, subsystem)
-        self.q_c_ab = np.array(subsystem._history["q_c_ab"])
-        self.s_c_ab = np.array(subsystem._history["s_c_ab"])
-        self.enabled = np.array(subsystem._history["enabled"])
-
-    def set_outputs(self, t: np.ndarray, subsystem: VoltageSourceConverter) -> None:
-        """Compute the voltage, which is saved by the model with blocked gates."""
-        u_c_ab = self.q_c_ab * self.u_dc - subsystem.u_th * self.s_c_ab
-        self.u_c_ab = np.where(self.enabled, u_c_ab, self.u_c_ab)
-
 
 # %%
 @dataclass
@@ -407,7 +299,7 @@ class DCBusOutputs:
 class DCBusStates:
     """State variables."""
 
-    u_dc: complex  # Imaginary part always zero
+    u_dc: float
 
 
 class DCBus(Subsystem):
@@ -467,27 +359,8 @@ class DCBus(Subsystem):
 
     def set_outputs(self, t: float) -> None:
         """Set output variables for interconnection."""
-        self.out.u_dc = self.state.u_dc.real
+        self.out.u_dc = self.state.u_dc
 
     def rhs(self, t: float) -> list[complex]:
         """Compute state derivatives."""
         return [self._compute_dc_current(t) / self.C_dc]
-
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create the time series."""
-        return DCBusTimeSeries(t, self)
-
-
-@dataclass
-class DCBusTimeSeries(SubsystemTimeSeries):
-    """Continuous time series."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[DCBus]
-    u_dc: np.ndarray = field(default_factory=empty_array)
-    i_dc: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: DCBus) -> None:
-        self.u_dc = np.real(np.array(subsystem._history["u_dc"]))
-        # External current, replaced by the connected one if any
-        self.i_dc = np.array([get_value(subsystem.inp.i_dc, t_k) for t_k in t])

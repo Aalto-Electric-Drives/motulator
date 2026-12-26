@@ -1,13 +1,12 @@
 """Continuous-time models for mechanical subsystems."""
 
 from collections.abc import Callable
-from dataclasses import InitVar, dataclass, field
-from typing import Any
+from dataclasses import dataclass
+from math import nan
+from types import SimpleNamespace
 
-import numpy as np
-
-from motulator.common.model import Subsystem, SubsystemTimeSeries
-from motulator.common.utils._utils import empty_array, get_value
+from motulator.common.model import Subsystem
+from motulator.common.utils._utils import get_value
 
 
 # %%
@@ -28,11 +27,18 @@ class MechanicsOutputs:
 
 
 @dataclass
+class MechanicalSystemOutputs(MechanicsOutputs):
+    """Output variables."""
+
+    B_L: float = nan  # Friction coefficient (Nm/(rad/s))
+
+
+@dataclass
 class MechanicalSystemStates:
     """State variables."""
 
-    theta_M: complex = 0j  # Imaginary part always zero
-    w_M: complex = 0j
+    theta_M: float = 0.0
+    w_M: float = 0.0
 
 
 class MechanicalSystem(Subsystem):
@@ -55,8 +61,8 @@ class MechanicalSystem(Subsystem):
     def __init__(self, J: float, B_L: float | Callable[[float], float] = 0.0) -> None:
         self.inp: MechanicsInputs = MechanicsInputs()
         self.state: MechanicalSystemStates = MechanicalSystemStates()
-        self.out: MechanicsOutputs = MechanicsOutputs(
-            theta_M=self.state.theta_M.real, w_M=self.state.w_M.real
+        self.out: MechanicalSystemOutputs = MechanicalSystemOutputs(
+            theta_M=self.state.theta_M, w_M=self.state.w_M
         )
         self.J = J
         self.B_L = B_L
@@ -65,72 +71,42 @@ class MechanicalSystem(Subsystem):
         """Set external load torque (Nm), constant or a function of time."""
         self.inp.tau_L = tau_L
 
-    def _compute_total_load_torque(self, w_M: Any, tau_L: Any) -> Any:
-        """Total load torque (Nm), including the friction."""
-        return get_value(self.B_L, w_M) * w_M + tau_L
-
     def set_outputs(self, t: float) -> None:
         """Set output variables."""
-        self.out.theta_M = self.state.theta_M.real
-        self.out.w_M = self.state.w_M.real
+        out, state = self.out, self.state
+        out.theta_M = state.theta_M
+        out.w_M = state.w_M
+        out.B_L = get_value(self.B_L, state.w_M)
 
     def rhs(self, t: float) -> list[complex]:
         """Compute state derivatives."""
         state, inp = self.state, self.inp
-        tau_L = get_value(inp.tau_L, t)
-        tau_L_tot = self._compute_total_load_torque(state.w_M.real, tau_L)
+        tau_L_tot = self.out.B_L * state.w_M + get_value(inp.tau_L, t)
         d_theta_M = state.w_M
         d_w_M = (inp.tau_M - tau_L_tot) / self.J
         return [d_theta_M, d_w_M]
 
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create the time series."""
-        return MechanicalSystemTimeSeries(t, self)
-
-
-@dataclass
-class MechanicalSystemTimeSeries(SubsystemTimeSeries):
-    """Continuous time series for mechanical systems."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[MechanicalSystem]
-    # States
-    w_M: np.ndarray = field(default_factory=empty_array)
-    theta_M: np.ndarray = field(default_factory=empty_array)
-    # Inputs
-    tau_M: np.ndarray = field(default_factory=empty_array)
-    tau_L: np.ndarray = field(default_factory=empty_array)
-    # Derived
-    tau_L_tot: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: MechanicalSystem) -> None:
-        self.w_M = np.real(np.array(subsystem._history["w_M"]))
-        theta_M = np.real(np.array(subsystem._history["theta_M"]))
-        self.theta_M = np.angle(np.exp(1j * theta_M))
-        # External load torque, replaced by the connected one if any
-        self.tau_L = np.array([get_value(subsystem.inp.tau_L, t_k) for t_k in t])
-
-    def compute_derived_signals(
-        self, t: np.ndarray, subsystem: MechanicalSystem
-    ) -> None:
-        """Compute the total load torque from the speed and the load torque."""
-        self.tau_L_tot = np.array(
-            [
-                subsystem._compute_total_load_torque(w_M_k, tau_L_k)
-                for w_M_k, tau_L_k in zip(self.w_M, self.tau_L, strict=True)
-            ]
-        )
+    def post_process(self, ts: SimpleNamespace) -> None:
+        """Add the total load torque."""
+        ts.tau_L_tot = ts.B_L * ts.w_M + ts.tau_L
 
 
 # %%
 @dataclass
+class TwoMassMechanicalSystemOutputs(MechanicalSystemOutputs):
+    """Output variables."""
+
+    tau_S: float = nan  # Shaft torque (Nm)
+
+
+@dataclass
 class TwoMassMechanicalSystemStates:
     """State variables."""
 
-    theta_M: complex = 0j  # Imaginary part always zero
-    w_M: complex = 0j
-    w_L: complex = 0j  # Imaginary part always zero
-    theta_ML: complex = 0j  # Imaginary part always zero
+    theta_M: float = 0.0
+    w_M: float = 0.0
+    w_L: float = 0.0
+    theta_ML: float = 0.0
 
 
 class TwoMassMechanicalSystem(Subsystem):
@@ -171,82 +147,35 @@ class TwoMassMechanicalSystem(Subsystem):
         self.B_L = B_L
         self.state: TwoMassMechanicalSystemStates = TwoMassMechanicalSystemStates()
         self.inp: MechanicsInputs = MechanicsInputs()
-        self.out: MechanicsOutputs = MechanicsOutputs(
-            theta_M=self.state.theta_M.real, w_M=self.state.w_M.real
+        self.out: TwoMassMechanicalSystemOutputs = TwoMassMechanicalSystemOutputs(
+            theta_M=self.state.theta_M, w_M=self.state.w_M
         )
 
     def set_external_load_torque(self, tau_L: float | Callable[[float], float]) -> None:
         """Set external load torque (Nm), constant or a function of time."""
         self.inp.tau_L = tau_L
 
-    def _compute_shaft_torque(self, theta_ML: Any, w_M: Any, w_L: Any) -> Any:
-        """Shaft torque (Nm)."""
-        return self.K_S * theta_ML + self.C_S * (w_M - w_L)
-
-    def _compute_total_load_torque(self, w_L: Any, tau_L: Any) -> Any:
-        """Total load torque (Nm), including the friction."""
-        return get_value(self.B_L, w_L) * w_L + tau_L
-
     def set_outputs(self, t: float) -> None:
         """Set output variables."""
-        self.out.theta_M = self.state.theta_M.real
-        self.out.w_M = self.state.w_M.real
+        out, state = self.out, self.state
+        out.theta_M = state.theta_M
+        out.w_M = state.w_M
+        out.B_L = get_value(self.B_L, state.w_L)
+        out.tau_S = self.K_S * state.theta_ML + self.C_S * (state.w_M - state.w_L)
 
     def rhs(self, t: float) -> list[complex]:
         """Compute state derivatives."""
-        state, inp = self.state, self.inp
-        tau_S = self._compute_shaft_torque(state.theta_ML, state.w_M, state.w_L)
-        tau_L = get_value(inp.tau_L, t)
-        tau_L_tot = self._compute_total_load_torque(state.w_L.real, tau_L)
+        state, inp, out = self.state, self.inp, self.out
+        tau_L_tot = out.B_L * state.w_L + get_value(inp.tau_L, t)
         d_theta_M = state.w_M
-        d_w_M = (inp.tau_M - tau_S) / self.J_M
-        d_w_L = (tau_S - tau_L_tot) / self.J_L
+        d_w_M = (inp.tau_M - out.tau_S) / self.J_M
+        d_w_L = (out.tau_S - tau_L_tot) / self.J_L
         d_theta_ML = state.w_M - state.w_L
         return [d_theta_M, d_w_M, d_w_L, d_theta_ML]
 
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create the time series."""
-        return TwoMassMechanicalSystemTimeSeries(t, self)
-
-
-@dataclass
-class TwoMassMechanicalSystemTimeSeries(SubsystemTimeSeries):
-    """Continuous time series for mechanical systems."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[TwoMassMechanicalSystem]
-    # States
-    w_M: np.ndarray = field(default_factory=empty_array)
-    theta_M: np.ndarray = field(default_factory=empty_array)
-    w_L: np.ndarray = field(default_factory=empty_array)
-    theta_ML: np.ndarray = field(default_factory=empty_array)
-    # Inputs
-    tau_M: np.ndarray = field(default_factory=empty_array)
-    tau_L: np.ndarray = field(default_factory=empty_array)
-    # Derived
-    tau_S: np.ndarray = field(default_factory=empty_array)
-    tau_L_tot: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: TwoMassMechanicalSystem) -> None:
-        self.w_M = np.real(np.array(subsystem._history["w_M"]))
-        theta_M = np.real(np.array(subsystem._history["theta_M"]))
-        self.theta_M = np.angle(np.exp(1j * theta_M))
-        self.w_L = np.real(np.array(subsystem._history["w_L"]))
-        self.theta_ML = np.real(np.array(subsystem._history["theta_ML"]))
-        self.tau_S = subsystem._compute_shaft_torque(self.theta_ML, self.w_M, self.w_L)
-        # External load torque, replaced by the connected one if any
-        self.tau_L = np.array([get_value(subsystem.inp.tau_L, t_k) for t_k in t])
-
-    def compute_derived_signals(
-        self, t: np.ndarray, subsystem: TwoMassMechanicalSystem
-    ) -> None:
-        """Compute the total load torque from the load speed and the load torque."""
-        self.tau_L_tot = np.array(
-            [
-                subsystem._compute_total_load_torque(w_L_k, tau_L_k)
-                for w_L_k, tau_L_k in zip(self.w_L, self.tau_L, strict=True)
-            ]
-        )
+    def post_process(self, ts: SimpleNamespace) -> None:
+        """Add the total load torque."""
+        ts.tau_L_tot = ts.B_L * ts.w_L + ts.tau_L
 
 
 # %%
@@ -254,7 +183,7 @@ class TwoMassMechanicalSystemTimeSeries(SubsystemTimeSeries):
 class ExternalRotorSpeedStates:
     """State variables."""
 
-    theta_M: complex = 0j  # Imaginary part always zero
+    theta_M: float = 0.0
 
 
 class ExternalRotorSpeed(Subsystem):
@@ -284,31 +213,8 @@ class ExternalRotorSpeed(Subsystem):
     def set_outputs(self, t: float) -> None:
         """Set output variables."""
         self.out.w_M = get_value(self.w_M, t)
-        self.out.theta_M = self.state.theta_M.real
+        self.out.theta_M = self.state.theta_M
 
     def rhs(self, t: float) -> list[complex]:
         """Compute state derivatives."""
-        return [get_value(self.w_M, t)]
-
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create the time series."""
-        return ExternalRotorSpeedTimeSeries(t, self)
-
-
-@dataclass
-class ExternalRotorSpeedTimeSeries(SubsystemTimeSeries):
-    """Continuous time series for mechanical systems."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[ExternalRotorSpeed]
-    # State
-    theta_M: np.ndarray = field(default_factory=empty_array)
-    # External rotor speed
-    w_M: np.ndarray = field(default_factory=empty_array)
-    # Input
-    tau_M: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: ExternalRotorSpeed) -> None:
-        self.w_M = np.array([get_value(subsystem.w_M, t_k) for t_k in t])
-        theta_M = np.real(np.array(subsystem._history["theta_M"]))
-        self.theta_M = np.angle(np.exp(1j * theta_M))
+        return [self.out.w_M]

@@ -7,13 +7,13 @@ implemented with space vectors in stationary coordinates.
 
 """
 
-from dataclasses import InitVar, dataclass, field
+from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
 
-from motulator.common.model import ACPort, Subsystem, SubsystemTimeSeries
-from motulator.common.utils._utils import empty_array
+from motulator.common.model import ACPort, Subsystem
 
 
 # %%
@@ -104,40 +104,15 @@ class LFilter(Subsystem):
         d_i_c_ab = (inp.u_c_ab - inp.e_g_ab - R_t * state.i_c_ab) / L_t
         return [d_i_c_ab]
 
+    def post_process(self, ts: SimpleNamespace) -> None:
+        """Add the grid current, equal to the converter current."""
+        ts.i_g_ab = ts.i_c_ab
+
     def compute_ac_port(self) -> ACPort:
         """Compute the AC port for a converter with blocked gates, see `ACPort`."""
         state, inp = self.state, self.inp
         e = inp.e_g_ab + (self.R_f + self.R_g) * state.i_c_ab
         return ACPort(state.i_c_ab, e, np.eye(2) / (self.L_f + self.L_g))
-
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create the time series."""
-        return LFilterTimeSeries(t, self)
-
-
-@dataclass
-class LFilterTimeSeries(SubsystemTimeSeries):
-    """Continuous time series."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[LFilter]
-    # State
-    i_c_ab: np.ndarray = field(default_factory=empty_array)
-    # Inputs
-    u_c_ab: np.ndarray = field(default_factory=empty_array)
-    e_g_ab: np.ndarray = field(default_factory=empty_array)
-    # Outputs
-    u_g_ab: np.ndarray = field(default_factory=empty_array)
-    i_g_ab: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: LFilter) -> None:
-        """Compute output time series from the states."""
-        self.i_c_ab = np.array(subsystem._history["i_c_ab"])
-        self.i_g_ab = self.i_c_ab
-
-    def set_outputs(self, t: np.ndarray, subsystem: LFilter) -> None:
-        """Compute the PCC voltage, which depends directly on the inputs."""
-        self.u_g_ab = subsystem._pcc_voltage(self, self)
 
 
 # %%
@@ -210,7 +185,7 @@ class LCLFilter(Subsystem):
         self.R_fg = R_fg
         self.L_g = L_g
         self.R_g = R_g
-        self.state: LCLFilterStates = LCLFilterStates(0j, u_f0_ab, 0j)
+        self.state: LCLFilterStates = LCLFilterStates(0j, complex(u_f0_ab), 0j)
         # The inputs, consistent with the initial capacitor voltage, are needed for the
         # initial PCC voltage, which has direct feedthrough
         self.inp: ACFilterInputs = ACFilterInputs(u_f0_ab, u_f0_ab)
@@ -257,34 +232,3 @@ class LCLFilter(Subsystem):
         state = self.state
         e = state.u_f_ab + self.R_fc * state.i_c_ab
         return ACPort(state.i_c_ab, e, np.eye(2) / self.L_fc)
-
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create the time series."""
-        return LCLFilterTimeSeries(t, self)
-
-
-@dataclass
-class LCLFilterTimeSeries(SubsystemTimeSeries):
-    """Continuous time series for AC filters."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[LCLFilter]
-    # States
-    i_c_ab: np.ndarray = field(default_factory=empty_array)
-    u_f_ab: np.ndarray = field(default_factory=empty_array)
-    i_g_ab: np.ndarray = field(default_factory=empty_array)
-    # Inputs
-    u_c_ab: np.ndarray = field(default_factory=empty_array)
-    e_g_ab: np.ndarray = field(default_factory=empty_array)
-    # Outputs
-    u_g_ab: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: LCLFilter) -> None:
-        """Compute output time series from the states."""
-        self.i_c_ab = np.array(subsystem._history["i_c_ab"])
-        self.i_g_ab = np.array(subsystem._history["i_g_ab"])
-        self.u_f_ab = np.array(subsystem._history["u_f_ab"])
-
-    def set_outputs(self, t: np.ndarray, subsystem: LCLFilter) -> None:
-        """Compute the PCC voltage, which depends directly on the grid voltage."""
-        self.u_g_ab = subsystem._pcc_voltage(self, self)

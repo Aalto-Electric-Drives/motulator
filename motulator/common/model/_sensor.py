@@ -1,15 +1,14 @@
 """Sensor model for measured signals."""
 
 from collections.abc import Callable
-from dataclasses import InitVar, dataclass, field
+from dataclasses import dataclass
 from math import inf
 from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike
 
-from motulator.common.model._base import Subsystem, SubsystemTimeSeries
-from motulator.common.utils._utils import empty_array
+from motulator.common.model._base import Subsystem
 
 
 # %%
@@ -117,8 +116,8 @@ class Sensor(Subsystem):
         if self.state is None:
             self.out.y = self.inp.x
         else:
-            y = self.state.y
-            self.out.y = y if isinstance(self.inp.x, complex) else y.real
+            x, y = self.inp.x, self.state.y
+            self.out.y = y if isinstance(x, (complex, np.complexfloating)) else y.real
 
     def rhs(self, t: float) -> list[complex]:
         """Compute state derivatives."""
@@ -136,31 +135,3 @@ class Sensor(Subsystem):
         if self.std is not None:
             y = y + np.multiply(self.std, self.rng.standard_normal(np.shape(y)))
         return y
-
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create the time series."""
-        return SensorTimeSeries(t, self)
-
-
-@dataclass
-class SensorTimeSeries(SubsystemTimeSeries):
-    """Continuous time series."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[Sensor]
-    # Input
-    x: np.ndarray = field(default_factory=empty_array)
-    # Output
-    y: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: Sensor) -> None:
-        """Compute the output time series from the state."""
-        if subsystem.state is not None:
-            y = np.array(subsystem._history["y"])
-            # Real output of a real signal, as in `Sensor.set_outputs`
-            self.y = y if isinstance(subsystem.inp.x, complex) else np.real(y)
-
-    def set_outputs(self, t: np.ndarray, subsystem: Sensor) -> None:
-        """Pass the input through without dynamics."""
-        if subsystem.state is None:
-            self.y = self.x

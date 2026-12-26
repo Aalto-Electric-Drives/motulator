@@ -1,11 +1,10 @@
 """Continuous-time model for an output LC filter."""
 
-from dataclasses import InitVar, dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 
-from motulator.common.model import ACPort, Subsystem, SubsystemTimeSeries
-from motulator.common.utils._utils import empty_array
+from motulator.common.model import ACPort, Subsystem
 
 
 # %%
@@ -78,26 +77,3 @@ class LCFilter(Subsystem):
         state = self.state
         e = state.u_f_ab + self.R_f * state.i_c_ab
         return ACPort(state.i_c_ab, e, np.eye(2) / self.L_f)
-
-    def create_time_series(self, t: np.ndarray) -> SubsystemTimeSeries:
-        """Create the time series."""
-        return LCFilterTimeSeries(t, self)
-
-
-@dataclass
-class LCFilterTimeSeries(SubsystemTimeSeries):
-    """Continuous-time series."""
-
-    t: InitVar[np.ndarray]
-    subsystem: InitVar[LCFilter]
-    # States
-    i_c_ab: np.ndarray = field(default_factory=empty_array)
-    u_f_ab: np.ndarray = field(default_factory=empty_array)
-    # Inputs
-    u_c_ab: np.ndarray = field(default_factory=empty_array)
-    i_f_ab: np.ndarray = field(default_factory=empty_array)
-
-    def __post_init__(self, t: np.ndarray, subsystem: LCFilter) -> None:
-        """Compute output time series from the states."""
-        self.i_c_ab = np.array(subsystem._history["i_c_ab"])
-        self.u_f_ab = np.array(subsystem._history["u_f_ab"])

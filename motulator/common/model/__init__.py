@@ -15,7 +15,6 @@ from motulator.common.model._base import (
     Model,
     ModelTimeSeries,
     Subsystem,
-    SubsystemTimeSeries,
 )
 from motulator.common.model._composite import CompositeModel, CompositeModelTimeSeries
 from motulator.common.model._converter import DCBus, DiodeBridge, VoltageSourceConverter
@@ -49,7 +48,6 @@ __all__ = [
     "SolverCfg",
     "SimulationResults",
     "Subsystem",
-    "SubsystemTimeSeries",
     "SwitchingTimes",
     "ThreePhaseSource",
     "TwoLevelModulator",
