@@ -22,7 +22,7 @@ git clone --depth 1 --branch v<version> https://github.com/Aalto-Electric-Drives
 ls <directory>/examples/*/*
 ```
 
-- `examples/drive/`: `vhz`, `current_vector`, `flux_vector`, `signal_inj`, `commissioning`, `grid_connection` (direct-on-line start, diode bridge, active front end), `extending` (custom controller and custom mechanical model)
+- `examples/drive/`: `vhz`, `current_vector`, `flux_vector`, `signal_inj`, `commissioning`, `grid_connection` (direct-on-line start, diode bridge, active front end), `extending` (custom controller, observer, and mechanical model)
 - `examples/grid/`: `grid_following`, `grid_forming`
 - `docs/source/model/` and `docs/source/control/`: the equations, the assumptions, and the original papers
 

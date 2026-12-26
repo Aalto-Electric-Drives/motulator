@@ -1,6 +1,6 @@
 # Observers
 
-Observers estimate the internal state of electrical machines. We first present a rotor speed observer used in both induction and synchronous machine drives. Then, we describe the flux observers for induction and synchronous machines, which cover sensored and sensorless drives and account for magnetic saturation. The vector controllers take the observer as an argument. You can also use your own observer, see the {class}`motulator.drive.control.sm.Observer` class.
+Observers estimate the internal state of electrical machines. We first present a rotor speed observer used in both induction and synchronous machine drives. Then, we describe the flux observers for induction and synchronous machines, which cover sensored and sensorless drives and account for magnetic saturation. The vector controllers take the observer as an argument. You can also use your own observer, see {class}`motulator.drive.control.sm.Observer` and the example {doc}`/drive_examples/extending/plot_2kw_ipmsm_custom_observer`.
 
 ## Speed Observer
 

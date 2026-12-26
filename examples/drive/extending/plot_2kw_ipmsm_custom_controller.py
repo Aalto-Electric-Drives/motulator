@@ -80,7 +80,9 @@ class PICurrentController:
         self.k_tau = 1.5 * par.n_p * par.psi_f  # Torque constant
         self.u_i = 0j  # Integral state
 
-    def get_feedback(self, u_c_ab, meas) -> Feedbacks:
+    def get_feedback(
+        self, u_c_ab: complex | None, meas: control.Measurements
+    ) -> Feedbacks:
         """Transform the measured current to rotor coordinates."""
         if meas.w_M is None or meas.theta_M is None:
             raise ValueError("Speed and position sensors are needed")
