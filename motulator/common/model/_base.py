@@ -1,5 +1,7 @@
 """Base classes for models."""
 
+from cmath import isclose, isnan
+from copy import copy, deepcopy
 from math import inf
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
@@ -7,7 +9,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 import numpy as np
 
 from motulator.common.model._ac_port import ACPort, DCPort
-from motulator.common.model._history import SignalHistory
+from motulator.common.model._history import SignalHistory, get_field_names
 from motulator.common.model._pwm import GateStates, SwitchingTimes
 from motulator.common.utils._utils import wrap
 
@@ -27,7 +29,8 @@ class Subsystem(Protocol):
     (e.g., a ladder circuit), a one-dimensional array. It is real or complex depending
     on its value when the model is created. A subsystem lists in `feedthrough` the
     inputs its outputs depend on directly and in `angles` the angle states, which are
-    kept within [-pi, pi).
+    kept within [-pi, pi). The simulation usually detects an input missing from
+    `feedthrough`, but not always.
 
     All the fields of the inputs, outputs, and states are saved to the results. Fields
     with the same name are the same signal.
@@ -68,7 +71,7 @@ class Subsystem(Protocol):
         return index
 
     def set_outputs(self, t: float) -> None:
-        """Set output variables."""
+        """Set the outputs, which must depend only on the time, states, and inputs."""
         ...
 
     def rhs(self, t: float) -> list[complex]:
@@ -160,12 +163,24 @@ class ControlledConverter(Protocol):
 Wiring = dict[tuple[Subsystem, str], tuple[Subsystem, str]]
 # Subsystems in their evaluation order with their outgoing connections, see `Model`
 Plan = list[tuple[Subsystem, list[tuple[Subsystem, str, str]]]]
+# Evaluations of the derivatives between the checks of the outputs. Since the number is
+# a prime, the checks fall on all stages of the solver.
+_CHECK_PERIOD = 101
 
 
 def check_name(name: str) -> None:
     """Check that `name` is a valid attribute name of the results, see `Model`."""
     if not name.isidentifier() or name.startswith("_") or name == "t":
         raise ValueError(f"Invalid name {name!r}")
+
+
+def _is_close(x: Any, y: Any) -> bool:
+    """Check if two values are equal within the numerical accuracy."""
+    if isinstance(x, (np.ndarray, list)):
+        return np.allclose(x, y, rtol=1e-6, atol=1e-9, equal_nan=True)
+    if x == y or (isnan(x) and isnan(y)):
+        return True
+    return isclose(x, y, rel_tol=1e-6, abs_tol=1e-9)
 
 
 class Model[C: Converter | None]:
@@ -270,6 +285,7 @@ class Model[C: Converter | None]:
                         f"Unknown input {inp} in the feedthrough of {name}"
                     )
         self._history = SignalHistory(subsystems.values())
+        self._n_rhs = 0  # Evaluations of the derivatives
         # Evaluation plans of the outputs by the blocked converters, see `_plan`
         self._plans: dict[tuple[bool, ...], tuple[Plan, Plan]] = {}
         self._plan((False,) * len(self.converters))
@@ -354,12 +370,41 @@ class Model[C: Converter | None]:
             for target, inp, out in outgoing:
                 setattr(target.inp, inp, getattr(subsystem.out, out))
 
+    def _check_outputs(self, t: float, plan: Plan) -> None:
+        """Check that the outputs do not depend on the inputs computed after them, i.e.,
+        that the direct dependencies are declared, see `Subsystem`."""
+        late_inputs: dict[Subsystem, list[str]] = {}
+        computed: set[Subsystem] = set()
+        for source, outgoing in plan:
+            computed.add(source)
+            for target, inp, _ in outgoing:
+                if target in computed:
+                    late_inputs.setdefault(target, []).append(inp)
+        for subsystem, inputs in late_inputs.items():
+            # The outputs are computed again in a copy, so the model does not change
+            other = copy(subsystem)
+            other.out = deepcopy(subsystem.out)
+            other.set_outputs(t)
+            for name in get_field_names(subsystem.out):
+                x, y = getattr(subsystem.out, name), getattr(other.out, name)
+                if not _is_close(x, y):
+                    cls = type(subsystem).__name__
+                    raise ValueError(
+                        f"{cls}.{name} depends directly on {' or '.join(inputs)}, "
+                        f"which is not in {cls}.feedthrough"
+                    )
+
     def rhs(self, t: float, state_list: list[complex]) -> list[complex]:
         """Compute complete state derivative list for the solver."""
         self.set_states(state_list)
-        # Only the subsystems affecting the integration, see `_wire`
-        _, plan = self._plan(tuple(c.blocked for c in self.converters))
-        self._set_outputs(t, plan)
+        plan, active = self._plan(tuple(c.blocked for c in self.converters))
+        self._n_rhs += 1
+        # The first evaluation is at the initial point, so the second one is checked
+        if self._n_rhs % _CHECK_PERIOD == 2:
+            self._set_outputs(t, plan)
+            self._check_outputs(t, plan)
+        else:  # Only the subsystems affecting the integration, see `_wire`
+            self._set_outputs(t, active)
         rhs_list: list[complex] = []
         for name, subsystem, n in self._stateful:
             d_states = subsystem.rhs(t)

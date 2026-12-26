@@ -37,7 +37,7 @@ class SignalHistory:
             (s, name): attrgetter(f"{group}.{name}")
             for s in self._subsystems
             for group in ("inp", "state", "out")
-            for name in _get_field_names(getattr(s, group))
+            for name in get_field_names(getattr(s, group))
         }
         self._samples: list[list[Any]] = []
         self._blocks: list[list[np.ndarray]] = []
@@ -100,7 +100,7 @@ class SignalHistory:
         return t, ts
 
 
-def _get_field_names(group: Any) -> list[str]:
+def get_field_names(group: Any) -> list[str]:
     """Get the names of the fields of a dataclass or of another object."""
     if group is None:
         return []
