@@ -1576,7 +1576,8 @@ Package Contents
    (e.g., a ladder circuit), a one-dimensional array. It is real or complex depending
    on its value when the model is created. A subsystem lists in `feedthrough` the
    inputs its outputs depend on directly and in `angles` the angle states, which are
-   kept within [-pi, pi).
+   kept within [-pi, pi). The simulation usually detects an input missing from
+   `feedthrough`, but not always.
 
    All the fields of the inputs, outputs, and states are saved to the results. Fields
    with the same name are the same signal.
@@ -1721,7 +1722,7 @@ Package Contents
    .. py:method:: set_outputs(t)
 
       
-      Set output variables.
+      Set the outputs, which must depend only on the time, states, and inputs.
 
 
 

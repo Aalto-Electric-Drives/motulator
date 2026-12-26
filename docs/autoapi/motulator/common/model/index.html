@@ -1653,7 +1653,8 @@ their declaration order. A state is a number or, for a variable number of states
 (e.g., a ladder circuit), a one-dimensional array. It is real or complex depending
 on its value when the model is created. A subsystem lists in <cite>feedthrough</cite> the
 inputs its outputs depend on directly and in <cite>angles</cite> the angle states, which are
-kept within [-pi, pi).</p>
+kept within [-pi, pi). The simulation usually detects an input missing from
+<cite>feedthrough</cite>, but not always.</p>
 <p>All the fields of the inputs, outputs, and states are saved to the results. Fields
 with the same name are the same signal.</p>
 <dl class="py method">
@@ -1720,7 +1721,7 @@ with the same name are the same signal.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.common.model.Subsystem.set_outputs">
 <span class="sig-name descname"><span class="pre">set_outputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/model/_base.html#Subsystem.set_outputs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.common.model.Subsystem.set_outputs" title="Link to this definition">#</a></dt>
-<dd><p>Set output variables.</p>
+<dd><p>Set the outputs, which must depend only on the time, states, and inputs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>t</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p>

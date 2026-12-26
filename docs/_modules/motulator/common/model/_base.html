@@ -483,6 +483,8 @@
   <h1>Source code for motulator.common.model._base</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Base classes for models."""</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">cmath</span><span class="w"> </span><span class="kn">import</span> <span class="n">isclose</span><span class="p">,</span> <span class="n">isnan</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">copy</span><span class="p">,</span> <span class="n">deepcopy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">runtime_checkable</span>
@@ -490,7 +492,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._ac_port</span><span class="w"> </span><span class="kn">import</span> <span class="n">ACPort</span><span class="p">,</span> <span class="n">DCPort</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._history</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalHistory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._history</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalHistory</span><span class="p">,</span> <span class="n">get_field_names</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._pwm</span><span class="w"> </span><span class="kn">import</span> <span class="n">GateStates</span><span class="p">,</span> <span class="n">SwitchingTimes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrap</span>
 
@@ -512,7 +514,8 @@
 <span class="sd">    (e.g., a ladder circuit), a one-dimensional array. It is real or complex depending</span>
 <span class="sd">    on its value when the model is created. A subsystem lists in `feedthrough` the</span>
 <span class="sd">    inputs its outputs depend on directly and in `angles` the angle states, which are</span>
-<span class="sd">    kept within [-pi, pi).</span>
+<span class="sd">    kept within [-pi, pi). The simulation usually detects an input missing from</span>
+<span class="sd">    `feedthrough`, but not always.</span>
 
 <span class="sd">    All the fields of the inputs, outputs, and states are saved to the results. Fields</span>
 <span class="sd">    with the same name are the same signal.</span>
@@ -561,7 +564,7 @@
 <div class="viewcode-block" id="Subsystem.set_outputs">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Subsystem.set_outputs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set output variables."""</span>
+<span class="w">        </span><span class="sd">"""Set the outputs, which must depend only on the time, states, and inputs."""</span>
         <span class="o">...</span></div>
 
 
@@ -688,12 +691,24 @@
 <span class="n">Wiring</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span>
 <span class="c1"># Subsystems in their evaluation order with their outgoing connections, see `Model`</span>
 <span class="n">Plan</span> <span class="o">=</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]]]</span>
+<span class="c1"># Evaluations of the derivatives between the checks of the outputs. Since the number is</span>
+<span class="c1"># a prime, the checks fall on all stages of the solver.</span>
+<span class="n">_CHECK_PERIOD</span> <span class="o">=</span> <span class="mi">101</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">check_name</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Check that `name` is a valid attribute name of the results, see `Model`."""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="o">.</span><span class="n">isidentifier</span><span class="p">()</span> <span class="ow">or</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"t"</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid name </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_close</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Check if two values are equal within the numerical accuracy."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">list</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">equal_nan</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="n">y</span> <span class="ow">or</span> <span class="p">(</span><span class="n">isnan</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="ow">and</span> <span class="n">isnan</span><span class="p">(</span><span class="n">y</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="n">isclose</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">rel_tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="Model">
@@ -800,6 +815,7 @@
                         <span class="sa">f</span><span class="s2">"Unknown input </span><span class="si">{</span><span class="n">inp</span><span class="si">}</span><span class="s2"> in the feedthrough of </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
                     <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_history</span> <span class="o">=</span> <span class="n">SignalHistory</span><span class="p">(</span><span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_n_rhs</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># Evaluations of the derivatives</span>
         <span class="c1"># Evaluation plans of the outputs by the blocked converters, see `_plan`</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_plans</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Plan</span><span class="p">,</span> <span class="n">Plan</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_plan</span><span class="p">((</span><span class="kc">False</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">))</span>
@@ -893,14 +909,43 @@
             <span class="k">for</span> <span class="n">target</span><span class="p">,</span> <span class="n">inp</span><span class="p">,</span> <span class="n">out</span> <span class="ow">in</span> <span class="n">outgoing</span><span class="p">:</span>
                 <span class="nb">setattr</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">inp</span><span class="p">,</span> <span class="n">inp</span><span class="p">,</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="n">out</span><span class="p">))</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">plan</span><span class="p">:</span> <span class="n">Plan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Check that the outputs do not depend on the inputs computed after them, i.e.,</span>
+<span class="sd">        that the direct dependencies are declared, see `Subsystem`."""</span>
+        <span class="n">late_inputs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">computed</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">source</span><span class="p">,</span> <span class="n">outgoing</span> <span class="ow">in</span> <span class="n">plan</span><span class="p">:</span>
+            <span class="n">computed</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">target</span><span class="p">,</span> <span class="n">inp</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">outgoing</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">computed</span><span class="p">:</span>
+                    <span class="n">late_inputs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">inp</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">subsystem</span><span class="p">,</span> <span class="n">inputs</span> <span class="ow">in</span> <span class="n">late_inputs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="c1"># The outputs are computed again in a copy, so the model does not change</span>
+            <span class="n">other</span> <span class="o">=</span> <span class="n">copy</span><span class="p">(</span><span class="n">subsystem</span><span class="p">)</span>
+            <span class="n">other</span><span class="o">.</span><span class="n">out</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">out</span><span class="p">)</span>
+            <span class="n">other</span><span class="o">.</span><span class="n">set_outputs</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">get_field_names</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">out</span><span class="p">):</span>
+                <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="n">name</span><span class="p">),</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_close</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+                    <span class="bp">cls</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">subsystem</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">cls</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> depends directly on </span><span class="si">{</span><span class="s1">' or '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span><span class="si">}</span><span class="s2">, "</span>
+                        <span class="sa">f</span><span class="s2">"which is not in </span><span class="si">{</span><span class="bp">cls</span><span class="si">}</span><span class="s2">.feedthrough"</span>
+                    <span class="p">)</span>
+
 <div class="viewcode-block" id="Model.rhs">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Model.rhs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">rhs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">state_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Compute complete state derivative list for the solver."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">set_states</span><span class="p">(</span><span class="n">state_list</span><span class="p">)</span>
-        <span class="c1"># Only the subsystems affecting the integration, see `_wire`</span>
-        <span class="n">_</span><span class="p">,</span> <span class="n">plan</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plan</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">blocked</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">))</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_set_outputs</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">plan</span><span class="p">)</span>
+        <span class="n">plan</span><span class="p">,</span> <span class="n">active</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plan</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">blocked</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_n_rhs</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="c1"># The first evaluation is at the initial point, so the second one is checked</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_rhs</span> <span class="o">%</span> <span class="n">_CHECK_PERIOD</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_outputs</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">plan</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_check_outputs</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">plan</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>  <span class="c1"># Only the subsystems affecting the integration, see `_wire`</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_outputs</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">active</span><span class="p">)</span>
         <span class="n">rhs_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">subsystem</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span><span class="p">:</span>
             <span class="n">d_states</span> <span class="o">=</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">rhs</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
