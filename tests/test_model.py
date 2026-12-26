@@ -292,6 +292,90 @@ def test_direct_dependencies_order_the_evaluation() -> None:
         Model(None, {"a": a, "b": b}, {("a", "x"): ("b", "x"), ("b", "x"): ("a", "x")})
 
 
+@dataclass
+class _FrictionInputs:
+    w_M: float = 0.0
+
+
+@dataclass
+class _FrictionOutputs:
+    tau: np.ndarray
+    tau_L: float = 0.0
+
+
+class _Friction(Subsystem):
+    """Friction torques of two bearings in an array updated in place, and their sum. The
+    friction starts at `t_on`."""
+
+    def __init__(self, t_on: float) -> None:
+        self.t_on = t_on
+        self.inp = _FrictionInputs()
+        self.out = _FrictionOutputs(np.zeros(2))
+        self.state = None
+
+    def set_outputs(self, t: float) -> None:
+        self.out.tau[:] = 0.5 * B_L * self.inp.w_M if t >= self.t_on else 0.0
+        self.out.tau_L = self.out.tau.sum()
+
+
+@pytest.mark.parametrize(("t_on", "t_stop"), [(0.0, 1e-3), (0.05, 0.1)])
+@pytest.mark.parametrize("connected", [False, True])
+def test_undeclared_direct_dependency(
+    t_on: float, t_stop: float, connected: bool
+) -> None:
+    """A direct dependency missing from `feedthrough` stops the simulation if the
+    friction is computed before the speed, also if the friction is only saved."""
+
+    def simulate(friction_first: bool, declared: bool, N_eval: int = 0) -> Any:
+        friction, mech = _Friction(t_on), mechanics(two_mass=False)
+        if declared:
+            friction.feedthrough = frozenset({"w_M"})
+        subsystems: dict[str, Subsystem] = {"friction": friction, "mechanics": mech}
+        if not friction_first:
+            subsystems = dict(reversed(subsystems.items()))
+        connections = {("friction", "w_M"): ("mechanics", "w_M")}
+        if connected:
+            connections["mechanics", "tau_L"] = ("friction", "tau_L")
+        mdl = Model(None, subsystems, connections)
+        return Simulation(mdl, show_progress=False).simulate(t_stop, N_eval).mdl
+
+    for friction_first, declared in ((True, True), (False, False)):
+        ts = simulate(friction_first, declared)
+        # The mechanical system has an equal friction, but from the beginning
+        t_friction = ts.t + connected * np.maximum(ts.t - t_on, 0)
+        w_M = 5.0 * np.exp(-B_L / 0.02 * t_friction)
+        assert ts.mechanics.w_M == pytest.approx(w_M, rel=1e-3)
+        tau_L = B_L * ts.mechanics.w_M * (ts.t >= t_on)
+        assert ts.friction.tau_L == pytest.approx(tau_L)
+    # Detected also with a single saved point
+    with pytest.raises(ValueError, match=r"_Friction\.tau depends directly on w_M"):
+        simulate(friction_first=True, declared=False, N_eval=1)
+
+
+class _NoisyMechanics(MechanicalSystem):
+    """Speed whose numerical error differs between the evaluations."""
+
+    n = 0  # Evaluations
+
+    def set_outputs(self, t: float) -> None:
+        super().set_outputs(t)
+        self.n += 1
+        self.out.w_M *= 1 + 1e-7 * (-1) ** self.n
+
+
+def test_output_check_does_not_change_model() -> None:
+    """The check of the direct dependencies accepts small numerical errors and does not
+    change the subsystems."""
+    mech, load = _NoisyMechanics(J=0.02), _Gain()
+    mech.state.w_M = 5.0
+    connections = {("load", "x"): ("mech", "w_M"), ("mech", "tau_L"): ("load", "x")}
+    mdl = Model(None, {"mech": mech, "load": load}, connections)
+    states = mdl.get_states()
+    for _ in range(250):
+        mdl.rhs(0.0, states)
+    assert mech.n == 250
+
+
 def test_listing_order_does_not_affect_results() -> None:
     """A machine with core losses listed before the voltage source, which its current
     depends on directly, gives the same results as listed after it, in the simulation
