@@ -29,12 +29,10 @@ flux-map data, and saturation-model description. This example demonstrates onlin
 reference generation in current-vector control, which allows the optimal current
 references to be generated in real time [#Sar2026]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-27
+.. GENERATED FROM PYTHON SOURCE LINES 15-25
 
 .. code-block:: Python
 
-
-    from pathlib import Path
 
     import matplotlib.pyplot as plt
     import numpy as np
@@ -52,17 +50,16 @@ references to be generated in real time [#Sar2026]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-29
+.. GENERATED FROM PYTHON SOURCE LINES 26-27
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-46
+.. GENERATED FROM PYTHON SOURCE LINES 27-43
 
 .. code-block:: Python
 
 
-    p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-    meas_data = np.load(p.parent / "data" / "baldor_400rpm_map.npz")
+    meas_data = np.load(utils.example_data("baldor_400rpm_map.npz"))
     i_s_dq_map = meas_data["i_s_dq"]
     psi_s_dq_map = meas_data["psi_s_dq"]
 
@@ -84,12 +81,12 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-49
+.. GENERATED FROM PYTHON SOURCE LINES 44-46
 
 Configure the control system. The factor `c_q = 0.95` gives a margin against an
 overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-81
+.. GENERATED FROM PYTHON SOURCE LINES 46-78
 
 .. code-block:: Python
 
@@ -132,11 +129,11 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-83
+.. GENERATED FROM PYTHON SOURCE LINES 79-80
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 83-87
+.. GENERATED FROM PYTHON SOURCE LINES 80-84
 
 .. code-block:: Python
 
@@ -151,11 +148,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-89
+.. GENERATED FROM PYTHON SOURCE LINES 85-86
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-95
+.. GENERATED FROM PYTHON SOURCE LINES 86-92
 
 .. code-block:: Python
 
@@ -177,7 +174,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 96-101
+.. GENERATED FROM PYTHON SOURCE LINES 93-98
 
 .. rubric:: References
 
@@ -188,7 +185,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 15.639 seconds)
+   **Total running time of the script:** (0 minutes 13.874 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_6kw_pmsyrm_sat_cvc.py:

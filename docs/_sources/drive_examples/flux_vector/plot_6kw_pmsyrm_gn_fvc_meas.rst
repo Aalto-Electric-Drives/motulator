@@ -27,11 +27,9 @@ without spatial harmonics, trained on measured data, are used for both the machi
 and the control system. The models are trained with the related package
 `motulator-gradnet <https://aalto-electric-drives.github.io/motulator-gradnet/>`_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 14-26
+.. GENERATED FROM PYTHON SOURCE LINES 14-24
 
 .. code-block:: Python
-
-    from pathlib import Path
 
     import matplotlib.pyplot as plt
     import numpy as np
@@ -50,36 +48,18 @@ and the control system. The models are trained with the related package
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-28
-
-Determine the path of the current script.
-
-.. GENERATED FROM PYTHON SOURCE LINES 28-31
-
-.. code-block:: Python
-
-
-    p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 32-34
+.. GENERATED FROM PYTHON SOURCE LINES 25-27
 
 Configure the system model using the GradNet current map, without spatial harmonics,
 trained on the measured dataset.
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-46
+.. GENERATED FROM PYTHON SOURCE LINES 27-39
 
 .. code-block:: Python
 
 
-    path = "trained_models/baldor_meas_curr_map_squareplus_d12_sub10.npz"
-    gradnet = gn.load_gradnet(p / path)
+    path = utils.example_data("baldor_meas_curr_map_squareplus_d12_sub10.npz")
+    gradnet = gn.load_gradnet(path)
     current_map = gn.CurrentMap(gradnet)
     par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0.63, i_s_dq_fcn=current_map)
 
@@ -96,18 +76,18 @@ trained on the measured dataset.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-49
+.. GENERATED FROM PYTHON SOURCE LINES 40-42
 
 Configure the control system using the GradNet flux map, without spatial harmonics,
 trained on the measured dataset.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-67
+.. GENERATED FROM PYTHON SOURCE LINES 42-60
 
 .. code-block:: Python
 
 
-    path = "trained_models/baldor_meas_flux_map_pnorm_d6_sub10.npz"
-    est_flux_map = gn.FluxMap(gn.load_gradnet(p / path))
+    path = utils.example_data("baldor_meas_flux_map_pnorm_d6_sub10.npz")
+    est_flux_map = gn.FluxMap(gn.load_gradnet(path))
     est_par = control.SaturatedSynchronousMachinePars(
         n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
     )
@@ -130,11 +110,11 @@ trained on the measured dataset.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-69
+.. GENERATED FROM PYTHON SOURCE LINES 61-62
 
 Plot the control loci.
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-78
+.. GENERATED FROM PYTHON SOURCE LINES 62-71
 
 .. code-block:: Python
 
@@ -185,11 +165,11 @@ Plot the control loci.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-80
+.. GENERATED FROM PYTHON SOURCE LINES 72-73
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-84
+.. GENERATED FROM PYTHON SOURCE LINES 73-77
 
 .. code-block:: Python
 
@@ -204,11 +184,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 85-86
+.. GENERATED FROM PYTHON SOURCE LINES 78-79
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 86-91
+.. GENERATED FROM PYTHON SOURCE LINES 79-84
 
 .. code-block:: Python
 
@@ -232,7 +212,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 17.397 seconds)
+   **Total running time of the script:** (0 minutes 14.784 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_6kw_pmsyrm_gn_fvc_meas.py:

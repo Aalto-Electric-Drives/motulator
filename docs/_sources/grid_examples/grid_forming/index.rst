@@ -5,7 +5,7 @@
 Grid-Forming Control
 --------------------
 
-These examples demonstrate grid-forming control. The example :doc:`/grid_examples/grid_forming/plot_13kva_rfpsc_gfm` uses a power-synchronization loop for synchronizing with the grid [#Har2020]_. In :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm`, disturbance-observer-based control is used [#Nur2024]_. The example :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_negseq` extends the disturbance-observer-based control to unbalanced grids by controlling the positive and negative sequences separately [#Maa2026]_. The example :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_sag` simulates a grid-voltage sag, during which the active-power reference is limited to a realizable level, prioritizing the reactive current [#Maa2026]_.
+These examples demonstrate grid-forming control. The example :doc:`/grid_examples/grid_forming/plot_13kva_rfpsc_gfm` uses a power-synchronization loop for synchronizing with the grid [#Har2020]_. In :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm`, disturbance-observer-based control is used [#Nur2024]_, also during a grid-voltage sag [#Maa2026]_. The example :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_negseq` extends the disturbance-observer-based control to unbalanced grids by controlling the positive and negative sequences separately [#Maa2026]_.
 
 .. rubric:: References
 
@@ -46,7 +46,7 @@ These examples demonstrate grid-forming control. The example :doc:`/grid_example
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM) converter, connected to a weak grid. The converter output voltage and the active power are directly controlled. Grid synchronization is provided by the disturbance observer. A transparent current controller is included for current limitation. A grid-voltage sag in this weak grid is simulated in /grid_examples/grid_forming/plot_13kva_do_gfm_sag.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM) converter, connected to a weak grid. The converter output voltage and the active power are directly controlled. Grid synchronization is provided by the disturbance observer. A transparent current controller is included for current limitation. The simulation is continued with a grid-voltage sag.">
 
 .. only:: html
 
@@ -78,23 +78,6 @@ These examples demonstrate grid-forming control. The example :doc:`/grid_example
     </div>
 
 
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM) converter during a grid-voltage sag in a weak grid. Apart from the sag, the converter and grid models are the same as in /grid_examples/grid_forming/plot_13kva_do_gfm. The grid voltage drops to 0.5 p.u., while the active-power reference is the nominal power. The controller limits the reference to a realizable level, prioritizing the reactive current, similarly to [#Maa2026]_.">
-
-.. only:: html
-
-  .. image:: /grid_examples/grid_forming/images/thumb/sphx_glr_plot_13kva_do_gfm_sag_thumb.png
-    :alt:
-
-  :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_sag`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">12.5-kVA, DO-GFM, grid-voltage sag</div>
-    </div>
-
-
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -108,5 +91,4 @@ These examples demonstrate grid-forming control. The example :doc:`/grid_example
    /grid_examples/grid_forming/plot_13kva_rfpsc_gfm
    /grid_examples/grid_forming/plot_13kva_do_gfm
    /grid_examples/grid_forming/plot_13kva_do_gfm_negseq
-   /grid_examples/grid_forming/plot_13kva_do_gfm_sag
 

@@ -275,7 +275,7 @@ closer to the current peaks.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.385 seconds)
+   **Total running time of the script:** (0 minutes 6.159 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_ipmsm_dpwm_fvc.py:

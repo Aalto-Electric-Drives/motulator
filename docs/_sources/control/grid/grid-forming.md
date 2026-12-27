@@ -167,7 +167,7 @@ label: current_limit_condition_gfm
 |\vcref - u_\mathrm{g}| \leq \omegag L i_\mathrm{max} \leq \vcref + u_\mathrm{g}
 ```
 
-where $u_\mathrm{g} = |\ug|$. If the lower bound is not met, e.g., during a deep sag in a strong grid, the whole current is used to support the voltage and the active power is zero. The upper bound may be exceeded during a deep sag in a very weak grid, which may lead to a loss of synchronism. The operation during a sag is demonstrated in the example {doc}`/grid_examples/grid_forming/plot_13kva_do_gfm_sag`.
+where $u_\mathrm{g} = |\ug|$. If the lower bound is not met, e.g., during a deep sag in a strong grid, the whole current is used to support the voltage and the active power is zero. The upper bound may be exceeded during a deep sag in a very weak grid, which may lead to a loss of synchronism. The operation during a sag is demonstrated in the example {doc}`/grid_examples/grid_forming/plot_13kva_do_gfm`.
 
 ## Unbalanced Grids
 

@@ -27,13 +27,12 @@ current controller [#Awa2019a]_ in sensorless current-vector control of a satura
 is 5 kHz and the current-control bandwidth is 2π·500 rad/s, which is high compared with
 the sampling frequency.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-27
+.. GENERATED FROM PYTHON SOURCE LINES 13-26
 
 .. code-block:: Python
 
 
     from math import pi
-    from pathlib import Path
 
     import matplotlib.pyplot as plt
     import numpy as np
@@ -52,18 +51,17 @@ the sampling frequency.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-30
+.. GENERATED FROM PYTHON SOURCE LINES 27-29
 
 Configure the machine parameters based on the measured flux map, see
 :doc:`/drive_examples/flux_vector/plot_6kw_pmsyrm_sat_fvc`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-40
+.. GENERATED FROM PYTHON SOURCE LINES 29-38
 
 .. code-block:: Python
 
 
-    p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-    data = np.load(p.parent / "data" / "baldor_400rpm_map.npz")
+    data = np.load(utils.example_data("baldor_400rpm_map.npz"))
     flux_map = utils.MagneticModel(
         i_s_dq=data["i_s_dq"], psi_s_dq=data["psi_s_dq"], type="flux_map"
     )
@@ -78,12 +76,12 @@ Configure the machine parameters based on the measured flux map, see
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-43
+.. GENERATED FROM PYTHON SOURCE LINES 39-41
 
 The control system uses an analytical saturation model fitted to the measured data, so
 the model has small errors.
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-67
+.. GENERATED FROM PYTHON SOURCE LINES 41-65
 
 .. code-block:: Python
 
@@ -118,11 +116,11 @@ the model has small errors.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-69
+.. GENERATED FROM PYTHON SOURCE LINES 66-67
 
 Simulate the drive in torque-control mode at the constant speed of 1.5 p.u.
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-108
+.. GENERATED FROM PYTHON SOURCE LINES 67-106
 
 .. code-block:: Python
 
@@ -172,11 +170,11 @@ Simulate the drive in torque-control mode at the constant speed of 1.5 p.u.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 109-110
+.. GENERATED FROM PYTHON SOURCE LINES 107-108
 
 Plot the speed estimates and the current responses in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 110-134
+.. GENERATED FROM PYTHON SOURCE LINES 108-132
 
 .. code-block:: Python
 
@@ -216,7 +214,7 @@ Plot the speed estimates and the current responses in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 135-144
+.. GENERATED FROM PYTHON SOURCE LINES 133-142
 
 At this bandwidth, the continuous-time design is sensitive to the errors in the flux
 linkage map, resulting in poorly damped oscillations, while the discrete-time design
@@ -231,7 +229,7 @@ remains well damped. In the largest steps, the voltage is limited.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.737 seconds)
+   **Total running time of the script:** (0 minutes 2.673 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_6kw_pmsyrm_sat_cvc_discrete.py:

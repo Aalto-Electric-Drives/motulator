@@ -24,8 +24,8 @@
 This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM)
 converter, connected to a weak grid. The converter output voltage and the active power
 are directly controlled. Grid synchronization is provided by the disturbance observer. A
-transparent current controller is included for current limitation. A grid-voltage sag in
-this weak grid is simulated in :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_sag`.
+transparent current controller is included for current limitation. The simulation is
+continued with a grid-voltage sag.
 
 .. GENERATED FROM PYTHON SOURCE LINES 14-21
 
@@ -120,7 +120,7 @@ Set the references for converter output voltage magnitude and active power.
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-61
+.. GENERATED FROM PYTHON SOURCE LINES 55-62
 
 .. code-block:: Python
 
@@ -130,6 +130,7 @@ Simulate and plot the results in per-unit values.
     utils.plot_control_signals(res, base)
     utils.plot_grid_waveforms(res, base)
     plt.show()
+
 
 
 
@@ -154,10 +155,61 @@ Simulate and plot the results in per-unit values.
 
 
 
+.. GENERATED FROM PYTHON SOURCE LINES 63-67
+
+Continue the simulation with a grid-voltage sag. The grid voltage drops to 0.5 p.u. at
+t = 1.8 s and recovers at t = 2.4 s, while the active-power reference is the nominal
+power. The controller limits the reference to a realizable level, prioritizing the
+reactive current, similarly to [#Maa2026]_.
+
+.. GENERATED FROM PYTHON SOURCE LINES 67-75
+
+.. code-block:: Python
+
+
+    ac_source.e_g = lambda t: (1 - (t > 1.8) * 0.5 + (t > 2.4) * 0.5) * base.u
+    ctrl.set_power_ref(lambda t: (t > 1.5) * nom.P)
+    res = sim.simulate(t_stop=2.8)
+    utils.plot_control_signals(res, base, t_lims=(1.4, 2.8))
+    utils.plot_grid_waveforms(res, base, t_lims=(1.4, 2.8))
+    plt.show()
+
+
+
+
+.. rst-class:: sphx-glr-horizontal
+
+
+    *
+
+      .. image-sg:: /grid_examples/grid_forming/images/sphx_glr_plot_13kva_do_gfm_003.png
+         :alt: plot 13kva do gfm
+         :srcset: /grid_examples/grid_forming/images/sphx_glr_plot_13kva_do_gfm_003.png
+         :class: sphx-glr-multi-img
+
+    *
+
+      .. image-sg:: /grid_examples/grid_forming/images/sphx_glr_plot_13kva_do_gfm_004.png
+         :alt: plot 13kva do gfm
+         :srcset: /grid_examples/grid_forming/images/sphx_glr_plot_13kva_do_gfm_004.png
+         :class: sphx-glr-multi-img
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 76-81
+
+.. rubric:: References
+
+.. [#Maa2026] Määttä, Hinkkanen, Nurminen, Karaca, Mourouvin, Kukkola, Harnefors,
+   "Disturbance-observer-based grid-forming control for unbalanced grids," 2026,
+   https://arxiv.org/abs/2608.11857
+
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.328 seconds)
+   **Total running time of the script:** (0 minutes 10.923 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm.py:

@@ -9,7 +9,9 @@ machine, known as THOR, are from the SyR-e project:
     https://github.com/SyR-e/syre_public
 
 The SyR-e project has been licensed under the Apache License, Version 2.0. We
-acknowledge the developers of the SyR-e project.
+acknowledge the developers of the SyR-e project. This example reads the file
+`examples/drive/data/thor.mat`, so run it in a clone of the repository. The file has
+only the flux maps of the original file.
 
 The control system takes the saturation into account. This example also demonstrates the
 mechanical-model-based speed observer [#Lor1991]_, which avoids the lag of the speed

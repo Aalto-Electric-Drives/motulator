@@ -51,6 +51,7 @@ Functions
 
 .. autoapisummary::
 
+   motulator.drive.utils.example_data
    motulator.drive.utils.import_syre_data
    motulator.drive.utils.plot
    motulator.drive.utils.plot_flux_vs_current
@@ -1058,6 +1059,34 @@ Package Contents
       ..
           !! processed by numpydoc !!
 
+
+.. py:function:: example_data(name)
+
+   
+   Get the path of a data file of the examples.
+
+   :param name: Name of a file in the folder `motulator/drive/data`.
+   :type name: str
+
+   :returns: Path of the file.
+   :rtype: Path
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
 
 .. py:function:: import_syre_data(fname, add_negative_q_axis = True)
 

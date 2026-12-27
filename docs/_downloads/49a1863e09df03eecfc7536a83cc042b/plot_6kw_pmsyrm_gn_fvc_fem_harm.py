@@ -13,9 +13,6 @@ the related package
 """
 
 # %%
-
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -27,16 +24,11 @@ nom = utils.NominalValues(U=460, I=8.8, f=60, P=5.6e3, tau=29.7)
 base = utils.BaseValues.from_nominal(nom, n_p=2)
 
 # %%
-# Determine the path of the current script.
-
-p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-
-# %%
 # Configure the system model using the GradNet current map with spatial harmonics,
 # trained on the FEM data.
 
-path = "trained_models/baldor_fem_curr_map_harm_softmax_d48_sub10.npz"
-gradnet = gn.load_gradnet(p / path)
+path = utils.example_data("baldor_fem_curr_map_harm_softmax_d48_sub10.npz")
+gradnet = gn.load_gradnet(path)
 magnetic_map = gn.CurrentMapWithHarmonics(gradnet)
 par = model.SpatialSaturatedSynchronousMachinePars(
     n_p=2, R_s=0.63, magnetic_map_fcn=magnetic_map
@@ -51,8 +43,8 @@ mdl = model.Drive(machine, mechanics, converter, sensors=sensors)
 # %%
 # Configure the control system.
 
-path = "trained_models/baldor_fem_flux_map_pnorm_d12_sub20.npz"
-est_flux_map = gn.FluxMap(gn.load_gradnet(p / path))
+path = utils.example_data("baldor_fem_flux_map_pnorm_d12_sub20.npz")
+est_flux_map = gn.FluxMap(gn.load_gradnet(path))
 
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map

@@ -29,12 +29,9 @@ system uses a GradNet flux map without spatial harmonics. The models are trained
 the related package
 `motulator-gradnet <https://aalto-electric-drives.github.io/motulator-gradnet/>`_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 16-29
+.. GENERATED FROM PYTHON SOURCE LINES 16-26
 
 .. code-block:: Python
-
-
-    from pathlib import Path
 
     import matplotlib.pyplot as plt
     import numpy as np
@@ -53,36 +50,18 @@ the related package
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-31
-
-Determine the path of the current script.
-
-.. GENERATED FROM PYTHON SOURCE LINES 31-34
-
-.. code-block:: Python
-
-
-    p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 35-37
+.. GENERATED FROM PYTHON SOURCE LINES 27-29
 
 Configure the system model using the GradNet current map with spatial harmonics,
 trained on the FEM data.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-51
+.. GENERATED FROM PYTHON SOURCE LINES 29-43
 
 .. code-block:: Python
 
 
-    path = "trained_models/baldor_fem_curr_map_harm_softmax_d48_sub10.npz"
-    gradnet = gn.load_gradnet(p / path)
+    path = utils.example_data("baldor_fem_curr_map_harm_softmax_d48_sub10.npz")
+    gradnet = gn.load_gradnet(path)
     magnetic_map = gn.CurrentMapWithHarmonics(gradnet)
     par = model.SpatialSaturatedSynchronousMachinePars(
         n_p=2, R_s=0.63, magnetic_map_fcn=magnetic_map
@@ -101,17 +80,17 @@ trained on the FEM data.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-53
+.. GENERATED FROM PYTHON SOURCE LINES 44-45
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-71
+.. GENERATED FROM PYTHON SOURCE LINES 45-63
 
 .. code-block:: Python
 
 
-    path = "trained_models/baldor_fem_flux_map_pnorm_d12_sub20.npz"
-    est_flux_map = gn.FluxMap(gn.load_gradnet(p / path))
+    path = utils.example_data("baldor_fem_flux_map_pnorm_d12_sub20.npz")
+    est_flux_map = gn.FluxMap(gn.load_gradnet(path))
 
     est_par = control.SaturatedSynchronousMachinePars(
         n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
@@ -134,11 +113,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-73
+.. GENERATED FROM PYTHON SOURCE LINES 64-65
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-77
+.. GENERATED FROM PYTHON SOURCE LINES 65-69
 
 .. code-block:: Python
 
@@ -153,11 +132,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-79
+.. GENERATED FROM PYTHON SOURCE LINES 70-71
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-84
+.. GENERATED FROM PYTHON SOURCE LINES 71-76
 
 .. code-block:: Python
 
@@ -181,7 +160,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 19.922 seconds)
+   **Total running time of the script:** (0 minutes 16.219 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_6kw_pmsyrm_gn_fvc_fem_harm.py:

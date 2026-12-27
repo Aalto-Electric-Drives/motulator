@@ -226,9 +226,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
@@ -283,7 +283,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_sag.html">12.5-kVA, DO-GFM, grid-voltage sag</a></li>
 </ul>
 </details></li>
 </ul>
@@ -575,6 +574,7 @@
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.utils.StatorInductance.incremental"><code class="docutils literal notranslate"><span class="pre">StatorInductance.incremental()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.utils.example_data"><code class="docutils literal notranslate"><span class="pre">example_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.utils.import_syre_data"><code class="docutils literal notranslate"><span class="pre">import_syre_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.utils.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.utils.plot_flux_vs_current"><code class="docutils literal notranslate"><span class="pre">plot_flux_vs_current()</span></code></a></li>
@@ -644,19 +644,22 @@
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.utils.import_syre_data" title="motulator.drive.utils.import_syre_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">import_syre_data</span></code></a>(fname[, add_negative_q_axis])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.utils.example_data" title="motulator.drive.utils.example_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">example_data</span></code></a>(name)</p></td>
+<td><p>Get the path of a data file of the examples.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.utils.import_syre_data" title="motulator.drive.utils.import_syre_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">import_syre_data</span></code></a>(fname[, add_negative_q_axis])</p></td>
 <td><p>Import a flux map from the MATLAB data file in the SyR-e format.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.utils.plot" title="motulator.drive.utils.plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot</span></code></a>(res[, base, subplots, t_lims, axes])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.utils.plot" title="motulator.drive.utils.plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot</span></code></a>(res[, base, subplots, t_lims, axes])</p></td>
 <td><p>Plot the drive signals in selectable subplots.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.utils.plot_flux_vs_current" title="motulator.drive.utils.plot_flux_vs_current"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_flux_vs_current</span></code></a>(data[, base, x_lims, ax])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.utils.plot_flux_vs_current" title="motulator.drive.utils.plot_flux_vs_current"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_flux_vs_current</span></code></a>(data[, base, x_lims, ax])</p></td>
 <td><p>Plot the flux vs. current characteristics.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.utils.plot_map" title="motulator.drive.utils.plot_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_map</span></code></a>(data, component[, base, lims, ticks, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.utils.plot_map" title="motulator.drive.utils.plot_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_map</span></code></a>(data, component[, base, lims, ticks, ...])</p></td>
 <td><p>Plot component (d or q) of flux linkage or current maps.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.utils.plot_stator_waveforms" title="motulator.drive.utils.plot_stator_waveforms"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_stator_waveforms</span></code></a>(res[, base, t_lims, axes])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.utils.plot_stator_waveforms" title="motulator.drive.utils.plot_stator_waveforms"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_stator_waveforms</span></code></a>(res[, base, t_lims, axes])</p></td>
 <td><p>Plot stator voltage and current waveforms.</p></td>
 </tr>
 </tbody>
@@ -1280,6 +1283,23 @@ characteristics,” IEEE Trans. Ind. Appl., 2021,
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="motulator.drive.utils.example_data">
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.utils.</span></span><span class="sig-name descname"><span class="pre">example_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/utils/_data.html#example_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.utils.example_data" title="Link to this definition">#</a></dt>
+<dd><p>Get the path of a data file of the examples.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name of a file in the folder <cite>motulator/drive/data</cite>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Path of the file.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Path</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="motulator.drive.utils.import_syre_data">
 <span class="sig-prename descclassname"><span class="pre">motulator.drive.utils.</span></span><span class="sig-name descname"><span class="pre">import_syre_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fname</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">add_negative_q_axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/utils/_sm_flux_maps.html#import_syre_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.utils.import_syre_data" title="Link to this definition">#</a></dt>
 <dd><p>Import a flux map from the MATLAB data file in the SyR-e format.</p>
@@ -1506,6 +1526,7 @@ in SI units.</p></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.utils.StatorInductance.incremental"><code class="docutils literal notranslate"><span class="pre">StatorInductance.incremental()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.utils.example_data"><code class="docutils literal notranslate"><span class="pre">example_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.utils.import_syre_data"><code class="docutils literal notranslate"><span class="pre">import_syre_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.utils.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.drive.utils.plot_flux_vs_current"><code class="docutils literal notranslate"><span class="pre">plot_flux_vs_current()</span></code></a></li>
