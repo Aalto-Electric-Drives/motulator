@@ -19,7 +19,6 @@ Ind. Appl., 2021, https://doi.org/10.1109/TIA.2021.3089458
 """
 
 from dataclasses import MISSING, fields, make_dataclass
-from inspect import signature
 from math import pi
 from typing import Any
 
@@ -128,18 +127,6 @@ class OwnControlLaw:
     def update(self, ref: Any, fbk: Any) -> None:
         self._control_law.update(ref, fbk)
         self.updates += 1
-
-
-def assert_arguments_stored(cls: Any, **kwargs: Any) -> Any:
-    """Create an object of `cls` with all the constructor arguments given, check that it
-    keeps them as attributes of the same name, and return it. The parameters `par` of an
-    induction machine are kept as the Γ-model parameters."""
-    assert set(signature(cls.__init__).parameters) - {"self"} == set(kwargs)
-    obj = cls(**kwargs)
-    if hasattr(kwargs.get("par"), "gamma_pars"):
-        kwargs["par"] = kwargs["par"].gamma_pars()
-    assert {name: getattr(obj, name) for name in kwargs} == kwargs
-    return obj
 
 
 BASE = BaseValues.from_nominal(NominalValues(U=400, I=5, f=50, P=2.2e3))

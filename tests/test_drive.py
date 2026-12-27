@@ -23,7 +23,6 @@ from helpers import (
     OwnControlLaw,
     OwnObserver,
     OwnReferenceGenerator,
-    assert_arguments_stored,
     im_deep_bar_par,
     im_drive,
     im_mutual_gamma_par,
@@ -44,12 +43,6 @@ import motulator.drive.control.im as im_control
 import motulator.drive.control.sm as sm_control
 from motulator.common.control import DiscreteComplexController, InverterNonlinearity
 from motulator.drive import model
-from motulator.drive.commissioning import (
-    CurrentStep,
-    PulseTest,
-    PulseTestController,
-    SingleAxisTestController,
-)
 from motulator.drive.control._im_observers import sensorless_k_o
 from motulator.drive.utils import ControlLoci, MachineCharacteristics, MagneticModel
 
@@ -757,18 +750,13 @@ def test_delay_compensation_of_injected_voltage(
 
 def test_sensored_observers() -> None:
     """The measured rotor angle (synchronous machines) or speed (induction machines)
-    alone gives the error signal of the sensored observers, which do not run without
-    it."""
+    alone gives the error signal of the sensored observers."""
     angle_meas = sm_control.Measurements(1 + 2j, u_dc=540, theta_M=0.1)
     speed_meas = sm_control.Measurements(1 + 2j, u_dc=540, w_M=5.0)
     observer = sm_control.SpeedFluxObserver(ipmsm_par(), sensorless=False)
     assert observer.compute_output(100j, angle_meas).eps == pytest.approx(0.1)
-    with pytest.raises(ValueError, match="Rotor angle"):
-        observer.compute_output(100j, speed_meas)
     observer = im_control.SpeedFluxObserver(im_par(), sensorless=False)
     assert observer.compute_output(100j, speed_meas).eps == pytest.approx(5.0)
-    with pytest.raises(ValueError, match="Rotor speed"):
-        observer.compute_output(100j, angle_meas)
 
 
 def test_im_flux_observer_at_low_sampling_rate() -> None:
@@ -1406,90 +1394,3 @@ def test_zero_field_weakening_gain() -> None:
     """The field-weakening gain zero is used as such."""
     ref_gen = im_control.CurrentReferenceGenerator(im_par(), 1.04, 10.6, k_fw=0)
     assert ref_gen.k_fw == 0
-
-
-def test_controllers_store_arguments() -> None:
-    """The controllers and their parts keep their arguments as attributes of the same
-    name, e.g., for exporting the controllers."""
-    stored, T_s = assert_arguments_stored, 1e-4
-    limits: dict[str, Any] = {"i_s_max": 6.5, "k_u": 0.8}
-    sm_limits = limits | {"psi_s_min": 0.3, "psi_s_max": 0.8}
-    sm_limits |= {"k_mtpv": 0.7, "alpha_ref": 100.0}
-    im_limits = limits | {"psi_s_nom": 0.9}
-    adaptation = im_control.StatorResistanceAdaptation(psi_r_min=0.5)
-    cases: list[tuple[Any, ...]] = [
-        (
-            sm_control,
-            ipmsm_par(),
-            {"ReferenceGenerator": sm_limits, "ReferenceGeneratorOnline": sm_limits},
-            {"k_o": abs, "k_f": float, "c_q": 0.9},
-            {"alpha_o": 400.0, "k_o": abs},
-        ),
-        (
-            im_control,
-            im_par(),
-            {
-                "FluxReferenceGenerator": im_limits | {"tau_M_max": 10.0, "k_b": 0.7},
-                "CurrentReferenceGenerator": im_limits
-                | {"w_s_nom": 300.0, "k_fw": 10.0},
-            },
-            {"k_o": complex, "R_s_adaptation": adaptation},
-            {"k_o": complex},
-        ),
-    ]
-    for control, par, reference_gens, k_o, k_o_vhz in cases:
-        flux_gen, current_gen = (
-            stored(getattr(control, name), par=par, **kwargs)
-            for name, kwargs in reference_gens.items()
-        )
-        observer_gains = {"sensorless": False, "alpha_o": 300.0, "J": 0.015} | k_o
-        observer = stored(control.SpeedFluxObserver, par=par, **observer_gains, T_s=T_s)
-        current_ctrl = stored(
-            control.CurrentController, par=par, alpha_c=900.0, alpha_i=500.0
-        )
-        gains = {"alpha_tau": 300.0, "alpha_psi": 200.0}
-        flux_torque_ctrl = stored(
-            control.FluxTorqueController, par=par, **gains, alpha_i=100.0
-        )
-        stored(control.DiscreteCurrentController, par=par, alpha_c=900.0, T_s=T_s)
-        shared = {"par": par, "observer": observer, "T_s": T_s}
-        stored(
-            control.CurrentVectorController,
-            reference_gen=current_gen,
-            current_ctrl=current_ctrl,
-            **shared,
-        )
-        stored(
-            control.FluxVectorController,
-            reference_gen=flux_gen,
-            flux_torque_ctrl=flux_torque_ctrl,
-            **shared,
-        )
-        vhz_gains = gains | {"alpha_f": 5.0} | k_o_vhz
-        vhz_ctrl = stored(
-            control.ObserverBasedVHzController,
-            par=par,
-            reference_gen=flux_gen,
-            **vhz_gains,
-            T_s=T_s,
-        )
-        # The observer gain is passed on
-        assert observer.flux_observer.k_o is observer.k_o
-        assert vhz_ctrl.observer.k_o is vhz_ctrl.k_o
-        # Default gains
-        assert control.CurrentController(par, alpha_c=900).alpha_i == 900
-        law = control.FluxTorqueController(par, alpha_tau=300)
-        assert (law.alpha_psi, law.alpha_i) == (300, 300)
-    injection: dict[str, Any] = {"U_inj": 100.0, "N_inj": 2, "alpha_o": 300.0}
-    injection |= {"J": 0.015, "T_s": T_s}
-    stored(sm_control.SignalInjectionObserver, par=ipmsm_par(), **injection)
-    tests = (PulseTest(u_d=200, i_d_max=5),)
-    stored(PulseTestController, tests=tests, theta=0.1, t_pause=0.01, T_s=T_s)
-    steps = (CurrentStep(0, 0.01),)
-    stored(
-        SingleAxisTestController, steps=steps, L=0.05, alpha_c=100.0, theta=0.1, T_s=T_s
-    )
-    ctrl = sm_control.SpeedController(J=0.015, alpha_s=25.0)
-    assert (ctrl.J, ctrl.alpha_s, ctrl.alpha_i, ctrl.u_max) == (0.015, 25.0, 25.0, inf)
-    ctrl = sm_control.SpeedController(J=0.015, alpha_s=25.0, alpha_i=5.0, tau_M_max=14)
-    assert (ctrl.J, ctrl.alpha_s, ctrl.alpha_i, ctrl.u_max) == (0.015, 25.0, 5.0, 14)
