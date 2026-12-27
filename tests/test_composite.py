@@ -37,11 +37,13 @@ def grid_system(
 
 def afe_ctrl() -> grid_control.GridConverterControlSystem:
     """Grid-following control with DC-bus voltage control."""
-    cfg = grid_control.CurrentVectorControllerCfg(i_max=10.0, L=L_F, T_s=T_S_GRID)
-    dc_ctrl = grid_control.DCBusVoltageController(C_dc=C_DC, alpha_dc=2 * pi * 50)
-    ctrl = grid_control.GridConverterControlSystem(
-        grid_control.CurrentVectorController(cfg), dc_ctrl
+    inner_ctrl = grid_control.CurrentVectorController(
+        grid_control.CurrentReferenceGenerator(i_max=10.0),
+        grid_control.CurrentController(L=L_F),
+        T_s=T_S_GRID,
     )
+    dc_ctrl = grid_control.DCBusVoltageController(C_dc=C_DC, alpha_dc=2 * pi * 50)
+    ctrl = grid_control.GridConverterControlSystem(inner_ctrl, dc_ctrl)
     ctrl.set_dc_bus_voltage_ref(U_DC)
     ctrl.set_reactive_power_ref(0)
     return ctrl
@@ -70,8 +72,8 @@ def ipmsm_cvc(
 ) -> sm_control.VectorControlSystem:
     """Sensorless current-vector control of the IPMSM."""
     par = ipmsm_par()
-    cfg = sm_control.CurrentVectorControllerCfg(i_s_max=9.0, T_s=T_s)
-    vector_ctrl = sm_control.CurrentVectorController(par, cfg)
+    reference_gen = sm_control.ReferenceGenerator(par, i_s_max=9.0)
+    vector_ctrl = sm_control.CurrentVectorController(par, reference_gen, T_s=T_s)
     if t_change is not None:
         return VaryingSamplingPeriod(vector_ctrl, t_change)
     return speed_control(vector_ctrl)

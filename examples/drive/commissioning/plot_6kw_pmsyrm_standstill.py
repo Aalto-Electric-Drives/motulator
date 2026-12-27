@@ -15,7 +15,6 @@ refitted, compared with measured data, and used in sensorless FVC.
 
 # %%
 from collections.abc import Callable
-from dataclasses import replace
 from math import pi
 from pathlib import Path
 
@@ -75,7 +74,7 @@ def simulate(
 ) -> model.SimulationResults:
     """Continue the simulation with the test controller and the voltage error model."""
     pwm = control.PWM(d_err=d_err)
-    ctrl = commissioning.StandstillTestControlSystem(test_ctrl, pwm)
+    ctrl = commissioning.StandstillTestControlSystem(test_ctrl, pwm=pwm)
     sim = model.Simulation(mdl, ctrl, show_progress=False)
     return sim.simulate(t_stop=mdl.t0 + duration)
 
@@ -108,7 +107,7 @@ steps = [
     commissioning.CurrentStep(0, 0.01),
 ]
 test_ctrl = commissioning.SingleAxisTestController(
-    steps, L=0.5 * base.L, T_s=T_s, theta=theta_1 + pi / 2
+    steps, L=0.5 * base.L, theta=theta_1 + pi / 2, T_s=T_s
 )
 simulate(test_ctrl, test_ctrl.duration)
 theta_d = commissioning.resolve_pm_polarity(theta_1, estimate_angle())
@@ -126,7 +125,7 @@ steps = [
     for i_s in (0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0)
 ]
 test_ctrl = commissioning.SingleAxisTestController(
-    steps, L=0.5 * base.L, T_s=T_s, theta=theta_d
+    steps, L=0.5 * base.L, theta=theta_d, T_s=T_s
 )
 res = simulate(test_ctrl, test_ctrl.duration)
 dc = commissioning.get_dc_step_data(res.ctrl)
@@ -146,7 +145,7 @@ tests = [
         u_d=200, u_q=200, i_d_max=1.6 * base.i, i_q_max=base.i, k_pre=0.6
     ),
 ]
-test_ctrl = commissioning.PulseTestController(tests, T_s=T_s, theta=theta_d)
+test_ctrl = commissioning.PulseTestController(tests, theta=theta_d, T_s=T_s)
 res_tests = simulate(test_ctrl, 0.24, err)
 
 # %%
@@ -186,29 +185,42 @@ def flux_map(fit: utils.SaturationModelPMSyRM) -> utils.MagneticModel:
 
 def create_ctrl(
     fit: utils.SaturationModelPMSyRM,
-    cfg: control.FluxVectorControllerCfg,
     theta_m: float,
     i_s_ab: complex,
+    psi_s_min: float | None = None,
     k_f: Callable[[float], float] | None = None,
 ) -> control.VectorControlSystem:
     """Create FVC, its observer initialized with the angle and the current."""
     est_par = control.SaturatedSynchronousMachinePars(
         n_p=2, R_s=R_s, psi_s_dq_fcn=flux_map(fit)
     )
+    reference_gen = control.ReferenceGenerator(
+        est_par, i_s_max=1.5 * base.i, psi_s_min=psi_s_min
+    )
+    flux_torque_ctrl = control.FluxTorqueController(est_par, alpha_i=0)
     observer = control.SpeedFluxObserver(
-        est_par, cfg.T_s, alpha_o=2 * pi * 8, k_f=k_f, c_q=0.95, J=0.05
+        est_par, alpha_o=2 * pi * 8, k_f=k_f, c_q=0.95, J=0.05, T_s=T_s
     )
     observer.flux_observer.initialize(theta_m, i_s_ab)
-    vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
+    vector_ctrl = control.FluxVectorController(
+        est_par,
+        reference_gen,
+        flux_torque_ctrl=flux_torque_ctrl,
+        observer=observer,
+        T_s=T_s,
+    )
     speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * pi * 4)
-    return control.VectorControlSystem(vector_ctrl, speed_ctrl, control.PWM(d_err=err))
+    return control.VectorControlSystem(
+        vector_ctrl, speed_ctrl, pwm=control.PWM(d_err=err)
+    )
 
 
-cfg = control.FluxVectorControllerCfg(
-    i_s_max=1.5 * base.i, psi_s_min=0.5 * base.psi, alpha_i=0, T_s=T_s
-)
 ctrl = create_ctrl(
-    fit, cfg, theta_d, 0j, k_f=lambda w_m: max(0.2 * (abs(w_m) - 0.2 * base.w), 0)
+    fit,
+    theta_d,
+    0j,
+    psi_s_min=0.5 * base.psi,
+    k_f=lambda w_m: max(0.2 * (abs(w_m) - 0.2 * base.w), 0),
 )
 ctrl.set_speed_ref(lambda t: (t < 0.6) * 0.5 * base.w_M)
 mdl = create_model(init=mdl)
@@ -256,8 +268,7 @@ commissioning.plot_flux_map_comparison(flux_map(fit), meas_flux_map, base)
 
 fbk = res_pm.ctrl.fbk
 i_s_ab = fbk.i_s[-1] * np.exp(1j * fbk.theta_c[-1])
-cfg = replace(cfg, psi_s_min=None)
-ctrl = create_ctrl(fit, cfg, fbk.theta_m[-1], i_s_ab)
+ctrl = create_ctrl(fit, fbk.theta_m[-1], i_s_ab)
 ctrl.set_speed_ref(lambda t: (t > 0.2) * 0.5 * base.w_M)
 mdl = create_model(init=mdl)
 mdl.mechanics.set_external_load_torque(lambda t: (t > 1) * 0.7 * nom.tau)

@@ -33,15 +33,14 @@ mdl = model.Drive(machine, mechanics, converter)
 # Configure the control system.
 
 est_par = model.SynchronousMachinePars(n_p=3, R_s=3.6, L_d=0.036, L_q=0.051, psi_f=0.4)
-cfg = control.CurrentVectorControllerCfg(i_s_max=1.5 * base.i)
+reference_gen = control.ReferenceGenerator(est_par, i_s_max=1.5 * base.i)
 # Gain `k_f` enables the PM-flux estimation at speeds above 0.2 p.u.
 observer = control.SpeedFluxObserver(
     est_par,
-    cfg.T_s,
     alpha_o=2 * pi * 100,
     k_f=lambda w_m: max(0.05 * (abs(w_m) - 0.2 * base.w), 0),
 )
-vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
+vector_ctrl = control.CurrentVectorController(est_par, reference_gen, observer=observer)
 speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

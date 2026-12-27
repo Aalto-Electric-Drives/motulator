@@ -25,40 +25,6 @@ class PowerSynchronizationFeedbacks:
     u_c: complex = 0j  # Average converter voltage of the previous and ongoing periods
 
 
-@dataclass(kw_only=True)
-class PowerSynchronizationControllerCfg:
-    """
-    Configuration for the reference-feedforward power-synchronization controller.
-
-    Parameters
-    ----------
-    i_max : float
-        Maximum current (A), peak value.
-    u_nom : float, optional
-        Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
-    w_nom : float, optional
-        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-    R : float, optional
-        Total series resistance estimate (Ω), defaults to 0.
-    R_a : float | None, optional
-        Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
-    w_b : float, optional
-        Bandwidth (rad/s) of the low-pass filter of the converter current, defaults to
-        2*pi*5.
-    T_s : float, optional
-        Sampling period (s), defaults to 125e-6.
-
-    """
-
-    i_max: float
-    u_nom: float = sqrt(2 / 3) * 400
-    w_nom: float = 2 * pi * 50
-    R: float = 0.0
-    R_a: float | None = None
-    w_b: float = 2 * pi * 5
-    T_s: float = 125e-6
-
-
 class PowerSynchronizationController:
     """
     Reference-feedforward power-synchronization controller.
@@ -69,8 +35,21 @@ class PowerSynchronizationController:
 
     Parameters
     ----------
-    cfg : PowerSynchronizationControllerCfg
-        Configuration object.
+    i_max : float
+        Maximum current (A), peak value.
+    R : float, optional
+        Total series resistance estimate (Ω), defaults to 0.
+    u_nom : float, optional
+        Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
+    w_nom : float, optional
+        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
+    R_a : float | None, optional
+        Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
+    w_b : float, optional
+        Bandwidth (rad/s) of the low-pass filter of the converter current, defaults to
+        2*pi*5.
+    T_s : float, optional
+        Sampling period (s), defaults to 125e-6.
 
     References
     ----------
@@ -84,14 +63,28 @@ class PowerSynchronizationController:
     dc_bus_forming = False
     k_comp = 1.5
 
-    def __init__(self, cfg: PowerSynchronizationControllerCfg) -> None:
-        self.cfg = cfg
+    def __init__(
+        self,
+        i_max: float,
+        R: float = 0.0,
+        u_nom: float = sqrt(2 / 3) * 400,
+        w_nom: float = 2 * pi * 50,
+        R_a: float | None = None,
+        w_b: float = 2 * pi * 5,
+        T_s: float = 125e-6,
+    ) -> None:
+        self.i_max = i_max
+        self.R = R
+        self.u_nom = u_nom
+        self.w_nom = w_nom
+        self.R_a = 0.25 * u_nom / i_max if R_a is None else R_a
+        self.w_b = w_b
+        self.T_s = T_s
+        self.current_limiter = CurrentLimiter(i_max)
+        self.k_p_psc = w_nom * self.R_a / (1.5 * u_nom**2)
+        # States
         self.theta_c: float = 0.0
         self.i_c_flt: complex = 0j
-        self.current_limiter = CurrentLimiter(cfg.i_max)
-        self.R_a = 0.25 * cfg.u_nom / cfg.i_max if cfg.R_a is None else cfg.R_a
-        self.k_p_psc = cfg.w_nom * self.R_a / (1.5 * cfg.u_nom**2)
-        self.T_s = cfg.T_s
 
     def get_feedback(
         self, u_c_ab: complex, meas: Measurements
@@ -108,11 +101,11 @@ class PowerSynchronizationController:
         ref = References(T_s=self.T_s, v_c=v_c_ref, p_g=p_g_ref)
 
         # Active power, using the realized converter voltage
-        p_loss = 1.5 * self.cfg.R * abs(fbk.i_c) ** 2
+        p_loss = 1.5 * self.R * abs(fbk.i_c) ** 2
         fbk.p_g = 1.5 * (fbk.u_c * fbk.i_c.conjugate()).real - p_loss
 
         # Power droop
-        fbk.w_c = self.cfg.w_nom + self.k_p_psc * (ref.p_g - fbk.p_g)
+        fbk.w_c = self.w_nom + self.k_p_psc * (ref.p_g - fbk.p_g)
 
         # Current reference: feedforward from the power reference in the d-axis and the
         # low-pass-filtered current in the q-axis
@@ -121,7 +114,7 @@ class PowerSynchronizationController:
         ref.p_g = 1.5 * ref.v_c * ref.i_c.real  # Limited reference
 
         # Voltage reference
-        ref.u_c = ref.v_c + self.R_a * (ref.i_c - fbk.i_c) + self.cfg.R * fbk.i_c
+        ref.u_c = ref.v_c + self.R_a * (ref.i_c - fbk.i_c) + self.R * fbk.i_c
         return ref
 
     def compute_standby_output(self, fbk: PowerSynchronizationFeedbacks) -> References:
@@ -130,7 +123,7 @@ class PowerSynchronizationController:
 
     def update(self, ref: References, fbk: PowerSynchronizationFeedbacks) -> None:
         """Update states."""
-        self.i_c_flt += ref.T_s * self.cfg.w_b * (fbk.i_c - self.i_c_flt)
+        self.i_c_flt += ref.T_s * self.w_b * (fbk.i_c - self.i_c_flt)
         self.theta_c += ref.T_s * fbk.w_c
         self.theta_c = wrap(self.theta_c)
 

@@ -56,20 +56,23 @@ mdl = CompositeModel({"grid": grid_sys, "drive": drive_sys})
 # Configure the control systems. The grid-side control runs at 10 kHz (5-kHz switching
 # frequency) and the machine-side control at 8 kHz (4-kHz switching frequency).
 
-cfg_g = grid_control.CurrentVectorControllerCfg(
-    i_max=1.5 * base_g.i, L=0.1 * base_g.L, T_s=100e-6
+inner_ctrl = grid_control.CurrentVectorController(
+    grid_control.CurrentReferenceGenerator(i_max=1.5 * base_g.i),
+    grid_control.CurrentController(L=0.1 * base_g.L),
+    T_s=100e-6,
 )
 dc_bus_voltage_ctrl = grid_control.DCBusVoltageController(
     C_dc=470e-6, alpha_dc=2 * pi * 50, p_max=1.5 * base_g.p
 )
-ctrl_g = grid_control.GridConverterControlSystem(
-    grid_control.CurrentVectorController(cfg_g), dc_bus_voltage_ctrl
-)
+ctrl_g = grid_control.GridConverterControlSystem(inner_ctrl, dc_bus_voltage_ctrl)
 
 est_par = par  # Assume accurate model parameter estimates
-cfg_m = sm_control.CurrentVectorControllerCfg(i_s_max=1.5 * base_m.i, T_s=125e-6)
-observer = sm_control.SpeedFluxObserver(est_par, cfg_m.T_s, alpha_o=2 * pi * 100)
-vector_ctrl = sm_control.CurrentVectorController(est_par, cfg_m, observer)
+T_s = 125e-6  # Sampling period (s) of the machine-side control
+reference_gen = sm_control.ReferenceGenerator(est_par, i_s_max=1.5 * base_m.i)
+observer = sm_control.SpeedFluxObserver(est_par, alpha_o=2 * pi * 100, T_s=T_s)
+vector_ctrl = sm_control.CurrentVectorController(
+    est_par, reference_gen, observer=observer, T_s=T_s
+)
 speed_ctrl = sm_control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
 ctrl_m = sm_control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

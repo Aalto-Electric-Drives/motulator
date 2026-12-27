@@ -29,7 +29,7 @@ from helpers import (
 import motulator.drive.control.im as im_control
 import motulator.drive.control.sm as sm_control
 from motulator.common.control import ComplexPIController, DiscreteComplexController
-from motulator.common.model import CompositeModel, Simulation, SolverCfg
+from motulator.common.model import CompositeModel, Simulation
 from motulator.common.utils import abc2complex
 from motulator.drive import model as drive_model
 from motulator.grid import control as grid_control
@@ -179,9 +179,12 @@ def test_discharged_dc_bus(system: str) -> None:
         mdl = grid_model.GridConverterSystem(
             converter, grid_model.LFilter(L_f=10e-3), grid_source(), dc_bus=dc_bus
         )
-        cfg = grid_control.CurrentVectorControllerCfg(i_max=30, L=10e-3)
         ctrl = grid_control.GridConverterControlSystem(
-            grid_control.CurrentVectorController(cfg), pwm=grid_control.PWM(d_err=d_err)
+            grid_control.CurrentVectorController(
+                grid_control.CurrentReferenceGenerator(i_max=30),
+                grid_control.CurrentController(L=10e-3),
+            ),
+            pwm=grid_control.PWM(d_err=d_err),
         )
         ctrl.set_power_ref(0)
         ctrl.set_reactive_power_ref(0)
@@ -261,14 +264,11 @@ def test_flying_start_zero_torque(ctrl_type: str) -> None:
     current beyond the short-circuit pulse of the zero-voltage periods."""
     par = ipmsm_par()
     mdl = sm_drive(par)
+    reference_gen = sm_control.ReferenceGenerator(par, i_s_max=6.5)
     if ctrl_type == "fvc":
-        vector_ctrl = sm_control.FluxVectorController(
-            par, sm_control.FluxVectorControllerCfg(i_s_max=6.5)
-        )
+        vector_ctrl = sm_control.FluxVectorController(par, reference_gen)
     else:
-        vector_ctrl = sm_control.CurrentVectorController(
-            par, sm_control.CurrentVectorControllerCfg(i_s_max=6.5)
-        )
+        vector_ctrl = sm_control.CurrentVectorController(par, reference_gen)
     ctrl = sm_control.VectorControlSystem(vector_ctrl)
     ctrl.set_torque_ref(lambda t: (t < 0.3) * 8.0)
     ctrl.set_enable(lambda t: t < 0.3 or t >= 0.43)
@@ -299,10 +299,12 @@ def test_catch_with_residual_current() -> None:
     mdl = sm_drive(par, drive_model.ExternalRotorSpeed(0))
     psi_s_dq = complex(par.psi_s_dq(5 + 0j))  # Residual d-axis current
     mdl.machine.state.psi_s_dq = psi_s_dq
-    cfg = sm_control.CurrentVectorControllerCfg(i_s_max=6.5)
-    observer = sm_control.SpeedFluxObserver(par, cfg.T_s)
+    reference_gen = sm_control.ReferenceGenerator(par, i_s_max=6.5)
+    observer = sm_control.SpeedFluxObserver(par)
     observer.flux_observer.psi_s = psi_s_dq
-    vector_ctrl = sm_control.CurrentVectorController(par, cfg, observer)
+    vector_ctrl = sm_control.CurrentVectorController(
+        par, reference_gen, observer=observer
+    )
     ctrl = sm_control.VectorControlSystem(vector_ctrl)
     ctrl.set_torque_ref(0)
     ctrl.set_enable(lambda t: t >= 125e-6)  # Blocked for one sampling period
@@ -315,7 +317,7 @@ def test_catch_with_residual_current() -> None:
 
 def test_catch_without_magnets() -> None:
     """The flying start leaves the estimates of a machine without magnets."""
-    observer = sm_control.SpeedFluxObserver(syrm_par(), T_s=125e-6)
+    observer = sm_control.SpeedFluxObserver(syrm_par())
     observer.w_M = 100
     observer.flux_observer.theta_m = 1
     assert not observer.catch(delta_i_s_ab=1j, i_s_ab=1j, T_s=125e-6)
@@ -351,13 +353,17 @@ def test_induction_machine_restart(ctrl_type: str, sensorless: bool) -> None:
     par = im_par()
     sensors = None if sensorless else drive_model.DriveSensors(w_M=drive_model.Sensor())
     mdl = im_drive(par, sensors=sensors)
-    observer = im_control.SpeedFluxObserver(par, T_s=125e-6, sensorless=sensorless)
+    observer = im_control.SpeedFluxObserver(par, sensorless=sensorless)
     if ctrl_type == "fvc":
-        cfg = im_control.FluxVectorControllerCfg(psi_s_nom=0.9, i_s_max=7)
-        vector_ctrl = im_control.FluxVectorController(par, cfg, observer)
+        reference_gen = im_control.FluxReferenceGenerator(par, psi_s_nom=0.9, i_s_max=7)
+        vector_ctrl = im_control.FluxVectorController(
+            par, reference_gen, observer=observer
+        )
     else:
-        cfg = im_control.CurrentVectorControllerCfg(psi_s_nom=0.9, i_s_max=7)
-        vector_ctrl = im_control.CurrentVectorController(par, cfg, observer)
+        reference_gen = im_control.CurrentReferenceGenerator(par, 0.9, i_s_max=7)
+        vector_ctrl = im_control.CurrentVectorController(
+            par, reference_gen, observer=observer
+        )
     ctrl = speed_control(vector_ctrl)
     ctrl.set_speed_ref(2 * pi * 30)
     ctrl.set_enable(lambda t: t < 0.3 or t >= 0.5)
@@ -378,9 +384,11 @@ def test_signal_injection_coast() -> None:
     """The angle estimate of a signal-injection drive follows the speed estimate while
     the gates are blocked."""
     mdl, par = sm_drive(), ipmsm_par()
-    cfg = sm_control.CurrentVectorControllerCfg(i_s_max=6.5)
-    observer = sm_control.SignalInjectionObserver(par, cfg.T_s, J=0.015)
-    ctrl = speed_control(sm_control.CurrentVectorController(par, cfg, observer))
+    reference_gen = sm_control.ReferenceGenerator(par, i_s_max=6.5)
+    observer = sm_control.SignalInjectionObserver(par, J=0.015)
+    ctrl = speed_control(
+        sm_control.CurrentVectorController(par, reference_gen, observer=observer)
+    )
     ctrl.set_speed_ref(lambda t: (t > 0.02) * 2 * pi)  # Electrical 3 Hz
     ctrl.set_enable(lambda t: t >= 0.02 and not 0.3 <= t < 0.33)
     mdl.mechanics.set_external_load_torque(lambda t: (t > 0.15) * 5)
@@ -410,18 +418,19 @@ def test_grid_converter_startup() -> None:
     mdl = grid_model.GridConverterSystem(
         converter, ac_filter, grid_source(), dc_bus=dc_bus
     )
-    cfg = grid_control.CurrentVectorControllerCfg(i_max=30, L=0.15 * L_BASE)
+    inner_ctrl = grid_control.CurrentVectorController(
+        grid_control.CurrentReferenceGenerator(i_max=30),
+        grid_control.CurrentController(L=0.15 * L_BASE),
+    )
     dc_ctrl = grid_control.DCBusVoltageController(
         C_dc=1e-3, alpha_dc=2 * pi * 30, p_max=10e3
     )
-    ctrl = grid_control.GridConverterControlSystem(
-        grid_control.CurrentVectorController(cfg), dc_ctrl
-    )
+    ctrl = grid_control.GridConverterControlSystem(inner_ctrl, dc_ctrl)
     ctrl.set_dc_bus_voltage_ref(650)
     ctrl.set_reactive_power_ref(0)
     ctrl.set_enable(lambda t: t >= 0.04)
-    cfg_solver = SolverCfg(rtol=1e-5, atol=1e-8)
-    res = Simulation(mdl, ctrl, show_progress=False, cfg=cfg_solver).simulate(0.12)
+    sim = Simulation(mdl, ctrl, show_progress=False, rtol=1e-5, atol=1e-8)
+    res = sim.simulate(0.12)
     assert res.success
     t = res.mdl.t
     # Charging through the diodes at least to the peak line-to-line voltage (the filter
@@ -429,6 +438,9 @@ def test_grid_converter_startup() -> None:
     u_dc = np.interp(0.039, t, res.mdl.dc_bus.u_dc)
     assert np.sqrt(2) * 400 < u_dc < 1.2 * np.sqrt(2) * 400
     assert np.max(np.abs(res.mdl.ac_filter.i_c_ab[(t > 0.035) & (t < 0.04)])) < 1e-6
+    # Zero power and current references while the gates are blocked
+    blocked, ref = ~res.ctrl.ref.enabled, res.ctrl.ref
+    assert not np.any(np.column_stack((ref.p_g, ref.q_g, ref.i_c))[blocked])
     # The PLL has locked before the gates are released
     k = np.searchsorted(res.ctrl.t, 0.04)
     theta_g = np.angle(np.interp(res.ctrl.t[k], t, res.mdl.ac_filter.e_g_ab))
@@ -439,9 +451,8 @@ def test_grid_converter_startup() -> None:
 
 def test_unsupported_controllers() -> None:
     """Controllers without a standby output reject gate blocking."""
-    cfg = grid_control.PowerSynchronizationControllerCfg(i_max=20)
     ctrl = grid_control.GridConverterControlSystem(
-        grid_control.PowerSynchronizationController(cfg)
+        grid_control.PowerSynchronizationController(i_max=20)
     )
     ctrl.set_power_ref(0)
     ctrl.set_ac_voltage_ref(U_NOM)

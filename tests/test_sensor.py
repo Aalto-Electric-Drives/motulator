@@ -14,7 +14,6 @@ from motulator.common.model import (
     Model,
     Sensor,
     Simulation,
-    SolverCfg,
     Subsystem,
     ThreePhaseSource,
     VoltageSourceConverter,
@@ -39,8 +38,8 @@ def test_bandwidth() -> None:
         ("direct", "x"): ("source", "e_g_ab"),
     }
     mdl = Model(None, subsystems, connections)
-    cfg = SolverCfg(rtol=1e-6, atol=1e-8)
-    res = Simulation(mdl, show_progress=False, cfg=cfg).simulate(t_stop=0.05)
+    sim = Simulation(mdl, show_progress=False, rtol=1e-6, atol=1e-8)
+    res = sim.simulate(t_stop=0.05)
 
     e_g_ab = e_g * np.exp(1j * w_g * res.mdl.t[-1])
     assert res.mdl.direct.y[-1] == pytest.approx(e_g_ab)
@@ -71,11 +70,12 @@ def test_converter_current_is_measured_with_lc_filter() -> None:
     )
     mdl.set_outputs(0.0)
     assert mdl.machine.out.i_s_ab == 0  # The stator current differs
-    cfg = im_control.ObserverBasedVHzControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
-    vhz = im_control.VHzControlSystem(im_control.ObserverBasedVHzController(par, cfg))
-    vector_cfg = im_control.CurrentVectorControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
+    reference_gen = im_control.FluxReferenceGenerator(par, psi_s_nom=1.04, i_s_max=10.6)
+    vhz = im_control.VHzControlSystem(
+        im_control.ObserverBasedVHzController(par, reference_gen)
+    )
     vector = im_control.VectorControlSystem(
-        im_control.CurrentVectorController(par, vector_cfg)
+        im_control.FluxVectorController(par, reference_gen)
     )
     for ctrl in (vhz, vector):
         assert ctrl.get_measurement(mdl).i_c_ab == pytest.approx(2 + 0j)
@@ -143,9 +143,11 @@ def test_drive_sensors() -> None:
         par, converter=model.VoltageSourceConverter(u_dc=u_dc), sensors=sensors
     )
     est_par = ipmsm_par()
-    cfg = sm_control.FluxVectorControllerCfg(i_s_max=6.5)
-    observer = sm_control.SpeedFluxObserver(est_par, cfg.T_s, sensorless=False)
-    ctrl = speed_control(sm_control.FluxVectorController(est_par, cfg, observer))
+    reference_gen = sm_control.ReferenceGenerator(est_par, i_s_max=6.5)
+    observer = sm_control.SpeedFluxObserver(est_par, sensorless=False)
+    ctrl = speed_control(
+        sm_control.FluxVectorController(est_par, reference_gen, observer=observer)
+    )
     w_M_ref = 50.0
     ctrl.set_speed_ref(w_M_ref)
     res = Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.4)

@@ -42,13 +42,11 @@ X = np.array([0j, 2 + 3j, 1 - 2j, -2 + 1j, 3j])
 # Vectors with which the new coordinates are aligned, including zero
 ALIGN = np.array([0j, np.exp(0.8j), np.exp(-0.9j), 2 * np.exp(2j), np.exp(-2.5j)])
 # Feedback signals of an induction machine drive
-FBK_IM = SpeedFluxObserver(im_par(), T_s=125e-6).compute_output(
-    0j, Measurements(0j, u_dc=540)
-)
+FBK_IM = SpeedFluxObserver(im_par()).compute_output(0j, Measurements(0j, u_dc=540))
 # Feedback signals of the grid-forming controllers
 MEAS_G = control.Measurements(0j, 0j, u_dc=650)
 FBK_DO = DisturbanceObserver(
-    325, 2 * pi * 50, L=3e-3, alpha_o=2 * pi * 50, T_s=250e-6
+    325, 2 * pi * 50, L=3e-3, R=0, alpha_o=2 * pi * 50, T_s=250e-6
 ).compute_output(0j, MEAS_G)
 FBK_SEQ = SequenceObserver(
     325, 2 * pi * 50, L=3e-3, w_o=2 * pi * 50, zeta_o=1, T_s=250e-6
@@ -78,10 +76,9 @@ def time_series(fbk: Any, ref: Any, align: str) -> TimeSeries:
 
 def sequence_post_process(ts: TimeSeries) -> None:
     """Post-process with the sequence-observer-based grid-forming controller."""
-    cfg = control.SequenceObserverBasedGridFormingControllerCfg(
+    control.SequenceObserverBasedGridFormingController(
         i_max=30, i_d_max=25, L=3e-3, u_nom=325, w_nom=2 * pi * 50, T_s=250e-6
-    )
-    control.SequenceObserverBasedGridFormingController(cfg).post_process(ts)
+    ).post_process(ts)
 
 
 CASES: dict[str, tuple[Any, Any, str, Callable[[TimeSeries], None]]] = {

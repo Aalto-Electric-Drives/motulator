@@ -8,7 +8,9 @@ from math import inf, pi, sqrt
 import numpy as np
 from scipy.optimize import root_scalar
 
-from motulator.common.utils._utils import clip, sign, wrap
+from motulator.common.utils._utils import clip, wrap
+from motulator.drive.control._common import References
+from motulator.drive.control._sm_observers import ObserverOutputs
 from motulator.drive.utils._parameters import (
     BaseSynchronousMachineControlPars,
     aux_current,
@@ -23,18 +25,19 @@ EPS = 1e-4
 # %%
 class ReferenceGeneratorBase:
     """
-    Base class for the reference generators of synchronous machines.
+    Base class for the optimal reference generators of synchronous machines.
 
-    The base class holds the flux limits and the current reference, which is a state
-    driven toward the flux and torque references by a tracking law [#Sar2026]_. The
-    current reference is needed only for current-vector control. The parameters are
-    described in `ReferenceGenerator`.
+    The subclasses give the MTPA flux in `_get_mtpa_flux` and the maximum torque of the
+    current and MTPV limits in `_get_max_torque`. The current reference, needed only for
+    current-vector control, is a state driven toward the flux and torque references by a
+    tracking law [#Sar2026]_. The parameters are described in `ReferenceGenerator`.
 
     """
 
     def __init__(
         self,
         par: BaseSynchronousMachineControlPars,
+        i_s_max: float,
         psi_s_min: float | None,
         psi_s_max: float,
         k_u: float,
@@ -42,18 +45,18 @@ class ReferenceGeneratorBase:
         alpha_ref: float,
     ) -> None:
         self.par = par
+        self.i_s_max = i_s_max
         self.k_u = k_u
         self.k_mtpv = k_mtpv
-        self.alpha = alpha_ref
+        self.alpha_ref = alpha_ref
 
-        psi_s_min = par.psi_f if psi_s_min is None else psi_s_min
-        if par.psi_f == 0 and psi_s_min <= 0:
+        self.psi_s_min = par.psi_f if psi_s_min is None else psi_s_min
+        self.psi_s_max = psi_s_max
+        if par.psi_f == 0 and self.psi_s_min <= 0:
             raise ValueError("psi_s_min must be positive for machines without PMs.")
-        self.psi_s_limits = (psi_s_min, psi_s_max)
 
         self.i_s_ref = 0j  # Current-reference state, initialized by the subclasses
-        self.tau_M_ref = 0.0
-        self.psi_s_ref = psi_s_min
+        self._i_s_err: complex = 0j  # Tracking error of the state, for `update`
 
     def _evaluate(self, i_s: complex) -> tuple[complex, float]:
         """Flux linkage and torque produced by the given current."""
@@ -61,51 +64,90 @@ class ReferenceGeneratorBase:
         tau_M = 1.5 * self.par.n_p * (i_s * psi_s.conjugate()).imag
         return psi_s, tau_M
 
-    def _get_max_flux(self, w_m: float, u_dc: float) -> float:
-        """Get the maximum available flux linkage."""
-        u_s_max = self.k_u * u_dc / sqrt(3)
-        return u_s_max / abs(w_m) if w_m != 0 else inf
+    def _get_mtpa_flux(self, tau_M_abs: float) -> float:
+        """MTPA flux magnitude at the given torque magnitude."""
+        raise NotImplementedError
 
-    def compute_current_ref(self, tau_M_ref: float) -> complex:
+    def _get_max_torque(self, psi_s_abs: float) -> float:
+        """Maximum torque (current and MTPV limits) at the given flux magnitude."""
+        raise NotImplementedError
+
+    def compute_flux_and_torque_refs(
+        self, tau_M_ref: float, fbk: ObserverOutputs
+    ) -> References:
         """
-        Get the current reference.
+        Compute the flux and torque references.
 
         Parameters
         ----------
         tau_M_ref : float
-            Limited torque reference (Nm), whose sign gives the sign of the q-axis
-            current.
+            Torque reference (Nm).
+        fbk : ObserverOutputs
+            Feedback signals, of which `w_m` and `u_dc` are used.
 
         Returns
         -------
-        complex
-            Stator current reference (A) in rotor coordinates.
+        References
+            Reference signals with the stator flux magnitude reference `psi_s` and the
+            limited torque reference `tau_M`.
 
         """
-        return self.i_s_ref if tau_M_ref >= 0 else self.i_s_ref.conjugate()
+        # MTPA flux, limited by the available voltage (field weakening)
+        psi_s_ref = clip(
+            self._get_mtpa_flux(abs(tau_M_ref)), self.psi_s_min, self.psi_s_max
+        )
+        if fbk.w_m != 0:
+            u_s_max = self.k_u * fbk.u_dc / sqrt(3)
+            psi_s_ref = min(psi_s_ref, u_s_max / abs(fbk.w_m))
+        # Current and MTPV limits
+        tau_M_max = self._get_max_torque(psi_s_ref)
+        return References(tau_M=clip(tau_M_ref, -tau_M_max, tau_M_max), psi_s=psi_s_ref)
 
-    def update(self, T_s: float) -> None:
+    def compute_current_ref(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
         """
-        Update the current-reference state.
+        Compute the current reference.
 
         Parameters
         ----------
-        T_s : float
-            Sampling period (s).
+        tau_M_ref : float
+            Torque reference (Nm).
+        fbk : ObserverOutputs
+            Feedback signals, of which `w_m`, `u_dc`, and `caught` are used.
+
+        Returns
+        -------
+        References
+            Reference signals with the current reference `i_s` in rotor coordinates in
+            addition to the flux and torque references.
 
         """
+        ref = self.compute_flux_and_torque_refs(tau_M_ref, fbk)
+        if fbk.caught:  # Restart from zero current after a flying start
+            self.i_s_ref = 0j
+        # The state corresponds to the torque magnitude
+        ref.i_s = self.i_s_ref if ref.tau_M >= 0 else self.i_s_ref.conjugate()
+        self._i_s_err = self._get_current_error(ref)
+        return ref
+
+    def _get_current_error(self, ref: References) -> complex:
+        """Tracking error of the current-reference state."""
         psi_s, tau_M = self._evaluate(self.i_s_ref)
         psi_s_abs = abs(psi_s)
-        if psi_s_abs > 0:
-            L_s = self.par.incr_ind_mat(self.i_s_ref)
-            psi_a = aux_flux(self.i_s_ref, psi_s, L_s)
-            ell = mat_vec(L_s, psi_s) / psi_s_abs
-            den = (psi_a * ell.conjugate()).real
-            if den != 0:
-                err_tau = (abs(self.tau_M_ref) - tau_M) / (1.5 * self.par.n_p)
-                err_psi = self.psi_s_ref - psi_s_abs
-                err = (1j * ell * err_tau + psi_a * err_psi) / den
-                self.i_s_ref += T_s * self.alpha * err
+        if psi_s_abs == 0:
+            return 0j
+        L_s = self.par.incr_ind_mat(self.i_s_ref)
+        psi_a = aux_flux(self.i_s_ref, psi_s, L_s)
+        ell = mat_vec(L_s, psi_s) / psi_s_abs
+        den = (psi_a * ell.conjugate()).real
+        if den == 0:
+            return 0j
+        err_tau = (abs(ref.tau_M) - tau_M) / (1.5 * self.par.n_p)
+        err_psi = ref.psi_s - psi_s_abs
+        return (1j * ell * err_tau + psi_a * err_psi) / den
+
+    def update(self, ref: References, fbk: ObserverOutputs) -> None:
+        """Update the current-reference state."""
+        self.i_s_ref += ref.T_s * self.alpha_ref * self._i_s_err
 
 
 # %%
@@ -126,19 +168,19 @@ class ReferenceGenerator(ReferenceGeneratorBase):
         Machine model parameters.
     i_s_max : float
         Maximum stator current (A).
-    psi_s_min : float | None
-        Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for
-        machines without PMs.
-    psi_s_max : float
-        Maximum stator flux (Vs).
-    k_u : float
-        Voltage utilization factor.
-    k_mtpv : float
-        MTPV margin.
-    alpha_ref : float
-        Bandwidth of the current-reference tracking (rad/s), needed only for
-        current-vector control. It should be well below the sampling frequency to
-        maintain a numerical margin.
+    psi_s_min : float, optional
+        Minimum stator flux (Vs), defaults to `par.psi_f`. It must be given for machines
+        without PMs.
+    psi_s_max : float, optional
+        Maximum stator flux (Vs), defaults to `inf`.
+    k_u : float, optional
+        Voltage utilization factor, defaults to 0.9.
+    k_mtpv : float, optional
+        MTPV margin, defaults to 0.9.
+    alpha_ref : float, optional
+        Bandwidth of the current-reference tracking (rad/s) in current-vector control,
+        defaults to 2*pi*100. It should be well below the sampling frequency to maintain
+        a numerical margin.
 
     References
     ----------
@@ -160,14 +202,13 @@ class ReferenceGenerator(ReferenceGeneratorBase):
         self,
         par: BaseSynchronousMachineControlPars,
         i_s_max: float,
-        psi_s_min: float | None,
-        psi_s_max: float,
-        k_u: float,
-        k_mtpv: float,
-        alpha_ref: float,
+        psi_s_min: float | None = None,
+        psi_s_max: float = inf,
+        k_u: float = 0.9,
+        k_mtpv: float = 0.9,
+        alpha_ref: float = 2 * pi * 100,
     ) -> None:
-        super().__init__(par, psi_s_min, psi_s_max, k_u, k_mtpv, alpha_ref)
-        psi_s_min = self.psi_s_limits[0]
+        super().__init__(par, i_s_max, psi_s_min, psi_s_max, k_u, k_mtpv, alpha_ref)
 
         # Generate LUTs
         loci = ControlLoci(par)
@@ -215,47 +256,15 @@ class ReferenceGenerator(ReferenceGeneratorBase):
         # Zero torque: on the d axis at the minimum flux without PMs, zero current with
         # PMs
         if par.psi_f == 0:
-            self.i_s_ref = complex(psi_s_min / par.incr_ind_mat(0j)[0, 0])
+            self.i_s_ref = complex(self.psi_s_min / par.incr_ind_mat(0j)[0, 0])
 
-    def compute_flux_and_torque_refs(
-        self, tau_M_ref: float, w_m: float, u_dc: float
-    ) -> tuple[float, float]:
-        """
-        Compute the flux and torque reference signals.
+    def _get_mtpa_flux(self, tau_M_abs: float) -> float:
+        return float(self.psi_s_mtpa(tau_M_abs))
 
-        Parameters
-        ----------
-        tau_M_ref : float
-            Torque reference (Nm).
-        w_m : float
-            Electrical angular speed (rad/s).
-        u_dc : float
-            DC-bus voltage (V).
-
-        Returns
-        -------
-        tuple[float, float]
-            Flux and torque reference signals.
-
-        """
-        # MTPA flux
-        psi_s_abs_ref = clip(float(self.psi_s_mtpa(abs(tau_M_ref))), *self.psi_s_limits)
-
-        # Maximum flux (field weakening)
-        psi_s_abs_ref = min(psi_s_abs_ref, self._get_max_flux(w_m, u_dc))
-
-        # Current limit
-        tau_M_cl = float(self.tau_M_cl(psi_s_abs_ref))
-        tau_M_ref = min(tau_M_cl, abs(tau_M_ref)) * sign(tau_M_ref)
-
-        # MTPV limit
-        tau_M_mtpv = float(self.tau_M_mtpv(psi_s_abs_ref))
-        if tau_M_mtpv > 0:
-            tau_M_ref = min(self.k_mtpv * tau_M_mtpv, abs(tau_M_ref)) * sign(tau_M_ref)
-
-        self.psi_s_ref = psi_s_abs_ref
-        self.tau_M_ref = tau_M_ref
-        return psi_s_abs_ref, tau_M_ref
+    def _get_max_torque(self, psi_s_abs: float) -> float:
+        tau_M_max = float(self.tau_M_cl(psi_s_abs))
+        tau_M_mtpv = float(self.tau_M_mtpv(psi_s_abs))
+        return min(tau_M_max, self.k_mtpv * tau_M_mtpv) if tau_M_mtpv > 0 else tau_M_max
 
 
 # %%
@@ -273,17 +282,17 @@ class ReferenceGeneratorOnline(ReferenceGeneratorBase):
         Machine model parameters.
     i_s_max : float
         Maximum stator current (A).
-    psi_s_min : float | None
-        Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for
-        machines without PMs.
-    psi_s_max : float
-        Maximum stator flux (Vs).
-    k_u : float
-        Voltage utilization factor.
-    k_mtpv : float
-        MTPV margin.
-    alpha_ref : float
-        Bandwidth of the reference tracking (rad/s).
+    psi_s_min : float, optional
+        Minimum stator flux (Vs), defaults to `par.psi_f`. It must be given for machines
+        without PMs.
+    psi_s_max : float, optional
+        Maximum stator flux (Vs), defaults to `inf`.
+    k_u : float, optional
+        Voltage utilization factor, defaults to 0.9.
+    k_mtpv : float, optional
+        MTPV margin, defaults to 0.9.
+    alpha_ref : float, optional
+        Bandwidth of the reference tracking (rad/s), defaults to 2*pi*100.
 
     """
 
@@ -291,20 +300,19 @@ class ReferenceGeneratorOnline(ReferenceGeneratorBase):
         self,
         par: BaseSynchronousMachineControlPars,
         i_s_max: float,
-        psi_s_min: float | None,
-        psi_s_max: float,
-        k_u: float,
-        k_mtpv: float,
-        alpha_ref: float,
+        psi_s_min: float | None = None,
+        psi_s_max: float = inf,
+        k_u: float = 0.9,
+        k_mtpv: float = 0.9,
+        alpha_ref: float = 2 * pi * 100,
     ) -> None:
-        super().__init__(par, psi_s_min, psi_s_max, k_u, k_mtpv, alpha_ref)
-        psi_s_min = self.psi_s_limits[0]
+        super().__init__(par, i_s_max, psi_s_min, psi_s_max, k_u, k_mtpv, alpha_ref)
 
         # Dynamic tracking states
         if self.par.psi_f == 0:  # SyRM
             self.gamma_limits = (0.25 * pi, 0.5 * pi)
             L_d0 = float(self.par.incr_ind_mat(0j)[0, 0])
-            i_s_min = max(psi_s_min / L_d0 if L_d0 > 0 else 0.0, EPS * i_s_max)
+            i_s_min = max(self.psi_s_min / L_d0 if L_d0 > 0 else 0.0, EPS * i_s_max)
             self.i_s_limits = (i_s_min, i_s_max)
         else:  # With PMs
             self.gamma_limits = (0.5 * pi, pi)
@@ -329,7 +337,7 @@ class ReferenceGeneratorOnline(ReferenceGeneratorBase):
         # Zero torque at the minimum flux corresponds to pure d-axis current
         self.i_s_ref = complex(self.i_s_limits[0])
 
-        # Cached from compute_flux_and_torque_refs, reused by the tracker updates
+        # Evaluated for the references, reused by the tracker updates
         self._mtpa_state = self._evaluate(self.i_s_mtpa)
         self._mtpv_state = self._evaluate(self.i_s_mtpv)
         self._cl_state = self._evaluate(self._i_s_cl)
@@ -347,53 +355,21 @@ class ReferenceGeneratorOnline(ReferenceGeneratorBase):
         gamma = clip(mid + wrap(phase(i_s) - mid), self.gamma_limits[0], max_angle)
         return max(abs(i_s), self.i_s_limits[0]) * exp(1j * gamma)
 
-    def compute_flux_and_torque_refs(
-        self, tau_M_ref: float, w_m: float, u_dc: float
-    ) -> tuple[float, float]:
-        """
-        Compute flux and torque references.
-
-        Parameters
-        ----------
-        tau_M_ref : float
-            Torque reference (Nm).
-        w_m : float
-            Electrical angular speed (rad/s).
-        u_dc : float
-            DC-bus voltage (V).
-
-        Returns
-        -------
-        tuple[float, float]
-            Flux and torque reference signals.
-
-        """
-        # MTPA flux
+    def _get_mtpa_flux(self, tau_M_abs: float) -> float:
         self._mtpa_state = self._evaluate(self.i_s_mtpa)
-        psi_s_abs_ref = clip(abs(self._mtpa_state[0]), *self.psi_s_limits)
+        return abs(self._mtpa_state[0])
 
-        # Maximum flux (field weakening)
-        psi_s_abs_ref = min(psi_s_abs_ref, self._get_max_flux(w_m, u_dc))
-
-        # Current limit
+    def _get_max_torque(self, psi_s_abs: float) -> float:
         self._cl_state = self._evaluate(self._i_s_cl)
-        tau_M_cl = abs(self._cl_state[1])
-        tau_M_ref = min(tau_M_cl, abs(tau_M_ref)) * sign(tau_M_ref)
-
-        # MTPV limit
+        tau_M_max = abs(self._cl_state[1])
         if self.has_mtpv:
             self._mtpv_state = self._evaluate(self.i_s_mtpv)
             tau_M_mtpv = abs(self._mtpv_state[1])
             if tau_M_mtpv > 0:
-                tau_M_ref = min(self.k_mtpv * tau_M_mtpv, abs(tau_M_ref)) * sign(
-                    tau_M_ref
-                )
+                tau_M_max = min(tau_M_max, self.k_mtpv * tau_M_mtpv)
+        return tau_M_max
 
-        self.psi_s_ref = psi_s_abs_ref
-        self.tau_M_ref = tau_M_ref
-        return psi_s_abs_ref, tau_M_ref
-
-    def _update_mtpa(self, T_s: float) -> None:
+    def _update_mtpa(self, T_s: float, tau_M_abs: float) -> None:
         """Update the MTPA tracker state."""
         psi_s, tau_M = self._mtpa_state
         if abs(psi_s) > 0:
@@ -404,12 +380,12 @@ class ReferenceGeneratorOnline(ReferenceGeneratorBase):
 
             den = (psi_a * phi_a.conjugate()).real
             if den != 0:
-                err_tau = (abs(self.tau_M_ref) - tau_M) / (1.5 * self.par.n_p)
+                err_tau = (tau_M_abs - tau_M) / (1.5 * self.par.n_p)
                 err_mtpa = (psi_a * self.i_s_mtpa.conjugate()).real
                 err = (1j * phi_a * err_tau - psi_a * err_mtpa) / den
-                self.i_s_mtpa += T_s * self.alpha * err
+                self.i_s_mtpa += T_s * self.alpha_ref * err
 
-    def _update_mtpv(self, T_s: float) -> None:
+    def _update_mtpv(self, T_s: float, psi_s_ref: float) -> None:
         """Update the MTPV tracker state."""
         # Tracks the current vector satisfying the MTPV condition for a given flux
         psi_s, _ = self._mtpv_state
@@ -426,12 +402,12 @@ class ReferenceGeneratorOnline(ReferenceGeneratorBase):
 
             den = (ell * phi_e.conjugate()).imag
             if den != 0:
-                err_psi = self.psi_s_ref - psi_s_abs
+                err_psi = psi_s_ref - psi_s_abs
                 err_mtpv = (i_a * psi_s.conjugate()).real
                 err = 1j * (phi_e * err_psi + ell * err_mtpv) / den
-                self.i_s_mtpv += T_s * self.alpha * err
+                self.i_s_mtpv += T_s * self.alpha_ref * err
 
-    def _update_lim(self, T_s: float) -> None:
+    def _update_lim(self, T_s: float, psi_s_ref: float) -> None:
         """Update the current-limit tracker state."""
         # Tracks the angle on the current limit that provides the requested flux, with
         # the Newton step limited to one radian. The flux magnitude decreases with the
@@ -444,18 +420,18 @@ class ReferenceGeneratorOnline(ReferenceGeneratorBase):
             L_s = self.par.incr_ind_mat(i_s)
             ell = mat_vec(L_s, psi_s) / psi_s_abs
             den = min((ell * i_s.conjugate()).imag, -EPS * psi_s_abs)
-            err = clip((self.psi_s_ref - psi_s_abs) / den, -1.0, 1.0)
-            self.gamma_cl += T_s * self.alpha * err
+            err = clip((psi_s_ref - psi_s_abs) / den, -1.0, 1.0)
+            self.gamma_cl += T_s * self.alpha_ref * err
 
-    def update(self, T_s: float) -> None:
+    def update(self, ref: References, fbk: ObserverOutputs) -> None:
         """Update the tracking states."""
         max_angle = self.gamma_limits[1]
-        self._update_mtpa(T_s)
+        self._update_mtpa(ref.T_s, abs(ref.tau_M))
         self.i_s_mtpa = self._clip_state(self.i_s_mtpa, max_angle)
         if self.has_mtpv:
-            self._update_mtpv(T_s)
+            self._update_mtpv(ref.T_s, ref.psi_s)
             self.i_s_mtpv = self._clip_state(self.i_s_mtpv, max_angle)
             max_angle = phase(self.i_s_mtpv)
-        self._update_lim(T_s)
+        self._update_lim(ref.T_s, ref.psi_s)
         self.gamma_cl = clip(self.gamma_cl, self.gamma_limits[0], max_angle)
-        super().update(T_s)
+        super().update(ref, fbk)

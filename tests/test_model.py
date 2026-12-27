@@ -426,6 +426,21 @@ def test_invalid_subsystems_are_rejected() -> None:
         Model(None, {"mechanics": mechanics}, {})
 
 
+def test_solver_settings() -> None:
+    """The maximum step size, the method, and the tolerances are passed to the
+    solver."""
+
+    def solve(**settings: Any) -> np.ndarray:
+        mdl = loaded(mechanics(two_mass=True))
+        sim = Simulation(mdl, show_progress=False, **settings)
+        return np.diff(sim.simulate(0.5).mdl.t)
+
+    assert np.max(solve(max_step=2e-3)) == pytest.approx(2e-3)
+    steps = solve(max_step=0.1)
+    for settings in ({"method": "RK23"}, {"rtol": 1e-6}, {"atol": 1e-3}):
+        assert len(solve(max_step=0.1, **settings)) != len(steps)
+
+
 def test_stop_time() -> None:
     """The stop time is finite and not earlier than the time of the model."""
     sim = Simulation(Model(None, {"m": MechanicalSystem(J=1.0)}, {}), None, False)

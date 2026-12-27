@@ -43,6 +43,8 @@ The {class}`motulator.drive.control.im.OpenLoopVHzController` class takes the V/
 
   where $\alpha_\mathrm{f}$ is the bandwidth of the filter. The reference generation limits this reference, see {doc}`/control/drive/reference_gen`.
 
+- The flux and torque controller has no integral action, since it would let the speed deviate from its reference.
+
 The torque reference thus equals the torque estimate in the steady state, and the torque control error is the high-pass-filtered torque estimate with the opposite sign, $\tauMref - \hattauM = -[s/(s + \alpha_\mathrm{f})]\hattauM$.
 
 ```{figure} ../figs/vhz_ctrl.svg

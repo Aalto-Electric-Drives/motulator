@@ -59,10 +59,10 @@ mdl = model.Drive(
 )
 
 # Discrete-time control system: sensorless flux-vector control
-cfg = control.FluxVectorControllerCfg(i_s_max=6.5)
-ctrl = control.VectorControlSystem(
-    control.FluxVectorController(par, cfg), control.SpeedController(J=0.015, alpha_s=25)
-)
+reference_gen = control.ReferenceGenerator(par, i_s_max=6.5)
+vector_ctrl = control.FluxVectorController(par, reference_gen)
+speed_ctrl = control.SpeedController(J=0.015, alpha_s=25)
+ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
 # Speed reference and load torque
 ctrl.set_speed_ref(lambda t: (t > 0.1) * 50)  # rad/s

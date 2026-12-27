@@ -3,7 +3,7 @@
 from cmath import exp
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from math import inf
+from math import inf, nan
 from typing import Any, Protocol
 
 from motulator.common.control._base import (
@@ -50,14 +50,18 @@ class Observer[Out](Protocol):
     """
     Interface of the observers of the vector controllers.
 
-    The type parameter is the type of the output signals. At every sampling instant,
-    `compute_output` is called before the control law and `update` after it. The
-    attribute `sensorless` is True if the rotor speed and angle are estimated instead of
-    measured. An observer has states, so every controller needs its own.
+    The type parameter is the type of the output signals, which is `ObserverOutputs` of
+    the machine type or its subclass. At every sampling instant, `compute_output` is
+    called before the control law and `update` after it. An observer has states, so
+    every controller needs its own. An observer designed for a sampling period has it as
+    the attribute `T_s`, which must equal that of the controller.
 
     """
 
-    sensorless: bool
+    @property
+    def sensorless(self) -> bool:
+        """True if the rotor speed and angle are estimated instead of measured."""
+        ...
 
     def compute_output(self, u_c_ab: complex | None, meas: Measurements) -> Out:
         """
@@ -85,6 +89,79 @@ class Observer[Out](Protocol):
 
 
 # %%
+class BaseFluxReferenceGenerator(Protocol):
+    """
+    Interface of the flux and torque reference generators.
+
+    These generators are used in flux-vector control and observer-based V/Hz control.
+    The method `compute_flux_and_torque_refs` is called before the control law and
+    `update` after it. A generator may have states, so every controller needs its own.
+
+    """
+
+    def compute_flux_and_torque_refs(self, tau_M_ref: float, fbk: Any) -> References:
+        """
+        Compute the flux and torque references.
+
+        Parameters
+        ----------
+        tau_M_ref : float
+            Torque reference (Nm).
+        fbk : ObserverOutputs
+            Feedback signals, given by the observer.
+
+        Returns
+        -------
+        References
+            Reference signals with the stator flux magnitude reference `psi_s` and the
+            limited torque reference `tau_M`, which the speed controller needs for its
+            anti-windup.
+
+        """
+        ...
+
+    def update(self, ref: Any, fbk: Any) -> None:
+        """Update the states."""
+        ...
+
+
+class BaseCurrentReferenceGenerator(Protocol):
+    """
+    Interface of the current reference generators.
+
+    These generators are used in current-vector control. The method
+    `compute_current_ref` is called before the control law and `update` after it. A
+    generator may have states, so every controller needs its own.
+
+    """
+
+    def compute_current_ref(self, tau_M_ref: float, fbk: Any) -> References:
+        """
+        Compute the current reference.
+
+        Parameters
+        ----------
+        tau_M_ref : float
+            Torque reference (Nm).
+        fbk : ObserverOutputs
+            Feedback signals, given by the observer.
+
+        Returns
+        -------
+        References
+            Reference signals with the stator current reference `i_s` in the controller
+            coordinates and the limited torque reference `tau_M`, which the speed
+            controller needs for its anti-windup.
+
+        """
+        ...
+
+    def update(self, ref: Any, fbk: Any) -> None:
+        """Update the states."""
+        ...
+
+
+# %%
 class VectorController(InnerController, Protocol):
     """Interface of the vector controllers."""
 
@@ -98,7 +175,14 @@ class VectorController(InnerController, Protocol):
         ...
 
     def compute_output(self, tau_M_ref: float, fbk: Any) -> References:
-        """Compute control output from feedback signals."""
+        """
+        Compute the references from the torque reference (Nm) and the feedback signals.
+
+        The references include the sampling period `T_s`, the stator voltage reference
+        `u_s` in the controller coordinates, and the limited torque reference `tau_M`,
+        which the speed controller needs for its anti-windup.
+
+        """
         ...
 
 
@@ -120,11 +204,13 @@ class VHzController(InnerController, Protocol):
         ...
 
     def compute_output(self, fbk: Any) -> References:
-        """Compute control output from feedback signals."""
-        ...
+        """
+        Compute the references from the feedback signals.
 
-    def compute_standby_output(self, fbk: Any) -> References:
-        """Compute control output while the gates are blocked."""
+        The references include the sampling period `T_s` and the stator voltage
+        reference `u_s` in the controller coordinates.
+
+        """
         ...
 
 
@@ -135,8 +221,8 @@ class DriveControlSystem[C: InnerController](ConverterControlSystem[C]):
 
     This class extends `ConverterControlSystem` with the parts common to the drive
     control systems: the measurements, the feedback signals, the speed reference, and
-    the standby. Subclasses implement the methods `_get_inner_feedback`,
-    `_compute_inner_output`, and `_compute_inner_standby_output`.
+    the standby. Subclasses implement the methods `_get_inner_feedback` and
+    `_compute_inner_output`.
 
     While the gates are blocked (see `set_enable`), the control system is in standby.
     Since the converter voltage is unknown, the inner controller gets no voltage, and
@@ -184,7 +270,7 @@ class DriveControlSystem[C: InnerController](ConverterControlSystem[C]):
 
     def _compute_inner_standby_output(self, fbk: Feedbacks) -> References:
         """Compute the references while the gates are blocked."""
-        raise NotImplementedError
+        return self._compute_inner_output(fbk)
 
     def _standby(self) -> bool:
         """Standby of the control system, while the gates are blocked."""
@@ -318,7 +404,7 @@ class VectorControlSystem(DriveControlSystem[VectorController]):
             w_M_ref = self._get_ref(self.ext_ref.w_M, "Speed")
             tau_M_ref = self.speed_ctrl.compute_output(w_M_ref, fbk.w_M)
         else:  # Torque-control mode
-            w_M_ref = None
+            w_M_ref = nan
             tau_M_ref = self._get_ref(self.ext_ref.tau_M, "Torque")
         ref = self.inner_ctrl.compute_output(tau_M_ref, fbk)
         ref.w_M = w_M_ref
@@ -385,10 +471,5 @@ class VHzControlSystem(DriveControlSystem[VHzController]):
 
     def _compute_inner_output(self, fbk: Feedbacks) -> References:
         ref = self.inner_ctrl.compute_output(fbk)
-        ref.w_M = self._w_M_ref
-        return ref
-
-    def _compute_inner_standby_output(self, fbk: Feedbacks) -> References:
-        ref = self.inner_ctrl.compute_standby_output(fbk)
         ref.w_M = self._w_M_ref
         return ref

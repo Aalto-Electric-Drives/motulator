@@ -98,7 +98,7 @@ label: Gc_Yc
     \mathbf{Y}_\mathrm{c}(s) = \frac{s}{\Lsgm (s + \alphac)(s + \alphai + \jj\omegaso)}
 ```
 
-This design results in the first-order reference-tracking dynamics, and the closed-loop admittance $\mathbf{Y}_\mathrm{c}(s)$ has the poles $s = -\alphac$ and $s = -\alphai - \jj\omegaso$. The {class}`motulator.drive.control.im.CurrentVectorController` class uses these gains with $\hatRsgm = 0$. It maps the current reference and the current by {eq}`im_control_flux` at the rotor flux estimate to the stator flux linkage relative to its value at zero current, which is $\hatLsgm\is$ for the inverse-Γ model, and divides the gains by $\hatLsgm$. The magnetic saturation is thus taken into account as in the flux-linkage-based current control of synchronous machines below.
+This design results in the first-order reference-tracking dynamics, and the closed-loop admittance $\mathbf{Y}_\mathrm{c}(s)$ has the poles $s = -\alphac$ and $s = -\alphai - \jj\omegaso$. The {class}`motulator.drive.control.im.CurrentController` class uses these gains with $\hatRsgm = 0$. It maps the current reference and the current by {eq}`im_control_flux` at the rotor flux estimate to the stator flux linkage relative to its value at zero current, which is $\hatLsgm\is$ for the inverse-Γ model, and divides the gains by $\hatLsgm$. The magnetic saturation is thus taken into account as in the flux-linkage-based current control of synchronous machines below.
 
 ## For Synchronous Machines
 
@@ -118,7 +118,7 @@ where $\psisfcn(\is)$ is the flux map (see {ref}`synchronous_machine`). If the m
 
 ### 2DOF PI Controller
 
-The 2DOF PI controller for synchronous machines is implemented in the {class}`motulator.drive.control.sm.CurrentVectorController` class. An internal change of the state variable from the stator current to the stator flux linkage is used {cite}`Awa2019a`. This choice of using the flux linkage as the internal controller state has several advantages: the gain expressions become simpler, the same control structure can be used for salient and non-salient machines, and the magnetic saturation is easy to take into account.
+The 2DOF PI controller for synchronous machines is implemented in the {class}`motulator.drive.control.sm.CurrentController` class. An internal change of the state variable from the stator current to the stator flux linkage is used {cite}`Awa2019a`. This choice of using the flux linkage as the internal controller state has several advantages: the gain expressions become simpler, the same control structure can be used for salient and non-salient machines, and the magnetic saturation is easy to take into account.
 
 For simplicity, assume perfect alignment of the controller coordinate system with the rotor coordinate system (corresponding to sensored drives). The controller can be expressed in a state-space form as
 
@@ -202,4 +202,4 @@ label: sm_discrete_closed_loop
 
 where $z$ is the forward-shift operator. A constant rotor speed, an accurate flux map, and no voltage limitation are assumed.
 
-This design is implemented in the {class}`motulator.common.control.DiscreteComplexController` class and selected by `discrete=True` in {class}`motulator.drive.control.sm.CurrentVectorControllerCfg`. Since the design includes the delays, the angle of the voltage reference is not advanced. The same design is used for induction machines in the {class}`motulator.drive.control.im.CurrentVectorController` class, where the stator flux linkage {eq}`im_control_flux` at the rotor flux estimate replaces the flux map. See the examples {doc}`/drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete` and {doc}`/drive_examples/current_vector/plot_2kw_im_cvc_discrete`.
+This design is implemented in the {class}`motulator.drive.control.sm.DiscreteCurrentController` class. Since the design includes the delays, the angle of the voltage reference is not advanced. The same design is used for induction machines in the {class}`motulator.drive.control.im.DiscreteCurrentController` class, where the stator flux linkage {eq}`im_control_flux` at the rotor flux estimate replaces the flux map. See the examples {doc}`/drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete` and {doc}`/drive_examples/current_vector/plot_2kw_im_cvc_discrete`.

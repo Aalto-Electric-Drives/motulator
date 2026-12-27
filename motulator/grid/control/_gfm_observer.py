@@ -40,13 +40,7 @@ class DisturbanceObserver:
     """
 
     def __init__(
-        self,
-        u_nom: float,
-        w_nom: float,
-        L: float,
-        alpha_o: float,
-        T_s: float,
-        R: float = 0.0,
+        self, u_nom: float, w_nom: float, L: float, R: float, alpha_o: float, T_s: float
     ) -> None:
         self.L: float = L
         self.R: float = R
@@ -99,49 +93,6 @@ class DisturbanceObserver:
 
 
 # %%
-@dataclass(kw_only=True)
-class ObserverBasedGridFormingControllerCfg:
-    """
-    Disturbance-observer-based grid-forming controller configuration.
-
-    Parameters
-    ----------
-    i_max : float
-        Maximum current (A), peak value.
-    L : float
-        Total inductance estimate (H).
-    R : float, optional
-        Total series resistance estimate (Ω), defaults to 0.
-    R_a : float | None, optional
-        Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
-    k_v : float | None, optional
-        Voltage control gain, defaults to `alpha_o/w_nom`.
-    alpha_o : float, optional
-        Observer bandwidth (rad/s), defaults to 2*pi*50.
-    alpha_c : float, optional
-        Current-control bandwidth (rad/s), defaults to 2*pi*400.
-    u_nom : float, optional
-        Nominal grid voltage (V), line-to-neutral peak value, defaults to
-        `sqrt(2/3)*400`.
-    w_nom : float, optional
-        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-    T_s : float, optional
-        Sampling period (s), defaults to 125e-6.
-
-    """
-
-    i_max: float
-    L: float
-    R: float = 0.0
-    R_a: float | None = None
-    k_v: float | None = None
-    alpha_o: float = 2 * pi * 50
-    alpha_c: float = 2 * pi * 400
-    u_nom: float = sqrt(2 / 3) * 400
-    w_nom: float = 2 * pi * 50
-    T_s: float = 125e-6
-
-
 class ObserverBasedGridFormingController:
     """
     Disturbance-observer-based grid-forming controller.
@@ -156,8 +107,26 @@ class ObserverBasedGridFormingController:
 
     Parameters
     ----------
-    cfg : ObserverBasedGridFormingControllerCfg
-        Grid-forming control configuration.
+    i_max : float
+        Maximum current (A), peak value.
+    L : float
+        Total inductance estimate (H).
+    R : float, optional
+        Total series resistance estimate (Ω), defaults to 0.
+    u_nom : float, optional
+        Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
+    w_nom : float, optional
+        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
+    R_a : float | None, optional
+        Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
+    k_v : float | None, optional
+        Voltage control gain, defaults to `alpha_o/w_nom`.
+    alpha_o : float, optional
+        Observer bandwidth (rad/s), defaults to 2*pi*50.
+    alpha_c : float, optional
+        Current-control bandwidth (rad/s), defaults to 2*pi*400.
+    T_s : float, optional
+        Sampling period (s), defaults to 125e-6.
 
     References
     ----------
@@ -175,21 +144,32 @@ class ObserverBasedGridFormingController:
     dc_bus_forming = False
     k_comp = 1.5
 
-    def __init__(self, cfg: ObserverBasedGridFormingControllerCfg) -> None:
-        self.cfg = cfg
-        self.observer = DisturbanceObserver(
-            u_nom=cfg.u_nom,
-            w_nom=cfg.w_nom,
-            L=cfg.L,
-            alpha_o=cfg.alpha_o,
-            T_s=cfg.T_s,
-            R=cfg.R,
-        )
-        self.current_limiter = CurrentLimiter(cfg.i_max)
-        self.R_a = 0.25 * cfg.u_nom / cfg.i_max if cfg.R_a is None else cfg.R_a
-        self.k_v = cfg.alpha_o / cfg.w_nom if cfg.k_v is None else cfg.k_v
-        self.k_c = cfg.alpha_c * cfg.L  # Current control gain
-        self.T_s = cfg.T_s
+    def __init__(
+        self,
+        i_max: float,
+        L: float,
+        R: float = 0.0,
+        u_nom: float = sqrt(2 / 3) * 400,
+        w_nom: float = 2 * pi * 50,
+        R_a: float | None = None,
+        k_v: float | None = None,
+        alpha_o: float = 2 * pi * 50,
+        alpha_c: float = 2 * pi * 400,
+        T_s: float = 125e-6,
+    ) -> None:
+        self.i_max = i_max
+        self.L = L
+        self.R = R
+        self.u_nom = u_nom
+        self.w_nom = w_nom
+        self.R_a = 0.25 * u_nom / i_max if R_a is None else R_a
+        self.k_v = alpha_o / w_nom if k_v is None else k_v
+        self.alpha_o = alpha_o
+        self.alpha_c = alpha_c
+        self.T_s = T_s
+        self.observer = DisturbanceObserver(u_nom, w_nom, L, R, alpha_o, T_s)
+        self.current_limiter = CurrentLimiter(i_max)
+        self.k_c = alpha_c * L  # Current control gain
 
     def get_feedback(
         self, u_c_ab: complex, meas: Measurements
@@ -212,7 +192,7 @@ class ObserverBasedGridFormingController:
         i_c = self.current_limiter(i_c - 1j * self.k_v * e_v / self.k_c)
 
         # Limit the active-power reference to the rest of the current limit
-        i_d_lim = sqrt(max(self.cfg.i_max**2 - i_c.imag**2, 0.0))
+        i_d_lim = sqrt(max(self.i_max**2 - i_c.imag**2, 0.0))
         p_max = 1.5 * abs(fbk.v_c) * i_d_lim
         ref.p_g = clip(p_g_ref, -p_max, p_max)
 
@@ -223,14 +203,14 @@ class ObserverBasedGridFormingController:
 
         # Voltage reference
         e_c = self.k_c * (ref.i_c - fbk.i_c)
-        ref.u_c = e_c + fbk.v_c + self.cfg.R * fbk.i_c
+        ref.u_c = e_c + fbk.v_c + self.R * fbk.i_c
         return ref
 
     def compute_standby_output(self, fbk: DisturbanceObserverOutputs) -> References:
         """Compute references while the gates are blocked."""
         # The voltage reference equals the estimated quasi-static converter voltage
         ref = References(T_s=self.T_s, p_g=fbk.p_g, v_c=abs(fbk.v_c), i_c=fbk.i_c)
-        ref.u_c = fbk.v_c + self.cfg.R * fbk.i_c
+        ref.u_c = fbk.v_c + self.R * fbk.i_c
         return ref
 
     def update(self, ref: References, fbk: DisturbanceObserverOutputs) -> None:

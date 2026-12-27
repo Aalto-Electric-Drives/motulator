@@ -27,7 +27,7 @@ from motulator.common.model._pwm import (
     TwoLevelModulator,
 )
 from motulator.common.model._sensor import Sensor
-from motulator.common.model._simulation import Simulation, SimulationResults, SolverCfg
+from motulator.common.model._simulation import Simulation, SimulationResults
 
 __all__ = [
     "ACPort",
@@ -45,7 +45,6 @@ __all__ = [
     "Modulator",
     "Sensor",
     "Simulation",
-    "SolverCfg",
     "SimulationResults",
     "Subsystem",
     "SwitchingTimes",

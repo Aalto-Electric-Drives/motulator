@@ -1,12 +1,12 @@
 # Current Control
 
-Synchronous-frame two-degrees-of-freedom (2DOF) proportional-integral (PI) current control can be used in grid converters {cite}`Har2015`. This control structure allows compensating for the cross-coupling originating from rotating coordinates as well as improving disturbance rejection. A 2DOF PI current controller is available in the {class}`motulator.grid.control.CurrentController` class, whose base class is {class}`motulator.common.control.ComplexPIController`.
+Synchronous-frame two-degrees-of-freedom (2DOF) proportional-integral (PI) current control can be used in grid converters {cite}`Har2015`. This control structure allows compensating for the cross-coupling originating from rotating coordinates as well as improving disturbance rejection. A 2DOF PI current controller is available in the {class}`motulator.grid.control.CurrentController` class, which uses {class}`motulator.common.control.ComplexPIController`.
 
 ```{note}
 This controller design assumes an L filter, but it can also be applied with LCL filters (see the {doc}`/grid_examples/grid_following/plot_10kva_lcl_gfl` example).
 ```
 
-[Figure 1](fig:gfl_ctrl) shows grid-following control, implemented in the {class}`motulator.grid.control.CurrentVectorController` class. The current reference is computed from the active-power and reactive-power references. The PLL, see {doc}`/control/grid/pll`, provides the feedback signals for the current controller, which is considered in the following.
+[Figure 1](fig:gfl_ctrl) shows grid-following control, implemented in the {class}`motulator.grid.control.CurrentVectorController` class. The {class}`motulator.grid.control.CurrentReferenceGenerator` class computes the current reference from the active-power and reactive-power references. The PLL, see {doc}`/control/grid/pll`, provides the feedback signals for the current controller, which is considered in the following.
 
 ```{figure} ../figs/gfl_ctrl.svg
 ---

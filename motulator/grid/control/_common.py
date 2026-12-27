@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import copysign, inf, sqrt
+from math import copysign, inf, nan, sqrt
 
 from motulator.common.control._controllers import PIController
 
@@ -10,15 +10,15 @@ from motulator.common.control._controllers import PIController
 # %%
 @dataclass
 class References:
-    """Reference signals of the grid converter controllers."""
+    """Reference signals of the grid converter controllers, NaN if not used."""
 
     T_s: float = 0.0  # Sampling period for the next control step
-    p_g: float = 0.0  # Active-power reference
-    q_g: float = 0.0  # Reactive-power reference (not used in grid-forming control)
-    v_c: float = 0.0  # Converter voltage magnitude reference (grid-forming control)
+    p_g: float = nan  # Active-power reference
+    q_g: float = nan  # Reactive-power reference
+    v_c: float = nan  # Converter voltage magnitude reference
     u_c: complex = 0j  # Converter voltage reference
-    i_c: complex = 0j  # Converter current reference
-    u_dc: float | None = None  # DC-bus voltage reference (set by the control system)
+    i_c: complex = complex(nan, nan)  # Converter current reference
+    u_dc: float = nan  # DC-bus voltage reference (set by the control system)
     d_abc: Sequence[float] = (0.0, 0.0, 0.0)  # Duty ratios (set by the control system)
     enabled: bool = True  # Gate enable (set by the control system)
 

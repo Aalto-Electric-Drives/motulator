@@ -184,63 +184,6 @@ class SequenceObserver:
 
 
 # %%
-@dataclass(kw_only=True)
-class SequenceObserverBasedGridFormingControllerCfg:
-    """
-    Sequence-separated disturbance-observer-based grid-forming controller configuration.
-
-    Parameters
-    ----------
-    i_max : float
-        Maximum current (A), peak value.
-    i_d_max : float
-        Maximum active current (A), peak value, for the active-power reference
-        limitation. It should be somewhat below `i_max`, e.g., 1.1 p.u. when `i_max` is
-        1.3 p.u., so that the current limit is not reached in steady state.
-    L : float
-        Total inductance estimate (H).
-    R : float, optional
-        Total series resistance estimate (Ω), defaults to 0.
-    R_a : float | None, optional
-        Active resistance (Ω), defaults to `0.2*u_nom/i_max`.
-    k_v : float, optional
-        Voltage control gain, defaults to 1.
-    k_n : float, optional
-        Negative-sequence voltage gain, defaults to 2.
-    alpha_c : float, optional
-        Current-control bandwidth (rad/s), defaults to 2*pi*300.
-    alpha_l : float, optional
-        Power-limitation bandwidth (rad/s), defaults to 2*pi*50.
-    w_o : float, optional
-        Observer natural frequency (rad/s), defaults to 2*pi*50.
-    zeta_o : float, optional
-        Observer damping ratio, defaults to 1.
-    u_nom : float, optional
-        Nominal grid voltage (V), line-to-neutral peak value, defaults to
-        `sqrt(2/3)*400`.
-    w_nom : float, optional
-        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-    T_s : float, optional
-        Sampling period (s), defaults to 125e-6.
-
-    """
-
-    i_max: float
-    i_d_max: float
-    L: float
-    R: float = 0.0
-    R_a: float | None = None
-    k_v: float = 1.0
-    k_n: float = 2
-    alpha_c: float = 2 * pi * 300
-    alpha_l: float = 2 * pi * 50
-    w_o: float = 2 * pi * 50
-    zeta_o: float = 1.0
-    u_nom: float = sqrt(2 / 3) * 400
-    w_nom: float = 2 * pi * 50
-    T_s: float = 125e-6
-
-
 class SequenceObserverBasedGridFormingController:
     """
     Sequence-separated disturbance-observer-based grid-forming controller.
@@ -256,8 +199,36 @@ class SequenceObserverBasedGridFormingController:
 
     Parameters
     ----------
-    cfg : SequenceObserverBasedGridFormingControllerCfg
-        Grid-forming control configuration.
+    i_max : float
+        Maximum current (A), peak value.
+    i_d_max : float
+        Maximum active current (A), peak value, for the active-power reference
+        limitation. It should be somewhat below `i_max`, e.g., 1.1 p.u. when `i_max` is
+        1.3 p.u., so that the current limit is not reached in steady state.
+    L : float
+        Total inductance estimate (H).
+    R : float, optional
+        Total series resistance estimate (Ω), defaults to 0.
+    u_nom : float, optional
+        Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
+    w_nom : float, optional
+        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
+    R_a : float | None, optional
+        Active resistance (Ω), defaults to `0.2*u_nom/i_max`.
+    k_v : float, optional
+        Voltage control gain, defaults to 1.
+    k_n : float, optional
+        Negative-sequence voltage gain, defaults to 2.
+    w_o : float, optional
+        Observer natural frequency (rad/s), defaults to 2*pi*50.
+    zeta_o : float, optional
+        Observer damping ratio, defaults to 1.
+    alpha_c : float, optional
+        Current-control bandwidth (rad/s), defaults to 2*pi*300.
+    alpha_l : float, optional
+        Power-limitation bandwidth (rad/s), defaults to 2*pi*50.
+    T_s : float, optional
+        Sampling period (s), defaults to 125e-6.
 
     Notes
     -----
@@ -271,26 +242,43 @@ class SequenceObserverBasedGridFormingController:
     dc_bus_forming = False
     k_comp = 0.0
 
-    def __init__(self, cfg: SequenceObserverBasedGridFormingControllerCfg) -> None:
-        self.cfg = cfg
-        self.observer = SequenceObserver(
-            u_nom=cfg.u_nom,
-            w_nom=cfg.w_nom,
-            L=cfg.L,
-            w_o=cfg.w_o,
-            zeta_o=cfg.zeta_o,
-            T_s=cfg.T_s,
-        )
-        self.power_limiter = PowerReferenceLimiter(cfg.i_d_max, cfg.alpha_l, cfg.u_nom)
-        self.current_limiter = SequenceCurrentLimiter(cfg.i_max)
-        self.R = cfg.R
-        self.R_a = 0.2 * cfg.u_nom / cfg.i_max if cfg.R_a is None else cfg.R_a
-        self.k_v = cfg.k_v
-        self.k_n = cfg.k_n
-        self.k_c = cfg.alpha_c * cfg.L  # Current control gain
-        self.T_s = cfg.T_s
+    def __init__(
+        self,
+        i_max: float,
+        i_d_max: float,
+        L: float,
+        R: float = 0.0,
+        u_nom: float = sqrt(2 / 3) * 400,
+        w_nom: float = 2 * pi * 50,
+        R_a: float | None = None,
+        k_v: float = 1.0,
+        k_n: float = 2.0,
+        w_o: float = 2 * pi * 50,
+        zeta_o: float = 1.0,
+        alpha_c: float = 2 * pi * 300,
+        alpha_l: float = 2 * pi * 50,
+        T_s: float = 125e-6,
+    ) -> None:
+        self.i_max = i_max
+        self.i_d_max = i_d_max
+        self.L = L
+        self.R = R
+        self.u_nom = u_nom
+        self.w_nom = w_nom
+        self.R_a = 0.2 * u_nom / i_max if R_a is None else R_a
+        self.k_v = k_v
+        self.k_n = k_n
+        self.w_o = w_o
+        self.zeta_o = zeta_o
+        self.alpha_c = alpha_c
+        self.alpha_l = alpha_l
+        self.T_s = T_s
+        self.observer = SequenceObserver(u_nom, w_nom, L, w_o, zeta_o, T_s)
+        self.power_limiter = PowerReferenceLimiter(i_d_max, alpha_l, u_nom)
+        self.current_limiter = SequenceCurrentLimiter(i_max)
+        self.k_c = alpha_c * L  # Current control gain
         # Angle advance of the positive sequence for the delay compensation
-        self.exp_j_delay = exp(1.5j * cfg.w_nom * cfg.T_s)
+        self.exp_j_delay = exp(1.5j * w_nom * T_s)
 
     def get_feedback(
         self, u_c_ab: complex, meas: Measurements

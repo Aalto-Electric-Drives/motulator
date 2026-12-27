@@ -29,8 +29,8 @@ mdl = model.Drive(machine, mechanics, converter)
 # Configure the control system.
 
 est_par = par  # Assume accurate model parameter estimates
-cfg = control.ObserverBasedVHzControllerCfg(i_s_max=1.5 * base.i)
-vhz_ctrl = control.ObserverBasedVHzController(est_par, cfg)
+reference_gen = control.ReferenceGenerator(est_par, i_s_max=1.5 * base.i)
+vhz_ctrl = control.ObserverBasedVHzController(est_par, reference_gen)
 ctrl = control.VHzControlSystem(vhz_ctrl)
 
 # %%

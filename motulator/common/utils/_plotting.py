@@ -2,7 +2,9 @@
 
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
+import numpy as np
 from cycler import cycler
 from numpy.typing import ArrayLike
 
@@ -79,6 +81,12 @@ def setup_map_plot(latex: bool) -> tuple[float, float]:
 
 
 # %%
+def has_signal(ctrl: Any, group: str, name: str) -> bool:
+    """Check if the controller signal has values other than zero and NaN."""
+    x = getattr(getattr(ctrl, group, None), name, 0)
+    return bool(np.any(np.nan_to_num(x)))
+
+
 def configure_axes(
     axes: list,
     t_lims: tuple[float, float] | None,

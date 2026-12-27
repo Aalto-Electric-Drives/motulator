@@ -154,8 +154,6 @@ class PulseTestController(StandstillTestController):
     ----------
     tests : Sequence[PulseTest]
         Tests in the order they are run.
-    T_s : float, optional
-        Sampling period (s), defaults to 125e-6.
     theta : float, optional
         Angle (rad) of the coordinates of the tests in stationary coordinates, e.g.,
         the estimated electrical angle of the d axis, defaults to 0.
@@ -164,6 +162,8 @@ class PulseTestController(StandstillTestController):
         defaults to 0.02. In the pause, the voltage of an excited axis is zero. The
         current of an axis not excited is controlled to zero if an earlier test has
         excited the axis, otherwise its voltage is zero.
+    T_s : float, optional
+        Sampling period (s), defaults to 125e-6.
 
     References
     ----------
@@ -176,11 +176,11 @@ class PulseTestController(StandstillTestController):
     def __init__(
         self,
         tests: Sequence[PulseTest],
-        T_s: float = 125e-6,
         theta: float = 0.0,
         t_pause: float = 0.02,
+        T_s: float = 125e-6,
     ) -> None:
-        super().__init__(T_s, theta)
+        super().__init__(theta, T_s)
         self.tests = tuple(tests)
         self.t_pause = t_pause
         self._n: int = -1  # Index of the ongoing test

@@ -3,31 +3,27 @@
 from cmath import exp
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import expm1, inf, pi
+from math import expm1, inf, nan, pi
 from typing import Protocol
 
 import numpy as np
 
 from motulator.common.control._controllers import PIController
-from motulator.drive.utils._parameters import (
-    BaseInductionMachineControlPars,
-    BaseSynchronousMachineControlPars,
-)
 
 
 # %%
 @dataclass
 class References:
-    """Reference signals of the drive controllers."""
+    """Reference signals of the drive controllers, NaN if not used."""
 
     T_s: float = 0.0  # Sampling period for the next control step
-    tau_M: float = 0.0  # Torque reference
-    psi_s: float = 0.0  # Stator flux magnitude reference (zero if not used)
-    i_s: complex = 0j  # Stator current reference (current-vector control)
+    tau_M: float = nan  # Torque reference
+    psi_s: float = nan  # Stator flux magnitude reference
+    i_s: complex = complex(nan, nan)  # Stator current reference
     u_s: complex = 0j  # Stator voltage reference
     # Limited voltage reference without the angle advance (set by the control system)
     u_s_lim: complex = 0j
-    w_M: float | None = None  # Speed reference (set by the control system)
+    w_M: float = nan  # Speed reference (set by the control system)
     d_abc: Sequence[float] = (0.0, 0.0, 0.0)  # Duty ratios (set by the control system)
     enabled: bool = True  # Gate enable (set by the control system)
 
@@ -48,32 +44,31 @@ class FluxTorqueControllerBase:
 
     The stator flux magnitude and the electromagnetic torque are controlled in the
     directions that decouple the two channels. The directions depend on the auxiliary
-    current, which the machine-specific subclasses compute in `compute_output`.
+    current, which the machine-specific subclasses compute in `compute_output` and pass
+    to `_compute_voltage_ref`.
 
     Parameters
     ----------
-    par : BaseSynchronousMachineControlPars | BaseInductionMachineControlPars
-        Machine model parameters, of which `n_p` is used here.
-    alpha_psi : float
-        Flux-control bandwidth (rad/s).
+    n_p : int
+        Number of pole pairs.
     alpha_tau : float
         Torque-control bandwidth (rad/s).
-    alpha_i : float, optional
-        Integral-action bandwidth (rad/s), defaults to 0.
+    alpha_psi : float | None
+        Flux-control bandwidth (rad/s), equal to `alpha_tau` if None.
+    alpha_i : float | None
+        Integral-action bandwidth (rad/s), equal to `alpha_tau` if None.
 
     """
 
+    k_comp = 1.5
+
     def __init__(
-        self,
-        par: BaseSynchronousMachineControlPars | BaseInductionMachineControlPars,
-        alpha_psi: float,
-        alpha_tau: float,
-        alpha_i: float = 0.0,
+        self, n_p: int, alpha_tau: float, alpha_psi: float | None, alpha_i: float | None
     ) -> None:
-        self.par = par
-        self.alpha_psi = alpha_psi
+        self.n_p = n_p
         self.alpha_tau = alpha_tau
-        self.alpha_i = alpha_i
+        self.alpha_psi = alpha_tau if alpha_psi is None else alpha_psi
+        self.alpha_i = alpha_tau if alpha_i is None else alpha_i
         # Integral states
         self.x_psi: float = 0.0
         self.x_tau: float = 0.0
@@ -93,14 +88,12 @@ class FluxTorqueControllerBase:
         """Voltage reference for the control directions given by the auxiliary current
         `i_a` (flux control only if zero), with the feedforward term
         ``R_s*i_s + 1j*w*psi_s``."""
-        par = self.par
-
         # Torque-production factor and directions. If the torque cannot be controlled
         # (e.g., at zero flux), only the flux magnitude is controlled, along the real
         # axis of the controller coordinates.
-        c_tau = 1.5 * par.n_p * (i_a * fbk.psi_s.conjugate()).real
+        c_tau = 1.5 * self.n_p * (i_a * fbk.psi_s.conjugate()).real
         if c_tau > 0:
-            t_psi = 1.5 * par.n_p * abs(fbk.psi_s) * i_a / c_tau
+            t_psi = 1.5 * self.n_p * abs(fbk.psi_s) * i_a / c_tau
             t_tau = 1j * fbk.psi_s / c_tau
         else:
             t_psi, t_tau = 1.0, 0j
@@ -117,13 +110,13 @@ class FluxTorqueControllerBase:
         self._i_a, self._u_ff = i_a, u_ff
         return u_ff + e_u
 
-    def update(self, T_s: float, fbk: FluxTorqueFeedbacks) -> None:
+    def update(self, ref: References, fbk: FluxTorqueFeedbacks) -> None:
         """Update the integral states."""
         u_err = fbk.u_s - self._u_ff
         k_psi = self.alpha_i / abs(fbk.psi_s) if abs(fbk.psi_s) > 0 else 0.0
-        k_tau = 1.5 * self.par.n_p * self.alpha_i
-        self.x_psi += T_s * k_psi * (fbk.psi_s * u_err.conjugate()).real
-        self.x_tau += T_s * k_tau * (1j * self._i_a * u_err.conjugate()).real
+        k_tau = 1.5 * self.n_p * self.alpha_i
+        self.x_psi += ref.T_s * k_psi * (fbk.psi_s * u_err.conjugate()).real
+        self.x_tau += ref.T_s * k_tau * (1j * self._i_a * u_err.conjugate()).real
 
 
 # %%

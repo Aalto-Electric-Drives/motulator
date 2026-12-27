@@ -18,7 +18,8 @@ Ind. Appl., 2021, https://doi.org/10.1109/TIA.2021.3089458
 
 """
 
-from dataclasses import MISSING, fields
+from dataclasses import MISSING, fields, make_dataclass
+from inspect import signature
 from math import pi
 from typing import Any
 
@@ -73,6 +74,7 @@ class OwnObserver:
     def __init__(self, observer: Any, sensorless: bool = True) -> None:
         self._observer = observer
         self.sensorless = sensorless
+        self.updates = 0
 
     def compute_output(self, u_c_ab: complex | None, meas: Any) -> Any:
         self._out = self._observer.compute_output(u_c_ab, meas)
@@ -81,6 +83,63 @@ class OwnObserver:
 
     def update(self, T_s: float, out: Any) -> None:
         self._observer.update(T_s, self._out)
+        self.updates += 1
+
+
+class OwnReferenceGenerator:
+    """Own reference generator, which has only the methods of the interfaces. The
+    references come from the built-in `reference_gen`, and `own` is an own signal."""
+
+    def __init__(self, reference_gen: Any) -> None:
+        self._reference_gen = reference_gen
+        self.updates = 0
+
+    def _add_own_signal(self, ref: Any) -> Any:
+        own_type = make_dataclass(
+            "OwnReferences", [("own", float, 0.0)], bases=(type(ref),)
+        )
+        return own_type(**vars(ref))
+
+    def compute_flux_and_torque_refs(self, *args: Any) -> Any:
+        return self._add_own_signal(
+            self._reference_gen.compute_flux_and_torque_refs(*args)
+        )
+
+    def compute_current_ref(self, *args: Any) -> Any:
+        return self._add_own_signal(self._reference_gen.compute_current_ref(*args))
+
+    def update(self, ref: Any, fbk: Any) -> None:
+        self._reference_gen.update(ref, fbk)
+        self.updates += 1
+
+
+class OwnControlLaw:
+    """Own control law, which has only the attributes of the interface. They come from
+    the built-in `control_law`."""
+
+    def __init__(self, control_law: Any) -> None:
+        self._control_law = control_law
+        self.k_comp = control_law.k_comp
+        self.updates = 0
+
+    def compute_output(self, ref: Any, fbk: Any) -> complex:
+        return self._control_law.compute_output(ref, fbk)
+
+    def update(self, ref: Any, fbk: Any) -> None:
+        self._control_law.update(ref, fbk)
+        self.updates += 1
+
+
+def assert_arguments_stored(cls: Any, **kwargs: Any) -> Any:
+    """Create an object of `cls` with all the constructor arguments given, check that it
+    keeps them as attributes of the same name, and return it. The parameters `par` of an
+    induction machine are kept as the Γ-model parameters."""
+    assert set(signature(cls.__init__).parameters) - {"self"} == set(kwargs)
+    obj = cls(**kwargs)
+    if hasattr(kwargs.get("par"), "gamma_pars"):
+        kwargs["par"] = kwargs["par"].gamma_pars()
+    assert {name: getattr(obj, name) for name in kwargs} == kwargs
+    return obj
 
 
 BASE = BaseValues.from_nominal(NominalValues(U=400, I=5, f=50, P=2.2e3))
@@ -208,9 +267,18 @@ def ipmsm_cvc(
 ) -> sm_control.VectorControlSystem:
     """Current-vector control of the 2.2-kW IPMSM with the speed controller."""
     par = ipmsm_par()
-    cfg = sm_control.CurrentVectorControllerCfg(i_s_max=6.5, discrete=discrete, T_s=T_s)
-    observer = sm_control.SpeedFluxObserver(par, T_s, sensorless=sensorless)
-    return speed_control(sm_control.CurrentVectorController(par, cfg, observer))
+    reference_gen = sm_control.ReferenceGenerator(par, i_s_max=6.5)
+    current_ctrl = (
+        sm_control.DiscreteCurrentController(par, T_s=T_s)
+        if discrete
+        else sm_control.CurrentController(par)
+    )
+    observer = sm_control.SpeedFluxObserver(par, sensorless=sensorless, T_s=T_s)
+    return speed_control(
+        sm_control.CurrentVectorController(
+            par, reference_gen, current_ctrl=current_ctrl, observer=observer, T_s=T_s
+        )
+    )
 
 
 U_NOM = np.sqrt(2 / 3) * 400  # Peak phase voltage of the grid

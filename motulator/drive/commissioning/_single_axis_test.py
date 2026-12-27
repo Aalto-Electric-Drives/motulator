@@ -97,10 +97,10 @@ class SingleAxisTestController(StandstillTestController):
         leakage inductance of an induction machine.
     alpha_c : float, optional
         Bandwidth (rad/s) of the current control, defaults to 2*pi*50.
-    T_s : float, optional
-        Sampling period (s), defaults to 250e-6.
     theta : float, optional
         Angle (rad) of the axis of the tests in stationary coordinates, defaults to 0.
+    T_s : float, optional
+        Sampling period (s), defaults to 250e-6.
 
     References
     ----------
@@ -116,13 +116,15 @@ class SingleAxisTestController(StandstillTestController):
         steps: Sequence[CurrentStep | SinusoidalStep],
         L: float,
         alpha_c: float = 2 * pi * 50,
-        T_s: float = 250e-6,
         theta: float = 0.0,
+        T_s: float = 250e-6,
     ) -> None:
         if not steps or not isinstance(steps[0], CurrentStep):
             raise ValueError("The first step must be a current step")
-        super().__init__(T_s, theta)
+        super().__init__(theta, T_s)
         self.steps = tuple(steps)
+        self.L = L
+        self.alpha_c = alpha_c
         self.current_ctrl = ComplexPIController(k_p=2 * alpha_c * L, k_i=alpha_c**2 * L)
         self._n: int = 0  # Index of the ongoing step
         self._k: int = 0  # Index of the sample within the step

@@ -2,7 +2,7 @@
 
 Flux-vector control directly controls the stator flux magnitude and the electromagnetic torque, which simplifies reference generation especially in the field-weakening region {cite}`Pel2009`. We use the control law that results from feedback linearization of the flux and torque dynamics {cite}`Awa2019b`.
 
-[Figure 1](fig:flux_vector_ctrl) shows the structure of flux-vector control. The reference generation, see {doc}`/control/drive/reference_gen`, computes the stator flux and torque references. The observer, see {doc}`/control/drive/observers`, provides the estimates for the flux and torque controller, which is considered in the following.
+[Figure 1](fig:flux_vector_ctrl) shows flux-vector control, implemented in the {class}`motulator.drive.control.im.FluxVectorController` and {class}`motulator.drive.control.sm.FluxVectorController` classes. The reference generation, see {doc}`/control/drive/reference_gen`, computes the stator flux and torque references. The observer, see {doc}`/control/drive/observers`, provides the estimates for the flux and torque controller, which is considered in the following.
 
 ```{figure} ../figs/flux_vector_ctrl.svg
 ---
@@ -107,4 +107,4 @@ label: flux_vector_control_2dof
 
 where $x_\uppsi$ and $x_\uptau$ are the integral states, $\alpha_\uppsi$ and $\alpha_\uptau$ are the reference-tracking bandwidths, and $\alphai$ is the integral-action bandwidth. The integral action adds a pole at $s = -\alphai$ to the flux and torque dynamics, but it is canceled from the reference-tracking dynamics, which remain the same as with the proportional control law, see {ref}`2dof-pi-controller`.
 
-This 2DOF PI control law is a variant of {cite}`Awa2019b`, having channel-specific reference-tracking bandwidths. It is implemented in the {class}`motulator.drive.control.im.FluxVectorController` and {class}`motulator.drive.control.sm.FluxVectorController` classes for induction and synchronous machines, respectively. The disturbance observer structure is used in the implementation to avoid the need for an anti-windup mechanism (see the {ref}`disturbance-observer-structure` document).
+This 2DOF PI control law is a variant of {cite}`Awa2019b`, having channel-specific reference-tracking bandwidths. It is implemented in the {class}`motulator.drive.control.im.FluxTorqueController` and {class}`motulator.drive.control.sm.FluxTorqueController` classes for induction and synchronous machines, respectively. The disturbance observer structure is used in the implementation to avoid the need for an anti-windup mechanism (see the {ref}`disturbance-observer-structure` document).

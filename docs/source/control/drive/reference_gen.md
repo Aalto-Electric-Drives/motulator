@@ -2,7 +2,7 @@
 
 ## For Induction Machines
 
-For induction machines, the {class}`motulator.drive.control.im.ReferenceGenerator` class implements a simple reference generation that is used with flux-vector control and observer-based V/Hz control. [Figure 1](fig:im_ref_gen) illustrates this method that consists of field weakening, current limitation (CL), and breakdown torque limitation.
+For induction machines, the {class}`motulator.drive.control.im.FluxReferenceGenerator` class implements a simple reference generation that is used with flux-vector control and observer-based V/Hz control. [Figure 1](fig:im_ref_gen) illustrates this method that consists of field weakening, current limitation (CL), and breakdown torque limitation. With current-vector control, the {class}`motulator.drive.control.im.CurrentReferenceGenerator` class is used instead.
 
 For current limitation, the priority is given to the flux. The stator flux limit and the torque limit, respectively, are
 
@@ -53,7 +53,7 @@ For synchronous machines, the {class}`motulator.drive.control.sm.ReferenceGenera
 
 In current-vector control, the current reference is driven toward the flux and torque references by a tracking law with the bandwidth $\alpha_\mathrm{ref}$ {cite}`Sar2026`.
 
-Instead of the precomputed lookup tables, the optimal references can be generated online {cite}`Sar2026`. The {class}`motulator.drive.control.sm.ReferenceGeneratorOnline` class tracks the MTPA, MTPV, and current-limit operating points by similar tracking laws, using the flux map and the incremental inductances. It is selected by `online_ref=True` in the configuration of the current-vector or flux-vector controller, see the example {doc}`/drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc`.
+Instead of the precomputed lookup tables, the optimal references can be generated online {cite}`Sar2026`. The {class}`motulator.drive.control.sm.ReferenceGeneratorOnline` class tracks the MTPA, MTPV, and current-limit operating points by similar tracking laws, using the flux map and the incremental inductances. It can be used in place of {class}`motulator.drive.control.sm.ReferenceGenerator`, see the example {doc}`/drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc`.
 
 ```{figure} ../figs/sm_ref_gen.svg
 ---

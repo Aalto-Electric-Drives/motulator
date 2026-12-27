@@ -6,9 +6,22 @@ state, with loose tolerances.
 
 """
 
+from types import SimpleNamespace
+from typing import Any
+
 import numpy as np
 import pytest
-from helpers import L_BASE, U_NOM, W_NOM, Z_BASE, OwnObserver, grid_source
+from helpers import (
+    L_BASE,
+    U_NOM,
+    W_NOM,
+    Z_BASE,
+    OwnControlLaw,
+    OwnObserver,
+    OwnReferenceGenerator,
+    assert_arguments_stored,
+    grid_source,
+)
 
 from motulator.common.model import SimulationResults
 from motulator.grid import control, model
@@ -44,10 +57,17 @@ def system(L_g: float = 0.0, u_dc: float | None = 650) -> model.GridConverterSys
     )
 
 
+def gfl_parts(
+    i_max: float, L: float
+) -> tuple[control.CurrentReferenceGenerator, control.CurrentController]:
+    """Reference generator and current controller of grid-following control."""
+    return control.CurrentReferenceGenerator(i_max), control.CurrentController(L)
+
+
 def test_grid_following() -> None:
     """Grid-following control tracks the active and reactive power references."""
-    cfg = control.CurrentVectorControllerCfg(i_max=30, L=0.2 * L_BASE)
-    ctrl = control.GridConverterControlSystem(control.CurrentVectorController(cfg))
+    inner_ctrl = control.CurrentVectorController(*gfl_parts(30, 0.2 * L_BASE))
+    ctrl = control.GridConverterControlSystem(inner_ctrl)
     p_g_ref, q_g_ref = 5e3, 4e3
     ctrl.set_power_ref(lambda t: (t > 0.02) * p_g_ref)
     ctrl.set_reactive_power_ref(lambda t: (t > 0.04) * q_g_ref)
@@ -57,7 +77,7 @@ def test_grid_following() -> None:
         ctrl.set_dc_bus_voltage_ref(650)
     dc_ctrl = control.DCBusVoltageController(C_dc=1e-3, alpha_dc=2 * np.pi * 30)
     with pytest.raises(ValueError):  # The DC-bus voltage controller gives p_g_ref
-        control.GridConverterControlSystem(ctrl.inner_ctrl, dc_ctrl).set_power_ref(0)
+        control.GridConverterControlSystem(inner_ctrl, dc_ctrl).set_power_ref(0)
 
     res = model.Simulation(system(), ctrl, show_progress=False).simulate(t_stop=0.1)
 
@@ -65,6 +85,8 @@ def test_grid_following() -> None:
     assert p_g == pytest.approx(p_g_ref, abs=0.02 * 10e3)
     assert q_g == pytest.approx(q_g_ref, abs=0.02 * 10e3)
     assert_controller_coordinates(res)
+    # The references that are not in use are NaN
+    assert np.isnan(res.ctrl.ref.v_c).all() and np.isnan(res.ctrl.ref.u_dc).all()
 
 
 def test_pll() -> None:
@@ -86,26 +108,38 @@ def test_pll() -> None:
     )
 
 
-def test_own_observer() -> None:
-    """The grid-following controller needs only the interface and the required signals
-    of the observer. An own observer gives the same response as the default one, also
-    after the gates have been blocked."""
-    cfg = control.CurrentVectorControllerCfg(i_max=30, L=0.2 * L_BASE)
+def test_own_parts() -> None:
+    """The grid-following controller needs only the interfaces of its parts and the
+    required signals of the observer. Own parts give the same response as the default
+    ones, and their own signals are saved also while the gates are blocked."""
 
-    def simulate(observer: control.Observer | None) -> np.ndarray:
-        ctrl = control.GridConverterControlSystem(
-            control.CurrentVectorController(cfg, observer)
-        )
+    def simulate(*parts: Any) -> SimulationResults:
+        inner_ctrl = control.CurrentVectorController(*parts)
+        ctrl = control.GridConverterControlSystem(inner_ctrl)
         ctrl.set_power_ref(5e3)
         ctrl.set_reactive_power_ref(4e3)
         ctrl.set_enable(lambda t: not 0.02 <= t < 0.03)
         res = model.Simulation(system(), ctrl, show_progress=False).simulate(0.05)
         assert res.success
-        return res.mdl.ac_filter.i_c_ab
+        return res
 
-    i_c_ab = simulate(None)
-    np.testing.assert_array_equal(simulate(OwnObserver(control.PLL())), i_c_ab)
-    assert not np.array_equal(simulate(control.PLL(alpha_pll=2 * np.pi * 5)), i_c_ab)
+    i_c_ab = simulate(*gfl_parts(30, 0.2 * L_BASE)).mdl.ac_filter.i_c_ab
+    reference_gen, current_ctrl = gfl_parts(30, 0.2 * L_BASE)
+    own_parts: Any = (
+        OwnReferenceGenerator(reference_gen),
+        OwnControlLaw(current_ctrl),
+        OwnObserver(control.PLL()),
+    )
+    own_res = simulate(*own_parts)
+    np.testing.assert_array_equal(own_res.mdl.ac_filter.i_c_ab, i_c_ab)
+    assert len(own_res.ctrl.ref.own) == len(own_res.ctrl.t)
+    assert all(part.updates == len(own_res.ctrl.t) for part in own_parts)
+    # The angle-advance factor is that of the control law
+    own_parts[1].k_comp = 0.0
+    assert control.CurrentVectorController(*own_parts).k_comp == 0
+    slow_pll = control.PLL(alpha_pll=2 * np.pi * 5)
+    slow_res = simulate(*gfl_parts(30, 0.2 * L_BASE), slow_pll)
+    assert not np.array_equal(slow_res.mdl.ac_filter.i_c_ab, i_c_ab)
 
 
 def test_dual_voltage_forming() -> None:
@@ -121,10 +155,9 @@ def test_dual_voltage_forming() -> None:
         grid_source(),
         dc_bus=dc_bus,
     )
-    cfg = control.DualVoltageFormingControllerCfg(
+    inner_ctrl = control.DualVoltageFormingController(
         i_max=30, L=0.3 * L_BASE, C_dc=1e-3, R=R_f, u_nom=U_NOM, w_nom=W_NOM
     )
-    inner_ctrl = control.DualVoltageFormingController(cfg)
     with pytest.raises(ValueError):  # The inner controller controls the DC-bus voltage
         dc_ctrl = control.DCBusVoltageController(C_dc=1e-3, alpha_dc=2 * np.pi * 30)
         control.GridConverterControlSystem(inner_ctrl, dc_ctrl)
@@ -159,15 +192,13 @@ def test_dual_voltage_forming() -> None:
 def test_grid_forming(method: str) -> None:
     """Grid-forming control tracks the active power reference."""
     if method == "observer":
-        cfg = control.ObserverBasedGridFormingControllerCfg(
-            i_max=30, L=0.35 * L_BASE, R_a=0.2 * Z_BASE, u_nom=U_NOM, w_nom=W_NOM
+        inner_ctrl: Any = control.ObserverBasedGridFormingController(
+            i_max=30, L=0.35 * L_BASE, u_nom=U_NOM, w_nom=W_NOM, R_a=0.2 * Z_BASE
         )
-        inner_ctrl = control.ObserverBasedGridFormingController(cfg)
     else:
-        cfg = control.PowerSynchronizationControllerCfg(
+        inner_ctrl = control.PowerSynchronizationController(
             i_max=30, u_nom=U_NOM, w_nom=W_NOM, R_a=0.2 * Z_BASE
         )
-        inner_ctrl = control.PowerSynchronizationController(cfg)
     ctrl = control.GridConverterControlSystem(inner_ctrl)
     p_g_ref = 5e3
     ctrl.set_ac_voltage_ref(U_NOM)
@@ -181,6 +212,7 @@ def test_grid_forming(method: str) -> None:
     p_g, _ = grid_powers(res, 0.35)
     assert p_g == pytest.approx(p_g_ref, abs=0.02 * 10e3)
     assert_controller_coordinates(res)
+    assert np.isnan(res.ctrl.ref.q_g).all()  # Not in use
     if method == "psc":
         return
     # The post-processed signals are in the same coordinates, aligned with v_c
@@ -194,10 +226,9 @@ def test_grid_forming(method: str) -> None:
 def test_grid_forming_unbalanced(u_dc: float) -> None:
     """Sequence-separated grid-forming control suppresses the negative sequence and
     tracks the power reference, also when the PWM saturates."""
-    cfg = control.SequenceObserverBasedGridFormingControllerCfg(
+    inner_ctrl = control.SequenceObserverBasedGridFormingController(
         i_max=30, i_d_max=25, L=0.35 * L_BASE, u_nom=U_NOM, w_nom=W_NOM, T_s=250e-6
     )
-    inner_ctrl = control.SequenceObserverBasedGridFormingController(cfg)
     ctrl = control.GridConverterControlSystem(inner_ctrl)
     p_g_ref = 5e3
     ctrl.set_ac_voltage_ref(U_NOM)
@@ -242,7 +273,7 @@ def test_observers() -> None:
 
     # The error of the balanced observer decays at the pole exp(-alpha_o*T_s)
     u_g, err = 0.8 * U_NOM, []
-    observer = DisturbanceObserver(U_NOM, W_NOM, L, alpha_o, T_s)
+    observer = DisturbanceObserver(U_NOM, W_NOM, L, 0.0, alpha_o, T_s)
     for u_c_ab, i_c_ab in zip(*exact_model(u_g, 0, L, t), strict=True):
         out = observer.compute_output(u_c_ab, control.Measurements(i_c_ab, 0j, 650))
         observer.update(T_s, out)
@@ -283,10 +314,9 @@ def test_observers() -> None:
 def test_grid_forming_sag(L_g: float, e_g_sag: float) -> None:
     """Grid-forming control maintains synchronism at the current limit in a sag."""
     i_max = 1.3 * U_NOM / Z_BASE
-    cfg = control.ObserverBasedGridFormingControllerCfg(
-        i_max=i_max, L=0.35 * L_BASE, R_a=0.2 * Z_BASE, u_nom=U_NOM, w_nom=W_NOM
+    inner_ctrl = control.ObserverBasedGridFormingController(
+        i_max=i_max, L=0.35 * L_BASE, u_nom=U_NOM, w_nom=W_NOM, R_a=0.2 * Z_BASE
     )
-    inner_ctrl = control.ObserverBasedGridFormingController(cfg)
     ctrl = control.GridConverterControlSystem(inner_ctrl)
     p_g_ref = 10e3
     ctrl.set_ac_voltage_ref(U_NOM)
@@ -307,8 +337,7 @@ def test_grid_forming_sag(L_g: float, e_g_sag: float) -> None:
 
 def test_power_references_follow_current_limit() -> None:
     """The power references correspond to the limited current reference."""
-    cfg = control.CurrentVectorControllerCfg(i_max=10, L=L_BASE)
-    inner_ctrl = control.CurrentVectorController(cfg)
+    inner_ctrl = control.CurrentVectorController(*gfl_parts(10, L_BASE))
     observer = control.PLL(u_nom=300.0)
     fbk = observer.compute_output(0j, control.Measurements(0j, 300.0, u_dc=650))
     ref = inner_ctrl.compute_output(9e3, 3e3, fbk)
@@ -317,10 +346,7 @@ def test_power_references_follow_current_limit() -> None:
     assert (ref.p_g, ref.q_g) == pytest.approx((s_g.real, s_g.imag))
     assert abs(ref.p_g + 1j * ref.q_g) == pytest.approx(1.5 * 300 * 10)
 
-    cfg_psc = control.PowerSynchronizationControllerCfg(
-        i_max=10, u_nom=U_NOM, w_nom=W_NOM
-    )
-    psc = control.PowerSynchronizationController(cfg_psc)
+    psc = control.PowerSynchronizationController(i_max=10, u_nom=U_NOM, w_nom=W_NOM)
     for p_g_ref in (9e3, -9e3, 1e3):
         fbk_psc = control.PowerSynchronizationFeedbacks(i_c=0j, theta_c=0.0, u_c=U_NOM)
         ref = psc.compute_output(p_g_ref, U_NOM, fbk_psc)
@@ -340,26 +366,63 @@ def test_power_reference_limiter() -> None:
     assert limiter.p_max == 0
 
 
-def test_controller_stores_cfg() -> None:
-    """The controllers store their configurations, and the PLL its arguments, e.g., for
-    exporting them."""
-    controllers = [
-        control.CurrentVectorController,
-        control.ObserverBasedGridFormingController,
-        control.SequenceObserverBasedGridFormingController,
-        control.DualVoltageFormingController,
-        control.PowerSynchronizationController,
-    ]
-    cfgs = [
-        control.CurrentVectorControllerCfg(i_max=30, L=L_BASE),
-        control.ObserverBasedGridFormingControllerCfg(i_max=30, L=L_BASE),
-        control.SequenceObserverBasedGridFormingControllerCfg(
-            i_max=30, i_d_max=25, L=L_BASE
+def test_controllers_store_arguments() -> None:
+    """The controllers and their parts store their arguments, e.g., for exporting
+    them."""
+    nom = {"u_nom": 300.0, "w_nom": 310.0}
+    cases: list[tuple[Any, dict[str, float]]] = [
+        (
+            control.ObserverBasedGridFormingController,
+            {"i_max": 30, "L": 1e-3, "R": 0.1, "R_a": 2, "k_v": 3}
+            | {"alpha_o": 300, "alpha_c": 900, "T_s": 1e-4},
         ),
-        control.DualVoltageFormingControllerCfg(i_max=30, L=L_BASE, C_dc=1e-3),
-        control.PowerSynchronizationControllerCfg(i_max=30),
+        (
+            control.SequenceObserverBasedGridFormingController,
+            {"i_max": 30, "i_d_max": 25, "L": 1e-3, "R": 0.1, "R_a": 2, "k_v": 3}
+            | {"k_n": 4, "alpha_c": 900, "alpha_l": 200, "w_o": 300, "zeta_o": 0.8}
+            | {"T_s": 1e-4},
+        ),
+        (
+            control.DualVoltageFormingController,
+            {"i_max": 30, "L": 1e-3, "C_dc": 1e-3, "R": 0.1, "k_d": 0.02, "k_v": 3}
+            | {"alpha_dc": 40, "alpha_o": 300, "alpha_o_dc": 200, "alpha_c": 900}
+            | {"T_s": 1e-4},
+        ),
+        (
+            control.PowerSynchronizationController,
+            {"i_max": 30, "R": 0.1, "R_a": 2, "w_b": 20, "T_s": 1e-4},
+        ),
     ]
-    for controller, cfg in zip(controllers, cfgs, strict=True):
-        assert controller(cfg).cfg is cfg
-    pll = control.PLL(u_nom=300, w_nom=310, alpha_pll=100)
-    assert (pll.u_nom, pll.w_nom, pll.alpha_pll) == (300, 310, 100)
+    for controller, kwargs in cases:
+        assert_arguments_stored(controller, **kwargs, **nom)
+    # Default gains
+    ctrl = control.ObserverBasedGridFormingController(i_max=30, L=1e-3, **nom)
+    assert (ctrl.R_a, ctrl.k_v) == (0.25 * 300 / 30, 2 * np.pi * 50 / 310)
+    ctrl = control.SequenceObserverBasedGridFormingController(30, 25, L=1e-3, **nom)
+    assert ctrl.R_a == 0.2 * 300 / 30
+    assert control.PowerSynchronizationController(30, **nom).R_a == 0.25 * 300 / 30
+    ctrl = control.DualVoltageFormingController(30, L=1e-3, C_dc=1e-3, **nom)
+    assert (ctrl.k_d, ctrl.k_v) == (1 / (1.5 * 30), 2 * np.pi * 100 / 310)
+    reference_gen = assert_arguments_stored(control.CurrentReferenceGenerator, i_max=30)
+    pll = assert_arguments_stored(control.PLL, u_nom=300, w_nom=310, alpha_pll=100)
+    law = assert_arguments_stored(
+        control.CurrentController, L=1e-3, alpha_c=900, alpha_i=500
+    )
+    assert_arguments_stored(
+        control.CurrentVectorController,
+        reference_gen=reference_gen,
+        current_ctrl=law,
+        observer=pll,
+        T_s=1e-4,
+    )
+
+
+@pytest.mark.parametrize("part", ["current_ctrl", "observer"])
+def test_different_sampling_periods(part: str) -> None:
+    """A control law and an observer designed for a sampling period must have that of
+    the controller."""
+    reference_gen, current_ctrl = gfl_parts(30, 1e-3)
+    parts: dict[str, Any] = {"current_ctrl": current_ctrl, "observer": control.PLL()}
+    parts[part] = SimpleNamespace(T_s=250e-6)
+    with pytest.raises(ValueError, match="sampling period of SimpleNamespace"):
+        control.CurrentVectorController(reference_gen, **parts)

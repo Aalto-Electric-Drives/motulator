@@ -243,8 +243,6 @@ class SpeedFluxObserver:
     ----------
     par : BaseSynchronousMachineControlPars
         Machine model parameters.
-    T_s : float
-        Sampling period (s), used in the gain selection.
     sensorless : bool, optional
         If False, the measured rotor angle is used, defaults to True.
     alpha_o : float | None, optional
@@ -264,25 +262,33 @@ class SpeedFluxObserver:
     J : float | None, optional
         Inertia of the mechanical system (kgm²). Defaults to None, which means the
         mechanical system model is not used.
+    T_s : float, optional
+        Sampling period (s) of the controller, used in the gain selection, defaults to
+        125e-6.
 
     """
 
     def __init__(
         self,
         par: BaseSynchronousMachineControlPars,
-        T_s: float,
         sensorless: bool = True,
         alpha_o: float | None = None,
         k_o: Callable[[float], float] | None = None,
         k_f: Callable[[float], float] | None = None,
         c_q: float = 1.0,
         J: float | None = None,
+        T_s: float = 125e-6,
     ) -> None:
-        self.sensorless = sensorless
-        self.alpha_o = default_alpha_o(sensorless, J) if alpha_o is None else alpha_o
         if k_o is None:
             k_o = default_sensorless_k_o(par) if sensorless else _sensored_k_o
-        k_f = zero_k_f if k_f is None else k_f
+        self.par = par
+        self.sensorless = sensorless
+        self.alpha_o = default_alpha_o(sensorless, J) if alpha_o is None else alpha_o
+        self.k_o = k_o
+        self.k_f = zero_k_f if k_f is None else k_f
+        self.c_q = c_q
+        self.J = J
+        self.T_s = T_s
 
         # Configure observer gains for critically damped dynamics
         alpha_o = matched_pole(self.alpha_o, T_s)
@@ -297,7 +303,7 @@ class SpeedFluxObserver:
 
         # Create component observers
         self.speed_observer = SpeedObserver(k_w, k_tau, J)
-        self.flux_observer = FluxObserver(par, k_theta, k_o, k_f, c_q)
+        self.flux_observer = FluxObserver(par, k_theta, k_o, self.k_f, c_q)
         # Current at the start of the latest sampling period with an unknown voltage
         self._i_s_ab: complex | None = None
         self._T_s: float = 0.0  # Length of the previous sampling period

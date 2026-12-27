@@ -1,7 +1,9 @@
 """Controllers for grid converters."""
 
+from motulator.common.control._base import ControlLaw
 from motulator.common.control._pwm import PWM, InverterNonlinearity
 from motulator.grid.control._base import (
+    BaseCurrentReferenceGenerator,
     Feedbacks,
     GridController,
     GridConverterControlSystem,
@@ -13,28 +15,24 @@ from motulator.grid.control._common import CurrentLimiter, DCBusVoltageControlle
 from motulator.grid.control._gfl_current_vector import (
     PLL,
     CurrentController,
+    CurrentReferenceGenerator,
     CurrentVectorController,
-    CurrentVectorControllerCfg,
     ObserverOutputs,
 )
 from motulator.grid.control._gfm_dual_voltage import (
     DualVoltageFormingController,
-    DualVoltageFormingControllerCfg,
     DualVoltageFormingFeedbacks,
 )
 from motulator.grid.control._gfm_observer import (
     DisturbanceObserverOutputs,
     ObserverBasedGridFormingController,
-    ObserverBasedGridFormingControllerCfg,
 )
 from motulator.grid.control._gfm_psc import (
     PowerSynchronizationController,
-    PowerSynchronizationControllerCfg,
     PowerSynchronizationFeedbacks,
 )
 from motulator.grid.control._gfm_sequence_observer import (
     SequenceObserverBasedGridFormingController,
-    SequenceObserverBasedGridFormingControllerCfg,
     SequenceObserverOutputs,
     SequenceReferences,
 )
@@ -42,14 +40,15 @@ from motulator.grid.control._gfm_sequence_observer import (
 __all__ = [
     "PWM",
     "InverterNonlinearity",
+    "BaseCurrentReferenceGenerator",
+    "ControlLaw",
     "CurrentController",
     "CurrentLimiter",
+    "CurrentReferenceGenerator",
     "CurrentVectorController",
-    "CurrentVectorControllerCfg",
     "DCBusVoltageController",
     "DisturbanceObserverOutputs",
     "DualVoltageFormingController",
-    "DualVoltageFormingControllerCfg",
     "DualVoltageFormingFeedbacks",
     "Feedbacks",
     "GridController",
@@ -57,15 +56,12 @@ __all__ = [
     "Measurements",
     "Observer",
     "ObserverBasedGridFormingController",
-    "ObserverBasedGridFormingControllerCfg",
     "ObserverOutputs",
     "PLL",
     "PowerSynchronizationController",
-    "PowerSynchronizationControllerCfg",
     "PowerSynchronizationFeedbacks",
     "References",
     "SequenceObserverBasedGridFormingController",
-    "SequenceObserverBasedGridFormingControllerCfg",
     "SequenceObserverOutputs",
     "SequenceReferences",
 ]

@@ -19,8 +19,8 @@ class SquareWaveInjection:
         self,
         par: BaseSynchronousMachineControlPars,
         U_inj: float,
+        N_inj: int,
         T_s: float,
-        N_inj: int = 1,
     ) -> None:
         if N_inj < 1:
             raise ValueError("N_inj must be a positive integer")
@@ -96,8 +96,6 @@ class SignalInjectionObserver:
     ----------
     par : BaseSynchronousMachineControlPars
         Machine model parameters.
-    T_s : float
-        Sampling period (s), used in the gain selection.
     U_inj : float, optional
         Injected voltage amplitude (V), defaults to 250.
     N_inj : int, optional
@@ -110,6 +108,9 @@ class SignalInjectionObserver:
     J : float | None, optional
         Inertia of the mechanical system (kgm²). Defaults to None, which means the
         mechanical system model is not used.
+    T_s : float, optional
+        Sampling period (s) of the controller, used in the gain selection, defaults to
+        125e-6.
 
     References
     ----------
@@ -140,13 +141,18 @@ class SignalInjectionObserver:
     def __init__(
         self,
         par: BaseSynchronousMachineControlPars,
-        T_s: float,
         U_inj: float = 250,
         N_inj: int = 1,
         alpha_o: float | None = None,
         J: float | None = None,
+        T_s: float = 125e-6,
     ) -> None:
+        self.par = par
+        self.U_inj = U_inj
+        self.N_inj = N_inj
         self.alpha_o = default_alpha_o(True, J) if alpha_o is None else alpha_o
+        self.J = J
+        self.T_s = T_s
 
         # Configure observer gains for critically damped dynamics, with the poles
         # matched to the sampling period
@@ -161,9 +167,8 @@ class SignalInjectionObserver:
             k_tau = J * alpha_o**3
 
         self.speed_observer = SpeedObserver(k_w, k_tau, J)
-        self.injection = SquareWaveInjection(par, U_inj, T_s, N_inj)
+        self.injection = SquareWaveInjection(par, U_inj, N_inj, T_s)
         self.theta_m: float = 0.0  # State
-        self.par = par
 
     @property
     def w_M(self) -> float:

@@ -76,10 +76,6 @@ class OpenLoopVHzController:
         """Compute references."""
         return References(T_s=self.T_s, u_s=self.u_s_ref(fbk.w_s))
 
-    def compute_standby_output(self, fbk: OpenLoopVHzFeedbacks) -> References:
-        """Compute references while the gates are blocked."""
-        return self.compute_output(fbk)
-
     def update(self, ref: References, fbk: OpenLoopVHzFeedbacks) -> None:
         """Update the angle of the coordinate system."""
         self.theta_c = wrap(self.theta_c + ref.T_s * fbk.w_c)

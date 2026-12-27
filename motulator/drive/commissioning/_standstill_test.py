@@ -34,18 +34,18 @@ class StandstillTestController:
 
     Parameters
     ----------
-    T_s : float
-        Sampling period (s).
     theta : float
         Angle (rad) of the coordinates of the tests in stationary coordinates.
+    T_s : float
+        Sampling period (s).
 
     """
 
     k_comp: float = 0.0  # The coordinates do not rotate
 
-    def __init__(self, T_s: float, theta: float) -> None:
-        self.T_s = T_s
+    def __init__(self, theta: float, T_s: float) -> None:
         self.theta = theta
+        self.T_s = T_s
 
     def compute_output(self, fbk: StandstillTestFeedbacks) -> References:
         """Compute the references."""

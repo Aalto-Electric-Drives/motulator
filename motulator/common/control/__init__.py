@@ -1,6 +1,7 @@
 """Common control functions and classes."""
 
 from motulator.common.control._base import (
+    ControlLaw,
     ControlSystem,
     ConverterControlSystem,
     ConverterFeedbacks,
@@ -24,6 +25,7 @@ from motulator.common.control._pwm import (
 
 __all__ = [
     "ComplexPIController",
+    "ControlLaw",
     "ControlSystem",
     "ConverterControlSystem",
     "ConverterFeedbacks",

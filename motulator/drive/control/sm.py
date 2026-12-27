@@ -1,7 +1,10 @@
 """Controls for synchronous machine drives."""
 
+from motulator.common.control._base import ControlLaw
 from motulator.common.control._pwm import PWM, InverterNonlinearity
 from motulator.drive.control._base import (
+    BaseCurrentReferenceGenerator,
+    BaseFluxReferenceGenerator,
     DriveControlSystem,
     Feedbacks,
     Measurements,
@@ -12,20 +15,22 @@ from motulator.drive.control._base import (
     VHzControlSystem,
 )
 from motulator.drive.control._common import (
+    FluxTorqueControllerBase,
+    FluxTorqueFeedbacks,
     PIController,
     References,
     SpeedController,
     SpeedObserver,
 )
 from motulator.drive.control._sm_current_vector import (
+    CurrentController,
     CurrentVectorController,
-    CurrentVectorControllerCfg,
+    DiscreteCurrentController,
 )
 from motulator.drive.control._sm_flux_vector import (
+    FluxTorqueController,
     FluxVectorController,
-    FluxVectorControllerCfg,
     ObserverBasedVHzController,
-    ObserverBasedVHzControllerCfg,
 )
 from motulator.drive.control._sm_observers import (
     FluxObserver,
@@ -45,34 +50,39 @@ from motulator.drive.utils._parameters import (
 )
 
 __all__ = [
+    "BaseCurrentReferenceGenerator",
+    "BaseFluxReferenceGenerator",
     "BaseSynchronousMachineControlPars",
+    "ControlLaw",
+    "CurrentController",
+    "CurrentVectorController",
+    "DiscreteCurrentController",
     "DriveControlSystem",
     "Feedbacks",
-    "Measurements",
-    "PWM",
+    "FluxObserver",
+    "FluxTorqueController",
+    "FluxTorqueControllerBase",
+    "FluxTorqueFeedbacks",
+    "FluxVectorController",
     "InverterNonlinearity",
+    "Measurements",
+    "Observer",
+    "ObserverBasedVHzController",
+    "ObserverOutputs",
     "PIController",
-    "CurrentVectorControllerCfg",
+    "PWM",
+    "ReferenceGenerator",
+    "ReferenceGeneratorBase",
+    "ReferenceGeneratorOnline",
+    "References",
+    "SaturatedSynchronousMachinePars",
+    "SignalInjectionObserver",
+    "SpeedController",
+    "SpeedFluxObserver",
+    "SpeedObserver",
+    "SynchronousMachinePars",
     "VHzControlSystem",
     "VHzController",
     "VectorControlSystem",
     "VectorController",
-    "FluxObserver",
-    "SpeedFluxObserver",
-    "CurrentVectorController",
-    "FluxVectorController",
-    "FluxVectorControllerCfg",
-    "Observer",
-    "ObserverBasedVHzController",
-    "ObserverBasedVHzControllerCfg",
-    "ObserverOutputs",
-    "ReferenceGenerator",
-    "ReferenceGeneratorBase",
-    "References",
-    "ReferenceGeneratorOnline",
-    "SaturatedSynchronousMachinePars",
-    "SignalInjectionObserver",
-    "SpeedController",
-    "SpeedObserver",
-    "SynchronousMachinePars",
 ]

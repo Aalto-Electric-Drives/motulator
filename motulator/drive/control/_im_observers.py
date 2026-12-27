@@ -99,7 +99,7 @@ def _real_roots(a: float, b: float, c: float) -> list[float]:
 
 
 # %%
-@dataclass(kw_only=True)
+@dataclass
 class StatorResistanceAdaptation:
     """
     Stator resistance adaptation of the flux observer.
@@ -178,8 +178,8 @@ class FluxObserver:
     par : BaseInductionMachineControlPars
         Machine model parameters.
     k_o : Callable[[float, float], complex]
-        Observer gain as a function of the electrical angular speed of the rotor and the
-        inverse rotor time constant at the operating point.
+        Observer gain as a function of the electrical rotor angular speed (rad/s) and
+        the inverse rotor time constant (1/s) at the operating point.
     R_s_adaptation : StatorResistanceAdaptation | None, optional
         Stator resistance adaptation, defaults to None, i.e., the stator resistance
         estimate is `par.R_s`.
@@ -362,17 +362,15 @@ class SpeedFluxObserver:
     ----------
     par : BaseInductionMachineControlPars
         Machine model parameters.
-    T_s : float
-        Sampling period (s), used in the gain selection.
     sensorless : bool, optional
         If False, the measured rotor speed is used, defaults to True.
     alpha_o : float | None, optional
         Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
         otherwise 2*pi*400, halved if `J` is given.
     k_o : Callable[[float, float], complex] | None, optional
-        Observer gain as a function of the electrical rotor angular speed and the
-        inverse rotor time constant at the operating point. If None, defaults to
-        ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
+        Observer gain as a function of the electrical rotor angular speed (rad/s) and
+        the inverse rotor time constant (1/s) at the operating point. If None, defaults
+        to ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
         `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
         1j*w_m)``.
     J : float | None, optional
@@ -381,27 +379,35 @@ class SpeedFluxObserver:
     R_s_adaptation : StatorResistanceAdaptation | None, optional
         Stator resistance adaptation in sensorless operation. Defaults to None, i.e.,
         the stator resistance estimate is `par.R_s`.
+    T_s : float, optional
+        Sampling period (s) of the controller, used in the gain selection, defaults to
+        125e-6.
 
     """
 
     def __init__(
         self,
         par: BaseInductionMachineControlPars,
-        T_s: float,
         sensorless: bool = True,
         alpha_o: float | None = None,
         k_o: Callable[[float, float], complex] | None = None,
         J: float | None = None,
         R_s_adaptation: StatorResistanceAdaptation | None = None,
+        T_s: float = 125e-6,
     ) -> None:
-        self.sensorless = sensorless
         if alpha_o is None:
             alpha_o = 2 * pi * 60 if sensorless else 2 * pi * 400
             # With J, the double pole at alpha_o/2 keeps the speed gain about the same
             alpha_o = alpha_o if J is None else 0.5 * alpha_o
-        self.alpha_o = alpha_o
         if k_o is None:
             k_o = sensorless_k_o if sensorless else _sensored_k_o
+        self.par = par.gamma_pars()
+        self.sensorless = sensorless
+        self.alpha_o = alpha_o
+        self.k_o = k_o
+        self.J = J
+        self.R_s_adaptation = R_s_adaptation
+        self.T_s = T_s
 
         # Configure observer gains for critically damped dynamics
         alpha_o = matched_pole(alpha_o, T_s)

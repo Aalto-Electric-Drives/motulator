@@ -3,7 +3,7 @@
 import os
 import warnings
 from collections.abc import Callable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from math import isclose
 from types import SimpleNamespace
 from typing import Any
@@ -29,33 +29,6 @@ _T_TOL = 1e-12
 _MAX_STUCK = 10
 # Default maximum step (s) while a converter is blocked or without control systems
 _MAX_STEP = 1e-4
-
-
-# %%
-@dataclass(kw_only=True)
-class SolverCfg:
-    """
-    Solver configuration parameters.
-
-    Parameters
-    ----------
-    max_step : float, optional
-        Maximum step size (s) of the solver. Defaults to None, i.e., 1e-4 s while the
-        gates of a converter are blocked or without control systems, and unlimited
-        otherwise.
-    method : str, optional
-        Integration method, defaults to "RK45".
-    rtol : float, optional
-        Relative tolerance, defaults to 1e-3.
-    atol : float, optional
-        Absolute tolerance, defaults to 1e-6.
-
-    """
-
-    max_step: float | None = None
-    method: str = "RK45"
-    rtol: float = 1e-3
-    atol: float = 1e-6
 
 
 # %%
@@ -102,13 +75,21 @@ class Simulation:
         the model names. Defaults to None, i.e., no control systems.
     show_progress : bool, optional
         Show progress during simulation, defaults to True.
-    cfg : SolverCfg, optional
-        Solver configuration parameters, defaults to `SolverCfg()`.
     t_start : float | Mapping[str, float], optional
         First sampling instant (s) of the control system or, for a composite model, of
         the control systems by the model names. Defaults to the initial time of the
         model. A control system that has already been run can only continue at its time
         `ctrl.t`.
+    max_step : float, optional
+        Maximum step size (s) of the solver. Defaults to None, i.e., 1e-4 s while the
+        gates of a converter are blocked or without control systems, and unlimited
+        otherwise.
+    method : str, optional
+        Integration method, defaults to "RK45".
+    rtol : float, optional
+        Relative tolerance of the solver, defaults to 1e-3.
+    atol : float, optional
+        Absolute tolerance of the solver, defaults to 1e-6.
 
     """
 
@@ -117,13 +98,19 @@ class Simulation:
         mdl: Model,
         ctrl: ControlSystem | Mapping[str, ControlSystem] | None = None,
         show_progress: bool = True,
-        cfg: SolverCfg | None = None,
         t_start: float | Mapping[str, float] | None = None,
+        max_step: float | None = None,
+        method: str = "RK45",
+        rtol: float = 1e-3,
+        atol: float = 1e-6,
     ) -> None:
         if os.environ.get("BUILDING_DOCS") == "1":
             show_progress = False
         self.show_progress = show_progress
-        self.cfg = cfg if cfg is not None else SolverCfg()
+        self.max_step = max_step
+        self.method = method
+        self.rtol = rtol
+        self.atol = atol
         self.mdl = mdl
         # Models and control systems by name, a single model by the name ""
         if isinstance(mdl, CompositeModel):
@@ -305,17 +292,17 @@ class Simulation:
         # events, at which the integration is restarted
         blocked = [c for c in self.mdl.converters if c.blocked]
         events = [_DiodeEvent(self.mdl, c) for c in blocked]
-        solver = asdict(self.cfg)
-        if solver["max_step"] is None:
-            solver["max_step"] = _MAX_STEP if blocked or not self._pairs else np.inf
+        max_step = self.max_step
+        if max_step is None:
+            max_step = _MAX_STEP if blocked or not self._pairs else np.inf
         # Explicit Runge-Kutta methods try the whole interval as the first step, which
         # skips the estimation of the initial step size
-        explicit = self.cfg.method in ("RK23", "RK45", "DOP853")
+        explicit = self.method in ("RK23", "RK45", "DOP853")
 
         n_stuck = 0  # Consecutive transitions at the same instant
         while True:
             state = np.asarray(self.mdl.get_states(), dtype=complex)
-            first_step = min(t1 - t0, solver["max_step"]) if explicit else None
+            first_step = min(t1 - t0, max_step) if explicit else None
             try:
                 sol = solve_ivp(
                     self.mdl.rhs,
@@ -324,7 +311,10 @@ class Simulation:
                     t_eval=None if t_eval is None else t_eval[t_eval >= t0],
                     events=events if events else None,
                     first_step=first_step,
-                    **solver,
+                    max_step=max_step,
+                    method=self.method,
+                    rtol=self.rtol,
+                    atol=self.atol,
                 )
                 if not sol.success:
                     raise FloatingPointError(sol.message)
