@@ -42,6 +42,10 @@ class SignalHistory:
         self._samples: list[list[Any]] = []
         self._blocks: list[list[np.ndarray]] = []
 
+    def __len__(self) -> int:
+        """Number of the saved samples."""
+        return len(self._samples) + sum(len(block[0]) for block in self._blocks)
+
     def save(self, t: float) -> None:
         """Save the present signals at the instant `t`."""
         self._samples.append(self._get_sample(t))

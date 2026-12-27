@@ -41,20 +41,21 @@ class CompositeModel(Model[None]):
             for sub_name, subsystem in mdl.subsystems.items():
                 if subsystem not in subsystems.values():
                     subsystems[f"{name}.{sub_name}"] = subsystem
-            for src, targets in mdl._outgoing.items():
-                for target, inp, out in targets:
-                    if (target, inp) in wiring and wiring[target, inp] != (src, out):
-                        raise ValueError(
-                            f"Conflicting connections to {type(target).__name__}.{inp}"
-                        )
-                    wiring[target, inp] = (src, out)
+            for (target, inp), source in mdl._wiring.items():
+                if wiring.setdefault((target, inp), source) != source:
+                    raise ValueError(
+                        f"Conflicting connections to {type(target).__name__}.{inp}"
+                    )
         self.converter = None
         self.converters = converters
         self.dc_bus = None
         self.models = models
         # The simulation checks that the models are at the same time
         self.t0 = max(mdl.t0 for mdl in models.values())
+        self._dc_loads = {s for mdl in models.values() for s in mdl._dc_loads}
         self._wire(subsystems, wiring)
+        for mdl in (self, *models.values()):
+            mdl._combined = True  # No extensions any more
 
 
 # %%

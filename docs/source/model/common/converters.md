@@ -48,6 +48,8 @@ label: DC_current
 
 Several converters can share the DC bus, e.g., the grid-side and machine-side converters of a drive with an active front end. The DC bus is then given to all their system models, which are combined into a {class}`motulator.common.model.CompositeModel`, and the DC currents $\idc'$ of all the converters are subtracted from the external current $\idc$, see {doc}`/drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc`. The DC bus can also be fed from a diode bridge, see [Diode Bridge](sec:diode_bridge).
 
+Loads and sources, e.g., a battery, are connected to the DC bus as `DCBus(..., loads={"battery": battery})`. The currents they feed to the DC bus are added to the external current $\idc$.
+
 ## Gate Blocking
 
 The control system can block the gates of the converter, see `set_enable` of {class}`motulator.common.control.ControlSystem`:

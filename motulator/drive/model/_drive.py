@@ -2,13 +2,10 @@
 
 from dataclasses import dataclass, field
 
-from motulator.common.model._ac_source import ThreePhaseSource
-from motulator.common.model._base import Model, Subsystem
-from motulator.common.model._converter import DCBus, VoltageSourceConverter
+from motulator.common.model._base import ControlledConverter, Model, Subsystem
+from motulator.common.model._converter import DCBus
 from motulator.common.model._sensor import Sensor
 from motulator.common.utils._utils import complex2abc
-from motulator.drive.model._lc_filter import LCFilter
-from motulator.drive.model._machine import InductionMachine, SynchronousMachine
 
 
 # %%
@@ -44,24 +41,33 @@ class DriveSensors:
 
 
 # %%
-class Drive[M: Subsystem](Model[VoltageSourceConverter]):
+class Drive[Machine: Subsystem, Mechanics: Subsystem, C: ControlledConverter](Model[C]):
     """
     Continuous-time system model for a machine drive.
 
+    The parts can be any subsystems with the signals given below. The diodes of the
+    converter and a DC bus have further requirements, see `Converter`.
+
     Parameters
     ----------
-    machine : InductionMachine | SynchronousMachine
-        Electric machine model.
+    machine : Subsystem
+        Electric machine model, e.g., `SynchronousMachine` or `InductionMachine`. Its
+        inputs are the stator voltage `u_s_ab` and the mechanical angular speed `w_M` of
+        the rotor, and its outputs are the stator current `i_s_ab` and the
+        electromagnetic torque `tau_M`.
     mechanics : Subsystem
-        Mechanical system model, e.g., `MechanicalSystem`. It can be any subsystem whose
-        input is the electromagnetic torque `tau_M` and whose outputs are the mechanical
-        angular speed `w_M` and, with a position sensor, the mechanical angle `theta_M`
-        of the rotor.
-    converter : VoltageSourceConverter
-        Converter model.
-    lc_filter : LCFilter, optional
-        LC filter model. If not given, a direct connection between the converter and
-        machine is used.
+        Mechanical system model, e.g., `MechanicalSystem`. Its input is the
+        electromagnetic torque `tau_M`, and its outputs are the mechanical angular speed
+        `w_M` and, with a position sensor, the mechanical angle `theta_M` of the rotor.
+    converter : ControlledConverter
+        Converter model, e.g., `VoltageSourceConverter`. Its input is the converter
+        current `i_c_ab`, and its outputs are the converter voltage `u_c_ab` and the
+        DC-bus voltage `u_dc`.
+    lc_filter : Subsystem, optional
+        LC filter model, e.g., `LCFilter`. Its inputs are the converter voltage `u_c_ab`
+        and the stator current `i_f_ab`, and its outputs are the converter current
+        `i_c_ab` and the stator voltage `u_f_ab`. If not given, a direct connection
+        between the converter and machine is used.
     dc_bus : DCBus, optional
         DC bus feeding the converter, which can be shared with other models (e.g., with
         a grid converter system with a diode bridge or an active front end), see
@@ -77,10 +83,10 @@ class Drive[M: Subsystem](Model[VoltageSourceConverter]):
 
     def __init__(
         self,
-        machine: InductionMachine | SynchronousMachine,
-        mechanics: M,
-        converter: VoltageSourceConverter,
-        lc_filter: LCFilter | None = None,
+        machine: Machine,
+        mechanics: Mechanics,
+        converter: C,
+        lc_filter: Subsystem | None = None,
         dc_bus: DCBus | None = None,
         sensors: DriveSensors | None = None,
     ) -> None:
@@ -129,7 +135,9 @@ class Drive[M: Subsystem](Model[VoltageSourceConverter]):
 
 
 # %%
-class GridConnectedMachine[M: Subsystem](Model[None]):
+class GridConnectedMachine[Machine: Subsystem, Mechanics: Subsystem, Source: Subsystem](
+    Model[None]
+):
     """
     Continuous-time system model for a machine connected directly to the grid.
 
@@ -141,20 +149,18 @@ class GridConnectedMachine[M: Subsystem](Model[None]):
 
     Parameters
     ----------
-    machine : InductionMachine | SynchronousMachine
-        Electric machine model.
+    machine : Subsystem
+        Electric machine model, see `Drive`.
     mechanics : Subsystem
         Mechanical system model, see `Drive`.
-    ac_source : ThreePhaseSource
-        Three-phase voltage source.
+    ac_source : Subsystem
+        Three-phase voltage source, e.g., `ThreePhaseSource`. Its output is the source
+        voltage `e_g_ab`.
 
     """
 
     def __init__(
-        self,
-        machine: InductionMachine | SynchronousMachine,
-        mechanics: M,
-        ac_source: ThreePhaseSource,
+        self, machine: Machine, mechanics: Mechanics, ac_source: Source
     ) -> None:
         self.machine = machine
         self.mechanics = mechanics

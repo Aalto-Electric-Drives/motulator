@@ -10,7 +10,7 @@ import numpy as np
 
 from motulator.common.model._ac_port import ACPort, DCPort
 from motulator.common.model._history import SignalHistory, get_field_names
-from motulator.common.model._pwm import GateStates, SwitchingTimes
+from motulator.common.model._pwm import GateStates, Modulator, SwitchingTimes
 from motulator.common.utils._utils import wrap
 
 if TYPE_CHECKING:
@@ -95,13 +95,14 @@ class Converter(Subsystem, Protocol):
     """
     Interface of the converters.
 
-    In addition to the subsystem interface, a converter provides its internal DC
-    current, which a DC bus draws (see `DCBus`), and the states of its diodes. While
-    only the diodes conduct (`blocked`), the converter voltage follows from the AC port
-    of the load `ac_load`, see `ACPort`. A current-fed converter (e.g., a diode bridge
-    with a DC choke) solves its DC voltage from the DC port of its DC load `dc_load`,
-    see `DCPort`. The diodes and the DC bus are optional capabilities: by default, the
-    gates are never blocked, and the converter cannot be fed from a DC bus.
+    In addition to the subsystem interface, a converter provides the states of its
+    diodes and, to be fed from a DC bus (see `DCBus`), the input `u_dc` and its internal
+    DC current. While only the diodes conduct (`blocked`), the converter voltage follows
+    from the AC port of the load `ac_load`, see `ACPort`. A current-fed converter (e.g.,
+    a diode bridge with a DC choke) solves its DC voltage from the DC port of its DC
+    load `dc_load`, see `DCPort`. The diodes and the DC bus are optional capabilities:
+    by default, the gates are never blocked, and the converter cannot be fed from a DC
+    bus.
 
     """
 
@@ -131,23 +132,24 @@ class Converter(Subsystem, Protocol):
 
 
 @runtime_checkable
-class ControlledConverter(Protocol):
+class ControlledConverter(Converter, Protocol):
     """
-    Interface of the gate control of the converters.
+    Interface of the converters driven by a control system.
 
-    A controlled converter is a converter (see `Converter`) whose switches are driven by
-    a control system. Its modulator converts the command (e.g., the duty ratios) into
-    the gate states and their durations, see `Modulator`. The format of the command and
-    the gate states is up to the converter and its modulator. The simulation sets the
-    gate states at the switching instants and applies the gate enable of the control
-    system through `set_enable`, see `ControlSystem.set_enable`. By default, blocking
-    the gates is not supported.
+    The modulator of the converter converts the command of the control system (e.g., the
+    duty ratios) into the gate states and their durations, see `Modulator`. The format
+    of the command and the gate states is up to the converter and its modulator. The
+    simulation sets the gate states at the switching instants and applies the gate
+    enable of the control system through `set_enable`, see `ControlSystem.set_enable`.
+    By default, blocking the gates is not supported.
 
     """
+
+    modulator: Modulator[Any]
 
     def modulate(self, T_s: float, command: Any) -> tuple[SwitchingTimes, GateStates]:
         """Convert the command to the gate states and their durations."""
-        ...
+        return self.modulator(T_s, command)
 
     def set_gates(self, gates: np.ndarray) -> None:
         """Set the switching state based on the gate states."""
@@ -206,9 +208,9 @@ class Model[C: Converter | None]:
         Connections as `{(target, input_name): (source, output_name)}`, where `target`
         and `source` are the names of the subsystems.
     dc_bus : DCBus, optional
-        DC bus feeding the converter, added to the subsystems as `dc_bus`. It can be
-        shared with other models, see `CompositeModel`. Defaults to None, i.e., a
-        constant DC-bus voltage.
+        DC bus feeding the converter, added to the subsystems as `dc_bus` and its loads
+        by their names. It can be shared with other models, see `CompositeModel`.
+        Defaults to None, i.e., a constant DC-bus voltage.
 
     """
 
@@ -219,36 +221,93 @@ class Model[C: Converter | None]:
         connections: dict[tuple[str, str], tuple[str, str]],
         dc_bus: "DCBus | None" = None,
     ) -> None:
-        if dc_bus is not None:
-            if converter is None:
-                raise ValueError("A DC bus requires a converter")
-            if "dc_bus" in subsystems or dc_bus in subsystems.values():
-                raise ValueError("The DC bus must not be included in the subsystems")
-            subsystems = {"dc_bus": dc_bus, **subsystems}
-        for name in subsystems:
-            check_name(name)
-        if len({id(s) for s in subsystems.values()}) < len(subsystems):
-            raise ValueError("The subsystems must be distinct")
         if converter is not None and converter not in subsystems.values():
             raise ValueError("The converter must be included in the subsystems")
-        wiring: Wiring = {}
+        self.converter: C = converter
+        self.converters: list[Converter] = [] if converter is None else [converter]
+        self.dc_bus = dc_bus
+        self.t0: float = 0.0
+        self.subsystems: dict[str, Subsystem] = {}
+        self._wiring: Wiring = {}
+        self._dc_loads: set[Subsystem] = set()  # Loads of the DC buses
+        self._combined = False  # Combined with other models, see `CompositeModel`
+        if dc_bus is not None:
+            # The DC bus and its loads are subsystems. The DC bus feeds its loads and
+            # the converter.
+            self.subsystems = {"dc_bus": dc_bus}
+            self.subsystems, _ = self._merge(dict(dc_bus.loads), {})
+            self._dc_loads = set(dc_bus.loads.values())
+            fed = (*dc_bus.loads.values(), *self.converters)
+            self._wiring = {(s, "u_dc"): (dc_bus, "u_dc") for s in fed}
+        self._wire(*self._merge(subsystems, connections))
+        if dc_bus is not None and converter is not None:
+            dc_bus.connect(converter)
+
+    def extend(
+        self,
+        subsystems: dict[str, Subsystem],
+        connections: dict[tuple[str, str], tuple[str, str]],
+    ) -> None:
+        """
+        Add subsystems and connections to the model.
+
+        For example, a torque sensor is added to a drive model as::
+
+            sensor = Sensor()
+            connections = {("tau_M_sensor", "x"): ("machine", "tau_M")}
+            mdl.extend({"tau_M_sensor": sensor}, connections)
+
+        A control system then samples the sensor with ``sensor.sample()``. A model can
+        be extended only before it is simulated or given to a composite model.
+
+        Parameters
+        ----------
+        subsystems : dict[str, Subsystem]
+            New subsystems by name, see `Model`.
+        connections : dict[tuple[str, str], tuple[str, str]]
+            New connections, see `Model`.
+
+        """
+        if self._combined or len(self._history):
+            raise ValueError("A simulated or combined model cannot be extended")
+        present = self.subsystems, self._wiring
+        merged = self._merge(subsystems, connections)
+        try:
+            self._wire(*merged)
+        except ValueError:
+            self._wire(*present)  # The model stays as it was
+            raise
+
+    def _merge(
+        self,
+        subsystems: dict[str, Subsystem],
+        connections: dict[tuple[str, str], tuple[str, str]],
+    ) -> tuple[dict[str, Subsystem], Wiring]:
+        """Add the subsystems and connections to the present ones."""
+        for name in subsystems:
+            check_name(name)
+            if name in self.subsystems:
+                raise ValueError(f"The model already has the subsystem {name}")
+        subsystems = self.subsystems | subsystems
+        if len({id(s) for s in subsystems.values()}) < len(subsystems):
+            raise ValueError("The subsystems must be distinct")
+        wiring = dict(self._wiring)
         for (target, inp), (src, out) in connections.items():
             if target not in subsystems or src not in subsystems:
                 raise ValueError(
                     f"Connection {src}.{out} -> {target}.{inp} to an unknown subsystem"
                 )
+            if (subsystems[target], inp) in wiring:
+                raise ValueError(f"The input {target}.{inp} is already connected")
+            if subsystems[target] is self.dc_bus and subsystems[src] in self._dc_loads:
+                raise ValueError(f"The load {src} is already connected to the DC bus")
             wiring[subsystems[target], inp] = (subsystems[src], out)
-        if dc_bus is not None and converter is not None:
-            wiring |= dc_bus.connect(converter)
-        self.converter: C = converter
-        self.converters: list[Converter] = [] if converter is None else [converter]
-        self.dc_bus = dc_bus
-        self.t0: float = 0.0
-        self._wire(subsystems, wiring)
+        return subsystems, wiring
 
     def _wire(self, subsystems: dict[str, Subsystem], wiring: Wiring) -> None:
         """Set the subsystems and group the connections by the source."""
         self.subsystems = subsystems
+        self._wiring = wiring
         # Subsystems with states, which the solver integrates, and the number of states
         self._stateful = [
             (name, s, len(s.get_states()))
@@ -274,9 +333,12 @@ class Model[C: Converter | None]:
                 )
             self._outgoing[src].append((target, inp, out))
         # Subsystems without states whose outputs are not connected anywhere (e.g.,
-        # sensors without dynamics) do not affect the integration
+        # sensors without dynamics) do not affect the integration. The DC buses read
+        # the currents of their loads without connections.
         self._active = {
-            s for s in subsystems.values() if s.state is not None or self._outgoing[s]
+            s
+            for s in subsystems.values()
+            if s.state is not None or self._outgoing[s] or s in self._dc_loads
         }
         for name, subsystem in subsystems.items():
             for inp in subsystem.feedthrough:

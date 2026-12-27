@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass
 from math import inf
-from typing import Any
 
 import numpy as np
 import pytest
@@ -11,7 +10,6 @@ from helpers import grid_source
 from motulator.common.model import (
     ZOH,
     ControlledConverter,
-    Converter,
     Model,
     Simulation,
     ThreePhaseSource,
@@ -36,7 +34,7 @@ class Outputs:
     u_dc: float
 
 
-class IdealConverter(Converter, ControlledConverter):
+class IdealConverter(ControlledConverter):
     """Converter with ideal switches, no diodes, and a constant DC-bus voltage."""
 
     def __init__(self, u_dc: float) -> None:
@@ -44,9 +42,6 @@ class IdealConverter(Converter, ControlledConverter):
         self.out: Outputs = Outputs(u_c_ab=0j, u_dc=u_dc)
         self.state = None
         self.modulator = ZOH()
-
-    def modulate(self, T_s: float, command: Any) -> tuple[np.ndarray, np.ndarray]:
-        return self.modulator(T_s, command)
 
     def set_gates(self, gates: np.ndarray) -> None:
         self.inp.q_c_ab = abc2complex(gates[0])

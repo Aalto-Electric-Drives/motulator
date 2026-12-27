@@ -2,12 +2,10 @@
 
 from dataclasses import dataclass, field
 
-from motulator.common.model._ac_source import ThreePhaseSource
-from motulator.common.model._base import Model, Subsystem
-from motulator.common.model._converter import DCBus, DiodeBridge
+from motulator.common.model._base import Converter, Model, Subsystem
+from motulator.common.model._converter import DCBus
 from motulator.common.model._sensor import Sensor
 from motulator.common.utils._utils import complex2abc, complex2line
-from motulator.grid.model._ac_filter import LCLFilter, LFilter
 
 
 # %%
@@ -25,16 +23,12 @@ class GridConverterSensors:
         coupling. Their conversion defaults to `complex2line`.
     u_dc : Sensor, optional
         DC-bus voltage sensor.
-    i_dc : Sensor, optional
-        Current sensor of the DC-bus load, which measures its output `i_dc`, i.e., the
-        current fed to the DC bus. Defaults to None, i.e., no sensor.
 
     """
 
     i_c: Sensor = field(default_factory=Sensor)
     u_g: Sensor = field(default_factory=Sensor)
     u_dc: Sensor = field(default_factory=Sensor)
-    i_dc: Sensor | None = None
 
     def __post_init__(self) -> None:
         if self.i_c.convert is None:
@@ -44,48 +38,49 @@ class GridConverterSensors:
 
 
 # %%
-class GridConverterSystem[C: DiodeBridge](Model[C]):
+class GridConverterSystem[C: Converter, Filter: Subsystem, Source: Subsystem](Model[C]):
     """
     Continuous-time model for grid-converter systems.
 
-    The converter is connected to the grid through the AC filter.
+    The converter is connected to the grid through the AC filter. The parts can be any
+    subsystems with the signals given below. The diodes of the converter and a DC bus
+    have further requirements, see `Converter`.
 
     Parameters
     ----------
-    converter : DiodeBridge | VoltageSourceConverter
-        Converter model.
-    ac_filter : LFilter | LCLFilter
-        AC filter model.
-    ac_source : ThreePhaseSource
-        Three-phase voltage source.
+    converter : Converter
+        Converter model, e.g., `VoltageSourceConverter` or `DiodeBridge`. Its input is
+        the converter current `i_c_ab`, and its outputs are the converter voltage
+        `u_c_ab` and the DC-bus voltage `u_dc`.
+    ac_filter : Subsystem
+        AC filter model, e.g., `LFilter` or `LCLFilter`. Its inputs are the converter
+        voltage `u_c_ab` and the source voltage `e_g_ab`, and its outputs are the
+        converter current `i_c_ab` and the voltage `u_g_ab` at the point of common
+        coupling.
+    ac_source : Subsystem
+        Three-phase voltage source, e.g., `ThreePhaseSource`. Its output is the source
+        voltage `e_g_ab`.
     dc_bus : DCBus, optional
         DC bus feeding the converter, which can be shared with other models (e.g., with
         a drive), see `CompositeModel`. Defaults to None, in which case the converter
         has a constant DC-bus voltage.
-    dc_bus_load : Subsystem, optional
-        Load connected to the DC bus, e.g., a battery or an electrolyzer, named
-        `dc_bus_load` in the results. Its input `u_dc` is the DC-bus voltage and its
-        output `i_dc` the current fed to the DC bus (negative when drawn). Defaults to
-        None.
     sensors : GridConverterSensors, optional
         Sensors, which the control system samples, defaults to ideal sensors. They are
-        the subsystems `i_c_sensor`, `u_g_sensor`, `u_dc_sensor`, and, if given,
-        `i_dc_sensor` of the model, connected to the signals they measure.
+        the subsystems `i_c_sensor`, `u_g_sensor`, and `u_dc_sensor` of the model,
+        connected to the signals they measure.
 
     """
 
     def __init__(
         self,
         converter: C,
-        ac_filter: LFilter | LCLFilter,
-        ac_source: ThreePhaseSource,
+        ac_filter: Filter,
+        ac_source: Source,
         dc_bus: DCBus | None = None,
-        dc_bus_load: Subsystem | None = None,
         sensors: GridConverterSensors | None = None,
     ) -> None:
         self.ac_filter = ac_filter
         self.ac_source = ac_source
-        self.dc_bus_load = dc_bus_load
         self.sensors = GridConverterSensors() if sensors is None else sensors
         connections = {
             ("converter", "i_c_ab"): ("ac_filter", "i_c_ab"),
@@ -103,20 +98,5 @@ class GridConverterSystem[C: DiodeBridge](Model[C]):
             "u_g_sensor": self.sensors.u_g,
             "u_dc_sensor": self.sensors.u_dc,
         }
-        if dc_bus_load is not None:
-            if dc_bus is None:
-                raise ValueError("A DC-bus load requires a DC bus")
-            subsystems["dc_bus_load"] = dc_bus_load
-            connections |= {
-                ("dc_bus_load", "u_dc"): ("dc_bus", "u_dc"),
-                ("dc_bus", "i_dc"): ("dc_bus_load", "i_dc"),
-            }
-        if self.sensors.i_dc is not None:
-            if dc_bus_load is None:
-                raise ValueError(
-                    "The current sensor of the DC-bus load requires the load"
-                )
-            subsystems["i_dc_sensor"] = self.sensors.i_dc
-            connections[("i_dc_sensor", "x")] = ("dc_bus_load", "i_dc")
         converter.ac_load = ac_filter
         super().__init__(converter, subsystems, connections, dc_bus=dc_bus)

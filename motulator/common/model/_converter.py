@@ -1,9 +1,9 @@
 """Converter and DC-bus models."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from math import nan
-from types import SimpleNamespace
+from types import MappingProxyType, SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -308,8 +308,8 @@ class DCBus(Subsystem):
 
     The DC bus feeds the converters of the models it is given to, see `Model`, and draws
     their DC currents. The DC bus can be shared by the converters of several models, see
-    `CompositeModel`. An external current, e.g., from a battery or a braking chopper,
-    can also be fed to the DC bus.
+    `CompositeModel`. Loads and sources, e.g., a battery or a braking chopper, can be
+    connected to the DC bus, and an external current can be fed to it.
 
     Parameters
     ----------
@@ -317,36 +317,36 @@ class DCBus(Subsystem):
         DC-bus capacitance (F).
     u_dc : float
         Initial DC-bus voltage (V).
+    loads : dict[str, Subsystem], optional
+        Loads and sources connected to the DC bus by name. They can be any subsystems
+        whose input is the DC-bus voltage `u_dc` and whose output is the current `i_dc`
+        fed to the DC bus (negative when drawn). The models add them to their subsystems
+        by these names. Defaults to None, i.e., no loads.
 
     """
 
-    def __init__(self, C_dc: float, u_dc: float) -> None:
+    def __init__(
+        self, C_dc: float, u_dc: float, loads: dict[str, Subsystem] | None = None
+    ) -> None:
         self.C_dc = C_dc
-        self.converters: list[Converter] = []  # Registered by the models
+        self._loads = dict(loads or {})
+        for name, load in self._loads.items():
+            if not hasattr(load.out, "i_dc"):
+                raise ValueError(f"The load {name} must have the output i_dc")
+        self.converters: list[Converter] = []  # Connected by the models
         self.inp: DCBusInputs = DCBusInputs()
         self.out: DCBusOutputs = DCBusOutputs(u_dc)
         self.state: DCBusStates = DCBusStates(u_dc)
 
-    def connect(
-        self, converter: Converter
-    ) -> dict[tuple[Subsystem, str], tuple[Subsystem, str]]:
-        """
-        Register a converter and get the connections of its DC terminals.
+    @property
+    def loads(self) -> Mapping[str, Subsystem]:
+        """Loads and sources connected to the DC bus by name."""
+        return MappingProxyType(self._loads)
 
-        Parameters
-        ----------
-        converter : Converter
-            Converter fed from the DC bus.
-
-        Returns
-        -------
-        dict[tuple[Subsystem, str], tuple[Subsystem, str]]
-            Connections from the DC bus to the converter, see `Model`.
-
-        """
+    def connect(self, converter: Converter) -> None:
+        """Connect a converter, whose DC current the DC bus then draws."""
         if converter not in self.converters:
             self.converters.append(converter)
-        return {(converter, "u_dc"): (self, "u_dc")}
 
     def set_external_dc_current(self, i_dc: float | Callable[[float], float]) -> None:
         """Set external DC current (A), constant or a function of time."""
@@ -355,6 +355,7 @@ class DCBus(Subsystem):
     def _compute_dc_current(self, t: float) -> float:
         """Compute the net current (A) fed to the DC-bus capacitor."""
         i_dc = get_value(self.inp.i_dc, t)
+        i_dc += sum(load.out.i_dc for load in self._loads.values())
         return i_dc - sum(c.compute_internal_dc_current(c.inp) for c in self.converters)
 
     def set_outputs(self, t: float) -> None:

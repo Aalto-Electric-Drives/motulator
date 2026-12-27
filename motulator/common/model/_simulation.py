@@ -140,13 +140,17 @@ class Simulation:
             )
         if starts.keys() - ctrls.keys():
             raise ValueError("t_start must be given for the control systems")
-        # A DC bus computes the currents of all its converters, so their models must be
-        # simulated too
-        for dc_bus in mdl.subsystems.values():
-            if isinstance(dc_bus, DCBus) and not all(
-                c in mdl.converters for c in dc_bus.converters
-            ):
-                raise ValueError("A converter fed from the DC bus is not in the model")
+        # A DC bus is given to the models as `dc_bus`. It computes the currents of all
+        # its converters, so their models must be simulated too.
+        if any(
+            isinstance(s, DCBus) and s is not model.dc_bus
+            for model in models.values()
+            for s in model.subsystems.values()
+        ):
+            raise ValueError("A DC bus must be given to the model as dc_bus")
+        buses = [model.dc_bus for model in models.values() if model.dc_bus is not None]
+        if not all(c in mdl.converters for dc_bus in buses for c in dc_bus.converters):
+            raise ValueError("A converter fed from the DC bus is not in the model")
         # Pairs of the models and their control systems, and their sampling instants
         self._models = models
         self._ctrls = ctrls
