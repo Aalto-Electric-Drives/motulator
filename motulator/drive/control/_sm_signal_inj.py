@@ -96,8 +96,8 @@ class SignalInjectionObserver:
     ----------
     par : BaseSynchronousMachineControlPars
         Machine model parameters.
-    U_inj : float, optional
-        Injected voltage amplitude (V), defaults to 250.
+    U_inj : float
+        Injected voltage amplitude (V).
     N_inj : int, optional
         Number of sampling periods per injection voltage half-period, defaults to 1. The
         injection frequency is ``1/(2*N_inj*T_s)``. Reducing this frequency requires
@@ -141,7 +141,7 @@ class SignalInjectionObserver:
     def __init__(
         self,
         par: BaseSynchronousMachineControlPars,
-        U_inj: float = 250,
+        U_inj: float,
         N_inj: int = 1,
         alpha_o: float | None = None,
         J: float | None = None,
