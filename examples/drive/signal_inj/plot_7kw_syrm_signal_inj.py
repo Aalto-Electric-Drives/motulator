@@ -45,7 +45,7 @@ est_par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0, psi_s_dq_fcn=flux_
 reference_gen = control.ReferenceGenerator(
     est_par, i_s_max=2 * base.i, psi_s_min=0.5 * base.psi
 )
-observer = control.SignalInjectionObserver(est_par, alpha_o=2 * np.pi * 40)
+observer = control.SignalInjectionObserver(est_par, U_inj=250, alpha_o=2 * np.pi * 40)
 vector_ctrl = control.CurrentVectorController(est_par, reference_gen, observer=observer)
 speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * np.pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)

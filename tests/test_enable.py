@@ -385,7 +385,7 @@ def test_signal_injection_coast() -> None:
     the gates are blocked."""
     mdl, par = sm_drive(), ipmsm_par()
     reference_gen = sm_control.ReferenceGenerator(par, i_s_max=6.5)
-    observer = sm_control.SignalInjectionObserver(par, J=0.015)
+    observer = sm_control.SignalInjectionObserver(par, U_inj=250, J=0.015)
     ctrl = speed_control(
         sm_control.CurrentVectorController(par, reference_gen, observer=observer)
     )

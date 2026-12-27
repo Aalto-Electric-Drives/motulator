@@ -65,7 +65,7 @@ def ipmsm_signal_inj(ctrl_type: str, N_inj: int = 1) -> sm_control.VectorControl
     T_s = 125e-6 / N_inj  # The injection frequency is 4 kHz
     reference_gen = sm_control.ReferenceGenerator(par, i_s_max=6.5)
     observer = sm_control.SignalInjectionObserver(
-        par, N_inj=N_inj, alpha_o=2 * pi * 40, T_s=T_s
+        par, U_inj=250, N_inj=N_inj, alpha_o=2 * pi * 40, T_s=T_s
     )
     if ctrl_type == "fvc":
         return speed_control(
