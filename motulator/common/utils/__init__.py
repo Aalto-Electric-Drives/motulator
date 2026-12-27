@@ -7,9 +7,13 @@ from motulator.common.utils._utils import (
     NominalValues,
     SequenceGenerator,
     abc2complex,
+    clip,
     complex2abc,
     complex2line,
+    get_value,
+    harmonics,
     line2complex,
+    wrap,
 )
 
 __all__ = [
@@ -18,8 +22,12 @@ __all__ = [
     "SequenceGenerator",
     "SmoothSign",
     "abc2complex",
+    "clip",
     "complex2abc",
     "complex2line",
+    "get_value",
+    "harmonics",
     "line2complex",
     "set_style",
+    "wrap",
 ]

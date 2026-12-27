@@ -80,6 +80,7 @@ def create_model(deep_bars: bool) -> model.GridConnectedMachine:
 sim = model.Simulation(create_model(deep_bars=True))
 res = sim.simulate(t_stop=1)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # Simulate the start without the deep-bar effect and compare the results. The deep-bar

@@ -1,19 +1,16 @@
 """Plotting functions for grid converters."""
 
 from collections.abc import Sequence
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
-from numpy.typing import ArrayLike
 
 from motulator.common.model._simulation import SimulationResults
-from motulator.common.utils._plotting import (
-    configure_axes,
-    has_signal,
-    save_and_show,
-    setup_time_series_plot,
-)
+from motulator.common.utils._plotting import has_signal, new_axes, set_t_lims
 from motulator.common.utils._utils import BaseValues, complex2abc
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
 
 
 # %%
@@ -118,8 +115,7 @@ def _plot_voltages(ax, ctrl, mdl, base: BaseValues) -> None:
     )
     ax.plot(mdl.t, np.abs(mdl.ac_source.e_g_ab / base.u), "--", label=r"$e_\mathrm{g}$")
 
-    _, ymax = ax.get_ylim()
-    ax.set_ylim(0, ymax)
+    ax.set_ylim(bottom=0, auto=None)
     ax.legend()
 
 
@@ -127,13 +123,8 @@ def plot_control_signals(
     res: SimulationResults,
     base: BaseValues | None = None,
     t_lims: tuple[float, float] | None = None,
-    t_ticks: ArrayLike | None = None,
-    y_lims: Sequence[tuple[float, float] | None] | None = None,
-    y_ticks: Sequence[ArrayLike | None] | None = None,
-    latex: bool = False,
-    save_path: str | Path | None = None,
-    **savefig_kwargs,
-) -> None:
+    axes: Sequence["Axes"] | None = None,
+) -> list["Axes"]:
     """
     Plot control signals and converter voltages.
 
@@ -149,39 +140,27 @@ def plot_control_signals(
         in SI units.
     t_lims : tuple[float, float], optional
         Time axis limits. If None, uses full time range.
-    t_ticks : ArrayLike, optional
-        Time axis tick locations.
-    y_lims : Sequence[tuple[float, float] | None], optional
-        y-axis limits for each subplot.
-    y_ticks : Sequence[ArrayLike | None], optional
-        y-axis tick locations for each subplot.
-    latex : bool, optional
-        Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-        installation, defaults to False.
-    save_path : str | Path, optional
-        Path to save the figure. If None, the figure is not saved.
-    **savefig_kwargs
-        Additional keyword arguments passed to plt.savefig().
+    axes : Sequence[~matplotlib.axes.Axes], optional
+        Three axes to plot on. If not given, a new figure is created.
+
+    Returns
+    -------
+    list[~matplotlib.axes.Axes]
+        Axes of the subplots.
 
     """
-    import matplotlib.pyplot as plt
-
-    width, height = setup_time_series_plot(latex)
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
-    fig, axes = plt.subplots(3, 1, figsize=(width, height), sharex=True)
-    _plot_powers(axes[0], res.ctrl, res.mdl, base)
-    _plot_currents(axes[1], res.ctrl, base)
-    _plot_voltages(axes[2], res.ctrl, res.mdl, base)
-    axes[0].set_ylabel(f"Power ({'p.u.' if pu else 'W'})")
-    axes[1].set_ylabel(f"Current ({'p.u.' if pu else 'A'})")
-    axes[2].set_ylabel(f"Voltage ({'p.u.' if pu else 'V'})")
-    if t_lims is None:
-        t_lims = (0, res.mdl.t[-1])
-    configure_axes(list(axes), t_lims, t_ticks, y_lims, y_ticks)
-    fig.align_ylabels()
-    axes[-1].set_xlabel("Time (s)")
-    save_and_show(save_path, **savefig_kwargs)
+    ax1, ax2, ax3 = new_axes(3, time_series=True) if axes is None else axes
+    _plot_powers(ax1, res.ctrl, res.mdl, base)
+    _plot_currents(ax2, res.ctrl, base)
+    _plot_voltages(ax3, res.ctrl, res.mdl, base)
+    ax1.set_ylabel(f"Power ({'p.u.' if pu else 'W'})")
+    ax2.set_ylabel(f"Current ({'p.u.' if pu else 'A'})")
+    ax3.set_ylabel(f"Voltage ({'p.u.' if pu else 'V'})")
+    set_t_lims([ax1, ax2, ax3], res.mdl.t, t_lims)
+    ax3.set_xlabel("Time (s)")
+    return [ax1, ax2, ax3]
 
 
 # %%
@@ -236,14 +215,9 @@ def plot_grid_waveforms(
     res: SimulationResults,
     base: BaseValues | None = None,
     t_lims: tuple[float, float] | None = None,
-    t_ticks: ArrayLike | None = None,
-    y_lims: Sequence[tuple[float, float] | None] | None = None,
-    y_ticks: Sequence[ArrayLike | None] | None = None,
-    latex: bool = False,
     plot_pcc_voltage: bool = True,
-    save_path: str | Path | None = None,
-    **savefig_kwargs,
-) -> None:
+    axes: Sequence["Axes"] | None = None,
+) -> list["Axes"]:
     """
     Plot grid waveforms and phase angles.
 
@@ -262,34 +236,26 @@ def plot_grid_waveforms(
         in SI units.
     t_lims : tuple[float, float], optional
         Time axis limits. If None, uses full time range.
-    t_ticks : ArrayLike, optional
-        Time axis tick locations.
-    y_lims : Sequence[tuple[float, float] | None], optional
-        y-axis limits for each subplot.
-    y_ticks : Sequence[ArrayLike | None], optional
-        y-axis tick locations for each subplot.
-    latex : bool, optional
-        Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-        installation, defaults to False.
     plot_pcc_voltage : bool, optional
         If True, plot the phase voltage waveforms at the point of common coupling (PCC).
         Otherwise, plot the grid voltage waveforms, defaults to True.
-    save_path : str | Path, optional
-        Path to save the figure. If None, the figure is not saved.
-    **savefig_kwargs
-        Additional keyword arguments passed to plt.savefig().
+    axes : Sequence[~matplotlib.axes.Axes], optional
+        Three axes to plot on, or two without a control system. If not given, a new
+        figure is created.
+
+    Returns
+    -------
+    list[~matplotlib.axes.Axes]
+        Axes of the subplots.
 
     """
-    import matplotlib.pyplot as plt
-
-    width, height = setup_time_series_plot(latex)
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
     # Without a control system, the phase angles are not plotted
-    n_axes = 2 if res.ctrl is None else 3
-    fig, axes = plt.subplots(
-        n_axes, 1, figsize=(width, height * (n_axes / 3)), sharex=True
-    )
+    n = 2 if res.ctrl is None else 3
+    axes = new_axes(n, n / 3, time_series=True) if axes is None else list(axes)
+    if len(axes) != n:
+        raise ValueError(f"{n} axes must be given")
     _plot_three_phase_voltages(axes[0], res.mdl, base, plot_pcc_voltage)
     _plot_three_phase_currents(axes[1], res.mdl, base)
     axes[0].set_ylabel(f"Voltage ({'p.u.' if pu else 'V'})")
@@ -297,9 +263,6 @@ def plot_grid_waveforms(
     if res.ctrl is not None:
         _plot_phase_angles(axes[2], res.mdl, res.ctrl)
         axes[2].set_ylabel("Angle (deg)")
-    if t_lims is None:
-        t_lims = (0, res.mdl.t[-1])
-    configure_axes(list(axes), t_lims, t_ticks, y_lims, y_ticks)
-    fig.align_ylabels()
+    set_t_lims(axes, res.mdl.t, t_lims)
     axes[-1].set_xlabel("Time (s)")
-    save_and_show(save_path, **savefig_kwargs)
+    return axes

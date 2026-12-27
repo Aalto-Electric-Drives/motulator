@@ -64,4 +64,4 @@ Standstill identification of machine models. `StandstillTestControlSystem` runs 
 
 ### Examples
 
-Sphinx-Gallery renders `examples/**/plot_*.py` into the documentation, so their format matters: a module docstring with a title and `=` underline, and `# %%` cell separators followed by comment text. Scripts not starting with `plot_` are not executed during the docs build. Section order and in-section sorting (by code length) are set in `sphinx_gallery_conf` in `docs/source/conf.py`. Citations such as `[#Qu2012]_` refer to footnotes at the end of the example.
+Sphinx-Gallery renders `examples/**/plot_*.py` into the documentation, so their format matters: a module docstring with a title and `=` underline, and `# %%` cell separators followed by comment text. A cell that plots ends with `plt.show()`, since the plotting functions do not show the figures. Scripts not starting with `plot_` are not executed during the docs build. Section order and in-section sorting (by code length) are set in `sphinx_gallery_conf` in `docs/source/conf.py`. Citations such as `[#Qu2012]_` refer to footnotes at the end of the example.

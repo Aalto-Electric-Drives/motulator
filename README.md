@@ -47,6 +47,8 @@ For development, clone the repository and install the package with `pip install 
 A complete simulation takes about 20 lines. This example runs sensorless flux-vector control of a 2.2-kW interior permanent-magnet synchronous machine drive:
 
 ```python
+import matplotlib.pyplot as plt
+
 import motulator.drive.control.sm as control
 from motulator.drive import model, utils
 
@@ -70,6 +72,7 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 0.7) * 10)  # Nm
 
 res = model.Simulation(mdl, ctrl).simulate(t_stop=1.2)
 utils.plot(res)
+plt.show()
 ```
 
 To go further, start from the [drive examples](https://aalto-electric-drives.github.io/motulator/drive_examples/index.html) and [grid examples](https://aalto-electric-drives.github.io/motulator/grid_examples/index.html). Your own controllers and system models can be simulated without changing the package, see the examples in [Custom Controllers and Models](https://aalto-electric-drives.github.io/motulator/drive_examples/extending/index.html).

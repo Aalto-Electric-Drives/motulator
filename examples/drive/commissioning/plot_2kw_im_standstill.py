@@ -12,6 +12,7 @@ sensorless flux-vector control (FVC) in the field-weakening region.
 # %%
 from math import pi
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import motulator.drive.control.im as control
@@ -67,6 +68,7 @@ ctrl = commissioning.StandstillTestControlSystem(test_ctrl)
 sim = model.Simulation(create_model(), ctrl)
 res = sim.simulate(t_stop=test_ctrl.duration)
 commissioning.plot_single_axis_tests(res, base)
+plt.show()
 
 # %%
 # Fit the stator resistance and the saturable stator inductance.
@@ -78,6 +80,7 @@ print(f"R_s: {R_s:.3f} Ω (actual {par.R_s})")
 print(f"L_su: {1e3 * L_s_fit.L_su:.1f} mH (actual {1e3 * L_s.L_su:.1f} mH)")
 print(f"c: {L_s_fit.c:.3f} Vs (actual {L_s.c:.3f}), S: {L_s_fit.S} (actual {L_s.S})")
 commissioning.plot_stator_inductance(data, L_s_fit, base, L_s_act=L_s)
+plt.show()
 
 # %%
 # The real part of the rotor-branch impedance does not depend on the frequency, so the
@@ -91,6 +94,7 @@ print(f"L_ell: {1e3 * L_ell:.2f} mH (actual {1e3 * par.L_ell})")
 commissioning.plot_rotor_impedance(
     imp.f, Z_0, cage_fit, L_ell, base, cage_act=par.cage, L_ell_act=par.L_ell
 )
+plt.show()
 
 # %%
 # Simulate sensorless FVC using the identified model, with the mechanical-model-based
@@ -114,6 +118,7 @@ mdl = create_model()
 mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.5 * nom.tau)
 res = model.Simulation(mdl, ctrl).simulate(t_stop=1.5)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # .. rubric:: References

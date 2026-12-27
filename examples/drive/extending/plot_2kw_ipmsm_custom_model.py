@@ -13,6 +13,7 @@ washing machine with unbalanced laundry. The drum model and its parameters are f
 from dataclasses import dataclass
 from math import pi, sin
 
+import matplotlib.pyplot as plt
 from scipy.constants import g
 
 import motulator.drive.control.sm as control
@@ -127,6 +128,7 @@ ctrl.set_speed_ref(lambda t: (t > 0.2) * 100 * 2 * pi / 60)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=2)
 utils.plot(res, subplots=["speed", "torque", "current"])
+plt.show()
 
 # %%
 # .. rubric:: References

@@ -8,6 +8,7 @@ DC-bus dynamics. The control system additionally includes a DC-bus voltage contr
 """
 
 # %%
+import matplotlib.pyplot as plt
 import numpy as np
 
 from motulator.grid import control, model, utils
@@ -50,3 +51,4 @@ sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=0.1)
 utils.plot_control_signals(res, base)
 utils.plot_grid_waveforms(res, base)
+plt.show()

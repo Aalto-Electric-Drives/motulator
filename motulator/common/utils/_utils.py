@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from math import pi
+from math import inf, pi
 from typing import Any
 
 import numpy as np
@@ -150,7 +150,20 @@ class SequenceGenerator:
 
 # %%
 def wrap(theta: Any) -> Any:
-    """Wrap the angle (rad) into [-pi, pi)."""
+    """
+    Wrap an angle into the range [-pi, pi).
+
+    Parameters
+    ----------
+    theta : float | ndarray
+        Angle (rad).
+
+    Returns
+    -------
+    float | ndarray
+        Wrapped angle (rad).
+
+    """
     return (theta + pi) % (2 * pi) - pi
 
 
@@ -277,13 +290,45 @@ class BaseValues:
 
 # %%
 def get_value(u: Any | Callable[[Any], Any], x: Any) -> Any:
-    """Return `u(x)` if `u` is callable, otherwise `u`."""
+    """
+    Evaluate a quantity given either as a value or as a function.
+
+    Parameters
+    ----------
+    u : Any | Callable[[Any], Any]
+        Value or function, e.g., a load torque as a function of time.
+    x : Any
+        Argument of the function.
+
+    Returns
+    -------
+    Any
+        `u(x)` if `u` is callable, otherwise `u`.
+
+    """
     return u(x) if callable(u) else u
 
 
 # %%
 def clip(value: float, min_value: float, max_value: float) -> float:
-    """Clip a value between minimum and maximum."""
+    """
+    Limit a value to a range.
+
+    Parameters
+    ----------
+    value : float
+        Value.
+    min_value : float
+        Lower limit.
+    max_value : float
+        Upper limit.
+
+    Returns
+    -------
+    float
+        Limited value.
+
+    """
     return max(min(value, max_value), min_value)
 
 
@@ -291,3 +336,68 @@ def clip(value: float, min_value: float, max_value: float) -> float:
 def sign(x: float) -> int:
     """Return the sign of x: -1 for negative, 0 for zero, 1 for positive."""
     return -1 if x < 0 else (1 if x > 0 else 0)
+
+
+# %%
+def harmonics(t: Any, x: Any, f: float, n: Any) -> Any:
+    """
+    Compute the mean and the harmonics of a signal over its last period.
+
+    The Fourier coefficient of the order `n` is the mean of `x*exp(-2j*pi*n*f*t)` over
+    the last period `1/f`, the signal `x` being interpolated linearly between its
+    samples, which can be unevenly spaced. The order 0 gives the mean of the signal.
+    For a real signal, the amplitude of the harmonic `n > 0` is twice the magnitude of
+    the coefficient. For a space vector, the coefficient is the complex amplitude of
+    the component rotating at the angular speed `2*pi*n*f`.
+
+    Parameters
+    ----------
+    t : ndarray, shape (N,)
+        Time instants (s) in ascending order.
+    x : ndarray, shape (N,)
+        Signal.
+    f : float
+        Fundamental frequency (Hz), positive.
+    n : int | array_like
+        Orders of the harmonics.
+
+    Returns
+    -------
+    float | complex | ndarray
+        Fourier coefficients of the given orders.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from motulator.common.utils import harmonics
+    >>> t = np.linspace(0, 0.03, 3001)
+    >>> x = 1 + 4 * np.cos(2 * np.pi * 50 * t)
+    >>> np.abs(harmonics(t, x, 50, [0, 1, 2])).round(3)
+    array([1., 2., 0.])
+
+    """
+    t, x = np.asarray(t), np.asarray(x)
+    if not 0 < f < inf:
+        raise ValueError("The fundamental frequency must be positive")
+    if np.any(np.diff(t) < 0):
+        raise ValueError("The time instants must be in ascending order")
+    t_0 = t[-1] - 1 / f
+    if t_0 < t[0] - 1e-9 / f:
+        raise ValueError("The signal is shorter than the period")
+    # Last period, starting from the interpolated value
+    k = np.searchsorted(t, t_0, side="right")
+    t, x = np.append(t_0, t[k:]), np.append(np.interp(t_0, t, x), x[k:])
+    dt, dx = np.diff(t), np.diff(x)
+
+    def coefficient(n: float) -> Any:
+        if n == 0:
+            return f * np.sum(dt * (x[:-1] + x[1:])) / 2
+        # Exact integral of the piecewise linear signal times the exponential
+        a = -2j * pi * n * f
+        mid = np.exp(a * (t[:-1] + t[1:]) / 2) * np.sinc(n * f * dt)
+        ends = x[-1] * np.exp(a * t[-1]) - x[0] * np.exp(a * t[0])
+        return f * (ends - np.sum(dx * mid)) / a
+
+    if np.ndim(n) == 0:
+        return coefficient(n)
+    return np.array([coefficient(k) for k in n])

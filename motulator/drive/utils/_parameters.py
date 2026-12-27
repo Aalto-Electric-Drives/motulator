@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol, cast
 
 import numpy as np
-from scipy.optimize import brentq, root, root_scalar
+from scipy.optimize import brentq, root_scalar
 
 from motulator.common.utils._utils import get_value
 
@@ -126,10 +126,6 @@ class BaseSynchronousMachineControlPars(Protocol):
         """Incremental inductance matrix (H) as a function of the stator current (A)."""
         ...
 
-    def iterate_i_s_dq(self, psi_s_dq: complex) -> complex:
-        """Stator current (A) as a function of the flux linkage (Vs)."""
-        ...
-
 
 # %%
 @dataclass
@@ -181,10 +177,6 @@ class SynchronousMachinePars(
     def incr_ind_mat(self, i_s_dq: complex | np.ndarray) -> np.ndarray:
         """Incremental inductance matrix (H)."""
         return np.array([[self.L_d, 0], [0, self.L_q]])
-
-    def iterate_i_s_dq(self, psi_s_dq: complex) -> complex:
-        """Compute the current from the flux linkage in closed form."""
-        return complex(self.i_s_dq(psi_s_dq))
 
     def magnetic_map(
         self, psi_s_dq: complex | np.ndarray, exp_j_theta_m: complex | np.ndarray
@@ -286,33 +278,6 @@ class SaturatedSynchronousMachinePars(
         L_qq = np.imag(psi_dev_q) / (2 * H_I)
         L_dq = np.real(psi_dev_q) / (2 * H_I)
         return np.array([[L_dd, L_dq], [L_dq, L_qq]])
-
-    def iterate_i_s_dq(self, psi_s_dq: complex) -> complex:
-        """
-        Current (A) as a function of the flux linkage (Vs), given by the current map if
-        available, otherwise solved iteratively from the flux map.
-        """
-        if self.i_s_dq_fcn is not None:
-            return complex(self.i_s_dq(psi_s_dq))
-
-        def error(x: list[float]) -> list[float]:
-            i_s = x[0] + 1j * x[1]
-            err = complex(self.psi_s_dq(i_s)) - psi_s_dq
-            return [err.real, err.imag]
-
-        def jac(x: list[float]) -> np.ndarray:
-            return self.incr_ind_mat(x[0] + 1j * x[1])
-
-        # Initial guess from the incremental inductances at zero current
-        L = self.incr_ind_mat(0j)
-        i_s0 = (psi_s_dq.real - self.psi_f) / L[0, 0] + 1j * psi_s_dq.imag / L[1, 1]
-        sol = root(error, [i_s0.real, i_s0.imag], jac=jac, method="hybr")
-        # The residual is checked instead of sol.success, since the solver reports no
-        # progress at the rounding error. A NaN residual, e.g., outside the domain of
-        # the map, fails the check.
-        if not np.hypot(*sol.fun) <= 1e-5 * max(abs(psi_s_dq), 0.1):
-            raise ValueError(f"Flux linkage {psi_s_dq} not invertible: {sol.message}")
-        return sol.x[0] + 1j * sol.x[1]
 
     def magnetic_map(
         self, psi_s_dq: complex | np.ndarray, exp_j_theta_m: complex | np.ndarray

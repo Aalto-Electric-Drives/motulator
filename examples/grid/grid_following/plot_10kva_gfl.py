@@ -9,6 +9,8 @@ with the grid, a current reference generator, and a PI-based current controller.
 """
 
 # %%
+import matplotlib.pyplot as plt
+
 from motulator.grid import control, model, utils
 
 nom = utils.NominalValues(U=400, I=14.5, f=50, P=10e3)
@@ -49,3 +51,4 @@ sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=0.08)
 utils.plot_control_signals(res, base)
 utils.plot_grid_waveforms(res, base, plot_pcc_voltage=False)
+plt.show()

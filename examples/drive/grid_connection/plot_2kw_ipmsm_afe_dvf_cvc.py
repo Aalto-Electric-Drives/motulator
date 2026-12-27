@@ -113,6 +113,7 @@ res_grid = grid_model.SimulationResults(res.mdl.grid, res.ctrl.grid)
 # sphinx_gallery_thumbnail_number = 3
 drive_utils.plot(res_drive, base_m)
 grid_utils.plot_control_signals(res_grid, base_g)
+plt.show()
 
 # %%
 # Plot the DC-bus voltage and the power balance. The estimated external power fed to the
@@ -151,6 +152,7 @@ plt.show()
 grid_utils.plot_grid_waveforms(
     res_grid, base_g, t_lims=(0.39, 0.45), plot_pcc_voltage=False
 )
+plt.show()
 
 # %%
 # .. rubric:: References

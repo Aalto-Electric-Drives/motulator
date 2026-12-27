@@ -1,20 +1,18 @@
 """Visualize flux linkage and current maps of synchronous machines."""
 
-from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 from contourpy import contour_generator
 from numpy.typing import ArrayLike
 
-from motulator.common.utils._plotting import (
-    configure_axes,
-    save_and_show,
-    set_style,
-    setup_map_plot,
-)
+from motulator.common.utils._plotting import new_axes, new_map_axes
 from motulator.common.utils._utils import BaseValues
 from motulator.drive.utils._sm_flux_maps import MagneticModel
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from mpl_toolkits.mplot3d.axes3d import Axes3D
 
 
 # %%
@@ -108,18 +106,27 @@ def _configure_3d_axes(
     y: np.ndarray,
     lims: dict[str, tuple[float, float]] | None,
     ticks: dict[str, ArrayLike] | None,
+    new: bool,
 ) -> tuple[tuple[float, float], tuple[float, float]]:
-    """Set the axis limits and ticks, the x and y limits from the data by default."""
+    """
+    Set the axis limits and ticks and return the x and y limits of the plot.
+
+    By default, the x and y limits of the plot are those of the data. The given limits
+    are set, and in a new figure also the default ones.
+
+    """
     from matplotlib.ticker import MaxNLocator
 
     lims, ticks = lims or {}, ticks or {}
-    x_lims = lims.get("x")
+    x_lims, y_lims, z_lims = lims.get("x"), lims.get("y"), lims.get("z")
+    set_x, set_y = new or x_lims is not None, new or y_lims is not None
     x_lims = (np.min(x), np.max(x)) if x_lims is None else x_lims
-    y_lims = lims.get("y")
     y_lims = (np.min(y), np.max(y)) if y_lims is None else y_lims
-    ax.set_xlim(x_lims)
-    ax.set_ylim(y_lims)
-    if (z_lims := lims.get("z")) is not None:
+    if set_x:
+        ax.set_xlim(x_lims)
+    if set_y:
+        ax.set_ylim(y_lims)
+    if z_lims is not None:
         ax.set_zlim(z_lims)
     # By default, at most five intervals per axis
     for name, axis in zip("xyz", (ax.xaxis, ax.yaxis, ax.zaxis), strict=True):
@@ -141,10 +148,8 @@ def plot_map(
     | None = None,
     current_loci: tuple[ArrayLike, ArrayLike] | None = None,
     axlim_clip: bool = True,
-    latex: bool = False,
-    save_path: str | Path | None = None,
-    **savefig_kwargs,
-) -> None:
+    ax: "Axes3D | None" = None,
+) -> "Axes3D":
     """
     Plot component (d or q) of flux linkage or current maps.
 
@@ -171,24 +176,22 @@ def plot_map(
     axlim_clip : bool, optional
         Whether to hide the parts of the surface and wireframe outside the axis view
         limits, defaults to True.
-    latex : bool, optional
-        Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-        installation, defaults to False.
-    save_path : str | Path, optional
-        Path to save the figure. If None, the figure is not saved.
-    **savefig_kwargs
-        Additional keyword arguments passed to plt.savefig().
+    ax : ~mpl_toolkits.mplot3d.axes3d.Axes3D, optional
+        3D axes to plot on. If not given, a new figure is created.
+
+    Returns
+    -------
+    ~mpl_toolkits.mplot3d.axes3d.Axes3D
+        Axes of the plot.
 
     """
-    import matplotlib.pyplot as plt
-
-    size = setup_map_plot(latex)
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
-    _, ax = plt.subplots(figsize=size, subplot_kw={"projection": "3d"})
+    new = ax is None
+    ax = new_map_axes() if ax is None else ax
     i_s_dq, psi_s_dq = data.i_s_dq / base.i, data.psi_s_dq / base.psi
     x, y, z = _get_xyz(data.type, i_s_dq, psi_s_dq, component)
-    x_lims, y_lims = _configure_3d_axes(ax, x, y, lims, ticks)
+    x_lims, y_lims = _configure_3d_axes(ax, x, y, lims, ticks, new)
 
     # Crop the grid to the axis limits, since clipping cuts the surface at its polygons
     inside = (x >= x_lims[0]) & (x <= x_lims[1]) & (y >= y_lims[0]) & (y <= y_lims[1])
@@ -206,25 +209,22 @@ def plot_map(
             )
 
     # Plot a transparent surface
-    ax.plot_surface(  # type: ignore
-        x, y, z, cmap="viridis", alpha=0.5, axlim_clip=axlim_clip
-    )
+    ax.plot_surface(x, y, z, cmap="viridis", alpha=0.5, axlim_clip=axlim_clip)
     # Add constant-current loci or wireframe on top
     if current_loci is not None:
         _plot_current_loci(ax, data, base, component, current_loci, axlim_clip)
     else:
-        ax.plot_wireframe(  # type: ignore
+        ax.plot_wireframe(
             x, y, z, color="black", linewidth=0.5, alpha=0.5, axlim_clip=axlim_clip
         )
 
     xlabel, ylabel, zlabel = _get_labels(data.type, component, pu)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-    ax.zaxis.set_rotate_label(False)  # type: ignore
-    ax.set_zlabel(zlabel, rotation=90)  # type: ignore
-    ax.view_init(elev=15, azim=-135 if component == "d" else -45)  # type: ignore
-
-    save_and_show(save_path, **savefig_kwargs)
+    ax.zaxis.set_rotate_label(False)
+    ax.set_zlabel(zlabel, rotation=90)
+    ax.view_init(elev=15, azim=-135 if component == "d" else -45)
+    return ax
 
 
 # %%
@@ -232,13 +232,8 @@ def plot_flux_vs_current(
     data: MagneticModel,
     base: BaseValues | None = None,
     x_lims: tuple[float, float] | None = None,
-    x_ticks: ArrayLike | None = None,
-    y_lims: tuple[float, float] | None = None,
-    y_ticks: ArrayLike | None = None,
-    latex: bool = False,
-    save_path: str | Path | None = None,
-    **savefig_kwargs,
-) -> None:
+    ax: "Axes | None" = None,
+) -> "Axes":
     """
     Plot the flux vs. current characteristics.
 
@@ -252,24 +247,15 @@ def plot_flux_vs_current(
     x_lims : tuple[float, float], optional
         x-axis limits. The q-axis curves are plotted at the d-axis currents closest to
         these limits, or at the extreme d-axis currents of the data if not given.
-    x_ticks : ArrayLike, optional
-        x-axis tick locations.
-    y_lims : tuple[float, float], optional
-        y-axis limits. If None, uses automatic scaling.
-    y_ticks : ArrayLike, optional
-        y-axis tick locations.
-    latex : bool, optional
-        Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-        installation, defaults to False.
-    save_path : str | Path, optional
-        Path to save the figure. If None, the figure is not saved.
-    **savefig_kwargs
-        Additional keyword arguments passed to plt.savefig().
+    ax : ~matplotlib.axes.Axes, optional
+        Axes to plot on. If not given, a new figure is created.
+
+    Returns
+    -------
+    ~matplotlib.axes.Axes
+        Axes of the plot.
 
     """
-    import matplotlib.pyplot as plt
-
-    set_style(latex)
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
     i_s_dq, psi_s_dq = data.i_s_dq / base.i, data.psi_s_dq / base.psi
@@ -286,7 +272,7 @@ def plot_flux_vs_current(
         ind_d_min = np.argmin(np.abs(i_s_dq.real[:, 0] - x_lims[0]))
         ind_d_max = np.argmin(np.abs(i_s_dq.real[:, 0] - x_lims[1]))
 
-    fig, ax = plt.subplots()
+    ax = new_axes()[0] if ax is None else ax
     ax.plot(
         i_s_dq.real[:, ind_q_0],
         psi_s_dq.real[:, ind_q_0],
@@ -323,11 +309,11 @@ def plot_flux_vs_current(
         label=r"$\psi_\mathrm{q}(i_\mathrm{d}^\mathrm{max}, i_\mathrm{q})$",
     )
 
-    configure_axes([ax], x_lims, x_ticks, [y_lims], [y_ticks])
+    if x_lims is not None:
+        ax.set_xlim(x_lims)
     ax.set_xlabel(rf"$i_\mathrm{{d}}$, $i_\mathrm{{q}}$ ({'p.u.' if pu else 'A'})")
     ax.set_ylabel(
         rf"$\psi_\mathrm{{d}}$, $\psi_\mathrm{{q}}$ ({'p.u.' if pu else 'Vs'})"
     )
     ax.legend()
-
-    save_and_show(save_path, **savefig_kwargs)
+    return ax

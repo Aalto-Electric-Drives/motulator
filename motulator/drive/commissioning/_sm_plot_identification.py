@@ -1,26 +1,28 @@
 """Plots of the standstill identification of synchronous machines."""
 
-from collections.abc import Callable
-from pathlib import Path
+from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from motulator.common.model._simulation import SimulationResults
-from motulator.common.utils._plotting import save_and_show, setup_time_series_plot
+from motulator.common.utils._plotting import new_axes, set_t_lims
 from motulator.common.utils._utils import BaseValues, wrap
 from motulator.drive.commissioning._sm_identification import PulseTestData
 from motulator.drive.utils._sm_flux_maps import MagneticModel
 from motulator.drive.utils._sm_plot_flux_maps import plot_map
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from mpl_toolkits.mplot3d.axes3d import Axes3D
 
 
 def plot_pulse_tests(
     res: SimulationResults,
     data: PulseTestData,
     base: BaseValues | None = None,
-    latex: bool = False,
-    save_path: str | Path | None = None,
-    **savefig_kwargs,
-) -> None:
+    axes: Sequence["Axes"] | None = None,
+) -> list["Axes"]:
     """
     Plot the waveforms of the pulse tests.
 
@@ -39,21 +41,19 @@ def plot_pulse_tests(
     base : ~motulator.drive.utils.BaseValues, optional
         Base values for scaling the waveforms. If not given, the waveforms are plotted
         in SI units.
-    latex : bool, optional
-        Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-        installation, defaults to False.
-    save_path : str | Path, optional
-        Path to save the figure. If None, the figure is not saved.
-    **savefig_kwargs
-        Additional keyword arguments passed to plt.savefig().
+    axes : Sequence[~matplotlib.axes.Axes], optional
+        Four axes to plot on. If not given, a new figure is created.
+
+    Returns
+    -------
+    list[~matplotlib.axes.Axes]
+        Axes of the subplots.
 
     """
-    import matplotlib.pyplot as plt
-
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
-    width, height = setup_time_series_plot(latex)
-    fig, axes = plt.subplots(4, 1, figsize=(width, 0.8 * height), sharex=True)
+    new = axes is None
+    axes = new_axes(4, 0.8, time_series=True) if axes is None else list(axes)
     ctrl, mdl = res.ctrl, res.mdl
 
     # Samples, with the lines broken between the tests
@@ -81,7 +81,8 @@ def plot_pulse_tests(
             (r"$\hat{\psi}_\mathrm{d}$", r"$\hat{\psi}_\mathrm{q}$"),
         ),
     ]
-    for ax, (ylabel, t_x, x, (label_d, label_q)) in zip(axes[:3], panels, strict=True):
+    *axes_dq, ax_angle = axes
+    for ax, (ylabel, t_x, x, (label_d, label_q)) in zip(axes_dq, panels, strict=True):
         ax.plot(t_x, x.real, ds="steps-post", label=label_d)
         ax.plot(t_x, x.imag, ds="steps-post", label=label_q)
         ax.set_ylabel(ylabel)
@@ -93,31 +94,31 @@ def plot_pulse_tests(
     theta_c = ctrl.fbk.theta_c[0]  # Constant angle of the coordinates of the tests
     theta_mdl = np.degrees(wrap(theta_mdl - theta_c))
     theta_m = np.degrees(wrap(theta_m - theta_c))
-    axes[3].plot(t_mdl, theta_mdl, label=r"$\vartheta_\mathrm{m}$")
-    axes[3].plot(
+    ax_angle.plot(t_mdl, theta_mdl, label=r"$\vartheta_\mathrm{m}$")
+    ax_angle.plot(
         t, theta_m, "--", ds="steps-post", label=r"$\hat{\vartheta}_\mathrm{m}$"
     )
-    lim = 1.2 * max(np.max(np.abs(theta_mdl)), np.nanmax(np.abs(theta_m)), 1.0)
-    axes[3].set_ylim(-lim, lim)
-    axes[3].set_ylabel("Angle (deg)")
+    if new:
+        lim = 1.2 * max(np.max(np.abs(theta_mdl)), np.nanmax(np.abs(theta_m)), 1.0)
+        ax_angle.set_ylim(-lim, lim)
+    ax_angle.set_ylabel("Angle (deg)")
 
     for ax in axes:
         for n in np.unique(data.test):
             t_n = data.t[data.test == n]
             ax.axvspan(t_n[0], t_n[-1], color="0.9")
         ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
-    axes[-1].set_xlim(t_mdl[0], t_mdl[-1])
-    axes[-1].set_xlabel("Time (s)")
-    fig.align_ylabels()
-    save_and_show(save_path, **savefig_kwargs)
+    set_t_lims(axes, t_mdl)
+    ax_angle.set_xlabel("Time (s)")
+    return axes
 
 
 def plot_flux_map_comparison(
     flux_map: Callable[[complex | np.ndarray], complex | np.ndarray],
     ref: MagneticModel,
     base: BaseValues | None = None,
-    latex: bool = False,
-) -> None:
+    axes: Sequence["Axes3D"] | None = None,
+) -> list["Axes3D"]:
     """
     Compare a flux map with reference data.
 
@@ -136,9 +137,14 @@ def plot_flux_map_comparison(
     base : ~motulator.drive.utils.BaseValues, optional
         Base values for scaling the maps. If not given, the maps are plotted in SI
         units.
-    latex : bool, optional
-        Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-        installation, defaults to False.
+    axes : Sequence[~mpl_toolkits.mplot3d.axes3d.Axes3D], optional
+        3D axes to plot on, one for each component. If not given, new figures are
+        created.
+
+    Returns
+    -------
+    list[~mpl_toolkits.mplot3d.axes3d.Axes3D]
+        Axes of the components.
 
     """
     i_d, i_q = np.real(ref.i_s_dq[:, 0]), np.imag(ref.i_s_dq[0, :])
@@ -151,5 +157,8 @@ def plot_flux_map_comparison(
     surface = MagneticModel(i_s_dq, np.asarray(flux_map(i_s_dq)), flux_map)
     i_base = 1.0 if base is None else base.i
     loci = (i_d / i_base, i_q / i_base)
-    for component in ("d", "q"):
-        plot_map(surface, component, base, raw_data=ref, current_loci=loci, latex=latex)
+    ax_d, ax_q = axes if axes is not None else (None, None)
+    return [
+        plot_map(surface, "d", base, raw_data=ref, current_loci=loci, ax=ax_d),
+        plot_map(surface, "q", base, raw_data=ref, current_loci=loci, ax=ax_q),
+    ]

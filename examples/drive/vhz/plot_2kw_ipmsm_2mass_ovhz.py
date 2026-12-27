@@ -55,6 +55,7 @@ sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.2)
 # sphinx_gallery_thumbnail_number = 3
 utils.plot(res, base)
+plt.show()
 
 # %%
 # Plot the load speed and the twist angle.

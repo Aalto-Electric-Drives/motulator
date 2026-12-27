@@ -63,6 +63,7 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 0.5) * nom.tau)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=4)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # Plot the actual and estimated stator resistances.

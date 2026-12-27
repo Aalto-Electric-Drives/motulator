@@ -12,6 +12,8 @@ converter voltage is suppressed.
 # %%
 from math import pi
 
+import matplotlib.pyplot as plt
+
 from motulator.grid import control, model, utils
 
 nom = utils.NominalValues(U=400, I=18, f=50, P=12.5e3)
@@ -70,3 +72,4 @@ sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=0.8)
 utils.plot_control_signals(res, base)
 utils.plot_grid_waveforms(res, base)
+plt.show()
