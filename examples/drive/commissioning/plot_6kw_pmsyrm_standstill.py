@@ -16,7 +16,6 @@ refitted, compared with measured data, and used in sensorless FVC.
 # %%
 from collections.abc import Callable
 from math import pi
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -37,11 +36,8 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 # :doc:`/drive_examples/commissioning/plot_6kw_im_leakage_standstill`. The tests and the
 # control use the same sampling period.
 
-p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-path = p.parent / "flux_vector/trained_models"
-curr_map = gn.CurrentMap(
-    gn.load_gradnet(path / "baldor_meas_curr_map_squareplus_d12_sub10.npz")
-)
+path = utils.example_data("baldor_meas_curr_map_squareplus_d12_sub10.npz")
+curr_map = gn.CurrentMap(gn.load_gradnet(path))
 par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0.63, i_s_dq_fcn=curr_map)
 T_s = 125e-6  # Sampling period (s) of the control system
 
@@ -256,7 +252,7 @@ print(f"PM-flux linkage: {psi_f:.3f} Vs (actual {par.psi_f:.3f} Vs)")
 
 data = commissioning.get_pulse_test_data(res_tests.ctrl, R_s, psi_f=psi_f)
 fit = commissioning.fit_pmsyrm_saturation_model(data.i_s_dq, data.psi_s_dq)
-meas = np.load(p.parent / "data/baldor_400rpm_map.npz")
+meas = np.load(utils.example_data("baldor_400rpm_map.npz"))
 meas_flux_map = utils.MagneticModel(
     meas["i_s_dq"][::2, 3:-3:2], meas["psi_s_dq"][::2, 3:-3:2]
 )

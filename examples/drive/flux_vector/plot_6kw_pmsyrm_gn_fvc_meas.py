@@ -11,8 +11,6 @@ and the control system. The models are trained with the related package
 """
 
 # %%
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -24,16 +22,11 @@ nom = utils.NominalValues(U=460, I=8.8, f=60, P=5.6e3, tau=29.7)
 base = utils.BaseValues.from_nominal(nom, n_p=2)
 
 # %%
-# Determine the path of the current script.
-
-p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-
-# %%
 # Configure the system model using the GradNet current map, without spatial harmonics,
 # trained on the measured dataset.
 
-path = "trained_models/baldor_meas_curr_map_squareplus_d12_sub10.npz"
-gradnet = gn.load_gradnet(p / path)
+path = utils.example_data("baldor_meas_curr_map_squareplus_d12_sub10.npz")
+gradnet = gn.load_gradnet(path)
 current_map = gn.CurrentMap(gradnet)
 par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0.63, i_s_dq_fcn=current_map)
 
@@ -47,8 +40,8 @@ mdl = model.Drive(machine, mechanics, converter, sensors=sensors)
 # Configure the control system using the GradNet flux map, without spatial harmonics,
 # trained on the measured dataset.
 
-path = "trained_models/baldor_meas_flux_map_pnorm_d6_sub10.npz"
-est_flux_map = gn.FluxMap(gn.load_gradnet(p / path))
+path = utils.example_data("baldor_meas_flux_map_pnorm_d6_sub10.npz")
+est_flux_map = gn.FluxMap(gn.load_gradnet(path))
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
 )
