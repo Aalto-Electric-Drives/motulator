@@ -5,8 +5,8 @@
 This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM)
 converter, connected to a weak grid. The converter output voltage and the active power
 are directly controlled. Grid synchronization is provided by the disturbance observer. A
-transparent current controller is included for current limitation. A grid-voltage sag in
-this weak grid is simulated in :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_sag`.
+transparent current controller is included for current limitation. The simulation is
+continued with a grid-voltage sag.
 
 """
 
@@ -58,3 +58,23 @@ res = sim.simulate(t_stop=1.4)
 utils.plot_control_signals(res, base)
 utils.plot_grid_waveforms(res, base)
 plt.show()
+
+# %%
+# Continue the simulation with a grid-voltage sag. The grid voltage drops to 0.5 p.u. at
+# t = 1.8 s and recovers at t = 2.4 s, while the active-power reference is the nominal
+# power. The controller limits the reference to a realizable level, prioritizing the
+# reactive current, similarly to [#Maa2026]_.
+
+ac_source.e_g = lambda t: (1 - (t > 1.8) * 0.5 + (t > 2.4) * 0.5) * base.u
+ctrl.set_power_ref(lambda t: (t > 1.5) * nom.P)
+res = sim.simulate(t_stop=2.8)
+utils.plot_control_signals(res, base, t_lims=(1.4, 2.8))
+utils.plot_grid_waveforms(res, base, t_lims=(1.4, 2.8))
+plt.show()
+
+# %%
+# .. rubric:: References
+#
+# .. [#Maa2026] Määttä, Hinkkanen, Nurminen, Karaca, Mourouvin, Kukkola, Harnefors,
+#    "Disturbance-observer-based grid-forming control for unbalanced grids," 2026,
+#    https://arxiv.org/abs/2608.11857

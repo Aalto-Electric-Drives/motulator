@@ -16,7 +16,7 @@ import sys
 import tomllib
 
 sys.path.insert(0, os.path.abspath("../.."))
-sys.path.insert(0, os.path.abspath("."))  # For gallery_sort and api_paths
+sys.path.insert(0, os.path.abspath("."))  # For api_paths
 
 os.environ["BUILDING_DOCS"] = "1"
 
@@ -343,8 +343,6 @@ sphinx_gallery_conf = {
         "../../examples/grid/grid_following",
         "../../examples/grid/grid_forming",
     ],
-    # The sort key is given by its name, so that the configuration can be cached
-    "within_subsection_order": "gallery_sort.ExampleSortKey",
 }
 
 # List of patterns, relative to source directory, that match files and directories to
