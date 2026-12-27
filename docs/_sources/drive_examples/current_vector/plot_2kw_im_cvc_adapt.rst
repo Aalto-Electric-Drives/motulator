@@ -127,7 +127,7 @@ from 0.05 p.u. to -0.05 p.u. at 2-3 s.
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-67
+.. GENERATED FROM PYTHON SOURCE LINES 62-68
 
 .. code-block:: Python
 
@@ -135,6 +135,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=4)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -148,11 +149,11 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-69
+.. GENERATED FROM PYTHON SOURCE LINES 69-70
 
 Plot the actual and estimated stator resistances.
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-80
+.. GENERATED FROM PYTHON SOURCE LINES 70-81
 
 .. code-block:: Python
 
@@ -179,7 +180,7 @@ Plot the actual and estimated stator resistances.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-86
+.. GENERATED FROM PYTHON SOURCE LINES 82-87
 
 .. rubric:: References
 
@@ -190,7 +191,7 @@ Plot the actual and estimated stator resistances.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 22.623 seconds)
+   **Total running time of the script:** (0 minutes 17.148 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_cvc_adapt.py:

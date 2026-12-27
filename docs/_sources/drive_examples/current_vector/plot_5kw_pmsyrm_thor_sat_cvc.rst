@@ -34,12 +34,14 @@ The control system takes the saturation into account. This example also demonstr
 mechanical-model-based speed observer [#Lor1991]_, which avoids the lag of the speed
 estimate in accelerations.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-30
+.. GENERATED FROM PYTHON SOURCE LINES 21-32
 
 .. code-block:: Python
 
     from math import pi
     from pathlib import Path
+
+    import matplotlib.pyplot as plt
 
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
@@ -54,11 +56,11 @@ estimate in accelerations.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-32
+.. GENERATED FROM PYTHON SOURCE LINES 33-34
 
 Load and plot the flux maps.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-39
+.. GENERATED FROM PYTHON SOURCE LINES 34-42
 
 .. code-block:: Python
 
@@ -68,6 +70,7 @@ Load and plot the flux maps.
     fem_flux_map = utils.import_syre_data(p.parent / "data" / "thor.mat")
     utils.plot_map(fem_flux_map, "d", base, lims={"x": (-2, 2), "y": (-2, 2)})
     utils.plot_map(fem_flux_map, "q", base, lims={"x": (-2, 2), "y": (-2, 2)})
+    plt.show()
 
 
 
@@ -93,11 +96,11 @@ Load and plot the flux maps.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-41
+.. GENERATED FROM PYTHON SOURCE LINES 43-44
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-50
+.. GENERATED FROM PYTHON SOURCE LINES 44-53
 
 .. code-block:: Python
 
@@ -117,12 +120,12 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-53
+.. GENERATED FROM PYTHON SOURCE LINES 54-56
 
 Configure the control system. Since the inertia estimate `J` is given to the observer,
 the mechanical-model-based speed observer is used.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-64
+.. GENERATED FROM PYTHON SOURCE LINES 56-67
 
 .. code-block:: Python
 
@@ -144,11 +147,11 @@ the mechanical-model-based speed observer is used.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-66
+.. GENERATED FROM PYTHON SOURCE LINES 68-69
 
 Plot the control loci.
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-75
+.. GENERATED FROM PYTHON SOURCE LINES 69-79
 
 .. code-block:: Python
 
@@ -160,6 +163,7 @@ Plot the control loci.
     mc.plot_current_vs_torque()
     mc.plot_current_loci()
     mc.plot_flux_loci()
+    plt.show()
 
 
 
@@ -199,11 +203,11 @@ Plot the control loci.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-77
+.. GENERATED FROM PYTHON SOURCE LINES 80-81
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-81
+.. GENERATED FROM PYTHON SOURCE LINES 81-85
 
 .. code-block:: Python
 
@@ -218,11 +222,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-83
+.. GENERATED FROM PYTHON SOURCE LINES 86-87
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 83-88
+.. GENERATED FROM PYTHON SOURCE LINES 87-93
 
 .. code-block:: Python
 
@@ -230,6 +234,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=1.4)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -243,7 +248,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-94
+.. GENERATED FROM PYTHON SOURCE LINES 94-99
 
 .. rubric:: References
 
@@ -254,7 +259,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 20.548 seconds)
+   **Total running time of the script:** (0 minutes 17.518 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_5kw_pmsyrm_thor_sat_cvc.py:

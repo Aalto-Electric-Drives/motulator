@@ -58,7 +58,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="2.2-kW IPMSM, blocked gates, CVC" href="plot_2kw_ipmsm_blocked_cvc.html" />
-    <link rel="prev" title="2.2-kW IPMSM, CVC, PM-flux adaptation" href="plot_2kw_ipmsm_cvc_adapt.html" />
+    <link rel="prev" title="5.1-kW saturated PM-SyRM, CVC" href="plot_5kw_pmsyrm_thor_sat_cvc.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -222,8 +222,8 @@
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
@@ -546,6 +546,7 @@ reference generation in current-vector control, which allows the optimal current
 references to be generated in real time <a class="footnote-reference brackets" href="#sar2026" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="pathlib.Path"><span class="n">Path</span></a><span class="w">
 </span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">motulator</span><span class="nn">.</span><span class="nn">drive</span><span class="nn">.</span><span class="nn">control</span><span class="nn">.</span><span class="nn">sm</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">control</span><span class="w">
@@ -612,6 +613,7 @@ overestimated q-axis inductance, see <a class="reference internal" href="../../c
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-motulator-common-model sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.Simulation" title="motulator.common.model.Simulation"><span class="n">sim</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-motulator-common-model sphx-glr-backref-type-py-class reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.Simulation" title="motulator.common.model.Simulation"><span class="n">model</span><span class="o">.</span><span class="n">Simulation</span></a><span class="p">(</span><a class="sphx-glr-backref-module-motulator-drive-model sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/drive/model/index.html#motulator.drive.model.Drive" title="motulator.drive.model.Drive"><span class="n">mdl</span></a><span class="p">,</span> <span class="n">ctrl</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-motulator-common-model sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.SimulationResults" title="motulator.common.model.SimulationResults"><span class="n">res</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-motulator-common-model sphx-glr-backref-type-py-method reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.Simulation.simulate" title="motulator.common.model.Simulation.simulate"><span class="n">sim</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="n">t_stop</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-motulator-drive-utils sphx-glr-backref-type-py-function reference internal" href="../../autoapi/motulator/drive/utils/index.html#motulator.drive.utils.plot" title="motulator.drive.utils.plot"><span class="n">utils</span><span class="o">.</span><span class="n">plot</span></a><span class="p">(</span><a class="sphx-glr-backref-module-motulator-common-model sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/model/index.html#motulator.common.model.SimulationResults" title="motulator.common.model.SimulationResults"><span class="n">res</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-motulator-common-utils sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../autoapi/motulator/common/utils/index.html#motulator.common.utils.BaseValues" title="motulator.common.utils.BaseValues"><span class="n">base</span></a><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-matplotlib-pyplot sphx-glr-backref-type-py-function reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.show.html#matplotlib.pyplot.show" title="matplotlib.pyplot.show"><span class="n">plt</span><span class="o">.</span><span class="n">show</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <img src="../../_images/sphx_glr_plot_6kw_pmsyrm_sat_cvc_001.png" srcset="../../_images/sphx_glr_plot_6kw_pmsyrm_sat_cvc_001.png" alt="plot 6kw pmsyrm sat cvc" class = "sphx-glr-single-img"/><p class="rubric">References</p>
 <aside class="footnote-list brackets">
@@ -622,7 +624,7 @@ generation of optimal references for saturated synchronous machine drives,” 20
 <a class="reference external" href="https://arxiv.org/abs/2607.08528">https://arxiv.org/abs/2607.08528</a></p>
 </aside>
 </aside>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 20.244 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 15.639 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-drive-examples-current-vector-plot-6kw-pmsyrm-sat-cvc-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/51085184c8115524e865b85a75b7c8e2/plot_6kw_pmsyrm_sat_cvc.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">plot_6kw_pmsyrm_sat_cvc.ipynb</span></code></a></p>
@@ -649,12 +651,12 @@ generation of optimal references for saturated synchronous machine drives,” 20
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="plot_2kw_ipmsm_cvc_adapt.html"
+       href="plot_5kw_pmsyrm_thor_sat_cvc.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">2.2-kW IPMSM, CVC, PM-flux adaptation</p>
+        <p class="prev-next-title">5.1-kW saturated PM-SyRM, CVC</p>
       </div>
     </a>
     <a class="right-next"

@@ -28,9 +28,11 @@ The grid voltage drops to 0.5 p.u., while the active-power reference is the nomi
 power. The controller limits the reference to a realizable level, prioritizing the
 reactive current, similarly to [#Maa2026]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-20
+.. GENERATED FROM PYTHON SOURCE LINES 15-22
 
 .. code-block:: Python
+
+    import matplotlib.pyplot as plt
 
     from motulator.grid import control, model, utils
 
@@ -44,12 +46,12 @@ reactive current, similarly to [#Maa2026]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-23
+.. GENERATED FROM PYTHON SOURCE LINES 23-25
 
 Configure the system model. The grid voltage drops to 0.5 p.u. at t = 0.4 s and
 recovers at t = 1 s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 23-31
+.. GENERATED FROM PYTHON SOURCE LINES 25-33
 
 .. code-block:: Python
 
@@ -68,11 +70,11 @@ recovers at t = 1 s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-33
+.. GENERATED FROM PYTHON SOURCE LINES 34-35
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-44
+.. GENERATED FROM PYTHON SOURCE LINES 35-46
 
 .. code-block:: Python
 
@@ -94,11 +96,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-46
+.. GENERATED FROM PYTHON SOURCE LINES 47-48
 
 Set the references for converter output voltage magnitude and active power.
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-50
+.. GENERATED FROM PYTHON SOURCE LINES 48-52
 
 .. code-block:: Python
 
@@ -113,11 +115,11 @@ Set the references for converter output voltage magnitude and active power.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-52
+.. GENERATED FROM PYTHON SOURCE LINES 53-54
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-58
+.. GENERATED FROM PYTHON SOURCE LINES 54-61
 
 .. code-block:: Python
 
@@ -126,6 +128,7 @@ Simulate and plot the results in per-unit values.
     res = sim.simulate(t_stop=1.4)
     utils.plot_control_signals(res, base)
     utils.plot_grid_waveforms(res, base)
+    plt.show()
 
 
 
@@ -151,7 +154,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-64
+.. GENERATED FROM PYTHON SOURCE LINES 62-67
 
 .. rubric:: References
 
@@ -162,7 +165,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.611 seconds)
+   **Total running time of the script:** (0 minutes 5.694 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm_sag.py:

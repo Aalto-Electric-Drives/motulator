@@ -276,7 +276,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_control_signals(res, base = None, t_lims = None, t_ticks = None, y_lims = None, y_ticks = None, latex = False, save_path = None, **savefig_kwargs)
+.. py:function:: plot_control_signals(res, base = None, t_lims = None, axes = None)
 
    
    Plot control signals and converter voltages.
@@ -291,18 +291,11 @@ Package Contents
    :type base: BaseValues, optional
    :param t_lims: Time axis limits. If None, uses full time range.
    :type t_lims: tuple[float, float], optional
-   :param t_ticks: Time axis tick locations.
-   :type t_ticks: ArrayLike, optional
-   :param y_lims: y-axis limits for each subplot.
-   :type y_lims: Sequence[tuple[float, float] | None], optional
-   :param y_ticks: y-axis tick locations for each subplot.
-   :type y_ticks: Sequence[ArrayLike | None], optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param axes: Three axes to plot on. If not given, a new figure is created.
+   :type axes: Sequence[~matplotlib.axes.Axes], optional
+
+   :returns: Axes of the subplots.
+   :rtype: list[~matplotlib.axes.Axes]
 
 
 
@@ -321,7 +314,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_grid_waveforms(res, base = None, t_lims = None, t_ticks = None, y_lims = None, y_ticks = None, latex = False, plot_pcc_voltage = True, save_path = None, **savefig_kwargs)
+.. py:function:: plot_grid_waveforms(res, base = None, t_lims = None, plot_pcc_voltage = True, axes = None)
 
    
    Plot grid waveforms and phase angles.
@@ -339,21 +332,15 @@ Package Contents
    :type base: BaseValues, optional
    :param t_lims: Time axis limits. If None, uses full time range.
    :type t_lims: tuple[float, float], optional
-   :param t_ticks: Time axis tick locations.
-   :type t_ticks: ArrayLike, optional
-   :param y_lims: y-axis limits for each subplot.
-   :type y_lims: Sequence[tuple[float, float] | None], optional
-   :param y_ticks: y-axis tick locations for each subplot.
-   :type y_ticks: Sequence[ArrayLike | None], optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
    :param plot_pcc_voltage: If True, plot the phase voltage waveforms at the point of common coupling (PCC).
                             Otherwise, plot the grid voltage waveforms, defaults to True.
    :type plot_pcc_voltage: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param axes: Three axes to plot on, or two without a control system. If not given, a new
+                figure is created.
+   :type axes: Sequence[~matplotlib.axes.Axes], optional
+
+   :returns: Axes of the subplots.
+   :rtype: list[~matplotlib.axes.Axes]
 
 
 

@@ -132,7 +132,7 @@ Set the speed reference and the external load torque.
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-72
+.. GENERATED FROM PYTHON SOURCE LINES 67-73
 
 .. code-block:: Python
 
@@ -140,6 +140,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -153,11 +154,11 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-74
+.. GENERATED FROM PYTHON SOURCE LINES 74-75
 
 Plot also the angles.
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-88
+.. GENERATED FROM PYTHON SOURCE LINES 75-89
 
 .. code-block:: Python
 
@@ -190,7 +191,7 @@ Plot also the angles.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 29.102 seconds)
+   **Total running time of the script:** (0 minutes 22.154 seconds)
 
 
 .. _sphx_glr_download_drive_examples_signal_inj_plot_7kw_syrm_signal_inj.py:

@@ -26,11 +26,13 @@ machine (IM) drive. The magnetic saturation is included in the machine model and
 into account in the control system. This example also applies the mechanical-model-based
 speed observer.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-21
+.. GENERATED FROM PYTHON SOURCE LINES 13-23
 
 .. code-block:: Python
 
     from math import pi
+
+    import matplotlib.pyplot as plt
 
     import motulator.drive.control.im as control
     from motulator.drive import model, utils
@@ -45,12 +47,12 @@ speed observer.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-24
+.. GENERATED FROM PYTHON SOURCE LINES 24-26
 
 Configure the system model. The Γ model with main-flux saturation is used. The
 parameters are based on the measured data of a 2.2-kW machine [#Qu2012]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-33
+.. GENERATED FROM PYTHON SOURCE LINES 26-35
 
 .. code-block:: Python
 
@@ -70,13 +72,13 @@ parameters are based on the measured data of a 2.2-kW machine [#Qu2012]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-37
+.. GENERATED FROM PYTHON SOURCE LINES 36-39
 
 Configure the control system. Since the inertia estimate `J` is given, the
 mechanical-model-based speed observer is used, and the integral action of the flux and
 torque controller is not needed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-51
+.. GENERATED FROM PYTHON SOURCE LINES 39-53
 
 .. code-block:: Python
 
@@ -101,11 +103,11 @@ torque controller is not needed.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-53
+.. GENERATED FROM PYTHON SOURCE LINES 54-55
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-57
+.. GENERATED FROM PYTHON SOURCE LINES 55-59
 
 .. code-block:: Python
 
@@ -120,11 +122,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-59
+.. GENERATED FROM PYTHON SOURCE LINES 60-61
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-64
+.. GENERATED FROM PYTHON SOURCE LINES 61-67
 
 .. code-block:: Python
 
@@ -132,6 +134,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=1.5)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -145,7 +148,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-70
+.. GENERATED FROM PYTHON SOURCE LINES 68-73
 
 .. rubric:: References
 
@@ -156,7 +159,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 9.009 seconds)
+   **Total running time of the script:** (0 minutes 6.831 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_im_sat_fvc.py:

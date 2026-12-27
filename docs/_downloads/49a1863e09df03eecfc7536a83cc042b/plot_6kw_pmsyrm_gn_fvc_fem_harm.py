@@ -16,6 +16,7 @@ the related package
 
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import motulator.drive.control.sm as control
@@ -79,3 +80,4 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 1.25) * 0.5 * base.tau)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.75)
 utils.plot(res, base)
+plt.show()

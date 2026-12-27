@@ -24,10 +24,11 @@
 This example extends :doc:`/grid_examples/grid_following/plot_10kva_gfl` by modeling the
 DC-bus dynamics. The control system additionally includes a DC-bus voltage controller.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-18
+.. GENERATED FROM PYTHON SOURCE LINES 11-19
 
 .. code-block:: Python
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     from motulator.grid import control, model, utils
@@ -42,11 +43,11 @@ DC-bus dynamics. The control system additionally includes a DC-bus voltage contr
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-20
+.. GENERATED FROM PYTHON SOURCE LINES 20-21
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-27
+.. GENERATED FROM PYTHON SOURCE LINES 21-28
 
 .. code-block:: Python
 
@@ -64,11 +65,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-29
+.. GENERATED FROM PYTHON SOURCE LINES 29-30
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-38
+.. GENERATED FROM PYTHON SOURCE LINES 30-39
 
 .. code-block:: Python
 
@@ -88,11 +89,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-40
+.. GENERATED FROM PYTHON SOURCE LINES 40-41
 
 Set the time-dependent reference and disturbance signals.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-46
+.. GENERATED FROM PYTHON SOURCE LINES 41-47
 
 .. code-block:: Python
 
@@ -109,11 +110,11 @@ Set the time-dependent reference and disturbance signals.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-48
+.. GENERATED FROM PYTHON SOURCE LINES 48-49
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-53
+.. GENERATED FROM PYTHON SOURCE LINES 49-55
 
 .. code-block:: Python
 
@@ -122,6 +123,7 @@ Simulate and plot the results in per-unit values.
     res = sim.simulate(t_stop=0.1)
     utils.plot_control_signals(res, base)
     utils.plot_grid_waveforms(res, base)
+    plt.show()
 
 
 
@@ -149,7 +151,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.196 seconds)
+   **Total running time of the script:** (0 minutes 0.952 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_following_plot_10kva_dc_bus_gfl.py:

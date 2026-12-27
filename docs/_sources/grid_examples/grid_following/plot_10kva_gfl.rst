@@ -25,9 +25,11 @@ This example simulates a 10-kVA grid-following (GFL) converter connected to an L
 and a strong grid. The control system includes a phase-locked loop (PLL) to synchronize
 with the grid, a current reference generator, and a PI-based current controller.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-17
+.. GENERATED FROM PYTHON SOURCE LINES 12-19
 
 .. code-block:: Python
+
+    import matplotlib.pyplot as plt
 
     from motulator.grid import control, model, utils
 
@@ -41,11 +43,11 @@ with the grid, a current reference generator, and a PI-based current controller.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 18-19
+.. GENERATED FROM PYTHON SOURCE LINES 20-21
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-25
+.. GENERATED FROM PYTHON SOURCE LINES 21-27
 
 .. code-block:: Python
 
@@ -62,11 +64,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-27
+.. GENERATED FROM PYTHON SOURCE LINES 28-29
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-33
+.. GENERATED FROM PYTHON SOURCE LINES 29-35
 
 .. code-block:: Python
 
@@ -83,11 +85,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-35
+.. GENERATED FROM PYTHON SOURCE LINES 36-37
 
 Set the active and reactive power references.
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-45
+.. GENERATED FROM PYTHON SOURCE LINES 37-47
 
 .. code-block:: Python
 
@@ -108,11 +110,11 @@ Set the active and reactive power references.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-47
+.. GENERATED FROM PYTHON SOURCE LINES 48-49
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-52
+.. GENERATED FROM PYTHON SOURCE LINES 49-55
 
 .. code-block:: Python
 
@@ -121,6 +123,7 @@ Simulate and plot the results in per-unit values.
     res = sim.simulate(t_stop=0.08)
     utils.plot_control_signals(res, base)
     utils.plot_grid_waveforms(res, base, plot_pcc_voltage=False)
+    plt.show()
 
 
 
@@ -148,7 +151,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.044 seconds)
+   **Total running time of the script:** (0 minutes 0.815 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_following_plot_10kva_gfl.py:

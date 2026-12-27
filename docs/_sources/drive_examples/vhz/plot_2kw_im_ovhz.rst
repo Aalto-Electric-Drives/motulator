@@ -24,11 +24,13 @@
 This example simulates observer-based V/Hz (O-V/Hz) control of a 2.2-kW induction
 machine (IM).
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-19
+.. GENERATED FROM PYTHON SOURCE LINES 11-21
 
 .. code-block:: Python
 
     from math import pi
+
+    import matplotlib.pyplot as plt
 
     import motulator.drive.control.im as control
     from motulator.drive import model, utils
@@ -43,11 +45,11 @@ machine (IM).
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-21
+.. GENERATED FROM PYTHON SOURCE LINES 22-23
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-30
+.. GENERATED FROM PYTHON SOURCE LINES 23-32
 
 .. code-block:: Python
 
@@ -67,11 +69,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-32
+.. GENERATED FROM PYTHON SOURCE LINES 33-34
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-40
+.. GENERATED FROM PYTHON SOURCE LINES 34-42
 
 .. code-block:: Python
 
@@ -90,11 +92,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-42
+.. GENERATED FROM PYTHON SOURCE LINES 43-44
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-47
+.. GENERATED FROM PYTHON SOURCE LINES 44-49
 
 .. code-block:: Python
 
@@ -110,11 +112,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-49
+.. GENERATED FROM PYTHON SOURCE LINES 50-51
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-53
+.. GENERATED FROM PYTHON SOURCE LINES 51-56
 
 .. code-block:: Python
 
@@ -122,6 +124,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=1.6)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -137,7 +140,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.674 seconds)
+   **Total running time of the script:** (0 minutes 3.347 seconds)
 
 
 .. _sphx_glr_download_drive_examples_vhz_plot_2kw_im_ovhz.py:

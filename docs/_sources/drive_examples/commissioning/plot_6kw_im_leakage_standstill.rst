@@ -30,12 +30,13 @@ bias identifies the cage impedance, and an amplitude sweep shows how the leakage
 inductance decreases as the current increases. The identified model is used in
 sensorless flux-vector control (FVC).
 
-.. GENERATED FROM PYTHON SOURCE LINES 17-27
+.. GENERATED FROM PYTHON SOURCE LINES 17-28
 
 .. code-block:: Python
 
     from math import pi
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     import motulator.drive.control.im as control
@@ -51,7 +52,7 @@ sensorless flux-vector control (FVC).
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-38
+.. GENERATED FROM PYTHON SOURCE LINES 29-39
 
 Configure the system model. The stator inductance of the Γ model saturates as a
 function of the stator flux linkage magnitude. The leakage inductance saturates as a
@@ -64,7 +65,7 @@ capacitance of the legs reduces the voltage error at low currents [#Bed2015]_. T
 threshold current of this effect is chosen as 0.03 p.u. The tests and the control use
 the same sampling period, since the voltage error depends on the switching frequency.
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-88
+.. GENERATED FROM PYTHON SOURCE LINES 39-89
 
 .. code-block:: Python
 
@@ -125,7 +126,7 @@ the same sampling period, since the voltage error depends on the switching frequ
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-95
+.. GENERATED FROM PYTHON SOURCE LINES 90-96
 
 Identify the voltage error of the converter from a current staircase along the β axis,
 where one phase carries no current [#Bia2021]_. Each step lasts 2 s, about seven rotor
@@ -134,7 +135,7 @@ error are fitted to the DC voltages [#Bed2015]_. The figure shows the component 
 voltage error along the β axis, which approaches 2/√3 times the voltage error of a
 phase at high currents.
 
-.. GENERATED FROM PYTHON SOURCE LINES 95-112
+.. GENERATED FROM PYTHON SOURCE LINES 96-114
 
 .. code-block:: Python
 
@@ -154,6 +155,7 @@ phase at high currents.
     print(f"u_delta: {err.u_delta:.2f} V (actual {err_act.u_delta:.2f} V)")
     print(f"i_th: {err.sign.i_th / base.i:.3f} p.u. (actual 0.03 p.u.)")
     commissioning.plot_converter_voltage_error(dc, R_s, err, base, err_act=err_act)
+    plt.show()
 
 
 
@@ -175,7 +177,7 @@ phase at high currents.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 113-120
+.. GENERATED FROM PYTHON SOURCE LINES 115-122
 
 Simulate the other tests, in which the voltage error of the converter is compensated
 for. Each flux-integration test is a current step from zero, lasting twice the
@@ -185,7 +187,7 @@ sweep, their amplitude is proportional to the frequency, so that the current amp
 is small and approximately constant. In the amplitude sweep at 50 Hz, the amplitude
 increases until the amplitude of the rotor current is close to the nominal current.
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-142
+.. GENERATED FROM PYTHON SOURCE LINES 122-145
 
 .. code-block:: Python
 
@@ -210,6 +212,7 @@ increases until the amplitude of the rotor current is close to the nominal curre
     ctrl = commissioning.StandstillTestControlSystem(test_ctrl, pwm=control.PWM(d_err=err))
     res = model.Simulation(create_model(), ctrl).simulate(t_stop=test_ctrl.duration)
     commissioning.plot_single_axis_tests(res, base)
+    plt.show()
 
 
 
@@ -223,11 +226,11 @@ increases until the amplitude of the rotor current is close to the nominal curre
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 143-144
+.. GENERATED FROM PYTHON SOURCE LINES 146-147
 
 Fit the saturable stator inductance to the results of the flux-integration tests.
 
-.. GENERATED FROM PYTHON SOURCE LINES 144-151
+.. GENERATED FROM PYTHON SOURCE LINES 147-155
 
 .. code-block:: Python
 
@@ -237,6 +240,7 @@ Fit the saturable stator inductance to the results of the flux-integration tests
     print(f"L_su: {1e3 * L_s_fit.L_su:.1f} mH (actual {1e3 * L_s.L_su:.1f} mH)")
     print(f"c: {L_s_fit.c:.3f} Vs (actual {L_s.c}), S: {L_s_fit.S} (actual {L_s.S})")
     commissioning.plot_stator_inductance(data, L_s_fit, base, L_s_act=L_s)
+    plt.show()
 
 
 
@@ -257,13 +261,13 @@ Fit the saturable stator inductance to the results of the flux-integration tests
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 152-155
+.. GENERATED FROM PYTHON SOURCE LINES 156-159
 
 Fit the cage impedance and the leakage inductance to the rotor-branch impedances of
 the frequency sweep. The fitted leakage inductance is the incremental one at the DC
 bias.
 
-.. GENERATED FROM PYTHON SOURCE LINES 155-170
+.. GENERATED FROM PYTHON SOURCE LINES 159-175
 
 .. code-block:: Python
 
@@ -281,6 +285,7 @@ bias.
     commissioning.plot_rotor_impedance(
         f, Z_0, cage_fit, L_ell_0, base, cage_act=cage, L_ell_act=L_ell_0_act
     )
+    plt.show()
 
 
 
@@ -303,7 +308,7 @@ bias.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 171-177
+.. GENERATED FROM PYTHON SOURCE LINES 176-182
 
 Compute the leakage inductance of each sinusoidal step [#Mol2020]_. The control uses
 the leakage inductance of the step whose rotor current amplitude is closest to the
@@ -312,7 +317,7 @@ linkage to the rotor current, is plotted at the stator flux linkage of the DC bi
 The tests give slightly higher values, since the current of a sinusoidal step is lower
 than its amplitude for most of the period, where the leakage inductance is higher.
 
-.. GENERATED FROM PYTHON SOURCE LINES 177-186
+.. GENERATED FROM PYTHON SOURCE LINES 182-192
 
 .. code-block:: Python
 
@@ -324,6 +329,7 @@ than its amplitude for most of the period, where the leakage inductance is highe
     commissioning.plot_leakage_inductance(
         leak, base, L_ell_act=lambda psi: leakage_inductance(psi_s_0, psi)
     )
+    plt.show()
 
 
 
@@ -343,13 +349,13 @@ than its amplitude for most of the period, where the leakage inductance is highe
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 187-190
+.. GENERATED FROM PYTHON SOURCE LINES 193-196
 
 Simulate sensorless FVC using the identified model with the leakage inductance close
 to the nominal current. The voltage error of the converter is compensated for as in
 the tests.
 
-.. GENERATED FROM PYTHON SOURCE LINES 190-206
+.. GENERATED FROM PYTHON SOURCE LINES 196-213
 
 .. code-block:: Python
 
@@ -368,6 +374,7 @@ the tests.
     mdl.mechanics.set_external_load_torque(lambda t: (t > 1) * nom.tau)
     res = model.Simulation(mdl, ctrl).simulate(t_stop=1.6)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -381,7 +388,7 @@ the tests.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 207-230
+.. GENERATED FROM PYTHON SOURCE LINES 214-237
 
 .. rubric:: References
 
@@ -410,7 +417,7 @@ the tests.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (6 minutes 6.150 seconds)
+   **Total running time of the script:** (4 minutes 11.901 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_6kw_im_leakage_standstill.py:

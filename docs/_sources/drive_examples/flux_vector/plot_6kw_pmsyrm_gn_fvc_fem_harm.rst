@@ -29,13 +29,14 @@ system uses a GradNet flux map without spatial harmonics. The models are trained
 the related package
 `motulator-gradnet <https://aalto-electric-drives.github.io/motulator-gradnet/>`_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 16-28
+.. GENERATED FROM PYTHON SOURCE LINES 16-29
 
 .. code-block:: Python
 
 
     from pathlib import Path
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     import motulator.drive.control.sm as control
@@ -52,11 +53,11 @@ the related package
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-30
+.. GENERATED FROM PYTHON SOURCE LINES 30-31
 
 Determine the path of the current script.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-33
+.. GENERATED FROM PYTHON SOURCE LINES 31-34
 
 .. code-block:: Python
 
@@ -70,12 +71,12 @@ Determine the path of the current script.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-36
+.. GENERATED FROM PYTHON SOURCE LINES 35-37
 
 Configure the system model using the GradNet current map with spatial harmonics,
 trained on the FEM data.
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-50
+.. GENERATED FROM PYTHON SOURCE LINES 37-51
 
 .. code-block:: Python
 
@@ -100,11 +101,11 @@ trained on the FEM data.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-52
+.. GENERATED FROM PYTHON SOURCE LINES 52-53
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-70
+.. GENERATED FROM PYTHON SOURCE LINES 53-71
 
 .. code-block:: Python
 
@@ -133,11 +134,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-72
+.. GENERATED FROM PYTHON SOURCE LINES 72-73
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-76
+.. GENERATED FROM PYTHON SOURCE LINES 73-77
 
 .. code-block:: Python
 
@@ -152,11 +153,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-78
+.. GENERATED FROM PYTHON SOURCE LINES 78-79
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-82
+.. GENERATED FROM PYTHON SOURCE LINES 79-84
 
 .. code-block:: Python
 
@@ -164,6 +165,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=1.75)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -179,7 +181,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 25.291 seconds)
+   **Total running time of the script:** (0 minutes 19.922 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_6kw_pmsyrm_gn_fvc_fem_harm.py:

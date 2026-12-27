@@ -1833,31 +1833,6 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: iterate_i_s_dq(psi_s_dq)
-
-      
-      Current (A) as a function of the flux linkage (Vs), given by the current map if
-      available, otherwise solved iteratively from the flux map.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
    .. py:method:: magnetic_map(psi_s_dq, exp_j_theta_m)
 
       
@@ -2548,30 +2523,6 @@ Package Contents
 
       
       Incremental inductance matrix (H).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: iterate_i_s_dq(psi_s_dq)
-
-      
-      Compute the current from the flux linkage in closed form.
 
 
 

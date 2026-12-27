@@ -25,9 +25,11 @@ This example simulates the direct-on-line start of a 2.2-kW induction machine (I
 whose stator is connected directly to a stiff grid. The machine drives a fan, whose load
 torque is proportional to the square of the speed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-17
+.. GENERATED FROM PYTHON SOURCE LINES 12-19
 
 .. code-block:: Python
+
+    import matplotlib.pyplot as plt
 
     from motulator.drive import model, utils
 
@@ -41,12 +43,12 @@ torque is proportional to the square of the speed.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 18-20
+.. GENERATED FROM PYTHON SOURCE LINES 20-22
 
 Configure the system model. The machine is connected to the grid at the start, when
 the phase-a voltage is at its peak.
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-30
+.. GENERATED FROM PYTHON SOURCE LINES 22-32
 
 .. code-block:: Python
 
@@ -67,12 +69,12 @@ the phase-a voltage is at its peak.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-33
+.. GENERATED FROM PYTHON SOURCE LINES 33-35
 
 Simulate and plot the results in per-unit values. The currents and voltages are
 plotted as the magnitudes of their space vectors.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-38
+.. GENERATED FROM PYTHON SOURCE LINES 35-41
 
 .. code-block:: Python
 
@@ -80,6 +82,7 @@ plotted as the magnitudes of their space vectors.
     sim = model.Simulation(mdl)
     res = sim.simulate(t_stop=0.5)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -93,17 +96,18 @@ plotted as the magnitudes of their space vectors.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-41
+.. GENERATED FROM PYTHON SOURCE LINES 42-44
 
 Plot the stator voltage and currents during the start. The currents contain decaying
 DC components, which depend on the instant of the connection.
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-43
+.. GENERATED FROM PYTHON SOURCE LINES 44-47
 
 .. code-block:: Python
 
 
     utils.plot_stator_waveforms(res, base, t_lims=(0, 0.1))
+    plt.show()
 
 
 
@@ -119,7 +123,7 @@ DC components, which depend on the instant of the connection.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.880 seconds)
+   **Total running time of the script:** (0 minutes 1.334 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_im_dol.py:

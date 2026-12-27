@@ -10,6 +10,8 @@ drive in torque-control mode.
 # %%
 from math import pi, sin
 
+import matplotlib.pyplot as plt
+
 import motulator.drive.control.im as control
 from motulator.drive import model, utils
 
@@ -49,3 +51,4 @@ ctrl.set_torque_ref(lambda t: (t > 0.25) * nom.tau - (t > 1.25) * 2 * nom.tau)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=2)
 utils.plot(res, base)
+plt.show()

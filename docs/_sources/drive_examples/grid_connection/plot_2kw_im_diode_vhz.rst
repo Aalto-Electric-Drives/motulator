@@ -130,7 +130,7 @@ Set the speed reference and the external load torque.
 
 Simulate and plot the drive results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-73
+.. GENERATED FROM PYTHON SOURCE LINES 65-74
 
 .. code-block:: Python
 
@@ -141,6 +141,7 @@ Simulate and plot the drive results in per-unit values.
     # sphinx_gallery_thumbnail_number = 2
     drive_utils.plot(res_drive, base)
     drive_utils.plot_stator_waveforms(res_drive, base, t_lims=(1.1, 1.125))
+    plt.show()
 
 
 
@@ -166,14 +167,14 @@ Simulate and plot the drive results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-78
+.. GENERATED FROM PYTHON SOURCE LINES 75-79
 
 Plot the grid-side waveforms: the phase-a voltages of the grid and the diode bridge,
 the DC-bus voltage, the phase-a current, and the DC currents of the diode bridge and
 the inverter. The diode bridge conducts in pulses, as the DC-bus voltage is close to
 the peak of the line-to-line grid voltage.
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-95
+.. GENERATED FROM PYTHON SOURCE LINES 79-96
 
 .. code-block:: Python
 
@@ -206,7 +207,7 @@ the peak of the line-to-line grid voltage.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 96-107
+.. GENERATED FROM PYTHON SOURCE LINES 97-108
 
 .. note::
    The DC bus of this example is unstable at 1-p.u. speed at the nominal load torque,
@@ -223,7 +224,7 @@ the peak of the line-to-line grid voltage.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 39.288 seconds)
+   **Total running time of the script:** (0 minutes 26.945 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_im_diode_vhz.py:

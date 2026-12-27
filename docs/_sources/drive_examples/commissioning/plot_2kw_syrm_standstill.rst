@@ -28,16 +28,18 @@ saliency, the stator resistance and the voltage error of the converter are ident
 [#Bed2015]_, and a saturation model is fitted to the flux linkages of bipolar voltage
 pulse tests. The identified model is used in sensorless flux-vector control (FVC).
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-26
+.. GENERATED FROM PYTHON SOURCE LINES 15-28
 
 .. code-block:: Python
 
     from dataclasses import asdict
     from math import pi
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     import motulator.drive.control.sm as control
+    from motulator.common.utils import wrap
     from motulator.drive import commissioning, model, utils
 
     nom = utils.NominalValues(U=400, I=5.1, f=50, P=2.2e3, tau=2.2e3 / (2 * pi * 1500 / 60))
@@ -50,7 +52,7 @@ pulse tests. The identified model is used in sensorless flux-vector control (FVC
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-32
+.. GENERATED FROM PYTHON SOURCE LINES 29-34
 
 Configure the system model. The friction is omitted, and the initial rotor angle is
 unknown to the control system. The converter has a dead time and a threshold voltage,
@@ -58,7 +60,7 @@ whose voltage error is reduced at low currents by the output capacitance of the 
 see :doc:`/drive_examples/commissioning/plot_6kw_im_leakage_standstill`. The tests and
 the control use the same sampling period.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-74
+.. GENERATED FROM PYTHON SOURCE LINES 34-76
 
 .. code-block:: Python
 
@@ -111,14 +113,14 @@ the control use the same sampling period.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 75-79
+.. GENERATED FROM PYTHON SOURCE LINES 77-81
 
 Estimate the direction of the d axis by means of pulse tests along the α and β axes.
 The tests locate the d axis, i.e., the direction of the maximum incremental
 inductance, modulo π. Limiting the current to 0.03 p.u. keeps the rotor of low inertia
 nearly still and makes the resistive voltage drop negligible.
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-92
+.. GENERATED FROM PYTHON SOURCE LINES 81-94
 
 .. code-block:: Python
 
@@ -148,13 +150,13 @@ nearly still and makes the resistive voltage drop negligible.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 93-96
+.. GENERATED FROM PYTHON SOURCE LINES 95-98
 
 Identify the stator resistance and the voltage error of the converter from the DC
 voltages of a current staircase along the estimated d axis, where the current
 produces no torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 96-109
+.. GENERATED FROM PYTHON SOURCE LINES 98-111
 
 .. code-block:: Python
 
@@ -184,12 +186,12 @@ produces no torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 110-112
+.. GENERATED FROM PYTHON SOURCE LINES 112-114
 
 Simulate the tests in the coordinates fixed to the estimated d axis. The voltage error
 of the converter is compensated for.
 
-.. GENERATED FROM PYTHON SOURCE LINES 112-121
+.. GENERATED FROM PYTHON SOURCE LINES 114-123
 
 .. code-block:: Python
 
@@ -209,20 +211,21 @@ of the converter is compensated for.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-126
+.. GENERATED FROM PYTHON SOURCE LINES 124-128
 
 Compute the samples of the complete cycles and plot the tests. The torque turns the
 rotor, since the q axis is an unstable equilibrium for the current along it. The
 rotor angle is therefore solved from the equation of motion, the inertia being known,
 and the samples are transformed to rotor coordinates.
 
-.. GENERATED FROM PYTHON SOURCE LINES 126-130
+.. GENERATED FROM PYTHON SOURCE LINES 128-133
 
 .. code-block:: Python
 
 
     data = commissioning.get_pulse_test_data(res.ctrl, R_s, n_p=2, J=0.007)
     commissioning.plot_pulse_tests(res, data, base)
+    plt.show()
 
 
 
@@ -236,11 +239,11 @@ and the samples are transformed to rotor coordinates.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 131-132
+.. GENERATED FROM PYTHON SOURCE LINES 134-135
 
 Fit the saturation model to the samples.
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-137
+.. GENERATED FROM PYTHON SOURCE LINES 135-140
 
 .. code-block:: Python
 
@@ -270,12 +273,12 @@ Fit the saturation model to the samples.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 138-140
+.. GENERATED FROM PYTHON SOURCE LINES 141-143
 
 Compare the flux map of the fitted model with that of the actual model within the
 current range of the tests.
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-149
+.. GENERATED FROM PYTHON SOURCE LINES 143-153
 
 .. code-block:: Python
 
@@ -287,6 +290,7 @@ current range of the tests.
         np.linspace(-20, 20, 11), np.linspace(-12, 12, 7)
     )
     commissioning.plot_flux_map_comparison(flux_map, act_flux_map, base)
+    plt.show()
 
 
 
@@ -312,20 +316,20 @@ current range of the tests.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-154
+.. GENERATED FROM PYTHON SOURCE LINES 154-158
 
 Simulate sensorless FVC using the identified model. The simulation continues from the
 actual state of the machine and the mechanics at the end of the tests, where the rotor
 rotates slowly, since the friction is omitted. The observer is initialized with the
 estimated rotor angle at the end of the tests, solved from the equation of motion.
 
-.. GENERATED FROM PYTHON SOURCE LINES 154-177
+.. GENERATED FROM PYTHON SOURCE LINES 158-182
 
 .. code-block:: Python
 
 
-    theta_m = (mdl.machine.state.theta_m.real + pi) % (2 * pi) - pi
-    theta_m_end = (data.theta_m_end + pi) % (2 * pi) - pi
+    theta_m = wrap(mdl.machine.state.theta_m.real)
+    theta_m_end = wrap(data.theta_m_end)
     print(
         f"Rotor angle: {np.degrees(theta_m_end):.2f}° (actual {np.degrees(theta_m):.2f}°)"
     )
@@ -345,6 +349,7 @@ estimated rotor angle at the end of the tests, solved from the equation of motio
     mdl.mechanics.set_external_load_torque(lambda t: (t > 0.5) * nom.tau)
     res = model.Simulation(mdl, ctrl).simulate(t_stop=1)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -364,7 +369,7 @@ estimated rotor angle at the end of the tests, solved from the equation of motio
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 178-187
+.. GENERATED FROM PYTHON SOURCE LINES 183-192
 
 .. rubric:: References
 
@@ -379,7 +384,7 @@ estimated rotor angle at the end of the tests, solved from the equation of motio
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 19.862 seconds)
+   **Total running time of the script:** (0 minutes 15.691 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_syrm_standstill.py:

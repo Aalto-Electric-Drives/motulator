@@ -117,7 +117,7 @@ Set the gate enable and the references.
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-58
+.. GENERATED FROM PYTHON SOURCE LINES 52-59
 
 .. code-block:: Python
 
@@ -126,6 +126,7 @@ Simulate and plot the results in per-unit values.
     res = sim.simulate(t_stop=0.15)
     utils.plot_control_signals(res, base)
     utils.plot_grid_waveforms(res, base)
+    plt.show()
 
 
 
@@ -151,13 +152,13 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-62
+.. GENERATED FROM PYTHON SOURCE LINES 60-63
 
 Plot the DC-bus voltage and the DC current of the converter, the interval with blocked
 gates shaded. The current pulses shrink as the voltage approaches the peak
 line-to-line voltage.
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-82
+.. GENERATED FROM PYTHON SOURCE LINES 63-83
 
 .. code-block:: Python
 
@@ -196,7 +197,7 @@ line-to-line voltage.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.257 seconds)
+   **Total running time of the script:** (0 minutes 1.716 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_following_plot_10kva_startup_gfl.py:

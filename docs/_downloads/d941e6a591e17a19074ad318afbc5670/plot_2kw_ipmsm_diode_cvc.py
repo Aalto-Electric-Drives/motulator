@@ -11,6 +11,8 @@ The diode bridge is supplied from a stiff grid through an AC choke.
 # %%
 from math import pi, sqrt
 
+import matplotlib.pyplot as plt
+
 import motulator.drive.control.sm as control
 from motulator.common.model import CompositeModel, DCBus, Simulation, ThreePhaseSource
 from motulator.drive import model as drive_model
@@ -74,9 +76,11 @@ res_grid = grid_model.SimulationResults(res.mdl.grid, res.ctrl.grid)
 # sphinx_gallery_thumbnail_number = 3
 drive_utils.plot(res_drive, base)
 drive_utils.plot_stator_waveforms(res_drive, base, t_lims=(0.8, 0.825))
+plt.show()
 
 # %%
 # Plot the grid voltages and currents. The diode bridge conducts in pulses, as the
 # DC-bus voltage is close to the peak of the line-to-line grid voltage.
 
 grid_utils.plot_grid_waveforms(res_grid, t_lims=(0.8, 0.825), plot_pcc_voltage=False)
+plt.show()

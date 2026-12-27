@@ -55,6 +55,7 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 0.3) * 0.5 * nom.tau)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.2)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # Plot the speed and its estimate, the stator current magnitude, and the DC current of

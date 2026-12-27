@@ -1400,7 +1400,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_converter_voltage_error(data, R_s, err, base = None, err_act = None, latex = False, save_path = None, **savefig_kwargs)
+.. py:function:: plot_converter_voltage_error(data, R_s, err, base = None, err_act = None, ax = None)
 
    
    Plot the voltage error of the converter as a function of the DC current.
@@ -1419,12 +1419,11 @@ Package Contents
    :type base: ~motulator.drive.utils.BaseValues, optional
    :param err_act: Actual voltage error of the converter, plotted for comparison if given.
    :type err_act: ConverterVoltageError, optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param ax: Axes to plot on. If not given, a new figure is created.
+   :type ax: ~matplotlib.axes.Axes, optional
+
+   :returns: Axes of the plot.
+   :rtype: ~matplotlib.axes.Axes
 
 
 
@@ -1443,7 +1442,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_flux_map_comparison(flux_map, ref, base = None, latex = False)
+.. py:function:: plot_flux_map_comparison(flux_map, ref, base = None, axes = None)
 
    
    Compare a flux map with reference data.
@@ -1461,9 +1460,12 @@ Package Contents
    :param base: Base values for scaling the maps. If not given, the maps are plotted in SI
                 units.
    :type base: ~motulator.drive.utils.BaseValues, optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
+   :param axes: 3D axes to plot on, one for each component. If not given, new figures are
+                created.
+   :type axes: Sequence[~mpl_toolkits.mplot3d.axes3d.Axes3D], optional
+
+   :returns: Axes of the components.
+   :rtype: list[~mpl_toolkits.mplot3d.axes3d.Axes3D]
 
 
 
@@ -1482,7 +1484,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_leakage_inductance(leak, base = None, L_ell_act = None, latex = False, save_path = None, **savefig_kwargs)
+.. py:function:: plot_leakage_inductance(leak, base = None, L_ell_act = None, ax = None)
 
    
    Plot the leakage inductance as a function of the rotor current amplitude.
@@ -1499,12 +1501,11 @@ Package Contents
                      at the DC bias. If given, it is plotted for comparison as a function of the
                      rotor current magnitude.
    :type L_ell_act: Callable[[ndarray], ndarray], optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param ax: Axes to plot on. If not given, a new figure is created.
+   :type ax: ~matplotlib.axes.Axes, optional
+
+   :returns: Axes of the plot.
+   :rtype: ~matplotlib.axes.Axes
 
 
 
@@ -1523,7 +1524,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_pulse_tests(res, data, base = None, latex = False, save_path = None, **savefig_kwargs)
+.. py:function:: plot_pulse_tests(res, data, base = None, axes = None)
 
    
    Plot the waveforms of the pulse tests.
@@ -1541,12 +1542,11 @@ Package Contents
    :param base: Base values for scaling the waveforms. If not given, the waveforms are plotted
                 in SI units.
    :type base: ~motulator.drive.utils.BaseValues, optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param axes: Four axes to plot on. If not given, a new figure is created.
+   :type axes: Sequence[~matplotlib.axes.Axes], optional
+
+   :returns: Axes of the subplots.
+   :rtype: list[~matplotlib.axes.Axes]
 
 
 
@@ -1565,7 +1565,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_rotor_impedance(f, Z_0, cage, L_ell, base = None, cage_act = None, L_ell_act = None, latex = False, save_path = None, **savefig_kwargs)
+.. py:function:: plot_rotor_impedance(f, Z_0, cage, L_ell, base = None, cage_act = None, L_ell_act = None, axes = None)
 
    
    Plot the rotor-branch impedance as a function of the frequency.
@@ -1588,12 +1588,11 @@ Package Contents
    :type cage_act: CageImpedance, optional
    :param L_ell_act: Actual leakage inductance (H), given together with `cage_act`.
    :type L_ell_act: float, optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param axes: Two axes to plot on. If not given, a new figure is created.
+   :type axes: Sequence[~matplotlib.axes.Axes], optional
+
+   :returns: Axes of the subplots.
+   :rtype: list[~matplotlib.axes.Axes]
 
 
 
@@ -1612,7 +1611,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_single_axis_tests(res, base = None, latex = False, save_path = None, **savefig_kwargs)
+.. py:function:: plot_single_axis_tests(res, base = None, axes = None)
 
    
    Plot the voltage reference and the current along the axis of the single-axis tests.
@@ -1622,12 +1621,11 @@ Package Contents
    :param base: Base values for scaling the waveforms. If not given, the waveforms are plotted
                 in SI units.
    :type base: ~motulator.drive.utils.BaseValues, optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param axes: Two axes to plot on. If not given, a new figure is created.
+   :type axes: Sequence[~matplotlib.axes.Axes], optional
+
+   :returns: Axes of the subplots.
+   :rtype: list[~matplotlib.axes.Axes]
 
 
 
@@ -1646,7 +1644,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_stator_inductance(data, L_s, base = None, L_s_act = None, latex = False, save_path = None, **savefig_kwargs)
+.. py:function:: plot_stator_inductance(data, L_s, base = None, L_s_act = None, ax = None)
 
    
    Plot the flux linkage as a function of the magnetizing current.
@@ -1662,12 +1660,11 @@ Package Contents
    :type base: ~motulator.drive.utils.BaseValues, optional
    :param L_s_act: Actual stator inductance, plotted for comparison if given.
    :type L_s_act: StatorInductance, optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param ax: Axes to plot on. If not given, a new figure is created.
+   :type ax: ~matplotlib.axes.Axes, optional
+
+   :returns: Axes of the plot.
+   :rtype: ~matplotlib.axes.Axes
 
 
 

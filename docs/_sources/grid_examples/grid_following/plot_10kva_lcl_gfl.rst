@@ -25,9 +25,11 @@ This example modifies :doc:`/grid_examples/grid_following/plot_10kva_gfl` by con
 the converter to the grid through an LCL filter. The LCL-filter dynamics are not taken
 into account in the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-17
+.. GENERATED FROM PYTHON SOURCE LINES 12-19
 
 .. code-block:: Python
+
+    import matplotlib.pyplot as plt
 
     from motulator.grid import control, model, utils
 
@@ -41,11 +43,11 @@ into account in the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 18-19
+.. GENERATED FROM PYTHON SOURCE LINES 20-21
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-27
+.. GENERATED FROM PYTHON SOURCE LINES 21-29
 
 .. code-block:: Python
 
@@ -64,11 +66,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-29
+.. GENERATED FROM PYTHON SOURCE LINES 30-31
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-36
+.. GENERATED FROM PYTHON SOURCE LINES 31-38
 
 .. code-block:: Python
 
@@ -86,11 +88,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-38
+.. GENERATED FROM PYTHON SOURCE LINES 39-40
 
 Set the active and reactive power references.
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-42
+.. GENERATED FROM PYTHON SOURCE LINES 40-44
 
 .. code-block:: Python
 
@@ -105,11 +107,11 @@ Set the active and reactive power references.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-44
+.. GENERATED FROM PYTHON SOURCE LINES 45-46
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-49
+.. GENERATED FROM PYTHON SOURCE LINES 46-52
 
 .. code-block:: Python
 
@@ -118,6 +120,7 @@ Simulate and plot the results in per-unit values.
     res = sim.simulate(t_stop=0.08)
     utils.plot_control_signals(res, base)
     utils.plot_grid_waveforms(res, base)
+    plt.show()
 
 
 
@@ -145,7 +148,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.170 seconds)
+   **Total running time of the script:** (0 minutes 0.900 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_following_plot_10kva_lcl_gfl.py:

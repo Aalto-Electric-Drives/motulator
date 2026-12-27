@@ -25,12 +25,14 @@ This example shows how to simulate your own observer without changing *motulator
 sensorless observer based on the active flux [#Bol2008]_ is implemented for flux-vector
 control of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM).
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-21
+.. GENERATED FROM PYTHON SOURCE LINES 12-23
 
 .. code-block:: Python
 
     from cmath import exp, phase
     from math import pi
+
+    import matplotlib.pyplot as plt
 
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
@@ -45,7 +47,7 @@ control of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM).
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-32
+.. GENERATED FROM PYTHON SOURCE LINES 24-34
 
 Define the observer, whose interface is :class:`motulator.drive.control.sm.Observer`.
 At every sampling instant, the controller calls the methods `compute_output` and
@@ -58,7 +60,7 @@ active flux `psi_s - L_q*i_s`, which is parallel to the d axis of the rotor. For
 simplicity, the flux correction is proportional, and the speed estimate is taken from
 the integrator of the phase-locked loop.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-103
+.. GENERATED FROM PYTHON SOURCE LINES 34-105
 
 .. code-block:: Python
 
@@ -140,11 +142,11 @@ the integrator of the phase-locked loop.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 104-105
+.. GENERATED FROM PYTHON SOURCE LINES 106-107
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 105-112
+.. GENERATED FROM PYTHON SOURCE LINES 107-114
 
 .. code-block:: Python
 
@@ -162,11 +164,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 113-114
+.. GENERATED FROM PYTHON SOURCE LINES 115-116
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 114-122
+.. GENERATED FROM PYTHON SOURCE LINES 116-124
 
 .. code-block:: Python
 
@@ -185,11 +187,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 123-124
+.. GENERATED FROM PYTHON SOURCE LINES 125-126
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 124-128
+.. GENERATED FROM PYTHON SOURCE LINES 126-130
 
 .. code-block:: Python
 
@@ -204,11 +206,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 129-130
+.. GENERATED FROM PYTHON SOURCE LINES 131-132
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 130-135
+.. GENERATED FROM PYTHON SOURCE LINES 132-138
 
 .. code-block:: Python
 
@@ -216,6 +218,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=1.6)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -229,7 +232,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-141
+.. GENERATED FROM PYTHON SOURCE LINES 139-144
 
 .. rubric:: References
 
@@ -240,7 +243,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.729 seconds)
+   **Total running time of the script:** (0 minutes 6.325 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_observer.py:

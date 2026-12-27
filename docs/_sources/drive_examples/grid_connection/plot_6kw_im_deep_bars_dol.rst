@@ -149,7 +149,7 @@ drives a fan, whose load torque is proportional to the square of the speed.
 Simulate the start with the deep-bar effect and plot the results in per-unit values.
 After the start, the machine operates close to its nominal operating point.
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-84
+.. GENERATED FROM PYTHON SOURCE LINES 79-85
 
 .. code-block:: Python
 
@@ -157,6 +157,7 @@ After the start, the machine operates close to its nominal operating point.
     sim = model.Simulation(create_model(deep_bars=True))
     res = sim.simulate(t_stop=1)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -170,13 +171,13 @@ After the start, the machine operates close to its nominal operating point.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 85-88
+.. GENERATED FROM PYTHON SOURCE LINES 86-89
 
 Simulate the start without the deep-bar effect and compare the results. The deep-bar
 effect increases the torque during the start, while the operation at low slip
 frequencies is not affected.
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-106
+.. GENERATED FROM PYTHON SOURCE LINES 89-107
 
 .. code-block:: Python
 
@@ -210,7 +211,7 @@ frequencies is not affected.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-117
+.. GENERATED FROM PYTHON SOURCE LINES 108-118
 
 .. rubric:: References
 
@@ -226,7 +227,7 @@ frequencies is not affected.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.910 seconds)
+   **Total running time of the script:** (0 minutes 4.547 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_6kw_im_deep_bars_dol.py:

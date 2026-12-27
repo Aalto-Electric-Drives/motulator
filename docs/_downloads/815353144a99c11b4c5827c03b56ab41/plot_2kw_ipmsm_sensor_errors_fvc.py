@@ -13,6 +13,7 @@ and the speed reference, the drive is the same as in
 # %%
 from math import pi
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import motulator.drive.control.sm as control
@@ -66,3 +67,4 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.7 * nom.tau)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=2)
 utils.plot(res, base, subplots=["speed", "torque", "current"])
+plt.show()

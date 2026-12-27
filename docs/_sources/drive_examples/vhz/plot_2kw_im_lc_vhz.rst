@@ -113,7 +113,7 @@ Set the speed reference. The external load torque is zero by default.
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-54
+.. GENERATED FROM PYTHON SOURCE LINES 48-55
 
 .. code-block:: Python
 
@@ -122,6 +122,7 @@ Simulate and plot the results in per-unit values.
     res = sim.simulate(t_stop=1.4)
     # sphinx_gallery_thumbnail_number = 2
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -135,11 +136,11 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-56
+.. GENERATED FROM PYTHON SOURCE LINES 56-57
 
 Plot additional waveforms.
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-76
+.. GENERATED FROM PYTHON SOURCE LINES 57-77
 
 .. code-block:: Python
 
@@ -175,7 +176,7 @@ Plot additional waveforms.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-82
+.. GENERATED FROM PYTHON SOURCE LINES 78-83
 
 .. rubric:: References
 
@@ -186,7 +187,7 @@ Plot additional waveforms.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.182 seconds)
+   **Total running time of the script:** (0 minutes 7.459 seconds)
 
 
 .. _sphx_glr_download_drive_examples_vhz_plot_2kw_im_lc_vhz.py:

@@ -28,11 +28,13 @@ magnetic saturation is included in the machine model and taken into account in t
 control system. The sensorless observer and the compensation method are similar to
 [#Hin2010]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-23
+.. GENERATED FROM PYTHON SOURCE LINES 15-25
 
 .. code-block:: Python
 
     from math import pi
+
+    import matplotlib.pyplot as plt
 
     import motulator.drive.control.im as control
     from motulator.drive import model, utils
@@ -47,14 +49,14 @@ control system. The sensorless observer and the compensation method are similar 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-28
+.. GENERATED FROM PYTHON SOURCE LINES 26-30
 
 The dead time and the threshold voltage of the power semiconductor devices cause a
 duty-ratio error that depends on the direction of the phase current, see
 :doc:`/model/common/converters`. The current direction is modeled by a smooth
 function [#Bed2015]_, whose threshold current is chosen as 0.03 p.u.
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-35
+.. GENERATED FROM PYTHON SOURCE LINES 30-37
 
 .. code-block:: Python
 
@@ -72,14 +74,14 @@ function [#Bed2015]_, whose threshold current is chosen as 0.03 p.u.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-40
+.. GENERATED FROM PYTHON SOURCE LINES 38-42
 
 Configure the system model. The Γ model with main-flux saturation is used, with the
 parameters based on the measured data of a 2.2-kW machine [#Qu2012]_. The duty ratios
 are updated once per carrier period (single update), so the switching frequency is
 8 kHz.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-58
+.. GENERATED FROM PYTHON SOURCE LINES 42-60
 
 .. code-block:: Python
 
@@ -108,12 +110,12 @@ are updated once per carrier period (single update), so the switching frequency 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-61
+.. GENERATED FROM PYTHON SOURCE LINES 61-63
 
 Configure the control system. The speed reference is reversed under the load torque,
 leading to the regenerating mode.
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-75
+.. GENERATED FROM PYTHON SOURCE LINES 63-77
 
 .. code-block:: Python
 
@@ -138,13 +140,13 @@ leading to the regenerating mode.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-79
+.. GENERATED FROM PYTHON SOURCE LINES 78-81
 
 Simulate without the compensation. The voltage error caused by the inverter
 nonlinearities corrupts the flux and speed estimates. After the speed reversal, the
 drive fails in the regenerating mode.
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-84
+.. GENERATED FROM PYTHON SOURCE LINES 81-87
 
 .. code-block:: Python
 
@@ -152,6 +154,7 @@ drive fails in the regenerating mode.
     sim = model.Simulation(create_model(), create_control_system())
     res = sim.simulate(t_stop=2.4)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -165,12 +168,12 @@ drive fails in the regenerating mode.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 85-87
+.. GENERATED FROM PYTHON SOURCE LINES 88-90
 
 Simulate with the compensation, using the same duty-ratio error model and single
 update as in the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 87-96
+.. GENERATED FROM PYTHON SOURCE LINES 90-100
 
 .. code-block:: Python
 
@@ -182,6 +185,7 @@ update as in the system model.
     utils.plot(res, base)
 
     # sphinx_gallery_thumbnail_number = 2
+    plt.show()
 
 
 
@@ -195,7 +199,7 @@ update as in the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-110
+.. GENERATED FROM PYTHON SOURCE LINES 101-114
 
 .. rubric:: References
 
@@ -214,7 +218,7 @@ update as in the system model.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 52.392 seconds)
+   **Total running time of the script:** (0 minutes 39.623 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_dead_time_cvc.py:

@@ -13,6 +13,7 @@ and the control system. The models are trained with the related package
 # %%
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import motulator.drive.control.sm as control
@@ -72,6 +73,7 @@ mc.plot_flux_vs_torque()
 mc.plot_current_vs_torque()
 mc.plot_current_loci()
 mc.plot_flux_loci()
+plt.show()
 
 # %%
 # Set the speed reference and the external load torque.
@@ -85,3 +87,4 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 1.25) * 0.5 * base.tau)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.75)
 utils.plot(res, base)
+plt.show()

@@ -119,7 +119,7 @@ Set the gate enable, the speed reference, and the external load torque.
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-59
+.. GENERATED FROM PYTHON SOURCE LINES 54-60
 
 .. code-block:: Python
 
@@ -127,6 +127,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=1.2)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -140,14 +141,14 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-64
+.. GENERATED FROM PYTHON SOURCE LINES 61-65
 
 Plot the speed and its estimate, the stator current magnitude, and the DC current of
 the converter, the intervals with blocked gates shaded. The DC current is negative
 while the stator current decays through the diodes. The speed estimate holds while the
 machine coasts and catches the actual speed after the release.
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-89
+.. GENERATED FROM PYTHON SOURCE LINES 65-90
 
 .. code-block:: Python
 
@@ -188,7 +189,7 @@ machine coasts and catches the actual speed after the release.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-95
+.. GENERATED FROM PYTHON SOURCE LINES 91-96
 
 .. rubric:: References
 
@@ -199,7 +200,7 @@ machine coasts and catches the actual speed after the release.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.155 seconds)
+   **Total running time of the script:** (0 minutes 9.288 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_ipmsm_blocked_cvc.py:

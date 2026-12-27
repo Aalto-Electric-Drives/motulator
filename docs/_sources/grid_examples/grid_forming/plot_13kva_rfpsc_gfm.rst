@@ -26,9 +26,11 @@ reference-feedforward power-synchronization control (RFPSC). The converter is co
 to a weak grid. The converter and grid models are the same as in
 :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-18
+.. GENERATED FROM PYTHON SOURCE LINES 13-20
 
 .. code-block:: Python
+
+    import matplotlib.pyplot as plt
 
     from motulator.grid import control, model, utils
 
@@ -42,11 +44,11 @@ to a weak grid. The converter and grid models are the same as in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-20
+.. GENERATED FROM PYTHON SOURCE LINES 21-22
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-26
+.. GENERATED FROM PYTHON SOURCE LINES 22-28
 
 .. code-block:: Python
 
@@ -63,11 +65,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-28
+.. GENERATED FROM PYTHON SOURCE LINES 29-30
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-34
+.. GENERATED FROM PYTHON SOURCE LINES 30-36
 
 .. code-block:: Python
 
@@ -84,11 +86,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-36
+.. GENERATED FROM PYTHON SOURCE LINES 37-38
 
 Set the references for converter output voltage magnitude and active power.
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-42
+.. GENERATED FROM PYTHON SOURCE LINES 38-44
 
 .. code-block:: Python
 
@@ -105,11 +107,11 @@ Set the references for converter output voltage magnitude and active power.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-44
+.. GENERATED FROM PYTHON SOURCE LINES 45-46
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-49
+.. GENERATED FROM PYTHON SOURCE LINES 46-52
 
 .. code-block:: Python
 
@@ -118,6 +120,7 @@ Simulate and plot the results in per-unit values.
     res = sim.simulate(t_stop=1.4)
     utils.plot_control_signals(res, base)
     utils.plot_grid_waveforms(res, base)
+    plt.show()
 
 
 
@@ -145,7 +148,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.722 seconds)
+   **Total running time of the script:** (0 minutes 5.153 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_rfpsc_gfm.py:

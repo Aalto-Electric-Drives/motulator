@@ -121,7 +121,7 @@ Set the speed reference and the external load torque.
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-61
+.. GENERATED FROM PYTHON SOURCE LINES 56-62
 
 .. code-block:: Python
 
@@ -129,6 +129,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=1.2)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -142,11 +143,11 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-63
+.. GENERATED FROM PYTHON SOURCE LINES 63-64
 
 Plot the actual and estimated values for flux linkages.
 
-.. GENERATED FROM PYTHON SOURCE LINES 63-87
+.. GENERATED FROM PYTHON SOURCE LINES 64-88
 
 .. code-block:: Python
 
@@ -186,7 +187,7 @@ Plot the actual and estimated values for flux linkages.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-93
+.. GENERATED FROM PYTHON SOURCE LINES 89-94
 
 .. rubric:: References
 
@@ -197,7 +198,7 @@ Plot the actual and estimated values for flux linkages.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.195 seconds)
+   **Total running time of the script:** (0 minutes 5.438 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_ipmsm_cvc_adapt.py:

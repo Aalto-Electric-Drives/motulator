@@ -26,11 +26,13 @@ converter, connected to a weak grid, during an unbalanced fault. The positive-se
 converter output voltage and active power are controlled, while the negative-sequence
 converter voltage is suppressed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-20
+.. GENERATED FROM PYTHON SOURCE LINES 13-22
 
 .. code-block:: Python
 
     from math import pi
+
+    import matplotlib.pyplot as plt
 
     from motulator.grid import control, model, utils
 
@@ -44,7 +46,7 @@ converter voltage is suppressed.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 23-28
 
 Configure the system model. An unbalanced fault is simulated, where the phase-a grid
 voltage drops to 0.5 p.u. at 0.4 s, rises to 0.75 p.u. at 0.5 s, and finally rises to
@@ -52,7 +54,7 @@ voltage drops to 0.5 p.u. at 0.4 s, rises to 0.75 p.u. at 0.5 s, and finally ris
 not affect the three-wire system. Therefore, the phase-a voltage of the model drops to
 2/3 p.u. and then rises to 5/6 p.u.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-41
+.. GENERATED FROM PYTHON SOURCE LINES 28-43
 
 .. code-block:: Python
 
@@ -78,11 +80,11 @@ not affect the three-wire system. Therefore, the phase-a voltage of the model dr
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-43
+.. GENERATED FROM PYTHON SOURCE LINES 44-45
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-49
+.. GENERATED FROM PYTHON SOURCE LINES 45-51
 
 .. code-block:: Python
 
@@ -99,11 +101,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-51
+.. GENERATED FROM PYTHON SOURCE LINES 52-53
 
 Set the references for converter output voltage magnitude and active power.
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-66
+.. GENERATED FROM PYTHON SOURCE LINES 53-68
 
 .. code-block:: Python
 
@@ -129,11 +131,11 @@ Set the references for converter output voltage magnitude and active power.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-68
+.. GENERATED FROM PYTHON SOURCE LINES 69-70
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-73
+.. GENERATED FROM PYTHON SOURCE LINES 70-76
 
 .. code-block:: Python
 
@@ -142,6 +144,7 @@ Simulate and plot the results in per-unit values.
     res = sim.simulate(t_stop=0.8)
     utils.plot_control_signals(res, base)
     utils.plot_grid_waveforms(res, base)
+    plt.show()
 
 
 
@@ -169,7 +172,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 9.550 seconds)
+   **Total running time of the script:** (0 minutes 7.541 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm_negseq.py:

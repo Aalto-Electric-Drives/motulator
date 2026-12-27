@@ -44,10 +44,14 @@ Functions
 .. autoapisummary::
 
    motulator.common.utils.abc2complex
+   motulator.common.utils.clip
    motulator.common.utils.complex2abc
    motulator.common.utils.complex2line
+   motulator.common.utils.get_value
+   motulator.common.utils.harmonics
    motulator.common.utils.line2complex
    motulator.common.utils.set_style
+   motulator.common.utils.wrap
 
 
 Package Contents
@@ -314,6 +318,38 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
+.. py:function:: clip(value, min_value, max_value)
+
+   
+   Limit a value to a range.
+
+   :param value: Value.
+   :type value: float
+   :param min_value: Lower limit.
+   :type min_value: float
+   :param max_value: Upper limit.
+   :type max_value: float
+
+   :returns: Limited value.
+   :rtype: float
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
 .. py:function:: complex2abc(u)
 
    
@@ -384,6 +420,86 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
+.. py:function:: get_value(u, x)
+
+   
+   Evaluate a quantity given either as a value or as a function.
+
+   :param u: Value or function, e.g., a load torque as a function of time.
+   :type u: Any | Callable[[Any], Any]
+   :param x: Argument of the function.
+   :type x: Any
+
+   :returns: `u(x)` if `u` is callable, otherwise `u`.
+   :rtype: Any
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: harmonics(t, x, f, n)
+
+   
+   Compute the mean and the harmonics of a signal over its last period.
+
+   The Fourier coefficient of the order `n` is the mean of `x*exp(-2j*pi*n*f*t)` over
+   the last period `1/f`, the signal `x` being interpolated linearly between its
+   samples, which can be unevenly spaced. The order 0 gives the mean of the signal.
+   For a real signal, the amplitude of the harmonic `n > 0` is twice the magnitude of
+   the coefficient. For a space vector, the coefficient is the complex amplitude of
+   the component rotating at the angular speed `2*pi*n*f`.
+
+   :param t: Time instants (s) in ascending order.
+   :type t: ndarray, shape (N,)
+   :param x: Signal.
+   :type x: ndarray, shape (N,)
+   :param f: Fundamental frequency (Hz), positive.
+   :type f: float
+   :param n: Orders of the harmonics.
+   :type n: int | array_like
+
+   :returns: Fourier coefficients of the given orders.
+   :rtype: float | complex | ndarray
+
+   .. rubric:: Examples
+
+   >>> import numpy as np
+   >>> from motulator.common.utils import harmonics
+   >>> t = np.linspace(0, 0.03, 3001)
+   >>> x = 1 + 4 * np.cos(2 * np.pi * 50 * t)
+   >>> np.abs(harmonics(t, x, 50, [0, 1, 2])).round(3)
+   array([1., 2., 0.])
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
 .. py:function:: line2complex(u)
 
    
@@ -424,12 +540,42 @@ Package Contents
    
    Configure matplotlib for screen viewing or for LaTeX documents.
 
-   The plotting functions of motulator use this style, and it can be set before drawing
-   other figures in the same style (e.g., in related packages).
+   The plotting functions of motulator create their figures in the style for screen
+   viewing, or in the style for LaTeX documents after it has been set with this
+   function. The style can also be set before drawing other figures (e.g., in related
+   packages).
 
    :param latex: Use the style for LaTeX documents instead of the style for screen viewing,
-                 defaults to False.
+                 defaults to False. This style requires a working LaTeX installation.
    :type latex: bool, optional
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: wrap(theta)
+
+   
+   Wrap an angle into the range [-pi, pi).
+
+   :param theta: Angle (rad).
+   :type theta: float | ndarray
+
+   :returns: Wrapped angle (rad).
+   :rtype: float | ndarray
 
 
 

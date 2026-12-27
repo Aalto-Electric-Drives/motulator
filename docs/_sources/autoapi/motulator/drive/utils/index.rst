@@ -443,17 +443,16 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: plot_current_loci(latex = False, save_path = None, **savefig_kwargs)
+   .. py:method:: plot_current_loci(ax = None)
 
       
       Plot the loci in the current plane.
 
-      :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working
-                    LaTeX installation, defaults to False.
-      :type latex: bool, optional
-      :param save_path: Path to save the figure. If None, the figure is not saved.
-      :type save_path: str | Path, optional
-      :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+      :param ax: Axes to plot on. If not given, a new figure is created.
+      :type ax: ~matplotlib.axes.Axes, optional
+
+      :returns: Axes of the plot.
+      :rtype: ~matplotlib.axes.Axes
 
 
 
@@ -473,17 +472,17 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: plot_current_vs_torque(latex = False, save_path = None, **savefig_kwargs)
+   .. py:method:: plot_current_vs_torque(axes = None)
 
       
       Plot the current components as functions of the torque.
 
-      :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working
-                    LaTeX installation, defaults to False.
-      :type latex: bool, optional
-      :param save_path: Path to save the figure. If None, the figure is not saved.
-      :type save_path: str | Path, optional
-      :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+      :param axes: Axes to plot on, one for each component. If not given, a new figure is
+                   created.
+      :type axes: Sequence[~matplotlib.axes.Axes], optional
+
+      :returns: Axes of the components.
+      :rtype: list[~matplotlib.axes.Axes]
 
 
 
@@ -503,17 +502,16 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: plot_flux_loci(latex = False, save_path = None, **savefig_kwargs)
+   .. py:method:: plot_flux_loci(ax = None)
 
       
       Plot the loci in the flux linkage plane.
 
-      :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working
-                    LaTeX installation, defaults to False.
-      :type latex: bool, optional
-      :param save_path: Path to save the figure. If None, the figure is not saved.
-      :type save_path: str | Path, optional
-      :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+      :param ax: Axes to plot on. If not given, a new figure is created.
+      :type ax: ~matplotlib.axes.Axes, optional
+
+      :returns: Axes of the plot.
+      :rtype: ~matplotlib.axes.Axes
 
 
 
@@ -533,17 +531,16 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: plot_flux_vs_torque(latex = False, save_path = None, **savefig_kwargs)
+   .. py:method:: plot_flux_vs_torque(ax = None)
 
       
       Plot the flux linkage magnitude as a function of the torque.
 
-      :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working
-                    LaTeX installation, defaults to False.
-      :type latex: bool, optional
-      :param save_path: Path to save the figure. If None, the figure is not saved.
-      :type save_path: str | Path, optional
-      :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+      :param ax: Axes to plot on. If not given, a new figure is created.
+      :type ax: ~matplotlib.axes.Axes, optional
+
+      :returns: Axes of the plot.
+      :rtype: ~matplotlib.axes.Axes
 
 
 
@@ -1104,7 +1101,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot(res, base = None, subplots = None, t_lims = None, t_ticks = None, y_lims = None, y_ticks = None, latex = False, save_path = None, **savefig_kwargs)
+.. py:function:: plot(res, base = None, subplots = None, t_lims = None, axes = None)
 
    
    Plot the drive signals in selectable subplots.
@@ -1120,18 +1117,11 @@ Package Contents
    :type subplots: list[str], optional
    :param t_lims: Time axis limits. If None, uses full time range.
    :type t_lims: tuple[float, float], optional
-   :param t_ticks: Time axis tick locations.
-   :type t_ticks: ArrayLike, optional
-   :param y_lims: y-axis limits for each subplot.
-   :type y_lims: Sequence[tuple[float, float] | None], optional
-   :param y_ticks: y-axis tick locations for each subplot.
-   :type y_ticks: Sequence[ArrayLike | None], optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param axes: Axes to plot on, one for each subplot. If not given, a new figure is created.
+   :type axes: Sequence[~matplotlib.axes.Axes], optional
+
+   :returns: Axes of the subplots.
+   :rtype: list[~matplotlib.axes.Axes]
 
 
 
@@ -1150,7 +1140,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_flux_vs_current(data, base = None, x_lims = None, x_ticks = None, y_lims = None, y_ticks = None, latex = False, save_path = None, **savefig_kwargs)
+.. py:function:: plot_flux_vs_current(data, base = None, x_lims = None, ax = None)
 
    
    Plot the flux vs. current characteristics.
@@ -1163,18 +1153,11 @@ Package Contents
    :param x_lims: x-axis limits. The q-axis curves are plotted at the d-axis currents closest to
                   these limits, or at the extreme d-axis currents of the data if not given.
    :type x_lims: tuple[float, float], optional
-   :param x_ticks: x-axis tick locations.
-   :type x_ticks: ArrayLike, optional
-   :param y_lims: y-axis limits. If None, uses automatic scaling.
-   :type y_lims: tuple[float, float], optional
-   :param y_ticks: y-axis tick locations.
-   :type y_ticks: ArrayLike, optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param ax: Axes to plot on. If not given, a new figure is created.
+   :type ax: ~matplotlib.axes.Axes, optional
+
+   :returns: Axes of the plot.
+   :rtype: ~matplotlib.axes.Axes
 
 
 
@@ -1193,7 +1176,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_map(data, component, base = None, lims = None, ticks = None, raw_data = None, current_loci = None, axlim_clip = True, latex = False, save_path = None, **savefig_kwargs)
+.. py:function:: plot_map(data, component, base = None, lims = None, ticks = None, raw_data = None, current_loci = None, axlim_clip = True, ax = None)
 
    
    Plot component (d or q) of flux linkage or current maps.
@@ -1219,12 +1202,11 @@ Package Contents
    :param axlim_clip: Whether to hide the parts of the surface and wireframe outside the axis view
                       limits, defaults to True.
    :type axlim_clip: bool, optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param ax: 3D axes to plot on. If not given, a new figure is created.
+   :type ax: ~mpl_toolkits.mplot3d.axes3d.Axes3D, optional
+
+   :returns: Axes of the plot.
+   :rtype: ~mpl_toolkits.mplot3d.axes3d.Axes3D
 
 
 
@@ -1243,7 +1225,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: plot_stator_waveforms(res, base = None, t_lims = None, t_ticks = None, y_lims = None, y_ticks = None, latex = False, save_path = None, **savefig_kwargs)
+.. py:function:: plot_stator_waveforms(res, base = None, t_lims = None, axes = None)
 
    
    Plot stator voltage and current waveforms.
@@ -1255,18 +1237,11 @@ Package Contents
    :type base: BaseValues, optional
    :param t_lims: Time axis limits. If None, uses full time range.
    :type t_lims: tuple[float, float], optional
-   :param t_ticks: Time axis tick locations.
-   :type t_ticks: ArrayLike, optional
-   :param y_lims: y-axis limits for each subplot.
-   :type y_lims: Sequence[tuple[float, float] | None], optional
-   :param y_ticks: y-axis tick locations for each subplot.
-   :type y_ticks: Sequence[ArrayLike | None], optional
-   :param latex: Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-                 installation, defaults to False.
-   :type latex: bool, optional
-   :param save_path: Path to save the figure. If None, the figure is not saved.
-   :type save_path: str | Path, optional
-   :param \*\*savefig_kwargs: Additional keyword arguments passed to plt.savefig().
+   :param axes: Two axes to plot on. If not given, a new figure is created.
+   :type axes: Sequence[~matplotlib.axes.Axes], optional
+
+   :returns: Axes of the subplots.
+   :rtype: list[~matplotlib.axes.Axes]
 
 
 

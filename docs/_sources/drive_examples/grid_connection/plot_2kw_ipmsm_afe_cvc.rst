@@ -177,7 +177,7 @@ control.
 
 Plot the drive and grid-side results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-104
+.. GENERATED FROM PYTHON SOURCE LINES 99-105
 
 .. code-block:: Python
 
@@ -185,6 +185,7 @@ Plot the drive and grid-side results in per-unit values.
     # sphinx_gallery_thumbnail_number = 3
     drive_utils.plot(res_drive, base_m)
     grid_utils.plot_control_signals(res_grid, base_g)
+    plt.show()
 
 
 
@@ -210,13 +211,13 @@ Plot the drive and grid-side results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 105-108
+.. GENERATED FROM PYTHON SOURCE LINES 106-109
 
 Plot the DC-bus voltage and the power balance. Except during the DC-bus voltage
 transients, the grid power estimated by the grid-side control equals the mechanical
 power plus the losses, mainly the stator resistive losses.
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-129
+.. GENERATED FROM PYTHON SOURCE LINES 109-130
 
 .. code-block:: Python
 
@@ -253,12 +254,12 @@ power plus the losses, mainly the stator resistive losses.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 130-132
+.. GENERATED FROM PYTHON SOURCE LINES 131-133
 
 Plot the switched phase-a voltages of the two converters over one millisecond. The
 switching periods differ, and the switching instants are not aligned.
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-146
+.. GENERATED FROM PYTHON SOURCE LINES 133-147
 
 .. code-block:: Python
 
@@ -291,7 +292,7 @@ switching periods differ, and the switching instants are not aligned.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 54.772 seconds)
+   **Total running time of the script:** (0 minutes 39.082 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_ipmsm_afe_cvc.py:

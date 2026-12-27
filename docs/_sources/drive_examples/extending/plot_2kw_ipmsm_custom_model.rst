@@ -26,13 +26,14 @@ A 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drives the drum o
 washing machine with unbalanced laundry. The drum model and its parameters are from
 [#Mar2021]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-25
+.. GENERATED FROM PYTHON SOURCE LINES 13-26
 
 .. code-block:: Python
 
     from dataclasses import dataclass
     from math import pi, sin
 
+    import matplotlib.pyplot as plt
     from scipy.constants import g
 
     import motulator.drive.control.sm as control
@@ -49,12 +50,12 @@ washing machine with unbalanced laundry. The drum model and its parameters are f
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-28
+.. GENERATED FROM PYTHON SOURCE LINES 27-29
 
 Define the inputs, outputs, and states. The drive model connects the signals by their
 names, and all the signals are saved to the results.
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-54
+.. GENERATED FROM PYTHON SOURCE LINES 29-55
 
 .. code-block:: Python
 
@@ -91,11 +92,11 @@ names, and all the signals are saved to the results.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-56
+.. GENERATED FROM PYTHON SOURCE LINES 56-57
 
 Define the model. The derivatives in `rhs` are in the order of the states.
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-102
+.. GENERATED FROM PYTHON SOURCE LINES 57-103
 
 .. code-block:: Python
 
@@ -152,11 +153,11 @@ Define the model. The derivatives in `rhs` are in the order of the states.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 103-104
+.. GENERATED FROM PYTHON SOURCE LINES 104-105
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 104-112
+.. GENERATED FROM PYTHON SOURCE LINES 105-113
 
 .. code-block:: Python
 
@@ -175,11 +176,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 113-114
+.. GENERATED FROM PYTHON SOURCE LINES 114-115
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 114-122
+.. GENERATED FROM PYTHON SOURCE LINES 115-123
 
 .. code-block:: Python
 
@@ -198,12 +199,12 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 123-125
+.. GENERATED FROM PYTHON SOURCE LINES 124-126
 
 Set the speed reference to 100 r/min, simulate, and plot the results. The unbalance
 causes a speed ripple.
 
-.. GENERATED FROM PYTHON SOURCE LINES 125-131
+.. GENERATED FROM PYTHON SOURCE LINES 126-133
 
 .. code-block:: Python
 
@@ -212,6 +213,7 @@ causes a speed ripple.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=2)
     utils.plot(res, subplots=["speed", "torque", "current"])
+    plt.show()
 
 
 
@@ -225,7 +227,7 @@ causes a speed ripple.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-137
+.. GENERATED FROM PYTHON SOURCE LINES 134-139
 
 .. rubric:: References
 
@@ -236,7 +238,7 @@ causes a speed ripple.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.847 seconds)
+   **Total running time of the script:** (0 minutes 7.885 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_model.py:

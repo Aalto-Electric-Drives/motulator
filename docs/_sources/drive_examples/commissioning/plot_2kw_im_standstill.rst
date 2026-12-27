@@ -26,12 +26,13 @@ machine (IM), whose parameters are based on the measured data in [#Qu2012]_. The
 currents are measured with offsets and noise. The identified model is then used in
 sensorless flux-vector control (FVC) in the field-weakening region.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-23
+.. GENERATED FROM PYTHON SOURCE LINES 13-24
 
 .. code-block:: Python
 
     from math import pi
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     import motulator.drive.control.im as control
@@ -47,13 +48,13 @@ sensorless flux-vector control (FVC) in the field-weakening region.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-27
+.. GENERATED FROM PYTHON SOURCE LINES 25-28
 
 Configure the system model. The Γ model with main-flux saturation is used, and the
 cage is modeled by a resistance. The current sensors have offsets and white Gaussian
 noise, given per phase.
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-47
+.. GENERATED FROM PYTHON SOURCE LINES 28-48
 
 .. code-block:: Python
 
@@ -84,14 +85,14 @@ noise, given per phase.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-52
+.. GENERATED FROM PYTHON SOURCE LINES 49-53
 
 Simulate the tests. The integration time of 1 s is about seven rotor time constants.
 The flux-integration tests are run in both current directions to mitigate the effect
 of the current offsets. The first test is also preceded by a zero-current step, so
 that all the tests start from the same state.
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-71
+.. GENERATED FROM PYTHON SOURCE LINES 53-73
 
 .. code-block:: Python
 
@@ -113,6 +114,7 @@ that all the tests start from the same state.
     sim = model.Simulation(create_model(), ctrl)
     res = sim.simulate(t_stop=test_ctrl.duration)
     commissioning.plot_single_axis_tests(res, base)
+    plt.show()
 
 
 
@@ -126,11 +128,11 @@ that all the tests start from the same state.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-73
+.. GENERATED FROM PYTHON SOURCE LINES 74-75
 
 Fit the stator resistance and the saturable stator inductance.
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-82
+.. GENERATED FROM PYTHON SOURCE LINES 75-85
 
 .. code-block:: Python
 
@@ -142,6 +144,7 @@ Fit the stator resistance and the saturable stator inductance.
     print(f"L_su: {1e3 * L_s_fit.L_su:.1f} mH (actual {1e3 * L_s.L_su:.1f} mH)")
     print(f"c: {L_s_fit.c:.3f} Vs (actual {L_s.c:.3f}), S: {L_s_fit.S} (actual {L_s.S})")
     commissioning.plot_stator_inductance(data, L_s_fit, base, L_s_act=L_s)
+    plt.show()
 
 
 
@@ -163,12 +166,12 @@ Fit the stator resistance and the saturable stator inductance.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 83-85
+.. GENERATED FROM PYTHON SOURCE LINES 86-88
 
 The real part of the rotor-branch impedance does not depend on the frequency, so the
 cage is modeled by a resistance.
 
-.. GENERATED FROM PYTHON SOURCE LINES 85-95
+.. GENERATED FROM PYTHON SOURCE LINES 88-99
 
 .. code-block:: Python
 
@@ -181,6 +184,7 @@ cage is modeled by a resistance.
     commissioning.plot_rotor_impedance(
         imp.f, Z_0, cage_fit, L_ell, base, cage_act=par.cage, L_ell_act=par.L_ell
     )
+    plt.show()
 
 
 
@@ -201,12 +205,12 @@ cage is modeled by a resistance.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 96-98
+.. GENERATED FROM PYTHON SOURCE LINES 100-102
 
 Simulate sensorless FVC using the identified model, with the mechanical-model-based
 speed observer.
 
-.. GENERATED FROM PYTHON SOURCE LINES 98-118
+.. GENERATED FROM PYTHON SOURCE LINES 102-123
 
 .. code-block:: Python
 
@@ -229,6 +233,7 @@ speed observer.
     mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.5 * nom.tau)
     res = model.Simulation(mdl, ctrl).simulate(t_stop=1.5)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -242,7 +247,7 @@ speed observer.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 119-129
+.. GENERATED FROM PYTHON SOURCE LINES 124-134
 
 .. rubric:: References
 
@@ -258,7 +263,7 @@ speed observer.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (2 minutes 1.466 seconds)
+   **Total running time of the script:** (1 minutes 30.003 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_im_standstill.py:

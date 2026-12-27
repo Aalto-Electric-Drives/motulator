@@ -29,13 +29,14 @@ flux-map data, and saturation-model description. This example demonstrates onlin
 reference generation in current-vector control, which allows the optimal current
 references to be generated in real time [#Sar2026]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 15-26
+.. GENERATED FROM PYTHON SOURCE LINES 15-27
 
 .. code-block:: Python
 
 
     from pathlib import Path
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     import motulator.drive.control.sm as control
@@ -51,11 +52,11 @@ references to be generated in real time [#Sar2026]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-28
+.. GENERATED FROM PYTHON SOURCE LINES 28-29
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-45
+.. GENERATED FROM PYTHON SOURCE LINES 29-46
 
 .. code-block:: Python
 
@@ -83,12 +84,12 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-48
+.. GENERATED FROM PYTHON SOURCE LINES 47-49
 
 Configure the control system. The factor `c_q = 0.95` gives a margin against an
 overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-80
+.. GENERATED FROM PYTHON SOURCE LINES 49-81
 
 .. code-block:: Python
 
@@ -131,11 +132,11 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-82
+.. GENERATED FROM PYTHON SOURCE LINES 82-83
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-86
+.. GENERATED FROM PYTHON SOURCE LINES 83-87
 
 .. code-block:: Python
 
@@ -150,11 +151,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 87-88
+.. GENERATED FROM PYTHON SOURCE LINES 88-89
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-93
+.. GENERATED FROM PYTHON SOURCE LINES 89-95
 
 .. code-block:: Python
 
@@ -162,6 +163,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=2)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -175,7 +177,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 94-99
+.. GENERATED FROM PYTHON SOURCE LINES 96-101
 
 .. rubric:: References
 
@@ -186,7 +188,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 20.244 seconds)
+   **Total running time of the script:** (0 minutes 15.639 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_6kw_pmsyrm_sat_cvc.py:

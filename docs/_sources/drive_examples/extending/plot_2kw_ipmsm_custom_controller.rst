@@ -25,11 +25,13 @@ This example shows how to simulate your own controller without changing *motulat
 PI current controller is implemented for current-vector control of a 2.2-kW interior
 permanent-magnet synchronous machine (IPMSM).
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+.. GENERATED FROM PYTHON SOURCE LINES 12-22
 
 .. code-block:: Python
 
     from math import pi
+
+    import matplotlib.pyplot as plt
 
     import motulator.drive.control.sm as control
     from motulator.drive import model, utils
@@ -44,7 +46,7 @@ permanent-magnet synchronous machine (IPMSM).
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 23-28
 
 Define the current controller, whose interface is
 :class:`motulator.drive.control.sm.ControlLaw`. At every sampling instant, the vector
@@ -52,7 +54,7 @@ controller calls the methods `compute_output` and `update`. The argument `ref` h
 references given by the reference generator, and `fbk` has the feedback signals given
 by the observer.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-69
+.. GENERATED FROM PYTHON SOURCE LINES 28-71
 
 .. code-block:: Python
 
@@ -106,11 +108,11 @@ by the observer.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-71
+.. GENERATED FROM PYTHON SOURCE LINES 72-73
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-78
+.. GENERATED FROM PYTHON SOURCE LINES 73-80
 
 .. code-block:: Python
 
@@ -128,11 +130,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-80
+.. GENERATED FROM PYTHON SOURCE LINES 81-82
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-90
+.. GENERATED FROM PYTHON SOURCE LINES 82-92
 
 .. code-block:: Python
 
@@ -153,11 +155,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 91-92
+.. GENERATED FROM PYTHON SOURCE LINES 93-94
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-96
+.. GENERATED FROM PYTHON SOURCE LINES 94-98
 
 .. code-block:: Python
 
@@ -172,11 +174,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-98
+.. GENERATED FROM PYTHON SOURCE LINES 99-100
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 98-102
+.. GENERATED FROM PYTHON SOURCE LINES 100-105
 
 .. code-block:: Python
 
@@ -184,6 +186,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=1.6)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -199,7 +202,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 9.069 seconds)
+   **Total running time of the script:** (0 minutes 6.765 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_controller.py:

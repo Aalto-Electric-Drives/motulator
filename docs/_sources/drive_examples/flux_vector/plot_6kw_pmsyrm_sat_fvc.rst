@@ -34,13 +34,14 @@ which avoids the lag of the speed estimate in accelerations. This is particularl
 for PM-SyRMs, whose comparatively large q-axis inductance otherwise limits the
 speed-estimation bandwidth.
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-31
+.. GENERATED FROM PYTHON SOURCE LINES 20-32
 
 .. code-block:: Python
 
 
     from pathlib import Path
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     import motulator.drive.control.sm as control
@@ -56,11 +57,11 @@ speed-estimation bandwidth.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-33
+.. GENERATED FROM PYTHON SOURCE LINES 33-34
 
 Load and plot the measured flux map data, which parametrizes the machine model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-46
+.. GENERATED FROM PYTHON SOURCE LINES 34-48
 
 .. code-block:: Python
 
@@ -76,6 +77,7 @@ Load and plot the measured flux map data, which parametrizes the machine model.
 
     # sphinx_gallery_thumbnail_number = 4
     utils.plot_flux_vs_current(meas_flux_map, base, x_lims=(-1.5, 1.5))
+    plt.show()
 
 
 
@@ -89,11 +91,11 @@ Load and plot the measured flux map data, which parametrizes the machine model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-48
+.. GENERATED FROM PYTHON SOURCE LINES 49-50
 
 Create a saturation model, which will be used in the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-66
+.. GENERATED FROM PYTHON SOURCE LINES 50-68
 
 .. code-block:: Python
 
@@ -122,11 +124,11 @@ Create a saturation model, which will be used in the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-68
+.. GENERATED FROM PYTHON SOURCE LINES 69-70
 
 Compare the saturation model with the measured data.
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-97
+.. GENERATED FROM PYTHON SOURCE LINES 70-100
 
 .. code-block:: Python
 
@@ -158,6 +160,7 @@ Compare the saturation model with the measured data.
         raw_data=meas_flux_map,
         current_loci=current_loci,
     )
+    plt.show()
 
 
 
@@ -183,11 +186,11 @@ Compare the saturation model with the measured data.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 98-99
+.. GENERATED FROM PYTHON SOURCE LINES 101-102
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-107
+.. GENERATED FROM PYTHON SOURCE LINES 102-110
 
 .. code-block:: Python
 
@@ -206,14 +209,14 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-112
+.. GENERATED FROM PYTHON SOURCE LINES 111-115
 
 Configure the control system. Since the inertia estimate `J` is given, the
 mechanical-model-based speed observer is used, and its load-torque estimate provides
 the integral action (`alpha_i = 0`). The factor `c_q = 0.95` gives a margin against an
 overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 112-125
+.. GENERATED FROM PYTHON SOURCE LINES 115-128
 
 .. code-block:: Python
 
@@ -237,11 +240,11 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 126-127
+.. GENERATED FROM PYTHON SOURCE LINES 129-130
 
 Plot the control loci.
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-135
+.. GENERATED FROM PYTHON SOURCE LINES 130-139
 
 .. code-block:: Python
 
@@ -252,6 +255,7 @@ Plot the control loci.
     mc.plot_current_vs_torque()
     mc.plot_current_loci()
     mc.plot_flux_loci()
+    plt.show()
 
 
 
@@ -291,11 +295,11 @@ Plot the control loci.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-137
+.. GENERATED FROM PYTHON SOURCE LINES 140-141
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 137-141
+.. GENERATED FROM PYTHON SOURCE LINES 141-145
 
 .. code-block:: Python
 
@@ -310,11 +314,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-143
+.. GENERATED FROM PYTHON SOURCE LINES 146-147
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 143-148
+.. GENERATED FROM PYTHON SOURCE LINES 147-153
 
 .. code-block:: Python
 
@@ -322,6 +326,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=2)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -335,7 +340,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 149-158
+.. GENERATED FROM PYTHON SOURCE LINES 154-163
 
 .. rubric:: References
 
@@ -350,7 +355,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 18.281 seconds)
+   **Total running time of the script:** (0 minutes 14.672 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_6kw_pmsyrm_sat_fvc.py:

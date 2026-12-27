@@ -226,8 +226,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
@@ -711,22 +711,22 @@ afterwards.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_converter_voltage_error" title="motulator.drive.commissioning.plot_converter_voltage_error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_converter_voltage_error</span></code></a>(data, R_s, err[, base, ...])</p></td>
 <td><p>Plot the voltage error of the converter as a function of the DC current.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_flux_map_comparison" title="motulator.drive.commissioning.plot_flux_map_comparison"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_flux_map_comparison</span></code></a>(flux_map, ref[, base, latex])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_flux_map_comparison" title="motulator.drive.commissioning.plot_flux_map_comparison"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_flux_map_comparison</span></code></a>(flux_map, ref[, base, axes])</p></td>
 <td><p>Compare a flux map with reference data.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_leakage_inductance" title="motulator.drive.commissioning.plot_leakage_inductance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_leakage_inductance</span></code></a>(leak[, base, L_ell_act, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_leakage_inductance" title="motulator.drive.commissioning.plot_leakage_inductance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_leakage_inductance</span></code></a>(leak[, base, L_ell_act, ax])</p></td>
 <td><p>Plot the leakage inductance as a function of the rotor current amplitude.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_pulse_tests" title="motulator.drive.commissioning.plot_pulse_tests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_pulse_tests</span></code></a>(res, data[, base, latex, save_path])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_pulse_tests" title="motulator.drive.commissioning.plot_pulse_tests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_pulse_tests</span></code></a>(res, data[, base, axes])</p></td>
 <td><p>Plot the waveforms of the pulse tests.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_rotor_impedance" title="motulator.drive.commissioning.plot_rotor_impedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_rotor_impedance</span></code></a>(f, Z_0, cage, L_ell[, base, ...])</p></td>
 <td><p>Plot the rotor-branch impedance as a function of the frequency.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_single_axis_tests" title="motulator.drive.commissioning.plot_single_axis_tests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_single_axis_tests</span></code></a>(res[, base, latex, save_path])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_single_axis_tests" title="motulator.drive.commissioning.plot_single_axis_tests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_single_axis_tests</span></code></a>(res[, base, axes])</p></td>
 <td><p>Plot the voltage reference and the current along the axis of the single-axis tests.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_stator_inductance" title="motulator.drive.commissioning.plot_stator_inductance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_stator_inductance</span></code></a>(data, L_s[, base, L_s_act, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.commissioning.plot_stator_inductance" title="motulator.drive.commissioning.plot_stator_inductance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_stator_inductance</span></code></a>(data, L_s[, base, L_s_act, ax])</p></td>
 <td><p>Plot the flux linkage as a function of the magnetizing current.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.commissioning.resolve_pm_polarity" title="motulator.drive.commissioning.resolve_pm_polarity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_pm_polarity</span></code></a>(theta_1, theta_2[, min_rotation])</p></td>
@@ -1566,7 +1566,7 @@ the angle of the tests.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="motulator.drive.commissioning.plot_converter_voltage_error">
-<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_converter_voltage_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">err</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">err_act</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latex</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">savefig_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_converter_plot_identification.html#plot_converter_voltage_error"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_converter_voltage_error" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_converter_voltage_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">err</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">err_act</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_converter_plot_identification.html#plot_converter_voltage_error"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_converter_voltage_error" title="Link to this definition">#</a></dt>
 <dd><p>Plot the voltage error of the converter as a function of the DC current.</p>
 <p>The components of the DC voltages along the current minus the resistive voltage
 drops are plotted as points and the same component of the fitted voltage error as a
@@ -1579,21 +1579,21 @@ line. This component differs from the voltage error of a phase.</p>
 <li><p><strong>err</strong> (<a class="reference internal" href="#motulator.drive.commissioning.ConverterVoltageError" title="motulator.drive.commissioning.ConverterVoltageError"><em>ConverterVoltageError</em></a>) – Fitted voltage error of the converter.</p></li>
 <li><p><strong>base</strong> (<a class="reference internal" href="../utils/index.html#motulator.drive.utils.BaseValues" title="motulator.drive.utils.BaseValues"><em>BaseValues</em></a><em>, </em><em>optional</em>) – Base values for scaling. If not given, SI units are used.</p></li>
 <li><p><strong>err_act</strong> (<a class="reference internal" href="#motulator.drive.commissioning.ConverterVoltageError" title="motulator.drive.commissioning.ConverterVoltageError"><em>ConverterVoltageError</em></a><em>, </em><em>optional</em>) – Actual voltage error of the converter, plotted for comparison if given.</p></li>
-<li><p><strong>latex</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-installation, defaults to False.</p></li>
-<li><p><strong>save_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>Path</em><em>, </em><em>optional</em>) – Path to save the figure. If None, the figure is not saved.</p></li>
-<li><p><strong>**savefig_kwargs</strong> – Additional keyword arguments passed to plt.savefig().</p></li>
+<li><p><strong>ax</strong> (<a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a><em>, </em><em>optional</em>) – Axes to plot on. If not given, a new figure is created.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Axes of the plot.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a></p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="motulator.drive.commissioning.plot_flux_map_comparison">
-<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_flux_map_comparison</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flux_map</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latex</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_sm_plot_identification.html#plot_flux_map_comparison"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_flux_map_comparison" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_flux_map_comparison</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flux_map</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_sm_plot_identification.html#plot_flux_map_comparison"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_flux_map_comparison" title="Link to this definition">#</a></dt>
 <dd><p>Compare a flux map with reference data.</p>
 <p>The d and q components of the flux map are plotted as surfaces over the current
 range of the reference data, with the constant-current loci at the currents of the
@@ -1607,19 +1607,22 @@ the loci if the flux map agrees with the reference data.</p>
 axes.</p></li>
 <li><p><strong>base</strong> (<a class="reference internal" href="../utils/index.html#motulator.drive.utils.BaseValues" title="motulator.drive.utils.BaseValues"><em>BaseValues</em></a><em>, </em><em>optional</em>) – Base values for scaling the maps. If not given, the maps are plotted in SI
 units.</p></li>
-<li><p><strong>latex</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-installation, defaults to False.</p></li>
+<li><p><strong>axes</strong> (<em>Sequence</em><em>[</em><a class="reference external" href="https://matplotlib.org/stable/api/toolkits/mplot3d/axes3d.html#mpl_toolkits.mplot3d.axes3d.Axes3D" title="(in Matplotlib v3.11.2)"><em>Axes3D</em></a><em>]</em><em>, </em><em>optional</em>) – 3D axes to plot on, one for each component. If not given, new figures are
+created.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Axes of the components.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://matplotlib.org/stable/api/toolkits/mplot3d/axes3d.html#mpl_toolkits.mplot3d.axes3d.Axes3D" title="(in Matplotlib v3.11.2)"><em>Axes3D</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="motulator.drive.commissioning.plot_leakage_inductance">
-<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_leakage_inductance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">leak</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L_ell_act</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latex</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">savefig_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_im_plot_identification.html#plot_leakage_inductance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_leakage_inductance" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_leakage_inductance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">leak</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L_ell_act</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_im_plot_identification.html#plot_leakage_inductance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_leakage_inductance" title="Link to this definition">#</a></dt>
 <dd><p>Plot the leakage inductance as a function of the rotor current amplitude.</p>
 <p>The equivalent leakage inductances of the sinusoidal steps, see <cite>get_leakage_data</cite>,
 are plotted as points.</p>
@@ -1632,21 +1635,21 @@ are plotted as points.</p>
 to the rotor current, as a function of the leakage flux linkage magnitude (Vs)
 at the DC bias. If given, it is plotted for comparison as a function of the
 rotor current magnitude.</p></li>
-<li><p><strong>latex</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-installation, defaults to False.</p></li>
-<li><p><strong>save_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>Path</em><em>, </em><em>optional</em>) – Path to save the figure. If None, the figure is not saved.</p></li>
-<li><p><strong>**savefig_kwargs</strong> – Additional keyword arguments passed to plt.savefig().</p></li>
+<li><p><strong>ax</strong> (<a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a><em>, </em><em>optional</em>) – Axes to plot on. If not given, a new figure is created.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Axes of the plot.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a></p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="motulator.drive.commissioning.plot_pulse_tests">
-<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_pulse_tests</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">res</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latex</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">savefig_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_sm_plot_identification.html#plot_pulse_tests"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_pulse_tests" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_pulse_tests</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">res</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_sm_plot_identification.html#plot_pulse_tests"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_pulse_tests" title="Link to this definition">#</a></dt>
 <dd><p>Plot the waveforms of the pulse tests.</p>
 <p>The voltage references and the currents are plotted in the coordinates of the
 tests, and the flux linkages of the samples in the coordinates of <cite>data</cite>, which are
@@ -1660,21 +1663,21 @@ the coordinates of the tests. The complete cycles are shaded.</p>
 <li><p><strong>data</strong> (<a class="reference internal" href="#motulator.drive.commissioning.PulseTestData" title="motulator.drive.commissioning.PulseTestData"><em>PulseTestData</em></a>) – Samples of the tests, see <cite>get_pulse_test_data</cite>.</p></li>
 <li><p><strong>base</strong> (<a class="reference internal" href="../utils/index.html#motulator.drive.utils.BaseValues" title="motulator.drive.utils.BaseValues"><em>BaseValues</em></a><em>, </em><em>optional</em>) – Base values for scaling the waveforms. If not given, the waveforms are plotted
 in SI units.</p></li>
-<li><p><strong>latex</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-installation, defaults to False.</p></li>
-<li><p><strong>save_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>Path</em><em>, </em><em>optional</em>) – Path to save the figure. If None, the figure is not saved.</p></li>
-<li><p><strong>**savefig_kwargs</strong> – Additional keyword arguments passed to plt.savefig().</p></li>
+<li><p><strong>axes</strong> (<em>Sequence</em><em>[</em><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a><em>]</em><em>, </em><em>optional</em>) – Four axes to plot on. If not given, a new figure is created.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Axes of the subplots.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="motulator.drive.commissioning.plot_rotor_impedance">
-<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_rotor_impedance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Z_0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L_ell</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cage_act</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L_ell_act</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latex</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">savefig_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_im_plot_identification.html#plot_rotor_impedance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_rotor_impedance" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_rotor_impedance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Z_0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L_ell</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cage_act</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L_ell_act</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_im_plot_identification.html#plot_rotor_impedance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_rotor_impedance" title="Link to this definition">#</a></dt>
 <dd><p>Plot the rotor-branch impedance as a function of the frequency.</p>
 <p>The resistive part and the inductance, i.e., the reactive part divided by the
 angular frequency, of the rotor-branch impedances computed from the tests are
@@ -1689,21 +1692,21 @@ plotted as points, and those of the fitted model as lines.</p>
 <li><p><strong>base</strong> (<a class="reference internal" href="../utils/index.html#motulator.drive.utils.BaseValues" title="motulator.drive.utils.BaseValues"><em>BaseValues</em></a><em>, </em><em>optional</em>) – Base values for scaling. If not given, SI units are used.</p></li>
 <li><p><strong>cage_act</strong> (<a class="reference internal" href="../model/index.html#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance"><em>CageImpedance</em></a><em>, </em><em>optional</em>) – Actual cage impedance, plotted for comparison together with <cite>L_ell_act</cite>.</p></li>
 <li><p><strong>L_ell_act</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Actual leakage inductance (H), given together with <cite>cage_act</cite>.</p></li>
-<li><p><strong>latex</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-installation, defaults to False.</p></li>
-<li><p><strong>save_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>Path</em><em>, </em><em>optional</em>) – Path to save the figure. If None, the figure is not saved.</p></li>
-<li><p><strong>**savefig_kwargs</strong> – Additional keyword arguments passed to plt.savefig().</p></li>
+<li><p><strong>axes</strong> (<em>Sequence</em><em>[</em><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a><em>]</em><em>, </em><em>optional</em>) – Two axes to plot on. If not given, a new figure is created.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Axes of the subplots.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="motulator.drive.commissioning.plot_single_axis_tests">
-<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_single_axis_tests</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">res</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latex</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">savefig_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_im_plot_identification.html#plot_single_axis_tests"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_single_axis_tests" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_single_axis_tests</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">res</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_im_plot_identification.html#plot_single_axis_tests"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_single_axis_tests" title="Link to this definition">#</a></dt>
 <dd><p>Plot the voltage reference and the current along the axis of the single-axis tests.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1711,21 +1714,21 @@ installation, defaults to False.</p></li>
 <li><p><strong>res</strong> (<a class="reference internal" href="../../common/model/index.html#motulator.common.model.SimulationResults" title="motulator.common.model.SimulationResults"><em>SimulationResults</em></a>) – Simulation results of the tests.</p></li>
 <li><p><strong>base</strong> (<a class="reference internal" href="../utils/index.html#motulator.drive.utils.BaseValues" title="motulator.drive.utils.BaseValues"><em>BaseValues</em></a><em>, </em><em>optional</em>) – Base values for scaling the waveforms. If not given, the waveforms are plotted
 in SI units.</p></li>
-<li><p><strong>latex</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-installation, defaults to False.</p></li>
-<li><p><strong>save_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>Path</em><em>, </em><em>optional</em>) – Path to save the figure. If None, the figure is not saved.</p></li>
-<li><p><strong>**savefig_kwargs</strong> – Additional keyword arguments passed to plt.savefig().</p></li>
+<li><p><strong>axes</strong> (<em>Sequence</em><em>[</em><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a><em>]</em><em>, </em><em>optional</em>) – Two axes to plot on. If not given, a new figure is created.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Axes of the subplots.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="motulator.drive.commissioning.plot_stator_inductance">
-<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_stator_inductance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L_s_act</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latex</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">savefig_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_im_plot_identification.html#plot_stator_inductance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_stator_inductance" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">motulator.drive.commissioning.</span></span><span class="sig-name descname"><span class="pre">plot_stator_inductance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L_s_act</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/drive/commissioning/_im_plot_identification.html#plot_stator_inductance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.commissioning.plot_stator_inductance" title="Link to this definition">#</a></dt>
 <dd><p>Plot the flux linkage as a function of the magnetizing current.</p>
 <p>The results of the flux-integration tests are plotted as points and the fitted
 model as a line.</p>
@@ -1736,14 +1739,14 @@ model as a line.</p>
 <li><p><strong>L_s</strong> (<a class="reference internal" href="../utils/index.html#motulator.drive.utils.StatorInductance" title="motulator.drive.utils.StatorInductance"><em>StatorInductance</em></a>) – Fitted stator inductance.</p></li>
 <li><p><strong>base</strong> (<a class="reference internal" href="../utils/index.html#motulator.drive.utils.BaseValues" title="motulator.drive.utils.BaseValues"><em>BaseValues</em></a><em>, </em><em>optional</em>) – Base values for scaling. If not given, SI units are used.</p></li>
 <li><p><strong>L_s_act</strong> (<a class="reference internal" href="../utils/index.html#motulator.drive.utils.StatorInductance" title="motulator.drive.utils.StatorInductance"><em>StatorInductance</em></a><em>, </em><em>optional</em>) – Actual stator inductance, plotted for comparison if given.</p></li>
-<li><p><strong>latex</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-installation, defaults to False.</p></li>
-<li><p><strong>save_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>Path</em><em>, </em><em>optional</em>) – Path to save the figure. If None, the figure is not saved.</p></li>
-<li><p><strong>**savefig_kwargs</strong> – Additional keyword arguments passed to plt.savefig().</p></li>
+<li><p><strong>ax</strong> (<a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a><em>, </em><em>optional</em>) – Axes to plot on. If not given, a new figure is created.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Axes of the plot.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><em>Axes</em></a></p>
 </dd>
 </dl>
 </dd></dl>

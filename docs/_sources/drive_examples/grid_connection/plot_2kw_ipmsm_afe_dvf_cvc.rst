@@ -190,7 +190,7 @@ control.
 
 Plot the drive and grid-side results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 112-117
+.. GENERATED FROM PYTHON SOURCE LINES 112-118
 
 .. code-block:: Python
 
@@ -198,6 +198,7 @@ Plot the drive and grid-side results in per-unit values.
     # sphinx_gallery_thumbnail_number = 3
     drive_utils.plot(res_drive, base_m)
     grid_utils.plot_control_signals(res_grid, base_g)
+    plt.show()
 
 
 
@@ -223,13 +224,13 @@ Plot the drive and grid-side results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 118-121
+.. GENERATED FROM PYTHON SOURCE LINES 119-122
 
 Plot the DC-bus voltage and the power balance. The estimated external power fed to the
 DC bus follows the mechanical power plus the losses, and the power drawn from the grid
 follows it with the delay of the current dynamics in the weak grid.
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-147
+.. GENERATED FROM PYTHON SOURCE LINES 122-148
 
 .. code-block:: Python
 
@@ -271,12 +272,12 @@ follows it with the delay of the current dynamics in the weak grid.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 148-150
+.. GENERATED FROM PYTHON SOURCE LINES 149-151
 
 Plot the grid-side waveforms around the load torque step. The converter current
 increases within a few milliseconds, as the estimated external power is fed forward.
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-155
+.. GENERATED FROM PYTHON SOURCE LINES 151-157
 
 .. code-block:: Python
 
@@ -284,6 +285,7 @@ increases within a few milliseconds, as the estimated external power is fed forw
     grid_utils.plot_grid_waveforms(
         res_grid, base_g, t_lims=(0.39, 0.45), plot_pcc_voltage=False
     )
+    plt.show()
 
 
 
@@ -297,7 +299,7 @@ increases within a few milliseconds, as the estimated external power is fed forw
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 156-161
+.. GENERATED FROM PYTHON SOURCE LINES 158-163
 
 .. rubric:: References
 
@@ -308,7 +310,7 @@ increases within a few milliseconds, as the estimated external power is fed forw
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 56.493 seconds)
+   **Total running time of the script:** (0 minutes 39.444 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_ipmsm_afe_dvf_cvc.py:

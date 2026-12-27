@@ -15,9 +15,11 @@ pulse tests. The identified model is used in sensorless flux-vector control (FVC
 from dataclasses import asdict
 from math import pi
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import motulator.drive.control.sm as control
+from motulator.common.utils import wrap
 from motulator.drive import commissioning, model, utils
 
 nom = utils.NominalValues(U=400, I=5.1, f=50, P=2.2e3, tau=2.2e3 / (2 * pi * 1500 / 60))
@@ -126,6 +128,7 @@ res = simulate(test_ctrl, 0.25, err)
 
 data = commissioning.get_pulse_test_data(res.ctrl, R_s, n_p=2, J=0.007)
 commissioning.plot_pulse_tests(res, data, base)
+plt.show()
 
 # %%
 # Fit the saturation model to the samples.
@@ -145,6 +148,7 @@ act_flux_map = curr_map.as_magnetic_model(psi_d_range, psi_q_range).invert(
     np.linspace(-20, 20, 11), np.linspace(-12, 12, 7)
 )
 commissioning.plot_flux_map_comparison(flux_map, act_flux_map, base)
+plt.show()
 
 # %%
 # Simulate sensorless FVC using the identified model. The simulation continues from the
@@ -152,8 +156,8 @@ commissioning.plot_flux_map_comparison(flux_map, act_flux_map, base)
 # rotates slowly, since the friction is omitted. The observer is initialized with the
 # estimated rotor angle at the end of the tests, solved from the equation of motion.
 
-theta_m = (mdl.machine.state.theta_m.real + pi) % (2 * pi) - pi
-theta_m_end = (data.theta_m_end + pi) % (2 * pi) - pi
+theta_m = wrap(mdl.machine.state.theta_m.real)
+theta_m_end = wrap(data.theta_m_end)
 print(
     f"Rotor angle: {np.degrees(theta_m_end):.2f}° (actual {np.degrees(theta_m):.2f}°)"
 )
@@ -173,6 +177,7 @@ mdl = create_model(init=mdl)
 mdl.mechanics.set_external_load_torque(lambda t: (t > 0.5) * nom.tau)
 res = model.Simulation(mdl, ctrl).simulate(t_stop=1)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # .. rubric:: References

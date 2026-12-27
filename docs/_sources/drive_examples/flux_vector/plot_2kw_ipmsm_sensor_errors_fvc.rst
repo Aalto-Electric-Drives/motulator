@@ -27,12 +27,13 @@ phase currents are measured with offsets, gain errors, and noise. Apart from the
 and the speed reference, the drive is the same as in
 :doc:`/drive_examples/flux_vector/plot_2kw_ipmsm_fvc`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 14-24
+.. GENERATED FROM PYTHON SOURCE LINES 14-25
 
 .. code-block:: Python
 
     from math import pi
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     import motulator.drive.control.sm as control
@@ -48,12 +49,12 @@ and the speed reference, the drive is the same as in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-27
+.. GENERATED FROM PYTHON SOURCE LINES 26-28
 
 Configure the current sensors with offsets and gain errors, given per phase, and
 noise.
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-35
+.. GENERATED FROM PYTHON SOURCE LINES 28-36
 
 .. code-block:: Python
 
@@ -72,11 +73,11 @@ noise.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-37
+.. GENERATED FROM PYTHON SOURCE LINES 37-38
 
 Configure the system model. The DC-bus voltage sensor is ideal.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-45
+.. GENERATED FROM PYTHON SOURCE LINES 38-46
 
 .. code-block:: Python
 
@@ -95,11 +96,11 @@ Configure the system model. The DC-bus voltage sensor is ideal.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-47
+.. GENERATED FROM PYTHON SOURCE LINES 47-48
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-54
+.. GENERATED FROM PYTHON SOURCE LINES 48-55
 
 .. code-block:: Python
 
@@ -117,12 +118,12 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-57
+.. GENERATED FROM PYTHON SOURCE LINES 56-58
 
 Set the speed reference and the external load torque. The speed is first increased to
 0.5 p.u. and then, under the load, decreased to 0.1 p.u.
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-61
+.. GENERATED FROM PYTHON SOURCE LINES 58-62
 
 .. code-block:: Python
 
@@ -137,13 +138,13 @@ Set the speed reference and the external load torque. The speed is first increas
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-65
+.. GENERATED FROM PYTHON SOURCE LINES 63-66
 
 Simulate the drive and plot the results. The offsets cause a torque ripple at the
 stator frequency and the gain mismatch at twice the stator frequency. The plotted
 currents and the torque estimate are based on the measured currents.
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-69
+.. GENERATED FROM PYTHON SOURCE LINES 66-71
 
 .. code-block:: Python
 
@@ -151,6 +152,7 @@ currents and the torque estimate are based on the measured currents.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=2)
     utils.plot(res, base, subplots=["speed", "torque", "current"])
+    plt.show()
 
 
 
@@ -166,7 +168,7 @@ currents and the torque estimate are based on the measured currents.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 11.325 seconds)
+   **Total running time of the script:** (0 minutes 8.741 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_ipmsm_sensor_errors_fvc.py:

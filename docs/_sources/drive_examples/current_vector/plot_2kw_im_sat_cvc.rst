@@ -25,9 +25,11 @@ This example simulates sensorless current-vector control (CVC) of a 2.2-kW induc
 machine (IM) drive. The magnetic saturation is included in the machine model, while the
 control system uses constant parameters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-18
+.. GENERATED FROM PYTHON SOURCE LINES 12-20
 
 .. code-block:: Python
+
+    import matplotlib.pyplot as plt
 
     import motulator.drive.control.im as control
     from motulator.drive import model, utils
@@ -42,12 +44,12 @@ control system uses constant parameters.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-21
+.. GENERATED FROM PYTHON SOURCE LINES 21-23
 
 The main-flux saturation in the system model is modeled based on [#Qu2012]_. The
 parameters correspond to the measured data of a 2.2-kW machine.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-24
+.. GENERATED FROM PYTHON SOURCE LINES 23-26
 
 .. code-block:: Python
 
@@ -61,11 +63,11 @@ parameters correspond to the measured data of a 2.2-kW machine.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-26
+.. GENERATED FROM PYTHON SOURCE LINES 27-28
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-36
+.. GENERATED FROM PYTHON SOURCE LINES 28-38
 
 .. code-block:: Python
 
@@ -86,13 +88,13 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-40
+.. GENERATED FROM PYTHON SOURCE LINES 39-42
 
 Configure the control system. The speed controller is a standard PI controller with
 directly given gains, which, unlike `SpeedController`, causes an overshoot in the
 speed reference tracking.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-52
+.. GENERATED FROM PYTHON SOURCE LINES 42-54
 
 .. code-block:: Python
 
@@ -115,11 +117,11 @@ speed reference tracking.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-54
+.. GENERATED FROM PYTHON SOURCE LINES 55-56
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-63
+.. GENERATED FROM PYTHON SOURCE LINES 56-65
 
 .. code-block:: Python
 
@@ -139,11 +141,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-65
+.. GENERATED FROM PYTHON SOURCE LINES 66-67
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-70
+.. GENERATED FROM PYTHON SOURCE LINES 67-73
 
 .. code-block:: Python
 
@@ -151,6 +153,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=1.5)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -164,7 +167,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-76
+.. GENERATED FROM PYTHON SOURCE LINES 74-79
 
 .. rubric:: References
 
@@ -175,7 +178,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.713 seconds)
+   **Total running time of the script:** (0 minutes 6.638 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_sat_cvc.py:

@@ -14,6 +14,8 @@ control system. The sensorless observer and the compensation method are similar 
 # %%
 from math import pi
 
+import matplotlib.pyplot as plt
+
 import motulator.drive.control.im as control
 from motulator.drive import model, utils
 
@@ -80,6 +82,7 @@ def create_control_system(pwm=None):
 sim = model.Simulation(create_model(), create_control_system())
 res = sim.simulate(t_stop=2.4)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # Simulate with the compensation, using the same duty-ratio error model and single
@@ -92,6 +95,7 @@ res = sim.simulate(t_stop=2.4)
 utils.plot(res, base)
 
 # sphinx_gallery_thumbnail_number = 2
+plt.show()
 
 # %%
 # .. rubric:: References

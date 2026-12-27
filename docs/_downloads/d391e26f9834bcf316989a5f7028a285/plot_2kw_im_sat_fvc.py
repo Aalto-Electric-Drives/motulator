@@ -12,6 +12,8 @@ speed observer.
 # %%
 from math import pi
 
+import matplotlib.pyplot as plt
+
 import motulator.drive.control.im as control
 from motulator.drive import model, utils
 
@@ -60,6 +62,7 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.5 * nom.tau)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.5)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # .. rubric:: References

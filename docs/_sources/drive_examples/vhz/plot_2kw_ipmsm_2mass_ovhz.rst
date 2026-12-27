@@ -119,7 +119,7 @@ Set the speed reference and the external load torque.
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-59
+.. GENERATED FROM PYTHON SOURCE LINES 53-60
 
 .. code-block:: Python
 
@@ -128,6 +128,7 @@ Simulate and plot the results in per-unit values.
     res = sim.simulate(t_stop=1.2)
     # sphinx_gallery_thumbnail_number = 3
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -141,11 +142,11 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-61
+.. GENERATED FROM PYTHON SOURCE LINES 61-62
 
 Plot the load speed and the twist angle.
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-75
+.. GENERATED FROM PYTHON SOURCE LINES 62-76
 
 .. code-block:: Python
 
@@ -175,11 +176,11 @@ Plot the load speed and the twist angle.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-77
+.. GENERATED FROM PYTHON SOURCE LINES 77-78
 
 Plot the frequency response from the electromagnetic torque to the rotor speed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-105
+.. GENERATED FROM PYTHON SOURCE LINES 78-106
 
 .. code-block:: Python
 
@@ -223,7 +224,7 @@ Plot the frequency response from the electromagnetic torque to the rotor speed.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-111
+.. GENERATED FROM PYTHON SOURCE LINES 107-112
 
 .. rubric:: References
 
@@ -234,7 +235,7 @@ Plot the frequency response from the electromagnetic torque to the rotor speed.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.377 seconds)
+   **Total running time of the script:** (0 minutes 3.321 seconds)
 
 
 .. _sphx_glr_download_drive_examples_vhz_plot_2kw_ipmsm_2mass_ovhz.py:

@@ -221,8 +221,8 @@
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_sat_cvc.html">2.2-kW saturated IM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_cvc_adapt.html">2.2-kW IM, CVC, stator resistance adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_dead_time_cvc.html">2.2-kW IM, dead time, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
@@ -492,6 +492,7 @@
  | <a href="#E"><strong>E</strong></a>
  | <a href="#F"><strong>F</strong></a>
  | <a href="#G"><strong>G</strong></a>
+ | <a href="#H"><strong>H</strong></a>
  | <a href="#I"><strong>I</strong></a>
  | <a href="#J"><strong>J</strong></a>
  | <a href="#K"><strong>K</strong></a>
@@ -613,6 +614,8 @@
       <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SpeedFluxObserver.catch">catch() (motulator.drive.control.sm.SpeedFluxObserver method)</a>
 </li>
       <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.ControlSystem.clear_data">clear_data() (motulator.common.control.ControlSystem method)</a>
+</li>
+      <li><a href="autoapi/motulator/common/utils/index.html#motulator.common.utils.clip">clip() (in module motulator.common.utils)</a>
 </li>
       <li><a href="autoapi/motulator/common/utils/index.html#motulator.common.utils.complex2abc">complex2abc() (in module motulator.common.utils)</a>
 </li>
@@ -1194,6 +1197,8 @@
       </ul></li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.Model.get_time_series">get_time_series() (motulator.common.model.Model method)</a>
 </li>
+      <li><a href="autoapi/motulator/common/utils/index.html#motulator.common.utils.get_value">get_value() (in module motulator.common.utils)</a>
+</li>
       <li><a href="autoapi/motulator/drive/gradnet/index.html#motulator.drive.gradnet.GradNetFunction">GradNetFunction (class in motulator.drive.gradnet)</a>
 </li>
       <li><a href="autoapi/motulator/drive/model/index.html#motulator.drive.model.GridConnectedMachine">GridConnectedMachine (class in motulator.drive.model)</a>
@@ -1205,6 +1210,14 @@
       <li><a href="autoapi/motulator/grid/model/index.html#motulator.grid.model.GridConverterSensors">GridConverterSensors (class in motulator.grid.model)</a>
 </li>
       <li><a href="autoapi/motulator/grid/model/index.html#motulator.grid.model.GridConverterSystem">GridConverterSystem (class in motulator.grid.model)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="H">H</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/motulator/common/utils/index.html#motulator.common.utils.harmonics">harmonics() (in module motulator.common.utils)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -1240,6 +1253,8 @@
       </ul></li>
       <li><a href="autoapi/motulator/drive/utils/index.html#motulator.drive.utils.StatorInductance.incremental">incremental() (motulator.drive.utils.StatorInductance method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/motulator/drive/model/index.html#motulator.drive.model.InductionMachine">InductionMachine (class in motulator.drive.model)</a>
 </li>
       <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.InductionMachineInvGammaPars">InductionMachineInvGammaPars (class in motulator.drive.control.im)</a>
@@ -1248,8 +1263,6 @@
         <li><a href="autoapi/motulator/drive/model/index.html#motulator.drive.model.InductionMachineInvGammaPars">(class in motulator.drive.model)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.InductionMachinePars">InductionMachinePars (class in motulator.drive.control.im)</a>
 
       <ul>
@@ -1272,18 +1285,6 @@
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.InverterNonlinearity">(class in motulator.drive.control.sm)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.InverterNonlinearity">(class in motulator.grid.control)</a>
-</li>
-      </ul></li>
-      <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.BaseSynchronousMachineControlPars.iterate_i_s_dq">iterate_i_s_dq() (motulator.drive.control.sm.BaseSynchronousMachineControlPars method)</a>
-
-      <ul>
-        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SaturatedSynchronousMachinePars.iterate_i_s_dq">(motulator.drive.control.sm.SaturatedSynchronousMachinePars method)</a>
-</li>
-        <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SynchronousMachinePars.iterate_i_s_dq">(motulator.drive.control.sm.SynchronousMachinePars method)</a>
-</li>
-        <li><a href="autoapi/motulator/drive/model/index.html#motulator.drive.model.SaturatedSynchronousMachinePars.iterate_i_s_dq">(motulator.drive.model.SaturatedSynchronousMachinePars method)</a>
-</li>
-        <li><a href="autoapi/motulator/drive/model/index.html#motulator.drive.model.SynchronousMachinePars.iterate_i_s_dq">(motulator.drive.model.SynchronousMachinePars method)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -2434,6 +2435,10 @@
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SpeedFluxObserver.w_M">(motulator.drive.control.sm.SpeedFluxObserver property)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/motulator/common/utils/index.html#motulator.common.utils.wrap">wrap() (in module motulator.common.utils)</a>
+</li>
   </ul></td>
 </tr></table>
 

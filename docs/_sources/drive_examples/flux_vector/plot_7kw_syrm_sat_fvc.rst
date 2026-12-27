@@ -24,10 +24,11 @@
 This example simulates sensorless flux-vector control (FVC) of a saturated 6.7-kW
 synchronous reluctance machine (SyRM) drive.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-19
+.. GENERATED FROM PYTHON SOURCE LINES 11-20
 
 .. code-block:: Python
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     import motulator.drive.control.sm as control
@@ -43,11 +44,11 @@ synchronous reluctance machine (SyRM) drive.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-21
+.. GENERATED FROM PYTHON SOURCE LINES 21-22
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-31
+.. GENERATED FROM PYTHON SOURCE LINES 22-32
 
 .. code-block:: Python
 
@@ -68,11 +69,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-33
+.. GENERATED FROM PYTHON SOURCE LINES 33-34
 
 Configure the control system, including the saturation model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-53
+.. GENERATED FROM PYTHON SOURCE LINES 34-55
 
 .. code-block:: Python
 
@@ -81,9 +82,6 @@ Configure the control system, including the saturation model.
     psi_d_range = np.linspace(-1.5 * base.psi, 1.5 * base.psi, 256)
     psi_q_range = np.linspace(-base.psi, base.psi, 256)
     flux_map = curr_map.as_magnetic_model(psi_d_range, psi_q_range).invert()
-
-    utils.plot_map(flux_map, "d", base, lims={"x": (-2, 2), "y": (-2, 2)})
-    utils.plot_map(flux_map, "q", base, lims={"x": (-2, 2), "y": (-2, 2), "z": (-0.5, 0.5)})
 
     est_par = control.SaturatedSynchronousMachinePars(
         n_p=2, R_s=0.54, psi_s_dq_fcn=flux_map
@@ -95,6 +93,10 @@ Configure the control system, including the saturation model.
     vector_ctrl = control.FluxVectorController(est_par, reference_gen)
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * np.pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
+
+    utils.plot_map(flux_map, "d", base, lims={"x": (-2, 2), "y": (-2, 2)})
+    utils.plot_map(flux_map, "q", base, lims={"x": (-2, 2), "y": (-2, 2), "z": (-0.5, 0.5)})
+    plt.show()
 
 
 
@@ -120,11 +122,11 @@ Configure the control system, including the saturation model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-55
+.. GENERATED FROM PYTHON SOURCE LINES 56-57
 
 Plot the control loci.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-63
+.. GENERATED FROM PYTHON SOURCE LINES 57-66
 
 .. code-block:: Python
 
@@ -135,6 +137,7 @@ Plot the control loci.
     mc.plot_current_vs_torque()
     mc.plot_current_loci()
     mc.plot_flux_loci()
+    plt.show()
 
 
 
@@ -174,11 +177,11 @@ Plot the control loci.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-65
+.. GENERATED FROM PYTHON SOURCE LINES 67-68
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-69
+.. GENERATED FROM PYTHON SOURCE LINES 68-72
 
 .. code-block:: Python
 
@@ -193,11 +196,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-71
+.. GENERATED FROM PYTHON SOURCE LINES 73-74
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-75
+.. GENERATED FROM PYTHON SOURCE LINES 74-79
 
 .. code-block:: Python
 
@@ -205,6 +208,7 @@ Simulate and plot the results in per-unit values.
     sim = model.Simulation(mdl, ctrl)
     res = sim.simulate(t_stop=1.6)
     utils.plot(res, base)
+    plt.show()
 
 
 
@@ -220,7 +224,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 14.467 seconds)
+   **Total running time of the script:** (0 minutes 11.645 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_7kw_syrm_sat_fvc.py:

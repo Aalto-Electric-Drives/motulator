@@ -23,6 +23,7 @@ import numpy as np
 
 import motulator.drive.control.sm as control
 import motulator.drive.gradnet as gn
+from motulator.common.utils import wrap
 from motulator.drive import commissioning, model, utils
 
 nom = utils.NominalValues(U=460, I=8.8, f=60, P=5.6e3, tau=29.7)
@@ -111,7 +112,7 @@ test_ctrl = commissioning.SingleAxisTestController(
 )
 simulate(test_ctrl, test_ctrl.duration)
 theta_d = commissioning.resolve_pm_polarity(theta_1, estimate_angle())
-theta_m = (mdl.machine.state.theta_m.real + pi) % (2 * pi) - pi
+theta_m = wrap(mdl.machine.state.theta_m.real)
 print(f"d axis: {np.degrees(theta_d):.2f}° (actual {np.degrees(theta_m):.2f}°)")
 
 # %%
@@ -157,6 +158,7 @@ res_tests = simulate(test_ctrl, 0.24, err)
 
 data = commissioning.get_pulse_test_data(res_tests.ctrl, R_s, psi_f=0.5 * par.psi_f)
 commissioning.plot_pulse_tests(res_tests, data, base)
+plt.show()
 
 # %%
 # Fit the saturation model to the samples. In addition to the self- and cross-saturation
@@ -259,6 +261,7 @@ meas_flux_map = utils.MagneticModel(
     meas["i_s_dq"][::2, 3:-3:2], meas["psi_s_dq"][::2, 3:-3:2]
 )
 commissioning.plot_flux_map_comparison(flux_map(fit), meas_flux_map, base)
+plt.show()
 
 # %%
 # Simulate sensorless FVC with the refitted model, without the PM-flux adaptation and
@@ -274,6 +277,7 @@ mdl = create_model(init=mdl)
 mdl.mechanics.set_external_load_torque(lambda t: (t > 1) * 0.7 * nom.tau)
 res = model.Simulation(mdl, ctrl).simulate(t_stop=1.6)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # .. rubric:: References
