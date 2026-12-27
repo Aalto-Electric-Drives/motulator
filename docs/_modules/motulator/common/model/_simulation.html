@@ -629,13 +629,17 @@
             <span class="p">)</span>
         <span class="k">if</span> <span class="n">starts</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">-</span> <span class="n">ctrls</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"t_start must be given for the control systems"</span><span class="p">)</span>
-        <span class="c1"># A DC bus computes the currents of all its converters, so their models must be</span>
-        <span class="c1"># simulated too</span>
-        <span class="k">for</span> <span class="n">dc_bus</span> <span class="ow">in</span> <span class="n">mdl</span><span class="o">.</span><span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dc_bus</span><span class="p">,</span> <span class="n">DCBus</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span>
-                <span class="n">c</span> <span class="ow">in</span> <span class="n">mdl</span><span class="o">.</span><span class="n">converters</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">dc_bus</span><span class="o">.</span><span class="n">converters</span>
-            <span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A converter fed from the DC bus is not in the model"</span><span class="p">)</span>
+        <span class="c1"># A DC bus is given to the models as `dc_bus`. It computes the currents of all</span>
+        <span class="c1"># its converters, so their models must be simulated too.</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="nb">isinstance</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">DCBus</span><span class="p">)</span> <span class="ow">and</span> <span class="n">s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">dc_bus</span>
+            <span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A DC bus must be given to the model as dc_bus"</span><span class="p">)</span>
+        <span class="n">buses</span> <span class="o">=</span> <span class="p">[</span><span class="n">model</span><span class="o">.</span><span class="n">dc_bus</span> <span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">model</span><span class="o">.</span><span class="n">dc_bus</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">c</span> <span class="ow">in</span> <span class="n">mdl</span><span class="o">.</span><span class="n">converters</span> <span class="k">for</span> <span class="n">dc_bus</span> <span class="ow">in</span> <span class="n">buses</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">dc_bus</span><span class="o">.</span><span class="n">converters</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A converter fed from the DC bus is not in the model"</span><span class="p">)</span>
         <span class="c1"># Pairs of the models and their control systems, and their sampling instants</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_models</span> <span class="o">=</span> <span class="n">models</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_ctrls</span> <span class="o">=</span> <span class="n">ctrls</span>

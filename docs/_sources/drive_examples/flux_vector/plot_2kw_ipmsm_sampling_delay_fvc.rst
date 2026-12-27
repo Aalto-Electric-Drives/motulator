@@ -217,7 +217,7 @@ they are still loaded at the following carrier extremum.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.035 seconds)
+   **Total running time of the script:** (0 minutes 7.021 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_ipmsm_sampling_delay_fvc.py:

@@ -240,7 +240,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.305 seconds)
+   **Total running time of the script:** (0 minutes 8.729 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_observer.py:

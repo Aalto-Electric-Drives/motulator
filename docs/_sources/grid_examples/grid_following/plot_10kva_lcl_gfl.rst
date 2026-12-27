@@ -145,7 +145,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.901 seconds)
+   **Total running time of the script:** (0 minutes 1.170 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_following_plot_10kva_lcl_gfl.py:

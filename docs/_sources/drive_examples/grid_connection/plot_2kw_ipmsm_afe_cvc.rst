@@ -291,7 +291,7 @@ switching periods differ, and the switching instants are not aligned.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 38.330 seconds)
+   **Total running time of the script:** (0 minutes 54.772 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_ipmsm_afe_cvc.py:

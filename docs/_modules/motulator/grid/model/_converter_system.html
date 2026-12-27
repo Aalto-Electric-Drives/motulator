@@ -486,12 +486,10 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._ac_source</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreePhaseSource</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span><span class="p">,</span> <span class="n">Subsystem</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">DCBus</span><span class="p">,</span> <span class="n">DiodeBridge</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Converter</span><span class="p">,</span> <span class="n">Model</span><span class="p">,</span> <span class="n">Subsystem</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">DCBus</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._sensor</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sensor</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">complex2abc</span><span class="p">,</span> <span class="n">complex2line</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.model._ac_filter</span><span class="w"> </span><span class="kn">import</span> <span class="n">LCLFilter</span><span class="p">,</span> <span class="n">LFilter</span>
 
 
 <span class="c1"># %%</span>
@@ -511,16 +509,12 @@
 <span class="sd">        coupling. Their conversion defaults to `complex2line`.</span>
 <span class="sd">    u_dc : Sensor, optional</span>
 <span class="sd">        DC-bus voltage sensor.</span>
-<span class="sd">    i_dc : Sensor, optional</span>
-<span class="sd">        Current sensor of the DC-bus load, which measures its output `i_dc`, i.e., the</span>
-<span class="sd">        current fed to the DC bus. Defaults to None, i.e., no sensor.</span>
 
 <span class="sd">    """</span>
 
     <span class="n">i_c</span><span class="p">:</span> <span class="n">Sensor</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Sensor</span><span class="p">)</span>
     <span class="n">u_g</span><span class="p">:</span> <span class="n">Sensor</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Sensor</span><span class="p">)</span>
     <span class="n">u_dc</span><span class="p">:</span> <span class="n">Sensor</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Sensor</span><span class="p">)</span>
-    <span class="n">i_dc</span><span class="p">:</span> <span class="n">Sensor</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_c</span><span class="o">.</span><span class="n">convert</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -533,48 +527,49 @@
 <span class="c1"># %%</span>
 <div class="viewcode-block" id="GridConverterSystem">
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/model/index.html#motulator.grid.model.GridConverterSystem">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">GridConverterSystem</span><span class="p">[</span><span class="n">C</span><span class="p">:</span> <span class="n">DiodeBridge</span><span class="p">](</span><span class="n">Model</span><span class="p">[</span><span class="n">C</span><span class="p">]):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GridConverterSystem</span><span class="p">[</span><span class="n">C</span><span class="p">:</span> <span class="n">Converter</span><span class="p">,</span> <span class="n">Filter</span><span class="p">:</span> <span class="n">Subsystem</span><span class="p">,</span> <span class="n">Source</span><span class="p">:</span> <span class="n">Subsystem</span><span class="p">](</span><span class="n">Model</span><span class="p">[</span><span class="n">C</span><span class="p">]):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Continuous-time model for grid-converter systems.</span>
 
-<span class="sd">    The converter is connected to the grid through the AC filter.</span>
+<span class="sd">    The converter is connected to the grid through the AC filter. The parts can be any</span>
+<span class="sd">    subsystems with the signals given below. The diodes of the converter and a DC bus</span>
+<span class="sd">    have further requirements, see `Converter`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    converter : DiodeBridge | VoltageSourceConverter</span>
-<span class="sd">        Converter model.</span>
-<span class="sd">    ac_filter : LFilter | LCLFilter</span>
-<span class="sd">        AC filter model.</span>
-<span class="sd">    ac_source : ThreePhaseSource</span>
-<span class="sd">        Three-phase voltage source.</span>
+<span class="sd">    converter : Converter</span>
+<span class="sd">        Converter model, e.g., `VoltageSourceConverter` or `DiodeBridge`. Its input is</span>
+<span class="sd">        the converter current `i_c_ab`, and its outputs are the converter voltage</span>
+<span class="sd">        `u_c_ab` and the DC-bus voltage `u_dc`.</span>
+<span class="sd">    ac_filter : Subsystem</span>
+<span class="sd">        AC filter model, e.g., `LFilter` or `LCLFilter`. Its inputs are the converter</span>
+<span class="sd">        voltage `u_c_ab` and the source voltage `e_g_ab`, and its outputs are the</span>
+<span class="sd">        converter current `i_c_ab` and the voltage `u_g_ab` at the point of common</span>
+<span class="sd">        coupling.</span>
+<span class="sd">    ac_source : Subsystem</span>
+<span class="sd">        Three-phase voltage source, e.g., `ThreePhaseSource`. Its output is the source</span>
+<span class="sd">        voltage `e_g_ab`.</span>
 <span class="sd">    dc_bus : DCBus, optional</span>
 <span class="sd">        DC bus feeding the converter, which can be shared with other models (e.g., with</span>
 <span class="sd">        a drive), see `CompositeModel`. Defaults to None, in which case the converter</span>
 <span class="sd">        has a constant DC-bus voltage.</span>
-<span class="sd">    dc_bus_load : Subsystem, optional</span>
-<span class="sd">        Load connected to the DC bus, e.g., a battery or an electrolyzer, named</span>
-<span class="sd">        `dc_bus_load` in the results. Its input `u_dc` is the DC-bus voltage and its</span>
-<span class="sd">        output `i_dc` the current fed to the DC bus (negative when drawn). Defaults to</span>
-<span class="sd">        None.</span>
 <span class="sd">    sensors : GridConverterSensors, optional</span>
 <span class="sd">        Sensors, which the control system samples, defaults to ideal sensors. They are</span>
-<span class="sd">        the subsystems `i_c_sensor`, `u_g_sensor`, `u_dc_sensor`, and, if given,</span>
-<span class="sd">        `i_dc_sensor` of the model, connected to the signals they measure.</span>
+<span class="sd">        the subsystems `i_c_sensor`, `u_g_sensor`, and `u_dc_sensor` of the model,</span>
+<span class="sd">        connected to the signals they measure.</span>
 
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">converter</span><span class="p">:</span> <span class="n">C</span><span class="p">,</span>
-        <span class="n">ac_filter</span><span class="p">:</span> <span class="n">LFilter</span> <span class="o">|</span> <span class="n">LCLFilter</span><span class="p">,</span>
-        <span class="n">ac_source</span><span class="p">:</span> <span class="n">ThreePhaseSource</span><span class="p">,</span>
+        <span class="n">ac_filter</span><span class="p">:</span> <span class="n">Filter</span><span class="p">,</span>
+        <span class="n">ac_source</span><span class="p">:</span> <span class="n">Source</span><span class="p">,</span>
         <span class="n">dc_bus</span><span class="p">:</span> <span class="n">DCBus</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">dc_bus_load</span><span class="p">:</span> <span class="n">Subsystem</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">sensors</span><span class="p">:</span> <span class="n">GridConverterSensors</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ac_filter</span> <span class="o">=</span> <span class="n">ac_filter</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ac_source</span> <span class="o">=</span> <span class="n">ac_source</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus_load</span> <span class="o">=</span> <span class="n">dc_bus_load</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sensors</span> <span class="o">=</span> <span class="n">GridConverterSensors</span><span class="p">()</span> <span class="k">if</span> <span class="n">sensors</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">sensors</span>
         <span class="n">connections</span> <span class="o">=</span> <span class="p">{</span>
             <span class="p">(</span><span class="s2">"converter"</span><span class="p">,</span> <span class="s2">"i_c_ab"</span><span class="p">):</span> <span class="p">(</span><span class="s2">"ac_filter"</span><span class="p">,</span> <span class="s2">"i_c_ab"</span><span class="p">),</span>
@@ -592,21 +587,6 @@
             <span class="s2">"u_g_sensor"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sensors</span><span class="o">.</span><span class="n">u_g</span><span class="p">,</span>
             <span class="s2">"u_dc_sensor"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sensors</span><span class="o">.</span><span class="n">u_dc</span><span class="p">,</span>
         <span class="p">}</span>
-        <span class="k">if</span> <span class="n">dc_bus_load</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">dc_bus</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A DC-bus load requires a DC bus"</span><span class="p">)</span>
-            <span class="n">subsystems</span><span class="p">[</span><span class="s2">"dc_bus_load"</span><span class="p">]</span> <span class="o">=</span> <span class="n">dc_bus_load</span>
-            <span class="n">connections</span> <span class="o">|=</span> <span class="p">{</span>
-                <span class="p">(</span><span class="s2">"dc_bus_load"</span><span class="p">,</span> <span class="s2">"u_dc"</span><span class="p">):</span> <span class="p">(</span><span class="s2">"dc_bus"</span><span class="p">,</span> <span class="s2">"u_dc"</span><span class="p">),</span>
-                <span class="p">(</span><span class="s2">"dc_bus"</span><span class="p">,</span> <span class="s2">"i_dc"</span><span class="p">):</span> <span class="p">(</span><span class="s2">"dc_bus_load"</span><span class="p">,</span> <span class="s2">"i_dc"</span><span class="p">),</span>
-            <span class="p">}</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sensors</span><span class="o">.</span><span class="n">i_dc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">dc_bus_load</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">"The current sensor of the DC-bus load requires the load"</span>
-                <span class="p">)</span>
-            <span class="n">subsystems</span><span class="p">[</span><span class="s2">"i_dc_sensor"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sensors</span><span class="o">.</span><span class="n">i_dc</span>
-            <span class="n">connections</span><span class="p">[(</span><span class="s2">"i_dc_sensor"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"dc_bus_load"</span><span class="p">,</span> <span class="s2">"i_dc"</span><span class="p">)</span>
         <span class="n">converter</span><span class="o">.</span><span class="n">ac_load</span> <span class="o">=</span> <span class="n">ac_filter</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">converter</span><span class="p">,</span> <span class="n">subsystems</span><span class="p">,</span> <span class="n">connections</span><span class="p">,</span> <span class="n">dc_bus</span><span class="o">=</span><span class="n">dc_bus</span><span class="p">)</span></div>
 

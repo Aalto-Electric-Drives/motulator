@@ -201,7 +201,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: DCBus(C_dc, u_dc)
+.. py:class:: DCBus(C_dc, u_dc, loads = None)
 
    Bases: :py:obj:`motulator.common.model._base.Subsystem`
 
@@ -211,13 +211,18 @@ Package Contents
 
    The DC bus feeds the converters of the models it is given to, see `Model`, and draws
    their DC currents. The DC bus can be shared by the converters of several models, see
-   `CompositeModel`. An external current, e.g., from a battery or a braking chopper,
-   can also be fed to the DC bus.
+   `CompositeModel`. Loads and sources, e.g., a battery or a braking chopper, can be
+   connected to the DC bus, and an external current can be fed to it.
 
    :param C_dc: DC-bus capacitance (F).
    :type C_dc: float
    :param u_dc: Initial DC-bus voltage (V).
    :type u_dc: float
+   :param loads: Loads and sources connected to the DC bus by name. They can be any subsystems
+                 whose input is the DC-bus voltage `u_dc` and whose output is the current `i_dc`
+                 fed to the DC bus (negative when drawn). The models add them to their subsystems
+                 by these names. Defaults to None, i.e., no loads.
+   :type loads: dict[str, Subsystem], optional
 
 
 
@@ -239,13 +244,34 @@ Package Contents
    .. py:method:: connect(converter)
 
       
-      Register a converter and get the connections of its DC terminals.
+      Connect a converter, whose DC current the DC bus then draws.
 
-      :param converter: Converter fed from the DC bus.
-      :type converter: Converter
 
-      :returns: Connections from the DC bus to the converter, see `Model`.
-      :rtype: dict[tuple[Subsystem, str], tuple[Subsystem, str]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: loads
+      :type: collections.abc.Mapping[str, motulator.common.model._base.Subsystem]
+
+
+      
+      Loads and sources connected to the DC bus by name.
+
 
 
 
@@ -536,9 +562,6 @@ Package Contents
    :type u_g: Sensor, optional
    :param u_dc: DC-bus voltage sensor.
    :type u_dc: Sensor, optional
-   :param i_dc: Current sensor of the DC-bus load, which measures its output `i_dc`, i.e., the
-                current fed to the DC bus. Defaults to None, i.e., no sensor.
-   :type i_dc: Sensor, optional
 
 
 
@@ -557,7 +580,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: GridConverterSystem(converter, ac_filter, ac_source, dc_bus = None, dc_bus_load = None, sensors = None)
+.. py:class:: GridConverterSystem(converter, ac_filter, ac_source, dc_bus = None, sensors = None)
 
    Bases: :py:obj:`motulator.common.model._base.Model`\ [\ :py:obj:`C`\ ]
 
@@ -565,26 +588,29 @@ Package Contents
    
    Continuous-time model for grid-converter systems.
 
-   The converter is connected to the grid through the AC filter.
+   The converter is connected to the grid through the AC filter. The parts can be any
+   subsystems with the signals given below. The diodes of the converter and a DC bus
+   have further requirements, see `Converter`.
 
-   :param converter: Converter model.
-   :type converter: DiodeBridge | VoltageSourceConverter
-   :param ac_filter: AC filter model.
-   :type ac_filter: LFilter | LCLFilter
-   :param ac_source: Three-phase voltage source.
-   :type ac_source: ThreePhaseSource
+   :param converter: Converter model, e.g., `VoltageSourceConverter` or `DiodeBridge`. Its input is
+                     the converter current `i_c_ab`, and its outputs are the converter voltage
+                     `u_c_ab` and the DC-bus voltage `u_dc`.
+   :type converter: Converter
+   :param ac_filter: AC filter model, e.g., `LFilter` or `LCLFilter`. Its inputs are the converter
+                     voltage `u_c_ab` and the source voltage `e_g_ab`, and its outputs are the
+                     converter current `i_c_ab` and the voltage `u_g_ab` at the point of common
+                     coupling.
+   :type ac_filter: Subsystem
+   :param ac_source: Three-phase voltage source, e.g., `ThreePhaseSource`. Its output is the source
+                     voltage `e_g_ab`.
+   :type ac_source: Subsystem
    :param dc_bus: DC bus feeding the converter, which can be shared with other models (e.g., with
                   a drive), see `CompositeModel`. Defaults to None, in which case the converter
                   has a constant DC-bus voltage.
    :type dc_bus: DCBus, optional
-   :param dc_bus_load: Load connected to the DC bus, e.g., a battery or an electrolyzer, named
-                       `dc_bus_load` in the results. Its input `u_dc` is the DC-bus voltage and its
-                       output `i_dc` the current fed to the DC bus (negative when drawn). Defaults to
-                       None.
-   :type dc_bus_load: Subsystem, optional
    :param sensors: Sensors, which the control system samples, defaults to ideal sensors. They are
-                   the subsystems `i_c_sensor`, `u_g_sensor`, `u_dc_sensor`, and, if given,
-                   `i_dc_sensor` of the model, connected to the signals they measure.
+                   the subsystems `i_c_sensor`, `u_g_sensor`, and `u_dc_sensor` of the model,
+                   connected to the signals they measure.
    :type sensors: GridConverterSensors, optional
 
 

@@ -494,7 +494,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._ac_port</span><span class="w"> </span><span class="kn">import</span> <span class="n">ACPort</span><span class="p">,</span> <span class="n">DCPort</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._history</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalHistory</span><span class="p">,</span> <span class="n">get_field_names</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._pwm</span><span class="w"> </span><span class="kn">import</span> <span class="n">GateStates</span><span class="p">,</span> <span class="n">SwitchingTimes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._pwm</span><span class="w"> </span><span class="kn">import</span> <span class="n">GateStates</span><span class="p">,</span> <span class="n">Modulator</span><span class="p">,</span> <span class="n">SwitchingTimes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrap</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -605,13 +605,14 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Interface of the converters.</span>
 
-<span class="sd">    In addition to the subsystem interface, a converter provides its internal DC</span>
-<span class="sd">    current, which a DC bus draws (see `DCBus`), and the states of its diodes. While</span>
-<span class="sd">    only the diodes conduct (`blocked`), the converter voltage follows from the AC port</span>
-<span class="sd">    of the load `ac_load`, see `ACPort`. A current-fed converter (e.g., a diode bridge</span>
-<span class="sd">    with a DC choke) solves its DC voltage from the DC port of its DC load `dc_load`,</span>
-<span class="sd">    see `DCPort`. The diodes and the DC bus are optional capabilities: by default, the</span>
-<span class="sd">    gates are never blocked, and the converter cannot be fed from a DC bus.</span>
+<span class="sd">    In addition to the subsystem interface, a converter provides the states of its</span>
+<span class="sd">    diodes and, to be fed from a DC bus (see `DCBus`), the input `u_dc` and its internal</span>
+<span class="sd">    DC current. While only the diodes conduct (`blocked`), the converter voltage follows</span>
+<span class="sd">    from the AC port of the load `ac_load`, see `ACPort`. A current-fed converter (e.g.,</span>
+<span class="sd">    a diode bridge with a DC choke) solves its DC voltage from the DC port of its DC</span>
+<span class="sd">    load `dc_load`, see `DCPort`. The diodes and the DC bus are optional capabilities:</span>
+<span class="sd">    by default, the gates are never blocked, and the converter cannot be fed from a DC</span>
+<span class="sd">    bus.</span>
 
 <span class="sd">    """</span>
 
@@ -650,25 +651,26 @@
 <div class="viewcode-block" id="ControlledConverter">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.ControlledConverter">[docs]</a>
 <span class="nd">@runtime_checkable</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">ControlledConverter</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ControlledConverter</span><span class="p">(</span><span class="n">Converter</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Interface of the gate control of the converters.</span>
+<span class="sd">    Interface of the converters driven by a control system.</span>
 
-<span class="sd">    A controlled converter is a converter (see `Converter`) whose switches are driven by</span>
-<span class="sd">    a control system. Its modulator converts the command (e.g., the duty ratios) into</span>
-<span class="sd">    the gate states and their durations, see `Modulator`. The format of the command and</span>
-<span class="sd">    the gate states is up to the converter and its modulator. The simulation sets the</span>
-<span class="sd">    gate states at the switching instants and applies the gate enable of the control</span>
-<span class="sd">    system through `set_enable`, see `ControlSystem.set_enable`. By default, blocking</span>
-<span class="sd">    the gates is not supported.</span>
+<span class="sd">    The modulator of the converter converts the command of the control system (e.g., the</span>
+<span class="sd">    duty ratios) into the gate states and their durations, see `Modulator`. The format</span>
+<span class="sd">    of the command and the gate states is up to the converter and its modulator. The</span>
+<span class="sd">    simulation sets the gate states at the switching instants and applies the gate</span>
+<span class="sd">    enable of the control system through `set_enable`, see `ControlSystem.set_enable`.</span>
+<span class="sd">    By default, blocking the gates is not supported.</span>
 
 <span class="sd">    """</span>
+
+    <span class="n">modulator</span><span class="p">:</span> <span class="n">Modulator</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span>
 
 <div class="viewcode-block" id="ControlledConverter.modulate">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.ControlledConverter.modulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">modulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">command</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SwitchingTimes</span><span class="p">,</span> <span class="n">GateStates</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Convert the command to the gate states and their durations."""</span>
-        <span class="o">...</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">modulator</span><span class="p">(</span><span class="n">T_s</span><span class="p">,</span> <span class="n">command</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="ControlledConverter.set_gates">
@@ -737,9 +739,9 @@
 <span class="sd">        Connections as `{(target, input_name): (source, output_name)}`, where `target`</span>
 <span class="sd">        and `source` are the names of the subsystems.</span>
 <span class="sd">    dc_bus : DCBus, optional</span>
-<span class="sd">        DC bus feeding the converter, added to the subsystems as `dc_bus`. It can be</span>
-<span class="sd">        shared with other models, see `CompositeModel`. Defaults to None, i.e., a</span>
-<span class="sd">        constant DC-bus voltage.</span>
+<span class="sd">        DC bus feeding the converter, added to the subsystems as `dc_bus` and its loads</span>
+<span class="sd">        by their names. It can be shared with other models, see `CompositeModel`.</span>
+<span class="sd">        Defaults to None, i.e., a constant DC-bus voltage.</span>
 
 <span class="sd">    """</span>
 
@@ -750,36 +752,96 @@
         <span class="n">connections</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span>
         <span class="n">dc_bus</span><span class="p">:</span> <span class="s2">"DCBus | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">dc_bus</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">converter</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A DC bus requires a converter"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="s2">"dc_bus"</span> <span class="ow">in</span> <span class="n">subsystems</span> <span class="ow">or</span> <span class="n">dc_bus</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The DC bus must not be included in the subsystems"</span><span class="p">)</span>
-            <span class="n">subsystems</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"dc_bus"</span><span class="p">:</span> <span class="n">dc_bus</span><span class="p">,</span> <span class="o">**</span><span class="n">subsystems</span><span class="p">}</span>
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="p">:</span>
-            <span class="n">check_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">({</span><span class="nb">id</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">()})</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">subsystems</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The subsystems must be distinct"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">converter</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">converter</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The converter must be included in the subsystems"</span><span class="p">)</span>
-        <span class="n">wiring</span><span class="p">:</span> <span class="n">Wiring</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">converter</span><span class="p">:</span> <span class="n">C</span> <span class="o">=</span> <span class="n">converter</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Converter</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">converter</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="n">converter</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus</span> <span class="o">=</span> <span class="n">dc_bus</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">subsystems</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Subsystem</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_wiring</span><span class="p">:</span> <span class="n">Wiring</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_dc_loads</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>  <span class="c1"># Loads of the DC buses</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_combined</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># Combined with other models, see `CompositeModel`</span>
+        <span class="k">if</span> <span class="n">dc_bus</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># The DC bus and its loads are subsystems. The DC bus feeds its loads and</span>
+            <span class="c1"># the converter.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">subsystems</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"dc_bus"</span><span class="p">:</span> <span class="n">dc_bus</span><span class="p">}</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">subsystems</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_merge</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">dc_bus</span><span class="o">.</span><span class="n">loads</span><span class="p">),</span> <span class="p">{})</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_dc_loads</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">dc_bus</span><span class="o">.</span><span class="n">loads</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+            <span class="n">fed</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">dc_bus</span><span class="o">.</span><span class="n">loads</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_wiring</span> <span class="o">=</span> <span class="p">{(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"u_dc"</span><span class="p">):</span> <span class="p">(</span><span class="n">dc_bus</span><span class="p">,</span> <span class="s2">"u_dc"</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">fed</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_wire</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_merge</span><span class="p">(</span><span class="n">subsystems</span><span class="p">,</span> <span class="n">connections</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">dc_bus</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">converter</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">dc_bus</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">converter</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Model.extend">
+<a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Model.extend">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">extend</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">subsystems</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Subsystem</span><span class="p">],</span>
+        <span class="n">connections</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Add subsystems and connections to the model.</span>
+
+<span class="sd">        For example, a torque sensor is added to a drive model as::</span>
+
+<span class="sd">            sensor = Sensor()</span>
+<span class="sd">            connections = {("tau_M_sensor", "x"): ("machine", "tau_M")}</span>
+<span class="sd">            mdl.extend({"tau_M_sensor": sensor}, connections)</span>
+
+<span class="sd">        A control system then samples the sensor with ``sensor.sample()``. A model can</span>
+<span class="sd">        be extended only before it is simulated or given to a composite model.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        subsystems : dict[str, Subsystem]</span>
+<span class="sd">            New subsystems by name, see `Model`.</span>
+<span class="sd">        connections : dict[tuple[str, str], tuple[str, str]]</span>
+<span class="sd">            New connections, see `Model`.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_combined</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_history</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A simulated or combined model cannot be extended"</span><span class="p">)</span>
+        <span class="n">present</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">subsystems</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_wiring</span>
+        <span class="n">merged</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_merge</span><span class="p">(</span><span class="n">subsystems</span><span class="p">,</span> <span class="n">connections</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_wire</span><span class="p">(</span><span class="o">*</span><span class="n">merged</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_wire</span><span class="p">(</span><span class="o">*</span><span class="n">present</span><span class="p">)</span>  <span class="c1"># The model stays as it was</span>
+            <span class="k">raise</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_merge</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">subsystems</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Subsystem</span><span class="p">],</span>
+        <span class="n">connections</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Subsystem</span><span class="p">],</span> <span class="n">Wiring</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Add the subsystems and connections to the present ones."""</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="p">:</span>
+            <span class="n">check_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">subsystems</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The model already has the subsystem </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">subsystems</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">subsystems</span> <span class="o">|</span> <span class="n">subsystems</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">({</span><span class="nb">id</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">()})</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">subsystems</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The subsystems must be distinct"</span><span class="p">)</span>
+        <span class="n">wiring</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_wiring</span><span class="p">)</span>
         <span class="k">for</span> <span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">inp</span><span class="p">),</span> <span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span> <span class="ow">in</span> <span class="n">connections</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="k">if</span> <span class="n">target</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">subsystems</span> <span class="ow">or</span> <span class="n">src</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"Connection </span><span class="si">{</span><span class="n">src</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">inp</span><span class="si">}</span><span class="s2"> to an unknown subsystem"</span>
                 <span class="p">)</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">subsystems</span><span class="p">[</span><span class="n">target</span><span class="p">],</span> <span class="n">inp</span><span class="p">)</span> <span class="ow">in</span> <span class="n">wiring</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The input </span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">inp</span><span class="si">}</span><span class="s2"> is already connected"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">subsystems</span><span class="p">[</span><span class="n">target</span><span class="p">]</span> <span class="ow">is</span> <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus</span> <span class="ow">and</span> <span class="n">subsystems</span><span class="p">[</span><span class="n">src</span><span class="p">]</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dc_loads</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The load </span><span class="si">{</span><span class="n">src</span><span class="si">}</span><span class="s2"> is already connected to the DC bus"</span><span class="p">)</span>
             <span class="n">wiring</span><span class="p">[</span><span class="n">subsystems</span><span class="p">[</span><span class="n">target</span><span class="p">],</span> <span class="n">inp</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">subsystems</span><span class="p">[</span><span class="n">src</span><span class="p">],</span> <span class="n">out</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">dc_bus</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">converter</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">wiring</span> <span class="o">|=</span> <span class="n">dc_bus</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">converter</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">converter</span><span class="p">:</span> <span class="n">C</span> <span class="o">=</span> <span class="n">converter</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Converter</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">converter</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="n">converter</span><span class="p">]</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus</span> <span class="o">=</span> <span class="n">dc_bus</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">t0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_wire</span><span class="p">(</span><span class="n">subsystems</span><span class="p">,</span> <span class="n">wiring</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">subsystems</span><span class="p">,</span> <span class="n">wiring</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_wire</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">subsystems</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Subsystem</span><span class="p">],</span> <span class="n">wiring</span><span class="p">:</span> <span class="n">Wiring</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Set the subsystems and group the connections by the source."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">subsystems</span> <span class="o">=</span> <span class="n">subsystems</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_wiring</span> <span class="o">=</span> <span class="n">wiring</span>
         <span class="c1"># Subsystems with states, which the solver integrates, and the number of states</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_stateful</span> <span class="o">=</span> <span class="p">[</span>
             <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">get_states</span><span class="p">()))</span>
@@ -805,9 +867,12 @@
                 <span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_outgoing</span><span class="p">[</span><span class="n">src</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">target</span><span class="p">,</span> <span class="n">inp</span><span class="p">,</span> <span class="n">out</span><span class="p">))</span>
         <span class="c1"># Subsystems without states whose outputs are not connected anywhere (e.g.,</span>
-        <span class="c1"># sensors without dynamics) do not affect the integration</span>
+        <span class="c1"># sensors without dynamics) do not affect the integration. The DC buses read</span>
+        <span class="c1"># the currents of their loads without connections.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_active</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_outgoing</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
+            <span class="n">s</span>
+            <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_outgoing</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="ow">or</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dc_loads</span>
         <span class="p">}</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">subsystem</span> <span class="ow">in</span> <span class="n">subsystems</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="k">for</span> <span class="n">inp</span> <span class="ow">in</span> <span class="n">subsystem</span><span class="o">.</span><span class="n">feedthrough</span><span class="p">:</span>

@@ -541,6 +541,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.CompositeModel"><code class="docutils literal notranslate"><span class="pre">CompositeModel</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus"><code class="docutils literal notranslate"><span class="pre">DCBus</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus.connect"><code class="docutils literal notranslate"><span class="pre">DCBus.connect()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus.loads"><code class="docutils literal notranslate"><span class="pre">DCBus.loads</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus.rhs"><code class="docutils literal notranslate"><span class="pre">DCBus.rhs()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus.set_external_dc_current"><code class="docutils literal notranslate"><span class="pre">DCBus.set_external_dc_current()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus.set_outputs"><code class="docutils literal notranslate"><span class="pre">DCBus.set_outputs()</span></code></a></li>
@@ -789,34 +790,46 @@ they must be valid attribute names (not starting with an underscore, and not
 
 <dl class="py class">
 <dt class="sig sig-object py" id="motulator.grid.model.DCBus">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.model.</span></span><span class="sig-name descname"><span class="pre">DCBus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">C_dc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_dc</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/model/_converter.html#DCBus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.model.DCBus" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.model.</span></span><span class="sig-name descname"><span class="pre">DCBus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">C_dc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_dc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/model/_converter.html#DCBus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.model.DCBus" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../../common/model/index.html#motulator.common.model.Subsystem" title="motulator.common.model.Subsystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.model.Subsystem</span></code></a></p>
 <p>Capacitive DC bus feeding converters.</p>
 <p>The DC bus feeds the converters of the models it is given to, see <cite>Model</cite>, and draws
 their DC currents. The DC bus can be shared by the converters of several models, see
-<cite>CompositeModel</cite>. An external current, e.g., from a battery or a braking chopper,
-can also be fed to the DC bus.</p>
+<cite>CompositeModel</cite>. Loads and sources, e.g., a battery or a braking chopper, can be
+connected to the DC bus, and an external current can be fed to it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>C_dc</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – DC-bus capacitance (F).</p></li>
 <li><p><strong>u_dc</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Initial DC-bus voltage (V).</p></li>
+<li><p><strong>loads</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference internal" href="../../common/model/index.html#motulator.common.model.Subsystem" title="motulator.common.model.Subsystem"><em>Subsystem</em></a><em>]</em><em>, </em><em>optional</em>) – Loads and sources connected to the DC bus by name. They can be any subsystems
+whose input is the DC-bus voltage <cite>u_dc</cite> and whose output is the current <cite>i_dc</cite>
+fed to the DC bus (negative when drawn). The models add them to their subsystems
+by these names. Defaults to None, i.e., no loads.</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.grid.model.DCBus.connect">
 <span class="sig-name descname"><span class="pre">connect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">converter</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/model/_converter.html#DCBus.connect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.model.DCBus.connect" title="Link to this definition">#</a></dt>
-<dd><p>Register a converter and get the connections of its DC terminals.</p>
+<dd><p>Connect a converter, whose DC current the DC bus then draws.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>converter</strong> (<a class="reference internal" href="../../common/model/index.html#motulator.common.model.Converter" title="motulator.common.model.Converter"><em>Converter</em></a>) – Converter fed from the DC bus.</p>
+<dd class="field-odd"><p><strong>converter</strong> (<a class="reference internal" href="../../common/model/index.html#motulator.common.model.Converter" title="motulator.common.model.Converter"><em>motulator.common.model.Converter</em></a>)</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Connections from the DC bus to the converter, see <cite>Model</cite>.</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
 </dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="motulator.grid.model.DCBus.loads">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">loads</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">collections.abc.Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="../../common/model/index.html#motulator.common.model.Subsystem" title="motulator.common.model.Subsystem"><span class="pre">motulator.common.model.Subsystem</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#motulator.grid.model.DCBus.loads" title="Link to this definition">#</a></dt>
+<dd><p>Loads and sources connected to the DC bus by name.</p>
+<dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference internal" href="../../common/model/index.html#motulator.common.model.Subsystem" title="motulator.common.model.Subsystem">Subsystem</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>], <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference internal" href="../../common/model/index.html#motulator.common.model.Subsystem" title="motulator.common.model.Subsystem">Subsystem</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)">collections.abc.Mapping</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference internal" href="../../common/model/index.html#motulator.common.model.Subsystem" title="motulator.common.model.Subsystem">motulator.common.model.Subsystem</a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -974,8 +987,6 @@ fed from a DC-bus model or feed a DC load.</p></li>
 <li><p><strong>u_g</strong> (<a class="reference internal" href="#motulator.grid.model.Sensor" title="motulator.grid.model.Sensor"><em>Sensor</em></a><em>, </em><em>optional</em>) – Sensors of the line-to-line voltages <cite>u_ab</cite> and <cite>u_bc</cite> at the point of common
 coupling. Their conversion defaults to <cite>complex2line</cite>.</p></li>
 <li><p><strong>u_dc</strong> (<a class="reference internal" href="#motulator.grid.model.Sensor" title="motulator.grid.model.Sensor"><em>Sensor</em></a><em>, </em><em>optional</em>) – DC-bus voltage sensor.</p></li>
-<li><p><strong>i_dc</strong> (<a class="reference internal" href="#motulator.grid.model.Sensor" title="motulator.grid.model.Sensor"><em>Sensor</em></a><em>, </em><em>optional</em>) – Current sensor of the DC-bus load, which measures its output <cite>i_dc</cite>, i.e., the
-current fed to the DC bus. Defaults to None, i.e., no sensor.</p></li>
 </ul>
 </dd>
 </dl>
@@ -983,26 +994,30 @@ current fed to the DC bus. Defaults to None, i.e., no sensor.</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="motulator.grid.model.GridConverterSystem">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.model.</span></span><span class="sig-name descname"><span class="pre">GridConverterSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">converter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ac_filter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ac_source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dc_bus</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dc_bus_load</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sensors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/model/_converter_system.html#GridConverterSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.model.GridConverterSystem" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.model.</span></span><span class="sig-name descname"><span class="pre">GridConverterSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">converter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ac_filter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ac_source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dc_bus</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sensors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/model/_converter_system.html#GridConverterSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.model.GridConverterSystem" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../../common/model/index.html#motulator.common.model.Model" title="motulator.common.model.Model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.model.Model</span></code></a>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">C</span></code>]</p>
 <p>Continuous-time model for grid-converter systems.</p>
-<p>The converter is connected to the grid through the AC filter.</p>
+<p>The converter is connected to the grid through the AC filter. The parts can be any
+subsystems with the signals given below. The diodes of the converter and a DC bus
+have further requirements, see <cite>Converter</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>converter</strong> (<a class="reference internal" href="#motulator.grid.model.DiodeBridge" title="motulator.grid.model.DiodeBridge"><em>DiodeBridge</em></a><em> | </em><a class="reference internal" href="#motulator.grid.model.VoltageSourceConverter" title="motulator.grid.model.VoltageSourceConverter"><em>VoltageSourceConverter</em></a>) – Converter model.</p></li>
-<li><p><strong>ac_filter</strong> (<a class="reference internal" href="#motulator.grid.model.LFilter" title="motulator.grid.model.LFilter"><em>LFilter</em></a><em> | </em><a class="reference internal" href="#motulator.grid.model.LCLFilter" title="motulator.grid.model.LCLFilter"><em>LCLFilter</em></a>) – AC filter model.</p></li>
-<li><p><strong>ac_source</strong> (<a class="reference internal" href="#motulator.grid.model.ThreePhaseSource" title="motulator.grid.model.ThreePhaseSource"><em>ThreePhaseSource</em></a>) – Three-phase voltage source.</p></li>
+<li><p><strong>converter</strong> (<a class="reference internal" href="../../common/model/index.html#motulator.common.model.Converter" title="motulator.common.model.Converter"><em>Converter</em></a>) – Converter model, e.g., <cite>VoltageSourceConverter</cite> or <cite>DiodeBridge</cite>. Its input is
+the converter current <cite>i_c_ab</cite>, and its outputs are the converter voltage
+<cite>u_c_ab</cite> and the DC-bus voltage <cite>u_dc</cite>.</p></li>
+<li><p><strong>ac_filter</strong> (<a class="reference internal" href="../../common/model/index.html#motulator.common.model.Subsystem" title="motulator.common.model.Subsystem"><em>Subsystem</em></a>) – AC filter model, e.g., <cite>LFilter</cite> or <cite>LCLFilter</cite>. Its inputs are the converter
+voltage <cite>u_c_ab</cite> and the source voltage <cite>e_g_ab</cite>, and its outputs are the
+converter current <cite>i_c_ab</cite> and the voltage <cite>u_g_ab</cite> at the point of common
+coupling.</p></li>
+<li><p><strong>ac_source</strong> (<a class="reference internal" href="../../common/model/index.html#motulator.common.model.Subsystem" title="motulator.common.model.Subsystem"><em>Subsystem</em></a>) – Three-phase voltage source, e.g., <cite>ThreePhaseSource</cite>. Its output is the source
+voltage <cite>e_g_ab</cite>.</p></li>
 <li><p><strong>dc_bus</strong> (<a class="reference internal" href="#motulator.grid.model.DCBus" title="motulator.grid.model.DCBus"><em>DCBus</em></a><em>, </em><em>optional</em>) – DC bus feeding the converter, which can be shared with other models (e.g., with
 a drive), see <cite>CompositeModel</cite>. Defaults to None, in which case the converter
 has a constant DC-bus voltage.</p></li>
-<li><p><strong>dc_bus_load</strong> (<a class="reference internal" href="../../common/model/index.html#motulator.common.model.Subsystem" title="motulator.common.model.Subsystem"><em>Subsystem</em></a><em>, </em><em>optional</em>) – Load connected to the DC bus, e.g., a battery or an electrolyzer, named
-<cite>dc_bus_load</cite> in the results. Its input <cite>u_dc</cite> is the DC-bus voltage and its
-output <cite>i_dc</cite> the current fed to the DC bus (negative when drawn). Defaults to
-None.</p></li>
 <li><p><strong>sensors</strong> (<a class="reference internal" href="#motulator.grid.model.GridConverterSensors" title="motulator.grid.model.GridConverterSensors"><em>GridConverterSensors</em></a><em>, </em><em>optional</em>) – Sensors, which the control system samples, defaults to ideal sensors. They are
-the subsystems <cite>i_c_sensor</cite>, <cite>u_g_sensor</cite>, <cite>u_dc_sensor</cite>, and, if given,
-<cite>i_dc_sensor</cite> of the model, connected to the signals they measure.</p></li>
+the subsystems <cite>i_c_sensor</cite>, <cite>u_g_sensor</cite>, and <cite>u_dc_sensor</cite> of the model,
+connected to the signals they measure.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1678,6 +1693,7 @@ see <cite>Modulator</cite>.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.CompositeModel"><code class="docutils literal notranslate"><span class="pre">CompositeModel</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus"><code class="docutils literal notranslate"><span class="pre">DCBus</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus.connect"><code class="docutils literal notranslate"><span class="pre">DCBus.connect()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus.loads"><code class="docutils literal notranslate"><span class="pre">DCBus.loads</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus.rhs"><code class="docutils literal notranslate"><span class="pre">DCBus.rhs()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus.set_external_dc_current"><code class="docutils literal notranslate"><span class="pre">DCBus.set_external_dc_current()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.model.DCBus.set_outputs"><code class="docutils literal notranslate"><span class="pre">DCBus.set_outputs()</span></code></a></li>

@@ -291,19 +291,18 @@ Package Contents
 
 .. py:class:: ControlledConverter
 
-   Bases: :py:obj:`Protocol`
+   Bases: :py:obj:`Converter`, :py:obj:`Protocol`
 
 
    
-   Interface of the gate control of the converters.
+   Interface of the converters driven by a control system.
 
-   A controlled converter is a converter (see `Converter`) whose switches are driven by
-   a control system. Its modulator converts the command (e.g., the duty ratios) into
-   the gate states and their durations, see `Modulator`. The format of the command and
-   the gate states is up to the converter and its modulator. The simulation sets the
-   gate states at the switching instants and applies the gate enable of the control
-   system through `set_enable`, see `ControlSystem.set_enable`. By default, blocking
-   the gates is not supported.
+   The modulator of the converter converts the command of the control system (e.g., the
+   duty ratios) into the gate states and their durations, see `Modulator`. The format
+   of the command and the gate states is up to the converter and its modulator. The
+   simulation sets the gate states at the switching instants and applies the gate
+   enable of the control system through `set_enable`, see `ControlSystem.set_enable`.
+   By default, blocking the gates is not supported.
 
 
 
@@ -402,13 +401,14 @@ Package Contents
    
    Interface of the converters.
 
-   In addition to the subsystem interface, a converter provides its internal DC
-   current, which a DC bus draws (see `DCBus`), and the states of its diodes. While
-   only the diodes conduct (`blocked`), the converter voltage follows from the AC port
-   of the load `ac_load`, see `ACPort`. A current-fed converter (e.g., a diode bridge
-   with a DC choke) solves its DC voltage from the DC port of its DC load `dc_load`,
-   see `DCPort`. The diodes and the DC bus are optional capabilities: by default, the
-   gates are never blocked, and the converter cannot be fed from a DC bus.
+   In addition to the subsystem interface, a converter provides the states of its
+   diodes and, to be fed from a DC bus (see `DCBus`), the input `u_dc` and its internal
+   DC current. While only the diodes conduct (`blocked`), the converter voltage follows
+   from the AC port of the load `ac_load`, see `ACPort`. A current-fed converter (e.g.,
+   a diode bridge with a DC choke) solves its DC voltage from the DC port of its DC
+   load `dc_load`, see `DCPort`. The diodes and the DC bus are optional capabilities:
+   by default, the gates are never blocked, and the converter cannot be fed from a DC
+   bus.
 
 
 
@@ -527,7 +527,7 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: DCBus(C_dc, u_dc)
+.. py:class:: DCBus(C_dc, u_dc, loads = None)
 
    Bases: :py:obj:`motulator.common.model._base.Subsystem`
 
@@ -537,13 +537,18 @@ Package Contents
 
    The DC bus feeds the converters of the models it is given to, see `Model`, and draws
    their DC currents. The DC bus can be shared by the converters of several models, see
-   `CompositeModel`. An external current, e.g., from a battery or a braking chopper,
-   can also be fed to the DC bus.
+   `CompositeModel`. Loads and sources, e.g., a battery or a braking chopper, can be
+   connected to the DC bus, and an external current can be fed to it.
 
    :param C_dc: DC-bus capacitance (F).
    :type C_dc: float
    :param u_dc: Initial DC-bus voltage (V).
    :type u_dc: float
+   :param loads: Loads and sources connected to the DC bus by name. They can be any subsystems
+                 whose input is the DC-bus voltage `u_dc` and whose output is the current `i_dc`
+                 fed to the DC bus (negative when drawn). The models add them to their subsystems
+                 by these names. Defaults to None, i.e., no loads.
+   :type loads: dict[str, Subsystem], optional
 
 
 
@@ -565,13 +570,34 @@ Package Contents
    .. py:method:: connect(converter)
 
       
-      Register a converter and get the connections of its DC terminals.
+      Connect a converter, whose DC current the DC bus then draws.
 
-      :param converter: Converter fed from the DC bus.
-      :type converter: Converter
 
-      :returns: Connections from the DC bus to the converter, see `Model`.
-      :rtype: dict[tuple[Subsystem, str], tuple[Subsystem, str]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: loads
+      :type: collections.abc.Mapping[str, motulator.common.model._base.Subsystem]
+
+
+      
+      Loads and sources connected to the DC bus by name.
+
 
 
 
@@ -929,9 +955,9 @@ Package Contents
    :param connections: Connections as `{(target, input_name): (source, output_name)}`, where `target`
                        and `source` are the names of the subsystems.
    :type connections: dict[tuple[str, str], tuple[str, str]]
-   :param dc_bus: DC bus feeding the converter, added to the subsystems as `dc_bus`. It can be
-                  shared with other models, see `CompositeModel`. Defaults to None, i.e., a
-                  constant DC-bus voltage.
+   :param dc_bus: DC bus feeding the converter, added to the subsystems as `dc_bus` and its loads
+                  by their names. It can be shared with other models, see `CompositeModel`.
+                  Defaults to None, i.e., a constant DC-bus voltage.
    :type dc_bus: DCBus, optional
 
 
@@ -950,6 +976,43 @@ Package Contents
 
    ..
        !! processed by numpydoc !!
+
+   .. py:method:: extend(subsystems, connections)
+
+      
+      Add subsystems and connections to the model.
+
+      For example, a torque sensor is added to a drive model as::
+
+          sensor = Sensor()
+          connections = {("tau_M_sensor", "x"): ("machine", "tau_M")}
+          mdl.extend({"tau_M_sensor": sensor}, connections)
+
+      A control system then samples the sensor with ``sensor.sample()``. A model can
+      be extended only before it is simulated or given to a composite model.
+
+      :param subsystems: New subsystems by name, see `Model`.
+      :type subsystems: dict[str, Subsystem]
+      :param connections: New connections, see `Model`.
+      :type connections: dict[tuple[str, str], tuple[str, str]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
 
    .. py:method:: get_states()
 

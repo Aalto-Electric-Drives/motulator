@@ -486,13 +486,10 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._ac_source</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreePhaseSource</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span><span class="p">,</span> <span class="n">Subsystem</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">DCBus</span><span class="p">,</span> <span class="n">VoltageSourceConverter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ControlledConverter</span><span class="p">,</span> <span class="n">Model</span><span class="p">,</span> <span class="n">Subsystem</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">DCBus</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.model._sensor</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sensor</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">complex2abc</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.model._lc_filter</span><span class="w"> </span><span class="kn">import</span> <span class="n">LCFilter</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.model._machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">InductionMachine</span><span class="p">,</span> <span class="n">SynchronousMachine</span>
 
 
 <span class="c1"># %%</span>
@@ -533,24 +530,33 @@
 <span class="c1"># %%</span>
 <div class="viewcode-block" id="Drive">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.model.Drive">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Drive</span><span class="p">[</span><span class="n">M</span><span class="p">:</span> <span class="n">Subsystem</span><span class="p">](</span><span class="n">Model</span><span class="p">[</span><span class="n">VoltageSourceConverter</span><span class="p">]):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Drive</span><span class="p">[</span><span class="n">Machine</span><span class="p">:</span> <span class="n">Subsystem</span><span class="p">,</span> <span class="n">Mechanics</span><span class="p">:</span> <span class="n">Subsystem</span><span class="p">,</span> <span class="n">C</span><span class="p">:</span> <span class="n">ControlledConverter</span><span class="p">](</span><span class="n">Model</span><span class="p">[</span><span class="n">C</span><span class="p">]):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Continuous-time system model for a machine drive.</span>
 
+<span class="sd">    The parts can be any subsystems with the signals given below. The diodes of the</span>
+<span class="sd">    converter and a DC bus have further requirements, see `Converter`.</span>
+
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    machine : InductionMachine | SynchronousMachine</span>
-<span class="sd">        Electric machine model.</span>
+<span class="sd">    machine : Subsystem</span>
+<span class="sd">        Electric machine model, e.g., `SynchronousMachine` or `InductionMachine`. Its</span>
+<span class="sd">        inputs are the stator voltage `u_s_ab` and the mechanical angular speed `w_M` of</span>
+<span class="sd">        the rotor, and its outputs are the stator current `i_s_ab` and the</span>
+<span class="sd">        electromagnetic torque `tau_M`.</span>
 <span class="sd">    mechanics : Subsystem</span>
-<span class="sd">        Mechanical system model, e.g., `MechanicalSystem`. It can be any subsystem whose</span>
-<span class="sd">        input is the electromagnetic torque `tau_M` and whose outputs are the mechanical</span>
-<span class="sd">        angular speed `w_M` and, with a position sensor, the mechanical angle `theta_M`</span>
-<span class="sd">        of the rotor.</span>
-<span class="sd">    converter : VoltageSourceConverter</span>
-<span class="sd">        Converter model.</span>
-<span class="sd">    lc_filter : LCFilter, optional</span>
-<span class="sd">        LC filter model. If not given, a direct connection between the converter and</span>
-<span class="sd">        machine is used.</span>
+<span class="sd">        Mechanical system model, e.g., `MechanicalSystem`. Its input is the</span>
+<span class="sd">        electromagnetic torque `tau_M`, and its outputs are the mechanical angular speed</span>
+<span class="sd">        `w_M` and, with a position sensor, the mechanical angle `theta_M` of the rotor.</span>
+<span class="sd">    converter : ControlledConverter</span>
+<span class="sd">        Converter model, e.g., `VoltageSourceConverter`. Its input is the converter</span>
+<span class="sd">        current `i_c_ab`, and its outputs are the converter voltage `u_c_ab` and the</span>
+<span class="sd">        DC-bus voltage `u_dc`.</span>
+<span class="sd">    lc_filter : Subsystem, optional</span>
+<span class="sd">        LC filter model, e.g., `LCFilter`. Its inputs are the converter voltage `u_c_ab`</span>
+<span class="sd">        and the stator current `i_f_ab`, and its outputs are the converter current</span>
+<span class="sd">        `i_c_ab` and the stator voltage `u_f_ab`. If not given, a direct connection</span>
+<span class="sd">        between the converter and machine is used.</span>
 <span class="sd">    dc_bus : DCBus, optional</span>
 <span class="sd">        DC bus feeding the converter, which can be shared with other models (e.g., with</span>
 <span class="sd">        a grid converter system with a diode bridge or an active front end), see</span>
@@ -566,10 +572,10 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">machine</span><span class="p">:</span> <span class="n">InductionMachine</span> <span class="o">|</span> <span class="n">SynchronousMachine</span><span class="p">,</span>
-        <span class="n">mechanics</span><span class="p">:</span> <span class="n">M</span><span class="p">,</span>
-        <span class="n">converter</span><span class="p">:</span> <span class="n">VoltageSourceConverter</span><span class="p">,</span>
-        <span class="n">lc_filter</span><span class="p">:</span> <span class="n">LCFilter</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">machine</span><span class="p">:</span> <span class="n">Machine</span><span class="p">,</span>
+        <span class="n">mechanics</span><span class="p">:</span> <span class="n">Mechanics</span><span class="p">,</span>
+        <span class="n">converter</span><span class="p">:</span> <span class="n">C</span><span class="p">,</span>
+        <span class="n">lc_filter</span><span class="p">:</span> <span class="n">Subsystem</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">dc_bus</span><span class="p">:</span> <span class="n">DCBus</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">sensors</span><span class="p">:</span> <span class="n">DriveSensors</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -621,7 +627,9 @@
 <span class="c1"># %%</span>
 <div class="viewcode-block" id="GridConnectedMachine">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/model/index.html#motulator.drive.model.GridConnectedMachine">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">GridConnectedMachine</span><span class="p">[</span><span class="n">M</span><span class="p">:</span> <span class="n">Subsystem</span><span class="p">](</span><span class="n">Model</span><span class="p">[</span><span class="kc">None</span><span class="p">]):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GridConnectedMachine</span><span class="p">[</span><span class="n">Machine</span><span class="p">:</span> <span class="n">Subsystem</span><span class="p">,</span> <span class="n">Mechanics</span><span class="p">:</span> <span class="n">Subsystem</span><span class="p">,</span> <span class="n">Source</span><span class="p">:</span> <span class="n">Subsystem</span><span class="p">](</span>
+    <span class="n">Model</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span>
+<span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Continuous-time system model for a machine connected directly to the grid.</span>
 
@@ -633,20 +641,18 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    machine : InductionMachine | SynchronousMachine</span>
-<span class="sd">        Electric machine model.</span>
+<span class="sd">    machine : Subsystem</span>
+<span class="sd">        Electric machine model, see `Drive`.</span>
 <span class="sd">    mechanics : Subsystem</span>
 <span class="sd">        Mechanical system model, see `Drive`.</span>
-<span class="sd">    ac_source : ThreePhaseSource</span>
-<span class="sd">        Three-phase voltage source.</span>
+<span class="sd">    ac_source : Subsystem</span>
+<span class="sd">        Three-phase voltage source, e.g., `ThreePhaseSource`. Its output is the source</span>
+<span class="sd">        voltage `e_g_ab`.</span>
 
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">machine</span><span class="p">:</span> <span class="n">InductionMachine</span> <span class="o">|</span> <span class="n">SynchronousMachine</span><span class="p">,</span>
-        <span class="n">mechanics</span><span class="p">:</span> <span class="n">M</span><span class="p">,</span>
-        <span class="n">ac_source</span><span class="p">:</span> <span class="n">ThreePhaseSource</span><span class="p">,</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">machine</span><span class="p">:</span> <span class="n">Machine</span><span class="p">,</span> <span class="n">mechanics</span><span class="p">:</span> <span class="n">Mechanics</span><span class="p">,</span> <span class="n">ac_source</span><span class="p">:</span> <span class="n">Source</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">machine</span> <span class="o">=</span> <span class="n">machine</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">mechanics</span> <span class="o">=</span> <span class="n">mechanics</span>

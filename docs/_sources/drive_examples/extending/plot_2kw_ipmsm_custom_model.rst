@@ -236,7 +236,7 @@ causes a speed ripple.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.642 seconds)
+   **Total running time of the script:** (0 minutes 10.847 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_model.py:

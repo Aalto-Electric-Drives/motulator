@@ -541,7 +541,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: DCBus(C_dc, u_dc)
+.. py:class:: DCBus(C_dc, u_dc, loads = None)
 
    Bases: :py:obj:`motulator.common.model._base.Subsystem`
 
@@ -551,13 +551,18 @@ Package Contents
 
    The DC bus feeds the converters of the models it is given to, see `Model`, and draws
    their DC currents. The DC bus can be shared by the converters of several models, see
-   `CompositeModel`. An external current, e.g., from a battery or a braking chopper,
-   can also be fed to the DC bus.
+   `CompositeModel`. Loads and sources, e.g., a battery or a braking chopper, can be
+   connected to the DC bus, and an external current can be fed to it.
 
    :param C_dc: DC-bus capacitance (F).
    :type C_dc: float
    :param u_dc: Initial DC-bus voltage (V).
    :type u_dc: float
+   :param loads: Loads and sources connected to the DC bus by name. They can be any subsystems
+                 whose input is the DC-bus voltage `u_dc` and whose output is the current `i_dc`
+                 fed to the DC bus (negative when drawn). The models add them to their subsystems
+                 by these names. Defaults to None, i.e., no loads.
+   :type loads: dict[str, Subsystem], optional
 
 
 
@@ -579,13 +584,34 @@ Package Contents
    .. py:method:: connect(converter)
 
       
-      Register a converter and get the connections of its DC terminals.
+      Connect a converter, whose DC current the DC bus then draws.
 
-      :param converter: Converter fed from the DC bus.
-      :type converter: Converter
 
-      :returns: Connections from the DC bus to the converter, see `Model`.
-      :rtype: dict[tuple[Subsystem, str], tuple[Subsystem, str]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: loads
+      :type: collections.abc.Mapping[str, motulator.common.model._base.Subsystem]
+
+
+      
+      Loads and sources connected to the DC bus by name.
+
 
 
 
@@ -679,24 +705,33 @@ Package Contents
 
 .. py:class:: Drive(machine, mechanics, converter, lc_filter = None, dc_bus = None, sensors = None)
 
-   Bases: :py:obj:`motulator.common.model._base.Model`\ [\ :py:obj:`motulator.common.model._converter.VoltageSourceConverter`\ ]
+   Bases: :py:obj:`motulator.common.model._base.Model`\ [\ :py:obj:`C`\ ]
 
 
    
    Continuous-time system model for a machine drive.
 
-   :param machine: Electric machine model.
-   :type machine: InductionMachine | SynchronousMachine
-   :param mechanics: Mechanical system model, e.g., `MechanicalSystem`. It can be any subsystem whose
-                     input is the electromagnetic torque `tau_M` and whose outputs are the mechanical
-                     angular speed `w_M` and, with a position sensor, the mechanical angle `theta_M`
-                     of the rotor.
+   The parts can be any subsystems with the signals given below. The diodes of the
+   converter and a DC bus have further requirements, see `Converter`.
+
+   :param machine: Electric machine model, e.g., `SynchronousMachine` or `InductionMachine`. Its
+                   inputs are the stator voltage `u_s_ab` and the mechanical angular speed `w_M` of
+                   the rotor, and its outputs are the stator current `i_s_ab` and the
+                   electromagnetic torque `tau_M`.
+   :type machine: Subsystem
+   :param mechanics: Mechanical system model, e.g., `MechanicalSystem`. Its input is the
+                     electromagnetic torque `tau_M`, and its outputs are the mechanical angular speed
+                     `w_M` and, with a position sensor, the mechanical angle `theta_M` of the rotor.
    :type mechanics: Subsystem
-   :param converter: Converter model.
-   :type converter: VoltageSourceConverter
-   :param lc_filter: LC filter model. If not given, a direct connection between the converter and
-                     machine is used.
-   :type lc_filter: LCFilter, optional
+   :param converter: Converter model, e.g., `VoltageSourceConverter`. Its input is the converter
+                     current `i_c_ab`, and its outputs are the converter voltage `u_c_ab` and the
+                     DC-bus voltage `u_dc`.
+   :type converter: ControlledConverter
+   :param lc_filter: LC filter model, e.g., `LCFilter`. Its inputs are the converter voltage `u_c_ab`
+                     and the stator current `i_f_ab`, and its outputs are the converter current
+                     `i_c_ab` and the stator voltage `u_f_ab`. If not given, a direct connection
+                     between the converter and machine is used.
+   :type lc_filter: Subsystem, optional
    :param dc_bus: DC bus feeding the converter, which can be shared with other models (e.g., with
                   a grid converter system with a diode bridge or an active front end), see
                   `CompositeModel`. Defaults to None, in which case the converter has a constant
@@ -853,12 +888,13 @@ Package Contents
    resistance and the leakage inductance of the inverse-Γ model of an induction
    machine.
 
-   :param machine: Electric machine model.
-   :type machine: InductionMachine | SynchronousMachine
+   :param machine: Electric machine model, see `Drive`.
+   :type machine: Subsystem
    :param mechanics: Mechanical system model, see `Drive`.
    :type mechanics: Subsystem
-   :param ac_source: Three-phase voltage source.
-   :type ac_source: ThreePhaseSource
+   :param ac_source: Three-phase voltage source, e.g., `ThreePhaseSource`. Its output is the source
+                     voltage `e_g_ab`.
+   :type ac_source: Subsystem
 
 
 
