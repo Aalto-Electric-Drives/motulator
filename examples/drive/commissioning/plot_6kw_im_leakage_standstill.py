@@ -16,6 +16,7 @@ sensorless flux-vector control (FVC).
 # %%
 from math import pi
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import motulator.drive.control.im as control
@@ -108,6 +109,7 @@ print(f"R_s: {R_s:.3f} Ω (actual {par.R_s})")
 print(f"u_delta: {err.u_delta:.2f} V (actual {err_act.u_delta:.2f} V)")
 print(f"i_th: {err.sign.i_th / base.i:.3f} p.u. (actual 0.03 p.u.)")
 commissioning.plot_converter_voltage_error(dc, R_s, err, base, err_act=err_act)
+plt.show()
 
 # %%
 # Simulate the other tests, in which the voltage error of the converter is compensated
@@ -138,6 +140,7 @@ test_ctrl = commissioning.SingleAxisTestController(steps, L=0.2 * base.L, T_s=T_
 ctrl = commissioning.StandstillTestControlSystem(test_ctrl, pwm=control.PWM(d_err=err))
 res = model.Simulation(create_model(), ctrl).simulate(t_stop=test_ctrl.duration)
 commissioning.plot_single_axis_tests(res, base)
+plt.show()
 
 # %%
 # Fit the saturable stator inductance to the results of the flux-integration tests.
@@ -147,6 +150,7 @@ L_s_fit = commissioning.fit_stator_inductance(data.i_s, data.psi_s)
 print(f"L_su: {1e3 * L_s_fit.L_su:.1f} mH (actual {1e3 * L_s.L_su:.1f} mH)")
 print(f"c: {L_s_fit.c:.3f} Vs (actual {L_s.c}), S: {L_s_fit.S} (actual {L_s.S})")
 commissioning.plot_stator_inductance(data, L_s_fit, base, L_s_act=L_s)
+plt.show()
 
 # %%
 # Fit the cage impedance and the leakage inductance to the rotor-branch impedances of
@@ -166,6 +170,7 @@ print(f"L_ell_0: {1e3 * L_ell_0:.2f} mH (actual {1e3 * L_ell_0_act:.2f} mH)")
 commissioning.plot_rotor_impedance(
     f, Z_0, cage_fit, L_ell_0, base, cage_act=cage, L_ell_act=L_ell_0_act
 )
+plt.show()
 
 # %%
 # Compute the leakage inductance of each sinusoidal step [#Mol2020]_. The control uses
@@ -182,6 +187,7 @@ print(f"L_ell: {1e3 * L_ell:.2f} mH at {leak.i_r[k] / base.i:.2f} p.u. rotor cur
 commissioning.plot_leakage_inductance(
     leak, base, L_ell_act=lambda psi: leakage_inductance(psi_s_0, psi)
 )
+plt.show()
 
 # %%
 # Simulate sensorless FVC using the identified model with the leakage inductance close
@@ -202,6 +208,7 @@ mdl = create_model()
 mdl.mechanics.set_external_load_torque(lambda t: (t > 1) * nom.tau)
 res = model.Simulation(mdl, ctrl).simulate(t_stop=1.6)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # .. rubric:: References

@@ -21,6 +21,8 @@ estimate in accelerations.
 from math import pi
 from pathlib import Path
 
+import matplotlib.pyplot as plt
+
 import motulator.drive.control.sm as control
 from motulator.drive import model, utils
 
@@ -35,6 +37,7 @@ p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 fem_flux_map = utils.import_syre_data(p.parent / "data" / "thor.mat")
 utils.plot_map(fem_flux_map, "d", base, lims={"x": (-2, 2), "y": (-2, 2)})
 utils.plot_map(fem_flux_map, "q", base, lims={"x": (-2, 2), "y": (-2, 2)})
+plt.show()
 
 # %%
 # Configure the system model.
@@ -71,6 +74,7 @@ mc.plot_flux_vs_torque()
 mc.plot_current_vs_torque()
 mc.plot_current_loci()
 mc.plot_flux_loci()
+plt.show()
 
 # %%
 # Set the speed reference and the external load torque.
@@ -84,6 +88,7 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.4 * nom.tau)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.4)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # .. rubric:: References

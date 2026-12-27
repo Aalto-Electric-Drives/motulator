@@ -54,6 +54,7 @@ sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=0.15)
 utils.plot_control_signals(res, base)
 utils.plot_grid_waveforms(res, base)
+plt.show()
 
 # %%
 # Plot the DC-bus voltage and the DC current of the converter, the interval with blocked

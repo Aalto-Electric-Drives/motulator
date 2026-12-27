@@ -8,6 +8,7 @@ synchronous reluctance machine (SyRM) drive.
 """
 
 # %%
+import matplotlib.pyplot as plt
 import numpy as np
 
 import motulator.drive.control.sm as control
@@ -36,9 +37,6 @@ psi_d_range = np.linspace(-1.5 * base.psi, 1.5 * base.psi, 256)
 psi_q_range = np.linspace(-base.psi, base.psi, 256)
 flux_map = curr_map.as_magnetic_model(psi_d_range, psi_q_range).invert()
 
-utils.plot_map(flux_map, "d", base, lims={"x": (-2, 2), "y": (-2, 2)})
-utils.plot_map(flux_map, "q", base, lims={"x": (-2, 2), "y": (-2, 2), "z": (-0.5, 0.5)})
-
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.54, psi_s_dq_fcn=flux_map
 )
@@ -50,6 +48,10 @@ vector_ctrl = control.FluxVectorController(est_par, reference_gen)
 speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * np.pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
+utils.plot_map(flux_map, "d", base, lims={"x": (-2, 2), "y": (-2, 2)})
+utils.plot_map(flux_map, "q", base, lims={"x": (-2, 2), "y": (-2, 2), "z": (-0.5, 0.5)})
+plt.show()
+
 # %%
 # Plot the control loci.
 
@@ -59,6 +61,7 @@ mc.plot_flux_vs_torque()
 mc.plot_current_vs_torque()
 mc.plot_current_loci()
 mc.plot_flux_loci()
+plt.show()
 
 # %%
 # Set the speed reference and the external load torque.
@@ -72,3 +75,4 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 1) * nom.tau * 0.4)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.6)
 utils.plot(res, base)
+plt.show()

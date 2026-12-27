@@ -300,7 +300,10 @@ mathjax3_config = {
 }
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
 
-intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
+intersphinx_mapping = {
+    "python": ("https://docs.python.org/3", None),
+    "matplotlib": ("https://matplotlib.org/stable", None),
+}
 
 extensions.append("autoapi.extension")
 extensions.append("api_paths")  # Public paths in the API reference

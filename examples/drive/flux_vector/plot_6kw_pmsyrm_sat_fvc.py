@@ -20,6 +20,7 @@ speed-estimation bandwidth.
 
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import motulator.drive.control.sm as control
@@ -42,6 +43,7 @@ meas_flux_map = utils.MagneticModel(
 
 # sphinx_gallery_thumbnail_number = 4
 utils.plot_flux_vs_current(meas_flux_map, base, x_lims=(-1.5, 1.5))
+plt.show()
 
 # %%
 # Create a saturation model, which will be used in the control system.
@@ -93,6 +95,7 @@ utils.plot_map(
     raw_data=meas_flux_map,
     current_loci=current_loci,
 )
+plt.show()
 
 # %%
 # Configure the system model.
@@ -131,6 +134,7 @@ mc.plot_flux_vs_torque()
 mc.plot_current_vs_torque()
 mc.plot_current_loci()
 mc.plot_flux_loci()
+plt.show()
 
 # %%
 # Set the speed reference and the external load torque.
@@ -144,6 +148,7 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 1.25) * 0.7 * nom.tau)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=2)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # .. rubric:: References

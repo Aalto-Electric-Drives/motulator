@@ -2,20 +2,16 @@
 
 from collections.abc import Sequence
 from functools import partial
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
-from numpy.typing import ArrayLike
 
 from motulator.common.model._simulation import SimulationResults
-from motulator.common.utils._plotting import (
-    configure_axes,
-    has_signal,
-    save_and_show,
-    set_style,
-    setup_time_series_plot,
-)
+from motulator.common.utils._plotting import has_signal, new_axes, set_t_lims
 from motulator.common.utils._utils import BaseValues, complex2abc
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
 
 
 # %%
@@ -108,7 +104,7 @@ def _plot_voltages(ax, ctrl, mdl, base: BaseValues) -> None:
         u_s = np.abs(mdl.machine.u_s_ab) / base.u
         ax.plot(mdl.t, u_s, label=r"$u_\mathrm{s}$")
         ax.legend(loc="lower right")
-        ax.set_ylim(0, 1.2 * np.max(u_s, initial=1e-3))
+        ax.set_ylim(bottom=0, auto=None)
         return
     ax.plot(
         ctrl.t,
@@ -124,8 +120,7 @@ def _plot_voltages(ax, ctrl, mdl, base: BaseValues) -> None:
         ds="steps-post",
     )
     ax.legend(loc="lower right")
-    _, ymax = ax.get_ylim()
-    ax.set_ylim(0, ymax)
+    ax.set_ylim(bottom=0, auto=None)
 
 
 def _plot_flux_linkages(ax, ctrl, mdl, base: BaseValues) -> None:
@@ -147,8 +142,7 @@ def _plot_flux_linkages(ax, ctrl, mdl, base: BaseValues) -> None:
             ds="steps-post",
         )
     ax.legend(loc="upper right")
-    _, ymax = ax.get_ylim()
-    ax.set_ylim(0, ymax)
+    ax.set_ylim(bottom=0, auto=None)
 
 
 def plot(
@@ -156,13 +150,8 @@ def plot(
     base: BaseValues | None = None,
     subplots: list[str] | None = None,
     t_lims: tuple[float, float] | None = None,
-    t_ticks: ArrayLike | None = None,
-    y_lims: Sequence[tuple[float, float] | None] | None = None,
-    y_ticks: Sequence[ArrayLike | None] | None = None,
-    latex: bool = False,
-    save_path: str | Path | None = None,
-    **savefig_kwargs,
-) -> None:
+    axes: Sequence["Axes"] | None = None,
+) -> list["Axes"]:
     """
     Plot the drive signals in selectable subplots.
 
@@ -179,27 +168,18 @@ def plot(
         "voltage", "flux". Defaults to all.
     t_lims : tuple[float, float], optional
         Time axis limits. If None, uses full time range.
-    t_ticks : ArrayLike, optional
-        Time axis tick locations.
-    y_lims : Sequence[tuple[float, float] | None], optional
-        y-axis limits for each subplot.
-    y_ticks : Sequence[ArrayLike | None], optional
-        y-axis tick locations for each subplot.
-    latex : bool, optional
-        Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-        installation, defaults to False.
-    save_path : str | Path, optional
-        Path to save the figure. If None, the figure is not saved.
-    **savefig_kwargs
-        Additional keyword arguments passed to plt.savefig().
+    axes : Sequence[~matplotlib.axes.Axes], optional
+        Axes to plot on, one for each subplot. If not given, a new figure is created.
+
+    Returns
+    -------
+    list[~matplotlib.axes.Axes]
+        Axes of the subplots.
 
     """
-    import matplotlib.pyplot as plt
-
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
     M = r"\mathrm{m}" if pu else r"\mathrm{M}"  # Subscript of mechanical quantities
-    width, height = setup_time_series_plot(latex)
 
     # Subplot mapping: name -> (function, quantity, SI unit)
     subplot_map = {
@@ -215,22 +195,15 @@ def plot(
         if name not in subplot_map:
             raise ValueError(f"Unknown subplot name: {name}")
 
-    n_subplots = len(subplots)
-    fig, axes = plt.subplots(
-        n_subplots, 1, figsize=(width, height * n_subplots / 5), sharex=True
-    )
-    axes = [axes] if n_subplots == 1 else list(axes)
+    n = len(subplots)
+    axes = new_axes(n, n / 5, time_series=True) if axes is None else list(axes)
     for ax, name in zip(axes, subplots, strict=True):
         plot_func, quantity, unit = subplot_map[name]
         plot_func(ax, res.ctrl, res.mdl, base)
         ax.set_ylabel(f"{quantity} ({'p.u.' if pu else unit})")
-
-    if t_lims is None:
-        t_lims = (0, res.mdl.t[-1])
-    configure_axes(axes, t_lims, t_ticks, y_lims, y_ticks)
-    fig.align_ylabels()
+    set_t_lims(axes, res.mdl.t, t_lims)
     axes[-1].set_xlabel("Time (s)")
-    save_and_show(save_path, **savefig_kwargs)
+    return axes
 
 
 # %%
@@ -267,13 +240,8 @@ def plot_stator_waveforms(
     res: SimulationResults,
     base: BaseValues | None = None,
     t_lims: tuple[float, float] | None = None,
-    t_ticks: ArrayLike | None = None,
-    y_lims: Sequence[tuple[float, float] | None] | None = None,
-    y_ticks: Sequence[ArrayLike | None] | None = None,
-    latex: bool = False,
-    save_path: str | Path | None = None,
-    **savefig_kwargs,
-) -> None:
+    axes: Sequence["Axes"] | None = None,
+) -> list["Axes"]:
     """
     Plot stator voltage and current waveforms.
 
@@ -286,34 +254,22 @@ def plot_stator_waveforms(
         in SI units.
     t_lims : tuple[float, float], optional
         Time axis limits. If None, uses full time range.
-    t_ticks : ArrayLike, optional
-        Time axis tick locations.
-    y_lims : Sequence[tuple[float, float] | None], optional
-        y-axis limits for each subplot.
-    y_ticks : Sequence[ArrayLike | None], optional
-        y-axis tick locations for each subplot.
-    latex : bool, optional
-        Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-        installation, defaults to False.
-    save_path : str | Path, optional
-        Path to save the figure. If None, the figure is not saved.
-    **savefig_kwargs
-        Additional keyword arguments passed to plt.savefig().
+    axes : Sequence[~matplotlib.axes.Axes], optional
+        Two axes to plot on. If not given, a new figure is created.
+
+    Returns
+    -------
+    list[~matplotlib.axes.Axes]
+        Axes of the subplots.
 
     """
-    import matplotlib.pyplot as plt
-
-    set_style(latex)
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
-    fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+    ax1, ax2 = new_axes(2) if axes is None else axes
     _plot_phase_voltages(ax1, res.mdl, res.ctrl, base)
     _plot_phase_currents(ax2, res.mdl, res.ctrl, base)
     ax1.set_ylabel(f"Voltage ({'p.u.' if pu else 'V'})")
     ax2.set_ylabel(f"Current ({'p.u.' if pu else 'A'})")
-    if t_lims is None:
-        t_lims = (0, res.mdl.t[-1])
-    configure_axes([ax1, ax2], t_lims, t_ticks, y_lims, y_ticks)
-    fig.align_ylabels()
+    set_t_lims([ax1, ax2], res.mdl.t, t_lims)
     ax2.set_xlabel("Time (s)")
-    save_and_show(save_path, **savefig_kwargs)
+    return [ax1, ax2]

@@ -15,6 +15,7 @@ references to be generated in real time [#Sar2026]_.
 
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import motulator.drive.control.sm as control
@@ -89,6 +90,7 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 1.25) * 0.7 * nom.tau)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=2)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # .. rubric:: References

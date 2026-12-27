@@ -69,6 +69,7 @@ res_drive = drive_model.SimulationResults(res.mdl.drive, res.ctrl.drive)
 # sphinx_gallery_thumbnail_number = 2
 drive_utils.plot(res_drive, base)
 drive_utils.plot_stator_waveforms(res_drive, base, t_lims=(1.1, 1.125))
+plt.show()
 
 # %%
 # Plot the grid-side waveforms: the phase-a voltages of the grid and the diode bridge,

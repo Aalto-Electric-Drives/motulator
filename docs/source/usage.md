@@ -13,7 +13,7 @@ end-before: '## From simulation to the laboratory'
 
 ## Simulation Results
 
-The {class}`motulator.common.model.SimulationResults` object returned by the simulation contains the time series of the system model in `res.mdl` and those of the control system in `res.ctrl`, see {doc}`/control/common/control_system`. The plotting functions, such as {func}`motulator.drive.utils.plot` and {func}`motulator.grid.utils.plot_control_signals`, plot the main signals in SI units or, if base values are given, in per-unit values.
+The {class}`motulator.common.model.SimulationResults` object returned by the simulation contains the time series of the system model in `res.mdl` and those of the control system in `res.ctrl`, see {doc}`/control/common/control_system`. The plotting functions, such as {func}`motulator.drive.utils.plot` and {func}`motulator.grid.utils.plot_control_signals`, plot the main signals in SI units or, if base values are given, in per-unit values. They return their Matplotlib axes, which can be modified before the figures are shown with `plt.show()`, and they can plot on existing axes. The style for LaTeX documents is selected with {func}`motulator.common.utils.set_style`. Since the time instants `res.mdl.t` are unevenly spaced, the means and the harmonics of the signals are computed with {func}`motulator.common.utils.harmonics`.
 
 ## Conventions
 

@@ -1,13 +1,12 @@
 """Visualize optimal control loci of synchronous machines."""
 
 from collections.abc import Callable, Sequence
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
 from cycler import cycler
 
-from motulator.common.utils._plotting import save_and_show, set_style
+from motulator.common.utils._plotting import new_axes
 from motulator.common.utils._utils import BaseValues
 from motulator.drive.utils._parameters import BaseSynchronousMachineControlPars
 from motulator.drive.utils._sm_control_loci import ControlLoci, Locus
@@ -95,65 +94,58 @@ class MachineCharacteristics:
         """Axis label of the torque."""
         return r"$\tau_\mathrm{m}$ (p.u.)" if self.pu else r"$\tau_\mathrm{M}$ (Nm)"
 
-    def plot_flux_loci(
-        self, latex: bool = False, save_path: str | Path | None = None, **savefig_kwargs
-    ) -> None:
+    def plot_flux_loci(self, ax: "Axes | None" = None) -> "Axes":
         """
         Plot the loci in the flux linkage plane.
 
         Parameters
         ----------
-        latex : bool, optional
-            Use LaTeX fonts for the labels. Enabling this option requires a working
-            LaTeX installation, defaults to False.
-        save_path : str | Path, optional
-            Path to save the figure. If None, the figure is not saved.
-        **savefig_kwargs
-            Additional keyword arguments passed to plt.savefig().
+        ax : ~matplotlib.axes.Axes, optional
+            Axes to plot on. If not given, a new figure is created.
+
+        Returns
+        -------
+        ~matplotlib.axes.Axes
+            Axes of the plot.
 
         """
-        import matplotlib.pyplot as plt
-
-        set_style(latex)
-        _, ax = plt.subplots()
+        new = ax is None
+        ax = new_axes()[0] if ax is None else ax
         psi = self.base.psi
         self._plot_loci(
             ax,
             lambda locus: np.real(locus.psi_s_dq) / psi,
             lambda locus: np.imag(locus.psi_s_dq) / psi,
         )
-        # Square plot containing the MTPA locus
-        x, y = np.real(self.mtpa.psi_s_dq) / psi, np.imag(self.mtpa.psi_s_dq) / psi
-        x_center = 0.5 * (np.max(x) + np.min(x))
-        size = max(np.max(x) - np.min(x), np.max(y))
-        ax.set_ylim(0, size)
-        ax.set_xlim(x_center - 0.5 * size, x_center + 0.5 * size)
+        if new:
+            # Square plot containing the MTPA locus
+            x, y = np.real(self.mtpa.psi_s_dq) / psi, np.imag(self.mtpa.psi_s_dq) / psi
+            x_center = 0.5 * (np.max(x) + np.min(x))
+            size = max(np.max(x) - np.min(x), np.max(y))
+            ax.set_ylim(0, size)
+            ax.set_xlim(x_center - 0.5 * size, x_center + 0.5 * size)
         ax.set_aspect("equal")
         ax.set_xlabel(self._label(r"$\psi_\mathrm{d}$", "Vs"))
         ax.set_ylabel(self._label(r"$\psi_\mathrm{q}$", "Vs"))
-        save_and_show(save_path, **savefig_kwargs)
+        return ax
 
-    def plot_current_loci(
-        self, latex: bool = False, save_path: str | Path | None = None, **savefig_kwargs
-    ) -> None:
+    def plot_current_loci(self, ax: "Axes | None" = None) -> "Axes":
         """
         Plot the loci in the current plane.
 
         Parameters
         ----------
-        latex : bool, optional
-            Use LaTeX fonts for the labels. Enabling this option requires a working
-            LaTeX installation, defaults to False.
-        save_path : str | Path, optional
-            Path to save the figure. If None, the figure is not saved.
-        **savefig_kwargs
-            Additional keyword arguments passed to plt.savefig().
+        ax : ~matplotlib.axes.Axes, optional
+            Axes to plot on. If not given, a new figure is created.
+
+        Returns
+        -------
+        ~matplotlib.axes.Axes
+            Axes of the plot.
 
         """
-        import matplotlib.pyplot as plt
-
-        set_style(latex)
-        _, ax = plt.subplots()
+        new = ax is None
+        ax = new_axes()[0] if ax is None else ax
         i = self.base.i
         self._plot_loci(
             ax,
@@ -162,33 +154,30 @@ class MachineCharacteristics:
         )
         ax.set_xlabel(self._label(r"$i_\mathrm{d}$", "A"))
         ax.set_ylabel(self._label(r"$i_\mathrm{q}$", "A"))
-        i_max = self.i_s_max
-        ax.set_xlim((0, i_max) if self.par.psi_f == 0 else (-i_max, 0))
-        ax.set_ylim(0, i_max)
+        if new:
+            i_max = self.i_s_max
+            ax.set_xlim((0, i_max) if self.par.psi_f == 0 else (-i_max, 0))
+            ax.set_ylim(0, i_max)
         ax.set_aspect("equal")
-        save_and_show(save_path, **savefig_kwargs)
+        return ax
 
-    def plot_flux_vs_torque(
-        self, latex: bool = False, save_path: str | Path | None = None, **savefig_kwargs
-    ) -> None:
+    def plot_flux_vs_torque(self, ax: "Axes | None" = None) -> "Axes":
         """
         Plot the flux linkage magnitude as a function of the torque.
 
         Parameters
         ----------
-        latex : bool, optional
-            Use LaTeX fonts for the labels. Enabling this option requires a working
-            LaTeX installation, defaults to False.
-        save_path : str | Path, optional
-            Path to save the figure. If None, the figure is not saved.
-        **savefig_kwargs
-            Additional keyword arguments passed to plt.savefig().
+        ax : ~matplotlib.axes.Axes, optional
+            Axes to plot on. If not given, a new figure is created.
+
+        Returns
+        -------
+        ~matplotlib.axes.Axes
+            Axes of the plot.
 
         """
-        import matplotlib.pyplot as plt
-
-        set_style(latex)
-        _, ax = plt.subplots()
+        new = ax is None
+        ax = new_axes()[0] if ax is None else ax
         tau, psi = self.base.tau, self.base.psi
         self._plot_loci(
             ax,
@@ -197,33 +186,34 @@ class MachineCharacteristics:
         )
         ax.set_xlabel(self._torque_label())
         ax.set_ylabel(self._label(r"$\psi_\mathrm{s}$", "Vs"))
-        ax.set_xlim(0, self.mtpa.tau_M[-1] / tau)
-        ax.set_ylim(0, abs(self.mtpa.psi_s_dq[-1]) / psi)
-        save_and_show(save_path, **savefig_kwargs)
+        if new:
+            ax.set_xlim(0, self.mtpa.tau_M[-1] / tau)
+            ax.set_ylim(0, abs(self.mtpa.psi_s_dq[-1]) / psi)
+        return ax
 
     def plot_current_vs_torque(
-        self, latex: bool = False, save_path: str | Path | None = None, **savefig_kwargs
-    ) -> None:
+        self, axes: Sequence["Axes"] | None = None
+    ) -> list["Axes"]:
         """
         Plot the current components as functions of the torque.
 
         Parameters
         ----------
-        latex : bool, optional
-            Use LaTeX fonts for the labels. Enabling this option requires a working
-            LaTeX installation, defaults to False.
-        save_path : str | Path, optional
-            Path to save the figure. If None, the figure is not saved.
-        **savefig_kwargs
-            Additional keyword arguments passed to plt.savefig().
+        axes : Sequence[~matplotlib.axes.Axes], optional
+            Axes to plot on, one for each component. If not given, a new figure is
+            created.
+
+        Returns
+        -------
+        list[~matplotlib.axes.Axes]
+            Axes of the components.
 
         """
         import matplotlib.pyplot as plt
 
-        set_style(latex)
-        width, height = plt.rcParams["figure.figsize"]
-        figsize = (width, 1.6 * height) if latex else None
-        _, (ax1, ax2) = plt.subplots(2, 1, figsize=figsize, sharex=True)
+        new = axes is None
+        height = 1.6 if plt.rcParams["text.usetex"] else 1.0
+        ax1, ax2 = new_axes(2, height) if axes is None else axes
         tau, i = self.base.tau, self.base.i
         self._plot_loci(
             ax1,
@@ -235,15 +225,17 @@ class MachineCharacteristics:
             lambda locus: locus.tau_M / tau,
             lambda locus: np.imag(locus.i_s_dq) / i,
         )
-        ax1.set_xlim(0, self.mtpa.tau_M[-1] / tau)
-        i_s_mtpa = self.mtpa.i_s_dq[-1] / i
-        if self.par.psi_f == 0:
-            ax1.set_ylim(0, i_s_mtpa.real)
-            ax2.set_ylim(0, self.i_s_max)
-        else:
-            ax1.set_ylim(-self.i_s_max, 0)
-            ax2.set_ylim(0, i_s_mtpa.imag)
+        if new:
+            for ax in (ax1, ax2):
+                ax.set_xlim(0, self.mtpa.tau_M[-1] / tau)
+            i_s_mtpa = self.mtpa.i_s_dq[-1] / i
+            if self.par.psi_f == 0:
+                ax1.set_ylim(0, i_s_mtpa.real)
+                ax2.set_ylim(0, self.i_s_max)
+            else:
+                ax1.set_ylim(-self.i_s_max, 0)
+                ax2.set_ylim(0, i_s_mtpa.imag)
         ax1.set_ylabel(self._label(r"$i_\mathrm{d}$", "A"))
         ax2.set_ylabel(self._label(r"$i_\mathrm{q}$", "A"))
         ax2.set_xlabel(self._torque_label())
-        save_and_show(save_path, **savefig_kwargs)
+        return [ax1, ax2]

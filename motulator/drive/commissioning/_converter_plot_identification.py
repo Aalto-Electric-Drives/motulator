@@ -1,15 +1,18 @@
 """Plots of the standstill identification of the voltage error of the converter."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 
-from motulator.common.utils._plotting import save_and_show, set_style
+from motulator.common.utils._plotting import new_axes
 from motulator.common.utils._utils import BaseValues
 from motulator.drive.commissioning._converter_identification import (
     ConverterVoltageError,
     DCStepData,
 )
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
 
 
 def plot_converter_voltage_error(
@@ -18,10 +21,8 @@ def plot_converter_voltage_error(
     err: ConverterVoltageError,
     base: BaseValues | None = None,
     err_act: ConverterVoltageError | None = None,
-    latex: bool = False,
-    save_path: str | Path | None = None,
-    **savefig_kwargs,
-) -> None:
+    ax: "Axes | None" = None,
+) -> "Axes":
     """
     Plot the voltage error of the converter as a function of the DC current.
 
@@ -41,21 +42,19 @@ def plot_converter_voltage_error(
         Base values for scaling. If not given, SI units are used.
     err_act : ConverterVoltageError, optional
         Actual voltage error of the converter, plotted for comparison if given.
-    latex : bool, optional
-        Use LaTeX fonts for the labels. Enabling this option requires a working LaTeX
-        installation, defaults to False.
-    save_path : str | Path, optional
-        Path to save the figure. If None, the figure is not saved.
-    **savefig_kwargs
-        Additional keyword arguments passed to plt.savefig().
+    ax : ~matplotlib.axes.Axes, optional
+        Axes to plot on. If not given, a new figure is created.
+
+    Returns
+    -------
+    ~matplotlib.axes.Axes
+        Axes of the plot.
 
     """
-    import matplotlib.pyplot as plt
-
     pu = base is not None
     base = base if base is not None else BaseValues.unity()
-    set_style(latex)
-    _, ax = plt.subplots()
+    new = ax is None
+    ax = new_axes()[0] if ax is None else ax
     i_dc = np.abs(data.i_s)
     exp_j_theta = data.i_s[-1] / i_dc[-1]  # Direction of the axis of the tests
     i_max = 1.05 * np.max(i_dc)
@@ -68,9 +67,10 @@ def plot_converter_voltage_error(
         ax.plot(i / base.i, u / base.u, style, label=label)
     u = np.real((data.u_s - R_s * data.i_s) * np.conj(exp_j_theta))
     ax.plot(i_dc / base.i, u / base.u, "o", mfc="none", label="Tests")
-    ax.set_xlim(0, i_max / base.i)
-    ax.set_ylim(0, None)
+    if new:
+        ax.set_xlim(0, i_max / base.i)
+        ax.set_ylim(0, None)
     ax.set_xlabel(f"DC current ({'p.u.' if pu else 'A'})")
     ax.set_ylabel(f"Voltage error ({'p.u.' if pu else 'V'})")
     ax.legend(loc="lower right")
-    save_and_show(save_path, **savefig_kwargs)
+    return ax

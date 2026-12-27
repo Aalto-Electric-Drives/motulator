@@ -11,6 +11,8 @@ permanent-magnet synchronous machine (IPMSM).
 # %%
 from math import pi
 
+import matplotlib.pyplot as plt
+
 import motulator.drive.control.sm as control
 from motulator.drive import model, utils
 
@@ -99,3 +101,4 @@ mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.7 * nom.tau)
 sim = model.Simulation(mdl, ctrl)
 res = sim.simulate(t_stop=1.6)
 utils.plot(res, base)
+plt.show()

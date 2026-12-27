@@ -9,6 +9,8 @@ torque is proportional to the square of the speed.
 """
 
 # %%
+import matplotlib.pyplot as plt
+
 from motulator.drive import model, utils
 
 nom = utils.NominalValues(U=400, I=5, f=50, P=2.2e3, tau=14.6)
@@ -34,9 +36,11 @@ mdl = model.GridConnectedMachine(machine, mechanics, ac_source)
 sim = model.Simulation(mdl)
 res = sim.simulate(t_stop=0.5)
 utils.plot(res, base)
+plt.show()
 
 # %%
 # Plot the stator voltage and currents during the start. The currents contain decaying
 # DC components, which depend on the instant of the connection.
 
 utils.plot_stator_waveforms(res, base, t_lims=(0, 0.1))
+plt.show()

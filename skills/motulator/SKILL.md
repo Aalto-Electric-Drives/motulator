@@ -48,9 +48,9 @@ The public names are in `motulator.drive` (`model`, `control.sm`, `control.im`, 
 
 - `res.mdl` has the continuous-time signals of the physical system, e.g., `res.mdl.mechanics.w_M`. `res.ctrl.fbk` and `res.ctrl.ref` have the sampled signals of the controller. In sensorless control, `res.ctrl.fbk.w_M` is an estimate, so evaluate the performance from `res.mdl`.
 - The phases differ during transients, and the magnitude of a space vector is not a phase value. Take the peak of a phase current over all three phases, `complex2abc(i)` from `motulator.common.utils`. Compare peak values with peak values and rms values with rms values.
-- The points of `res.mdl.t` are not evenly spaced. Compute averages and rms values with time weighting (e.g., `np.trapezoid`), or interpolate to an even grid first.
+- The points of `res.mdl.t` are not evenly spaced, so `np.mean` gives wrong averages. Compute the means and the harmonics over the last period with `harmonics(t, x, f, n)` from `motulator.common.utils`. The order 0 gives the mean, and an rms value is the square root of the mean of the squared signal.
 - A simulation that fails numerically gives only a warning and a truncated result. Check `res.success`.
-- Without a display, set `MPLBACKEND=Agg` and give `save_path` to the plotting functions.
+- The plotting functions return their axes and do not show the figure. Call `plt.show()`, or without a display, set `MPLBACKEND=Agg` and save the figure with `plt.savefig`.
 
 Before reporting, look at the figure and check the numbers against physics: the torque balances the load in steady state, the currents and voltages stay within their limits, and the power agrees with the torque and speed. If something does not fit, find out why first, and give a cause only after checking it with a number or with a simulation where only that factor is changed. In particular, if a controller oscillates, loses synchronism, or exceeds a limit, find out whether the reason is its settings, its references, or a physical limit: compare the settings with the examples, and calculate whether the requested operating point is feasible within the limits.
 
