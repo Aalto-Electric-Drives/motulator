@@ -16,28 +16,33 @@ Classes
 
 .. autoapisummary::
 
+   motulator.drive.control.im.BaseCurrentReferenceGenerator
+   motulator.drive.control.im.BaseFluxReferenceGenerator
    motulator.drive.control.im.BaseInductionMachineControlPars
+   motulator.drive.control.im.ControlLaw
+   motulator.drive.control.im.CurrentController
    motulator.drive.control.im.CurrentReferenceGenerator
    motulator.drive.control.im.CurrentVectorController
-   motulator.drive.control.im.CurrentVectorControllerCfg
+   motulator.drive.control.im.DiscreteCurrentController
    motulator.drive.control.im.DriveControlSystem
    motulator.drive.control.im.Feedbacks
    motulator.drive.control.im.FluxObserver
+   motulator.drive.control.im.FluxReferenceGenerator
+   motulator.drive.control.im.FluxTorqueController
+   motulator.drive.control.im.FluxTorqueControllerBase
+   motulator.drive.control.im.FluxTorqueFeedbacks
    motulator.drive.control.im.FluxVectorController
-   motulator.drive.control.im.FluxVectorControllerCfg
    motulator.drive.control.im.InductionMachineInvGammaPars
    motulator.drive.control.im.InductionMachinePars
    motulator.drive.control.im.InverterNonlinearity
    motulator.drive.control.im.Measurements
    motulator.drive.control.im.Observer
    motulator.drive.control.im.ObserverBasedVHzController
-   motulator.drive.control.im.ObserverBasedVHzControllerCfg
    motulator.drive.control.im.ObserverOutputs
    motulator.drive.control.im.OpenLoopVHzController
    motulator.drive.control.im.OpenLoopVHzFeedbacks
    motulator.drive.control.im.PIController
    motulator.drive.control.im.PWM
-   motulator.drive.control.im.ReferenceGenerator
    motulator.drive.control.im.References
    motulator.drive.control.im.SpeedController
    motulator.drive.control.im.SpeedFluxObserver
@@ -51,6 +56,178 @@ Classes
 
 Module Contents
 ---------------
+
+.. py:class:: BaseCurrentReferenceGenerator
+
+   Bases: :py:obj:`Protocol`
+
+
+   
+   Interface of the current reference generators.
+
+   These generators are used in current-vector control. The method
+   `compute_current_ref` is called before the control law and `update` after it. A
+   generator may have states, so every controller needs its own.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_current_ref(tau_M_ref, fbk)
+
+      
+      Compute the current reference.
+
+      :param tau_M_ref: Torque reference (Nm).
+      :type tau_M_ref: float
+      :param fbk: Feedback signals, given by the observer.
+      :type fbk: ObserverOutputs
+
+      :returns: Reference signals with the stator current reference `i_s` in the controller
+                coordinates and the limited torque reference `tau_M`, which the speed
+                controller needs for its anti-windup.
+      :rtype: References
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      Update the states.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: BaseFluxReferenceGenerator
+
+   Bases: :py:obj:`Protocol`
+
+
+   
+   Interface of the flux and torque reference generators.
+
+   These generators are used in flux-vector control and observer-based V/Hz control.
+   The method `compute_flux_and_torque_refs` is called before the control law and
+   `update` after it. A generator may have states, so every controller needs its own.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_flux_and_torque_refs(tau_M_ref, fbk)
+
+      
+      Compute the flux and torque references.
+
+      :param tau_M_ref: Torque reference (Nm).
+      :type tau_M_ref: float
+      :param fbk: Feedback signals, given by the observer.
+      :type fbk: ObserverOutputs
+
+      :returns: Reference signals with the stator flux magnitude reference `psi_s` and the
+                limited torque reference `tau_M`, which the speed controller needs for its
+                anti-windup.
+      :rtype: References
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      Update the states.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
 
 .. py:class:: BaseInductionMachineControlPars
 
@@ -106,10 +283,205 @@ Module Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: CurrentReferenceGenerator(par, psi_s_nom, i_s_max, w_s_nom, k_u, k_fw)
+.. py:class:: ControlLaw
+
+   Bases: :py:obj:`Protocol`
+
 
    
-   Current reference generator.
+   Interface of the control laws of the vector controllers.
+
+   The control laws are, e.g., current controllers and flux and torque controllers.
+   They get the reference signals `ref` from the reference generator and the feedback
+   signals `fbk` from the observer. The sampling period is `ref.T_s`, and the realized
+   voltage, e.g., for the anti-windup, is `fbk.u_s` in drives and `fbk.u_c` in grid
+   converters. At every sampling instant, `compute_output` is called before the
+   modulation and `update` after it. A control law may have states, so every controller
+   needs its own. A control law designed for a sampling period has it as the attribute
+   `T_s`, which must equal that of the controller.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_output(ref, fbk)
+
+      
+      Compute the voltage reference (V) in the controller coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: k_comp
+      :type: float
+
+
+      
+      Angle-advance factor, see :class:`ConverterControlSystem`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      Update the states.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: CurrentController(par, alpha_c = 2 * pi * 200, alpha_i = None)
+
+   
+   2DOF PI current controller for induction machines.
+
+   The currents are mapped at the rotor flux estimate to the stator flux linkages
+   relative to that at zero current, which are controlled. The magnetic saturation is
+   thus taken into account as in [#Awa2019a]_, see :doc:`/control/drive/current_ctrl`.
+
+   :param par: Machine model parameters.
+   :type par: BaseInductionMachineControlPars
+   :param alpha_c: Current-control bandwidth (rad/s), defaults to 2*pi*200.
+   :type alpha_c: float, optional
+   :param alpha_i: Integral-action bandwidth (rad/s), defaults to `alpha_c`.
+   :type alpha_i: float, optional
+
+   .. rubric:: References
+
+   .. [#Awa2019a] Awan, Saarakkala, Hinkkanen, "Flux-linkage-based current control of
+      saturated synchronous motors," IEEE Trans. Ind. Appl., 2019,
+      https://doi.org/10.1109/TIA.2019.2919258
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_output(ref, fbk)
+
+      
+      Compute the voltage reference from the current reference.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      Update the states.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: CurrentReferenceGenerator(par, psi_s_nom, i_s_max, w_s_nom = 2 * pi * 50, k_u = 0.95, k_fw = None)
+
+   
+   Current reference generator for induction machines.
 
    The d component `i_sd_ref` of the current reference sets the magnetization and the
    q component `i_sq_ref` the torque. The components are in the coordinates of the
@@ -132,13 +504,13 @@ Module Contents
    :type psi_s_nom: float
    :param i_s_max: Maximum stator current (A), at least the magnetizing current at `psi_s_nom`.
    :type i_s_max: float
-   :param w_s_nom: Nominal stator angular frequency (rad/s).
-   :type w_s_nom: float
-   :param k_u: Voltage utilization factor.
-   :type k_u: float
-   :param k_fw: Field-weakening gain (1/H). If None, ``2*R_R/(w_s_nom*L_sgm**2)`` is used, with
-                the inverse-Γ model parameters at the operating point.
-   :type k_fw: float | None
+   :param w_s_nom: Nominal stator angular frequency (rad/s), defaults to 2*pi*50.
+   :type w_s_nom: float, optional
+   :param k_u: Voltage utilization factor, defaults to 0.95.
+   :type k_u: float, optional
+   :param k_fw: Field-weakening gain (1/H), defaults to ``2*R_R/(w_s_nom*L_sgm**2)`` with the
+                inverse-Γ model parameters at the operating point.
+   :type k_fw: float, optional
 
    .. rubric:: References
 
@@ -163,21 +535,19 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: compute_output(tau_M_ref, fbk, op_par)
+   .. py:method:: compute_current_ref(tau_M_ref, fbk)
 
       
-      Compute the stator current reference.
+      Compute the current reference.
 
       :param tau_M_ref: Torque reference (Nm).
       :type tau_M_ref: float
       :param fbk: Feedback signals.
       :type fbk: ObserverOutputs
-      :param op_par: Inverse-Γ model parameters at the operating point.
-      :type op_par: InductionMachineInvGammaPars
 
-      :returns: Stator current reference (A) in the coordinates of the feedback signals and
-                limited torque reference (Nm).
-      :rtype: tuple[complex, float]
+      :returns: Reference signals with the stator current reference `i_s` in the controller
+                coordinates and the limited torque reference `tau_M`.
+      :rtype: References
 
 
 
@@ -197,17 +567,11 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: update(T_s, u_s_ref, u_dc)
+   .. py:method:: update(ref, fbk)
 
       
-      Field-weakening based on the unlimited reference voltage.
+      Update the field weakening based on the unlimited voltage reference.
 
-      :param T_s: Sampling period (s).
-      :type T_s: float
-      :param u_s_ref: Unlimited stator voltage reference (V).
-      :type u_s_ref: complex
-      :param u_dc: DC-bus voltage (V).
-      :type u_dc: float
 
 
 
@@ -227,29 +591,21 @@ Module Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: CurrentVectorController(par, cfg, observer = None)
+.. py:class:: CurrentVectorController(par, reference_gen, current_ctrl = None, observer = None, T_s = 0.000125)
 
    
    Current-vector controller for induction machine drives.
 
-   The currents are mapped at the rotor flux estimate to the stator flux linkages
-   relative to that at zero current, which are controlled by the 2DOF PI controller or,
-   if `discrete` is True, by the direct discrete-time controller. The magnetic
-   saturation is thus taken into account as in [#Awa2019a]_, see
-   :doc:`/control/drive/current_ctrl`.
-
-   :param par: Machine model parameters.
+   :param par: Machine model parameters for the default parts.
    :type par: BaseInductionMachineControlPars
-   :param cfg: Current-vector controller configuration.
-   :type cfg: CurrentVectorControllerCfg
+   :param reference_gen: Current reference generator, e.g., :class:`CurrentReferenceGenerator`.
+   :type reference_gen: BaseCurrentReferenceGenerator
+   :param current_ctrl: Current controller, defaults to :class:`CurrentController`.
+   :type current_ctrl: ControlLaw, optional
    :param observer: Observer, defaults to a sensorless :class:`SpeedFluxObserver`.
    :type observer: Observer[ObserverOutputs], optional
-
-   .. rubric:: References
-
-   .. [#Awa2019a] Awan, Saarakkala, Hinkkanen, "Flux-linkage-based current control of
-      saturated synchronous motors," IEEE Trans. Ind. Appl., 2019,
-      https://doi.org/10.1109/TIA.2019.2919258
+   :param T_s: Sampling period (s), defaults to 125e-6.
+   :type T_s: float, optional
 
 
 
@@ -296,6 +652,32 @@ Module Contents
 
       
       Get the feedback signals.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: k_comp
+      :type: float
+
+
+      
+      Angle-advance factor of the current controller.
 
 
 
@@ -390,31 +772,21 @@ Module Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: CurrentVectorControllerCfg
+.. py:class:: DiscreteCurrentController(par, alpha_c = 2 * pi * 200, T_s = 0.000125)
 
    
-   Current-vector controller configuration.
+   Direct discrete-time current controller for induction machines.
 
-   :param psi_s_nom: Nominal stator flux linkage (Vs).
-   :type psi_s_nom: float
-   :param i_s_max: Maximum stator current (A), at least the magnetizing current at `psi_s_nom`.
-   :type i_s_max: float
+   The flux linkages are controlled as in :class:`CurrentController`, but the
+   controller is designed directly in discrete time [#Awa2019a]_, which allows a higher
+   bandwidth compared with the sampling frequency.
+
+   :param par: Machine model parameters.
+   :type par: BaseInductionMachineControlPars
    :param alpha_c: Current-control bandwidth (rad/s), defaults to 2*pi*200.
    :type alpha_c: float, optional
-   :param alpha_i: Current-control integral-action bandwidth (rad/s), defaults to `alpha_c`. Not
-                   used if `discrete` is True.
-   :type alpha_i: float | None, optional
-   :param w_s_nom: Nominal stator angular frequency (rad/s), defaults to 2*pi*50.
-   :type w_s_nom: float, optional
-   :param k_u: Voltage utilization factor, defaults to 0.95.
-   :type k_u: float, optional
-   :param k_fw: Field-weakening gain (1/H), defaults to `2*R_R/(w_s_nom*L_sgm**2)`.
-   :type k_fw: float | None, optional
-   :param T_s: Sampling period (s), defaults to 125e-6.
+   :param T_s: Sampling period (s) of the controller, used in the design, defaults to 125e-6.
    :type T_s: float, optional
-   :param discrete: If True, the direct discrete-time current controller is used instead of the
-                    continuous-time design, defaults to False.
-   :type discrete: bool, optional
 
 
 
@@ -433,6 +805,54 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
+   .. py:method:: compute_output(ref, fbk)
+
+      
+      Compute the voltage reference from the current reference.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      Update the states.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
 .. py:class:: DriveControlSystem(inner_ctrl, pwm)
 
    Bases: :py:obj:`motulator.common.control._base.ConverterControlSystem`\ [\ :py:obj:`C`\ ]
@@ -443,8 +863,8 @@ Module Contents
 
    This class extends `ConverterControlSystem` with the parts common to the drive
    control systems: the measurements, the feedback signals, the speed reference, and
-   the standby. Subclasses implement the methods `_get_inner_feedback`,
-   `_compute_inner_output`, and `_compute_inner_standby_output`.
+   the standby. Subclasses implement the methods `_get_inner_feedback` and
+   `_compute_inner_output`.
 
    While the gates are blocked (see `set_enable`), the control system is in standby.
    Since the converter voltage is unknown, the inner controller gets no voltage, and
@@ -633,8 +1053,8 @@ Module Contents
 
    :param par: Machine model parameters.
    :type par: BaseInductionMachineControlPars
-   :param k_o: Observer gain as a function of the electrical angular speed of the rotor and the
-               inverse rotor time constant at the operating point.
+   :param k_o: Observer gain as a function of the electrical rotor angular speed (rad/s) and
+               the inverse rotor time constant (1/s) at the operating point.
    :type k_o: Callable[[float, float], complex]
    :param R_s_adaptation: Stator resistance adaptation, defaults to None, i.e., the stator resistance
                           estimate is `par.R_s`.
@@ -736,7 +1156,249 @@ Module Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: FluxVectorController(par, cfg, observer = None)
+.. py:class:: FluxReferenceGenerator(par, psi_s_nom, i_s_max, tau_M_max = inf, k_u = 0.9, k_b = 0.9)
+
+   
+   Flux and torque reference generator for induction machines.
+
+   This class is used in flux-vector control and observer-based V/Hz control. The
+   current and breakdown torque limits are computed with the inverse-Γ model parameters
+   at the operating point, see :doc:`/control/drive/reference_gen`.
+
+   :param par: Machine model parameters.
+   :type par: BaseInductionMachineControlPars
+   :param psi_s_nom: Nominal stator flux linkage (Vs).
+   :type psi_s_nom: float
+   :param i_s_max: Maximum stator current (A).
+   :type i_s_max: float
+   :param tau_M_max: Maximum torque reference (Nm), defaults to `inf`.
+   :type tau_M_max: float, optional
+   :param k_u: Voltage utilization factor, defaults to 0.9.
+   :type k_u: float, optional
+   :param k_b: Breakdown torque margin, defaults to 0.9.
+   :type k_b: float, optional
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_flux_and_torque_refs(tau_M_ref, fbk)
+
+      
+      Compute the flux and torque references.
+
+      :param tau_M_ref: Torque reference (Nm).
+      :type tau_M_ref: float
+      :param fbk: Feedback signals.
+      :type fbk: ObserverOutputs
+
+      :returns: Reference signals with the stator flux magnitude reference `psi_s` and the
+                limited torque reference `tau_M`.
+      :rtype: References
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      No states to update.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: FluxTorqueController(par, alpha_tau = 2 * pi * 100, alpha_psi = None, alpha_i = None)
+
+   Bases: :py:obj:`motulator.drive.control._common.FluxTorqueControllerBase`
+
+
+   
+   Flux and torque controller for induction machines.
+
+   The control directions are given by the auxiliary current ``psi_r/L_ell`` of the Γ
+   model.
+
+   :param par: Machine model parameters.
+   :type par: BaseInductionMachineControlPars
+   :param alpha_tau: Torque-control bandwidth (rad/s), defaults to 2*pi*100.
+   :type alpha_tau: float, optional
+   :param alpha_psi: Flux-control bandwidth (rad/s), defaults to `alpha_tau`.
+   :type alpha_psi: float, optional
+   :param alpha_i: Integral-action bandwidth (rad/s), defaults to `alpha_tau`.
+   :type alpha_i: float, optional
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_output(ref, fbk)
+
+      
+      Compute the voltage reference from the flux and torque references.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: FluxTorqueControllerBase(n_p, alpha_tau, alpha_psi, alpha_i)
+
+   
+   Base class of the flux and torque controllers.
+
+   The stator flux magnitude and the electromagnetic torque are controlled in the
+   directions that decouple the two channels. The directions depend on the auxiliary
+   current, which the machine-specific subclasses compute in `compute_output` and pass
+   to `_compute_voltage_ref`.
+
+   :param n_p: Number of pole pairs.
+   :type n_p: int
+   :param alpha_tau: Torque-control bandwidth (rad/s).
+   :type alpha_tau: float
+   :param alpha_psi: Flux-control bandwidth (rad/s), equal to `alpha_tau` if None.
+   :type alpha_psi: float | None
+   :param alpha_i: Integral-action bandwidth (rad/s), equal to `alpha_tau` if None.
+   :type alpha_i: float | None
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: update(ref, fbk)
+
+      
+      Update the integral states.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: FluxTorqueFeedbacks
+
+   Bases: :py:obj:`Protocol`
+
+
+   
+   Feedback signals of the flux and torque controller.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:class:: FluxVectorController(par, reference_gen, flux_torque_ctrl = None, observer = None, T_s = 0.000125)
 
    
    Flux-vector controller for induction machine drives.
@@ -744,12 +1406,16 @@ Module Contents
    This class implements a variant of flux-vector control. Decoupling between the
    stator flux and torque channels is used [#Tii2025b]_.
 
-   :param par: Machine model parameters.
+   :param par: Machine model parameters for the default parts.
    :type par: BaseInductionMachineControlPars
-   :param cfg: Flux-vector controller configuration.
-   :type cfg: FluxVectorControllerCfg
+   :param reference_gen: Flux and torque reference generator, e.g., :class:`FluxReferenceGenerator`.
+   :type reference_gen: BaseFluxReferenceGenerator
+   :param flux_torque_ctrl: Flux and torque controller, defaults to :class:`FluxTorqueController`.
+   :type flux_torque_ctrl: ControlLaw, optional
    :param observer: Observer, defaults to a sensorless :class:`SpeedFluxObserver`.
    :type observer: Observer[ObserverOutputs], optional
+   :param T_s: Sampling period (s), defaults to 125e-6.
+   :type T_s: float, optional
 
    .. rubric:: References
 
@@ -802,6 +1468,32 @@ Module Contents
 
       
       Get the feedback signals.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: k_comp
+      :type: float
+
+
+      
+      Angle-advance factor of the flux and torque controller.
 
 
 
@@ -895,47 +1587,6 @@ Module Contents
       ..
           !! processed by numpydoc !!
 
-
-.. py:class:: FluxVectorControllerCfg
-
-   
-   Flux-vector controller configuration.
-
-   :param psi_s_nom: Nominal stator flux linkage (Vs).
-   :type psi_s_nom: float
-   :param i_s_max: Maximum stator current (A).
-   :type i_s_max: float
-   :param alpha_tau: Torque-control bandwidth (rad/s), defaults to 2*pi*100.
-   :type alpha_tau: float, optional
-   :param alpha_psi: Flux-control bandwidth (rad/s), defaults to `alpha_tau`.
-   :type alpha_psi: float | None, optional
-   :param alpha_i: Integral-action bandwidth (rad/s), defaults to `alpha_tau`.
-   :type alpha_i: float | None, optional
-   :param tau_M_max: Maximum torque reference (Nm), defaults to `inf`.
-   :type tau_M_max: float, optional
-   :param k_u: Voltage utilization factor, defaults to 0.9.
-   :type k_u: float, optional
-   :param k_b: Breakdown torque margin, defaults to 0.9.
-   :type k_b: float, optional
-   :param T_s: Sampling period (s), defaults to 125e-6.
-   :type T_s: float, optional
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
 
 .. py:class:: InductionMachineInvGammaPars
 
@@ -1330,10 +1981,11 @@ Module Contents
    
    Interface of the observers of the vector controllers.
 
-   The type parameter is the type of the output signals. At every sampling instant,
-   `compute_output` is called before the control law and `update` after it. The
-   attribute `sensorless` is True if the rotor speed and angle are estimated instead of
-   measured. An observer has states, so every controller needs its own.
+   The type parameter is the type of the output signals, which is `ObserverOutputs` of
+   the machine type or its subclass. At every sampling instant, `compute_output` is
+   called before the control law and `update` after it. An observer has states, so
+   every controller needs its own. An observer designed for a sampling period has it as
+   the attribute `T_s`, which must equal that of the controller.
 
 
 
@@ -1384,6 +2036,32 @@ Module Contents
           !! processed by numpydoc !!
 
 
+   .. py:property:: sensorless
+      :type: bool
+
+
+      
+      True if the rotor speed and angle are estimated instead of measured.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
    .. py:method:: update(T_s, out)
 
       
@@ -1408,7 +2086,7 @@ Module Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: ObserverBasedVHzController(par, cfg)
+.. py:class:: ObserverBasedVHzController(par, reference_gen, alpha_tau = 2 * pi * 20, alpha_psi = 2 * pi * 100, alpha_f = 2 * pi * 1, k_o = None, T_s = 0.00025)
 
    
    Observer-based V/Hz controller for induction machine drives.
@@ -1418,8 +2096,21 @@ Module Contents
 
    :param par: Machine model parameters.
    :type par: BaseInductionMachineControlPars
-   :param cfg: Observer-based V/Hz controller configuration.
-   :type cfg: ObserverBasedVHzControllerCfg
+   :param reference_gen: Flux and torque reference generator, e.g., :class:`FluxReferenceGenerator`.
+   :type reference_gen: BaseFluxReferenceGenerator
+   :param alpha_tau: Torque-control bandwidth (rad/s), defaults to 2*pi*20.
+   :type alpha_tau: float, optional
+   :param alpha_psi: Flux-control bandwidth (rad/s), defaults to 2*pi*100.
+   :type alpha_psi: float, optional
+   :param alpha_f: Bandwidth of the low-pass filter of the torque estimate (rad/s), defaults to
+                   2*pi*1.
+   :type alpha_f: float, optional
+   :param k_o: Observer gain as a function of the electrical rotor angular speed (rad/s) and
+               the inverse rotor time constant (1/s) at the operating point, defaults to
+               ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)``.
+   :type k_o: Callable[[float, float], complex], optional
+   :param T_s: Sampling period (s), defaults to 250e-6.
+   :type T_s: float, optional
 
 
 
@@ -1442,30 +2133,6 @@ Module Contents
 
       
       Compute references.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: compute_standby_output(fbk)
-
-      
-      Compute references while the gates are blocked.
 
 
 
@@ -1558,50 +2225,6 @@ Module Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: ObserverBasedVHzControllerCfg
-
-   
-   Observer-based V/Hz controller configuration.
-
-   :param psi_s_nom: Nominal stator flux linkage (Vs).
-   :type psi_s_nom: float
-   :param i_s_max: Maximum stator current (A).
-   :type i_s_max: float
-   :param alpha_psi: Flux-control bandwidth (rad/s), defaults to 2*pi*100.
-   :type alpha_psi: float, optional
-   :param alpha_tau: Torque-control bandwidth (rad/s), defaults to 2*pi*20.
-   :type alpha_tau: float, optional
-   :param alpha_f: Bandwidth of the low-pass filter of the torque estimate (rad/s), defaults to
-                   2*pi*1.
-   :type alpha_f: float, optional
-   :param k_o: Observer gain as a function of the electrical rotor angular speed and the
-               inverse rotor time constant at the operating point. If None, defaults to
-               ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)``.
-   :type k_o: Callable[[float, float], complex] | None, optional
-   :param k_u: Voltage utilization factor, defaults to 0.9.
-   :type k_u: float, optional
-   :param k_b: Breakdown torque margin, defaults to 0.9.
-   :type k_b: float, optional
-   :param T_s: Sampling period (s), defaults to 250e-6.
-   :type T_s: float, optional
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
 .. py:class:: ObserverOutputs
 
    
@@ -1664,30 +2287,6 @@ Module Contents
 
       
       Compute references.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: compute_standby_output(fbk)
-
-      
-      Compute references while the gates are blocked.
 
 
 
@@ -2139,79 +2738,10 @@ Module Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: ReferenceGenerator(psi_s_nom, i_s_max, tau_M_max, k_u, k_b)
-
-   
-   Reference generator for flux-vector control and observer-based V/Hz control.
-
-   The current and breakdown torque limits are computed with the inverse-Γ model
-   parameters at the operating point, see :doc:`/control/drive/reference_gen`.
-
-   :param psi_s_nom: Nominal stator flux linkage (Vs).
-   :type psi_s_nom: float
-   :param i_s_max: Maximum stator current (A).
-   :type i_s_max: float
-   :param tau_M_max: Maximum torque reference (Nm).
-   :type tau_M_max: float
-   :param k_u: Voltage utilization factor.
-   :type k_u: float
-   :param k_b: Breakdown torque margin.
-   :type k_b: float
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
-   .. py:method:: compute_output(tau_M_ref, fbk, op_par)
-
-      
-      Compute the stator flux and limited torque references.
-
-      :param tau_M_ref: Torque reference (Nm).
-      :type tau_M_ref: float
-      :param fbk: Feedback signals.
-      :type fbk: ObserverOutputs
-      :param op_par: Inverse-Γ model parameters at the operating point.
-      :type op_par: InductionMachineInvGammaPars
-
-      :returns: Stator flux magnitude reference (Vs) and limited torque reference (Nm).
-      :rtype: tuple[float, float]
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
 .. py:class:: References
 
    
-   Reference signals of the drive controllers.
+   Reference signals of the drive controllers, NaN if not used.
 
 
 
@@ -2268,7 +2798,7 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: SpeedFluxObserver(par, T_s, sensorless = True, alpha_o = None, k_o = None, J = None, R_s_adaptation = None)
+.. py:class:: SpeedFluxObserver(par, sensorless = True, alpha_o = None, k_o = None, J = None, R_s_adaptation = None, T_s = 0.000125)
 
    
    Flux observer with speed estimation.
@@ -2277,16 +2807,14 @@ Module Contents
 
    :param par: Machine model parameters.
    :type par: BaseInductionMachineControlPars
-   :param T_s: Sampling period (s), used in the gain selection.
-   :type T_s: float
    :param sensorless: If False, the measured rotor speed is used, defaults to True.
    :type sensorless: bool, optional
    :param alpha_o: Speed estimation poles (rad/s). Defaults to 2*pi*60 if `sensorless` is True,
                    otherwise 2*pi*400, halved if `J` is given.
    :type alpha_o: float | None, optional
-   :param k_o: Observer gain as a function of the electrical rotor angular speed and the
-               inverse rotor time constant at the operating point. If None, defaults to
-               ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
+   :param k_o: Observer gain as a function of the electrical rotor angular speed (rad/s) and
+               the inverse rotor time constant (1/s) at the operating point. If None, defaults
+               to ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)`` if
                `sensorless` is True, otherwise ``lambda w_m, alpha: 1 + 0.2*abs(w_m)/(alpha -
                1j*w_m)``.
    :type k_o: Callable[[float, float], complex] | None, optional
@@ -2296,6 +2824,9 @@ Module Contents
    :param R_s_adaptation: Stator resistance adaptation in sensorless operation. Defaults to None, i.e.,
                           the stator resistance estimate is `par.R_s`.
    :type R_s_adaptation: StatorResistanceAdaptation | None, optional
+   :param T_s: Sampling period (s) of the controller, used in the gain selection, defaults to
+               125e-6.
+   :type T_s: float, optional
 
 
 
@@ -2596,32 +3127,10 @@ Module Contents
    .. py:method:: compute_output(fbk)
 
       
-      Compute control output from feedback signals.
+      Compute the references from the feedback signals.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: compute_standby_output(fbk)
-
-      
-      Compute control output while the gates are blocked.
-
+      The references include the sampling period `T_s` and the stator voltage
+      reference `u_s` in the controller coordinates.
 
 
 
@@ -2882,8 +3391,11 @@ Module Contents
    .. py:method:: compute_output(tau_M_ref, fbk)
 
       
-      Compute control output from feedback signals.
+      Compute the references from the torque reference (Nm) and the feedback signals.
 
+      The references include the sampling period `T_s`, the stator voltage reference
+      `u_s` in the controller coordinates, and the limited torque reference `tau_M`,
+      which the speed controller needs for its anti-windup.
 
 
 

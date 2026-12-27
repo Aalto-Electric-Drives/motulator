@@ -121,12 +121,12 @@ leading to the regenerating mode.
 
     def create_control_system(pwm=None):
         est_par = par  # Assume the machine model is perfectly known
-        cfg = control.CurrentVectorControllerCfg(
-            psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, T_s=T_s
+        reference_gen = control.CurrentReferenceGenerator(
+            est_par, psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i
         )
-        vector_ctrl = control.CurrentVectorController(est_par, cfg)
+        vector_ctrl = control.CurrentVectorController(est_par, reference_gen, T_s=T_s)
         speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
-        ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl, pwm)
+        ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl, pwm=pwm)
         ctrl.set_speed_ref(lambda t: ((t > 0.2) - 2 * (t > 1.4)) * 0.05 * base.w_M)
         return ctrl
 
@@ -175,7 +175,7 @@ update as in the system model.
 .. code-block:: Python
 
 
-    d_err = control.InverterNonlinearity(t_d, u_th, sign=sign)
+    d_err = control.InverterNonlinearity(t_d=t_d, u_th=u_th, sign=sign)
     pwm = control.PWM(d_err=d_err, single_update=True)
     sim = model.Simulation(create_model(), create_control_system(pwm))
     res = sim.simulate(t_stop=2.4)
@@ -214,7 +214,7 @@ update as in the system model.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 22.761 seconds)
+   **Total running time of the script:** (0 minutes 38.055 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_im_dead_time_cvc.py:

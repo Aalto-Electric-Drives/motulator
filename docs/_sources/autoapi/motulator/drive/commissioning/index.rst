@@ -337,7 +337,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: PulseTestController(tests, T_s = 0.000125, theta = 0.0, t_pause = 0.02)
+.. py:class:: PulseTestController(tests, theta = 0.0, t_pause = 0.02, T_s = 0.000125)
 
    Bases: :py:obj:`motulator.drive.commissioning._standstill_test.StandstillTestController`
 
@@ -355,8 +355,6 @@ Package Contents
 
    :param tests: Tests in the order they are run.
    :type tests: Sequence[PulseTest]
-   :param T_s: Sampling period (s), defaults to 125e-6.
-   :type T_s: float, optional
    :param theta: Angle (rad) of the coordinates of the tests in stationary coordinates, e.g.,
                  the estimated electrical angle of the d axis, defaults to 0.
    :type theta: float, optional
@@ -365,6 +363,8 @@ Package Contents
                    current of an axis not excited is controlled to zero if an earlier test has
                    excited the axis, otherwise its voltage is zero.
    :type t_pause: float, optional
+   :param T_s: Sampling period (s), defaults to 125e-6.
+   :type T_s: float, optional
 
    .. rubric:: References
 
@@ -500,7 +500,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: SingleAxisTestController(steps, L, alpha_c = 2 * pi * 50, T_s = 0.00025, theta = 0.0)
+.. py:class:: SingleAxisTestController(steps, L, alpha_c = 2 * pi * 50, theta = 0.0, T_s = 0.00025)
 
    Bases: :py:obj:`motulator.drive.commissioning._standstill_test.StandstillTestController`
 
@@ -523,10 +523,10 @@ Package Contents
    :type L: float
    :param alpha_c: Bandwidth (rad/s) of the current control, defaults to 2*pi*50.
    :type alpha_c: float, optional
-   :param T_s: Sampling period (s), defaults to 250e-6.
-   :type T_s: float, optional
    :param theta: Angle (rad) of the axis of the tests in stationary coordinates, defaults to 0.
    :type theta: float, optional
+   :param T_s: Sampling period (s), defaults to 250e-6.
+   :type T_s: float, optional
 
    .. rubric:: References
 
@@ -747,7 +747,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: StandstillTestController(T_s, theta)
+.. py:class:: StandstillTestController(theta, T_s)
 
    
    Base class for the controllers of the standstill tests.
@@ -755,10 +755,10 @@ Package Contents
    The tests are run in coordinates at a fixed angle in stationary coordinates. A
    subclass implements `compute_output` and, if it has states, `update`.
 
-   :param T_s: Sampling period (s).
-   :type T_s: float
    :param theta: Angle (rad) of the coordinates of the tests in stationary coordinates.
    :type theta: float
+   :param T_s: Sampling period (s).
+   :type T_s: float
 
 
 

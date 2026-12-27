@@ -100,7 +100,7 @@ trained on the measured dataset.
 Configure the control system using the GradNet flux map, without spatial harmonics,
 trained on the measured dataset.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-63
+.. GENERATED FROM PYTHON SOURCE LINES 48-66
 
 .. code-block:: Python
 
@@ -111,11 +111,14 @@ trained on the measured dataset.
         n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
     )
 
-    cfg = control.FluxVectorControllerCfg(i_s_max=2 * base.i, alpha_i=0)
+    reference_gen = control.ReferenceGenerator(est_par, i_s_max=2 * base.i)
+    flux_torque_ctrl = control.FluxTorqueController(est_par, alpha_i=0)
     observer = control.SpeedFluxObserver(
-        est_par, cfg.T_s, sensorless=False, alpha_o=2 * np.pi * 8, J=0.05
+        est_par, sensorless=False, alpha_o=2 * np.pi * 8, J=0.05
     )
-    vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
+    vector_ctrl = control.FluxVectorController(
+        est_par, reference_gen, flux_torque_ctrl=flux_torque_ctrl, observer=observer
+    )
     speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * np.pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -126,11 +129,11 @@ trained on the measured dataset.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-65
+.. GENERATED FROM PYTHON SOURCE LINES 67-68
 
 Plot the control loci.
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-73
+.. GENERATED FROM PYTHON SOURCE LINES 68-76
 
 .. code-block:: Python
 
@@ -180,11 +183,11 @@ Plot the control loci.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-75
+.. GENERATED FROM PYTHON SOURCE LINES 77-78
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 75-79
+.. GENERATED FROM PYTHON SOURCE LINES 78-82
 
 .. code-block:: Python
 
@@ -199,11 +202,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-81
+.. GENERATED FROM PYTHON SOURCE LINES 83-84
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-85
+.. GENERATED FROM PYTHON SOURCE LINES 84-88
 
 .. code-block:: Python
 
@@ -226,7 +229,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 9.103 seconds)
+   **Total running time of the script:** (0 minutes 15.974 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_6kw_pmsyrm_gn_fvc_meas.py:

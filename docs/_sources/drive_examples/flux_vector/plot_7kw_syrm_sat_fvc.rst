@@ -72,7 +72,7 @@ Configure the system model.
 
 Configure the control system, including the saturation model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-51
+.. GENERATED FROM PYTHON SOURCE LINES 33-53
 
 .. code-block:: Python
 
@@ -89,8 +89,10 @@ Configure the control system, including the saturation model.
         n_p=2, R_s=0.54, psi_s_dq_fcn=flux_map
     )
 
-    cfg = control.FluxVectorControllerCfg(i_s_max=2 * base.i, psi_s_min=0.5 * base.psi)
-    vector_ctrl = control.FluxVectorController(est_par, cfg)
+    reference_gen = control.ReferenceGenerator(
+        est_par, i_s_max=2 * base.i, psi_s_min=0.5 * base.psi
+    )
+    vector_ctrl = control.FluxVectorController(est_par, reference_gen)
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * np.pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -118,11 +120,11 @@ Configure the control system, including the saturation model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-53
+.. GENERATED FROM PYTHON SOURCE LINES 54-55
 
 Plot the control loci.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-61
+.. GENERATED FROM PYTHON SOURCE LINES 55-63
 
 .. code-block:: Python
 
@@ -172,11 +174,11 @@ Plot the control loci.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-63
+.. GENERATED FROM PYTHON SOURCE LINES 64-65
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 63-67
+.. GENERATED FROM PYTHON SOURCE LINES 65-69
 
 .. code-block:: Python
 
@@ -191,11 +193,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-69
+.. GENERATED FROM PYTHON SOURCE LINES 70-71
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-73
+.. GENERATED FROM PYTHON SOURCE LINES 71-75
 
 .. code-block:: Python
 
@@ -218,7 +220,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.611 seconds)
+   **Total running time of the script:** (0 minutes 10.462 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_7kw_syrm_sat_fvc.py:

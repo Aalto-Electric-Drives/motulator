@@ -75,7 +75,7 @@ Configure the system model.
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-51
+.. GENERATED FROM PYTHON SOURCE LINES 36-53
 
 .. code-block:: Python
 
@@ -88,9 +88,11 @@ Configure the control system.
 
     # Parameter estimates, stator resistance not needed
     est_par = model.SaturatedSynchronousMachinePars(n_p=2, R_s=0, psi_s_dq_fcn=flux_map)
-    cfg = control.CurrentVectorControllerCfg(i_s_max=2 * base.i, psi_s_min=0.5 * base.psi)
-    observer = control.SignalInjectionObserver(est_par, cfg.T_s, alpha_o=2 * np.pi * 40)
-    vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
+    reference_gen = control.ReferenceGenerator(
+        est_par, i_s_max=2 * base.i, psi_s_min=0.5 * base.psi
+    )
+    observer = control.SignalInjectionObserver(est_par, alpha_o=2 * np.pi * 40)
+    vector_ctrl = control.CurrentVectorController(est_par, reference_gen, observer=observer)
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * np.pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -101,11 +103,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-53
+.. GENERATED FROM PYTHON SOURCE LINES 54-55
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-63
+.. GENERATED FROM PYTHON SOURCE LINES 55-65
 
 .. code-block:: Python
 
@@ -126,11 +128,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-65
+.. GENERATED FROM PYTHON SOURCE LINES 66-67
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-70
+.. GENERATED FROM PYTHON SOURCE LINES 67-72
 
 .. code-block:: Python
 
@@ -151,11 +153,11 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-72
+.. GENERATED FROM PYTHON SOURCE LINES 73-74
 
 Plot also the angles.
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-86
+.. GENERATED FROM PYTHON SOURCE LINES 74-88
 
 .. code-block:: Python
 
@@ -188,7 +190,7 @@ Plot also the angles.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.714 seconds)
+   **Total running time of the script:** (0 minutes 21.365 seconds)
 
 
 .. _sphx_glr_download_drive_examples_signal_inj_plot_7kw_syrm_signal_inj.py:

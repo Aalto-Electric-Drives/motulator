@@ -22,15 +22,13 @@
 =======================================
 
 This example shows how to simulate your own controller without changing *motulator*. A
-sensored PI current controller is implemented for a 2.2-kW interior permanent-magnet
-synchronous machine (IPMSM).
+PI current controller is implemented for current-vector control of a 2.2-kW interior
+permanent-magnet synchronous machine (IPMSM).
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-22
+.. GENERATED FROM PYTHON SOURCE LINES 12-20
 
 .. code-block:: Python
 
-    from cmath import exp
-    from dataclasses import dataclass
     from math import pi
 
     import motulator.drive.control.sm as control
@@ -46,47 +44,15 @@ synchronous machine (IPMSM).
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 23-25
+.. GENERATED FROM PYTHON SOURCE LINES 21-26
 
-Define the feedback signals, which are saved at every sampling instant. To save other
-signals, add them as fields.
+Define the current controller, whose interface is
+:class:`motulator.drive.control.sm.ControlLaw`. At every sampling instant, the vector
+controller calls the methods `compute_output` and `update`. The argument `ref` has the
+references given by the reference generator, and `fbk` has the feedback signals given
+by the observer.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-42
-
-.. code-block:: Python
-
-
-
-    @dataclass
-    class Feedbacks:
-        """Feedback signals in the controller coordinates."""
-
-        i_s: complex  # Stator current
-        psi_s: complex  # Stator flux linkage
-        tau_M: float  # Electromagnetic torque
-        w_M: float  # Mechanical angular speed
-        w_c: float  # Angular speed of the coordinates
-        theta_c: float  # Angle of the coordinates
-        u_s_zoh: complex  # Stator voltage of the ongoing sampling period
-        u_s: complex = 0j  # Stator voltage, set by the control system
-        u_dc: float = 0.0  # DC-bus voltage, set by the control system
-
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 43-47
-
-Define the controller, whose interface is
-:class:`motulator.drive.control.sm.VectorController`. At every sampling instant, the
-control system calls the methods `get_feedback`, `compute_output`, and `update`. For
-simplicity, the d-axis current is controlled to zero.
-
-.. GENERATED FROM PYTHON SOURCE LINES 47-123
+.. GENERATED FROM PYTHON SOURCE LINES 26-69
 
 .. code-block:: Python
 
@@ -100,70 +66,37 @@ simplicity, the d-axis current is controlled to zero.
         ----------
         par : SynchronousMachinePars
             Machine parameters.
-        i_s_max : float
-            Maximum stator current (A).
         alpha_c : float, optional
             Current-control bandwidth (rad/s), defaults to 2*pi*200.
-        T_s : float, optional
-            Sampling period (s), defaults to 125e-6.
 
         """
 
-        sensorless = False  # The rotor speed and angle are measured
-        k_comp = 1.5  # Delay compensation (sampling periods)
+        k_comp = 1.5  # Angle-advance factor
 
         def __init__(
-            self,
-            par: model.SynchronousMachinePars,
-            i_s_max: float,
-            alpha_c: float = 2 * pi * 200,
-            T_s: float = 125e-6,
+            self, par: model.SynchronousMachinePars, alpha_c: float = 2 * pi * 200
         ) -> None:
             self.par = par
-            self.i_s_max = i_s_max
             self.alpha_c = alpha_c
-            self.T_s = T_s
-            self.k_tau = 1.5 * par.n_p * par.psi_f  # Torque constant
             self.u_i = 0j  # Integral state
 
-        def get_feedback(
-            self, u_c_ab: complex | None, meas: control.Measurements
-        ) -> Feedbacks:
-            """Transform the measured current to rotor coordinates."""
-            if meas.w_M is None or meas.theta_M is None:
-                raise ValueError("Speed and position sensors are needed")
-            n_p = self.par.n_p
-            w_c, theta_c = n_p * meas.w_M, n_p * meas.theta_M
-            i_s = exp(-1j * theta_c) * meas.i_c_ab
-            psi_s = complex(self.par.psi_s_dq(i_s))
-            tau_M = 1.5 * n_p * (i_s * psi_s.conjugate()).imag
-            if u_c_ab is None:  # Gates blocked
-                u_s_zoh = 1j * w_c * psi_s
-            else:
-                u_s_zoh = exp(-1j * theta_c) * u_c_ab
-            return Feedbacks(i_s, psi_s, tau_M, meas.w_M, w_c, theta_c, u_s_zoh)
-
-        def compute_output(self, tau_M_ref: float, fbk: Feedbacks) -> control.References:
-            """Compute the voltage reference from the torque reference."""
-            i_q_ref = max(-self.i_s_max, min(tau_M_ref / self.k_tau, self.i_s_max))
-            i_s_ref = 1j * i_q_ref
-            psi_s_ref = complex(self.par.psi_s_dq(i_s_ref))
-            u_s_ref = (
-                self.alpha_c * (psi_s_ref - fbk.psi_s)  # Proportional action
+        def compute_output(
+            self, ref: control.References, fbk: control.ObserverOutputs
+        ) -> complex:
+            """Compute the voltage reference from the current reference."""
+            psi_s_ref = complex(self.par.psi_s_dq(ref.i_s))
+            psi_s = complex(self.par.psi_s_dq(fbk.i_s))
+            return (
+                self.alpha_c * (psi_s_ref - psi_s)  # Proportional action
                 + self.u_i  # Integral action
-                + 1j * fbk.w_c * fbk.psi_s  # Decoupling
+                + 1j * fbk.w_m * psi_s  # Decoupling
             )
-            tau_M_ref = self.k_tau * i_q_ref  # Limited torque reference
-            return control.References(self.T_s, tau_M=tau_M_ref, u_s=u_s_ref, i_s=i_s_ref)
 
-        def update(self, ref: control.References, fbk: Feedbacks) -> None:
-            """Update the integral state, with anti-windup."""
-            par, u_err = self.par, ref.u_s_lim - ref.u_s
+        def update(self, ref: control.References, fbk: control.ObserverOutputs) -> None:
+            """Update the integral state, with anti-windup by the realized voltage."""
+            par, u_err = self.par, fbk.u_s - ref.u_s
             i_s_err = (u_err.real / par.L_d + 1j * u_err.imag / par.L_q) / self.alpha_c
-            self.u_i += self.T_s * self.alpha_c * par.R_s * (ref.i_s + i_s_err - fbk.i_s)
-
-        def post_process(self, ts) -> None:
-            """No post-processing."""
+            self.u_i += ref.T_s * self.alpha_c * par.R_s * (ref.i_s + i_s_err - fbk.i_s)
 
 
 
@@ -173,11 +106,11 @@ simplicity, the d-axis current is controlled to zero.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 124-125
+.. GENERATED FROM PYTHON SOURCE LINES 70-71
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 125-133
+.. GENERATED FROM PYTHON SOURCE LINES 71-78
 
 .. code-block:: Python
 
@@ -186,8 +119,7 @@ Configure the system model.
     machine = model.SynchronousMachine(par)
     mechanics = model.MechanicalSystem(J=0.015)
     converter = model.VoltageSourceConverter(u_dc=540)
-    sensors = model.DriveSensors(w_M=model.Sensor(), theta_M=model.Sensor())
-    mdl = model.Drive(machine, mechanics, converter, sensors=sensors)
+    mdl = model.Drive(machine, mechanics, converter)
 
 
 
@@ -196,19 +128,23 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 134-135
+.. GENERATED FROM PYTHON SOURCE LINES 79-80
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 135-141
+.. GENERATED FROM PYTHON SOURCE LINES 80-90
 
 .. code-block:: Python
 
 
     est_par = par  # Assume accurate model parameter estimates
-    current_ctrl = PICurrentController(est_par, i_s_max=1.5 * base.i)
+    reference_gen = control.ReferenceGenerator(est_par, i_s_max=1.5 * base.i)
+    current_ctrl = PICurrentController(est_par)
+    vector_ctrl = control.CurrentVectorController(
+        est_par, reference_gen, current_ctrl=current_ctrl
+    )
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
-    ctrl = control.VectorControlSystem(current_ctrl, speed_ctrl)
+    ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
 
 
@@ -217,17 +153,17 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-143
+.. GENERATED FROM PYTHON SOURCE LINES 91-92
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 143-147
+.. GENERATED FROM PYTHON SOURCE LINES 92-96
 
 .. code-block:: Python
 
 
-    ctrl.set_speed_ref(lambda t: (t > 0.1) * 0.8 * base.w_M)
-    mdl.mechanics.set_external_load_torque(lambda t: (t > 0.6) * 0.7 * nom.tau)
+    ctrl.set_speed_ref(lambda t: (t > 0.2) * 2 * base.w_M)
+    mdl.mechanics.set_external_load_torque(lambda t: (t > 0.8) * 0.7 * nom.tau)
 
 
 
@@ -236,17 +172,17 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 148-149
+.. GENERATED FROM PYTHON SOURCE LINES 97-98
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 149-153
+.. GENERATED FROM PYTHON SOURCE LINES 98-102
 
 .. code-block:: Python
 
 
     sim = model.Simulation(mdl, ctrl)
-    res = sim.simulate(t_stop=1)
+    res = sim.simulate(t_stop=1.6)
     utils.plot(res, base)
 
 
@@ -263,7 +199,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.368 seconds)
+   **Total running time of the script:** (0 minutes 6.314 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_controller.py:

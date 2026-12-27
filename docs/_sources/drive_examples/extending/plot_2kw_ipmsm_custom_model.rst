@@ -185,9 +185,9 @@ Configure the control system.
 
 
     est_par = par  # Assume accurate model parameter estimates
-    cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i)
-    observer = control.SpeedFluxObserver(est_par, cfg.T_s, sensorless=False)
-    vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
+    reference_gen = control.ReferenceGenerator(est_par, i_s_max=1.5 * base.i)
+    observer = control.SpeedFluxObserver(est_par, sensorless=False)
+    vector_ctrl = control.FluxVectorController(est_par, reference_gen, observer=observer)
     speed_ctrl = control.SpeedController(J=0.2, alpha_s=2 * pi * 1)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -236,7 +236,7 @@ causes a speed ripple.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.736 seconds)
+   **Total running time of the script:** (0 minutes 7.642 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_model.py:

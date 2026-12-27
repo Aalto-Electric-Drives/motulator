@@ -89,15 +89,18 @@ their models are combined into a composite model.
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-58
+.. GENERATED FROM PYTHON SOURCE LINES 50-61
 
 .. code-block:: Python
 
 
     est_par = par  # Assume accurate model parameter estimates
-    cfg = control.CurrentVectorControllerCfg(i_s_max=1.5 * base.i, T_s=250e-6)
-    observer = control.SpeedFluxObserver(est_par, cfg.T_s, alpha_o=2 * pi * 100)
-    vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
+    T_s = 250e-6  # Sampling period (s)
+    reference_gen = control.ReferenceGenerator(est_par, i_s_max=1.5 * base.i)
+    observer = control.SpeedFluxObserver(est_par, alpha_o=2 * pi * 100, T_s=T_s)
+    vector_ctrl = control.CurrentVectorController(
+        est_par, reference_gen, observer=observer, T_s=T_s
+    )
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -108,11 +111,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-60
+.. GENERATED FROM PYTHON SOURCE LINES 62-63
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-64
+.. GENERATED FROM PYTHON SOURCE LINES 63-67
 
 .. code-block:: Python
 
@@ -127,11 +130,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-66
+.. GENERATED FROM PYTHON SOURCE LINES 68-69
 
 Simulate and plot the drive results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-75
+.. GENERATED FROM PYTHON SOURCE LINES 69-78
 
 .. code-block:: Python
 
@@ -168,12 +171,12 @@ Simulate and plot the drive results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-78
+.. GENERATED FROM PYTHON SOURCE LINES 79-81
 
 Plot the grid voltages and currents. The diode bridge conducts in pulses, as the
 DC-bus voltage is close to the peak of the line-to-line grid voltage.
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-80
+.. GENERATED FROM PYTHON SOURCE LINES 81-83
 
 .. code-block:: Python
 
@@ -194,7 +197,7 @@ DC-bus voltage is close to the peak of the line-to-line grid voltage.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.199 seconds)
+   **Total running time of the script:** (0 minutes 20.894 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_ipmsm_diode_cvc.py:

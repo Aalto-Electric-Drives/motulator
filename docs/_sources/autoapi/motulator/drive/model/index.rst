@@ -52,7 +52,6 @@ Classes
    motulator.drive.model.Sensor
    motulator.drive.model.Simulation
    motulator.drive.model.SimulationResults
-   motulator.drive.model.SolverCfg
    motulator.drive.model.SpatialSaturatedInductionMachinePars
    motulator.drive.model.SpatialSaturatedSynchronousMachinePars
    motulator.drive.model.SynchronousMachine
@@ -2012,7 +2011,7 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: Simulation(mdl, ctrl = None, show_progress = True, cfg = None, t_start = None)
+.. py:class:: Simulation(mdl, ctrl = None, show_progress = True, t_start = None, max_step = None, method = 'RK45', rtol = 0.001, atol = 1e-06)
 
    
    Simulation environment.
@@ -2029,13 +2028,21 @@ Package Contents
    :type ctrl: ControlSystem | Mapping[str, ControlSystem], optional
    :param show_progress: Show progress during simulation, defaults to True.
    :type show_progress: bool, optional
-   :param cfg: Solver configuration parameters, defaults to `SolverCfg()`.
-   :type cfg: SolverCfg, optional
    :param t_start: First sampling instant (s) of the control system or, for a composite model, of
                    the control systems by the model names. Defaults to the initial time of the
                    model. A control system that has already been run can only continue at its time
                    `ctrl.t`.
    :type t_start: float | Mapping[str, float], optional
+   :param max_step: Maximum step size (s) of the solver. Defaults to None, i.e., 1e-4 s while the
+                    gates of a converter are blocked or without control systems, and unlimited
+                    otherwise.
+   :type max_step: float, optional
+   :param method: Integration method, defaults to "RK45".
+   :type method: str, optional
+   :param rtol: Relative tolerance of the solver, defaults to 1e-3.
+   :type rtol: float, optional
+   :param atol: Absolute tolerance of the solver, defaults to 1e-6.
+   :type atol: float, optional
 
 
 
@@ -2118,39 +2125,6 @@ Package Contents
       in which case the results cover the time until the failure.
 
       :type: bool
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
-.. py:class:: SolverCfg
-
-   
-   Solver configuration parameters.
-
-   :param max_step: Maximum step size (s) of the solver. Defaults to None, i.e., 1e-4 s while the
-                    gates of a converter are blocked or without control systems, and unlimited
-                    otherwise.
-   :type max_step: float, optional
-   :param method: Integration method, defaults to "RK45".
-   :type method: str, optional
-   :param rtol: Relative tolerance, defaults to 1e-3.
-   :type rtol: float, optional
-   :param atol: Absolute tolerance, defaults to 1e-6.
-   :type atol: float, optional
 
 
 

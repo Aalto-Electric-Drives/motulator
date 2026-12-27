@@ -206,7 +206,7 @@ cage is modeled by a resistance.
 Simulate sensorless FVC using the identified model, with the mechanical-model-based
 speed observer.
 
-.. GENERATED FROM PYTHON SOURCE LINES 98-115
+.. GENERATED FROM PYTHON SOURCE LINES 98-118
 
 .. code-block:: Python
 
@@ -214,11 +214,14 @@ speed observer.
     est_par = model.InductionMachinePars(
         n_p=2, R_s=R_s, R_r=cage_fit, L_ell=L_ell, L_s=L_s_fit
     )
-    cfg = control.FluxVectorControllerCfg(
-        psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i, alpha_i=0
+    reference_gen = control.FluxReferenceGenerator(
+        est_par, psi_s_nom=0.95 * base.psi, i_s_max=1.5 * base.i
     )
-    observer = control.SpeedFluxObserver(est_par, cfg.T_s, J=0.015)
-    vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
+    flux_torque_ctrl = control.FluxTorqueController(est_par, alpha_i=0)
+    observer = control.SpeedFluxObserver(est_par, J=0.015)
+    vector_ctrl = control.FluxVectorController(
+        est_par, reference_gen, flux_torque_ctrl=flux_torque_ctrl, observer=observer
+    )
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
     ctrl.set_speed_ref(lambda t: (t > 0.2) * 2 * base.w_M)
@@ -239,7 +242,7 @@ speed observer.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-126
+.. GENERATED FROM PYTHON SOURCE LINES 119-129
 
 .. rubric:: References
 
@@ -255,7 +258,7 @@ speed observer.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 53.678 seconds)
+   **Total running time of the script:** (1 minutes 25.376 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_im_standstill.py:

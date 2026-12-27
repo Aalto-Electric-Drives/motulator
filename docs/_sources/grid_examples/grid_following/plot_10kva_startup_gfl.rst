@@ -73,13 +73,14 @@ Configure the system model.
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-42
+.. GENERATED FROM PYTHON SOURCE LINES 34-43
 
 .. code-block:: Python
 
 
-    cfg = control.CurrentVectorControllerCfg(i_max=1.5 * base.i, L=0.2 * base.L)
-    inner_ctrl = control.CurrentVectorController(cfg)
+    reference_gen = control.CurrentReferenceGenerator(i_max=1.5 * base.i)
+    current_ctrl = control.CurrentController(L=0.2 * base.L)
+    inner_ctrl = control.CurrentVectorController(reference_gen, current_ctrl)
     dc_bus_voltage_ctrl = control.DCBusVoltageController(
         C_dc=1e-3, alpha_dc=2 * np.pi * 30, p_max=base.p
     )
@@ -92,11 +93,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-44
+.. GENERATED FROM PYTHON SOURCE LINES 44-45
 
 Set the gate enable and the references.
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-49
+.. GENERATED FROM PYTHON SOURCE LINES 45-50
 
 .. code-block:: Python
 
@@ -112,11 +113,11 @@ Set the gate enable and the references.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-51
+.. GENERATED FROM PYTHON SOURCE LINES 51-52
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-57
+.. GENERATED FROM PYTHON SOURCE LINES 52-58
 
 .. code-block:: Python
 
@@ -150,13 +151,13 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-61
+.. GENERATED FROM PYTHON SOURCE LINES 59-62
 
 Plot the DC-bus voltage and the DC current of the converter, the interval with blocked
 gates shaded. The current pulses shrink as the voltage approaches the peak
 line-to-line voltage.
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-81
+.. GENERATED FROM PYTHON SOURCE LINES 62-82
 
 .. code-block:: Python
 
@@ -195,7 +196,7 @@ line-to-line voltage.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.015 seconds)
+   **Total running time of the script:** (0 minutes 1.666 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_following_plot_10kva_startup_gfl.py:

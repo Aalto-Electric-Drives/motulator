@@ -76,8 +76,8 @@ Configure the control system.
 
 
     est_par = par  # Assume accurate model parameter estimates
-    cfg = control.ObserverBasedVHzControllerCfg(i_s_max=1.5 * base.i)
-    vhz_ctrl = control.ObserverBasedVHzController(est_par, cfg)
+    reference_gen = control.ReferenceGenerator(est_par, i_s_max=1.5 * base.i)
+    vhz_ctrl = control.ObserverBasedVHzController(est_par, reference_gen)
     ctrl = control.VHzControlSystem(vhz_ctrl)
 
 
@@ -139,7 +139,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.020 seconds)
+   **Total running time of the script:** (0 minutes 16.439 seconds)
 
 
 .. _sphx_glr_download_drive_examples_vhz_plot_2kw_ipmsm_ovhz.py:

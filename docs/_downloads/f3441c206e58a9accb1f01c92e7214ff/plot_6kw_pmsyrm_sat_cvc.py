@@ -71,9 +71,9 @@ est_flux_map = est_current_map.invert()
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
 )
-cfg = control.CurrentVectorControllerCfg(i_s_max=2 * base.i, online_ref=True)
-observer = control.SpeedFluxObserver(est_par, cfg.T_s, c_q=0.95, J=0.05)
-vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
+reference_gen = control.ReferenceGeneratorOnline(est_par, i_s_max=2 * base.i)
+observer = control.SpeedFluxObserver(est_par, c_q=0.95, J=0.05)
+vector_ctrl = control.CurrentVectorController(est_par, reference_gen, observer=observer)
 speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * np.pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

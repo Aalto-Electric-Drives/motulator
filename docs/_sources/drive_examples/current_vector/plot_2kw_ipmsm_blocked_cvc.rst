@@ -83,8 +83,8 @@ Configure the control system.
 
 
     est_par = par  # Assume accurate model parameter estimates
-    cfg = control.CurrentVectorControllerCfg(i_s_max=1.5 * base.i)
-    vector_ctrl = control.CurrentVectorController(est_par, cfg)
+    reference_gen = control.ReferenceGenerator(est_par, i_s_max=1.5 * base.i)
+    vector_ctrl = control.CurrentVectorController(est_par, reference_gen)
     speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -199,7 +199,7 @@ machine coasts and catches the actual speed after the release.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.217 seconds)
+   **Total running time of the script:** (0 minutes 8.719 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_2kw_ipmsm_blocked_cvc.py:

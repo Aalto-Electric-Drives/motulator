@@ -71,14 +71,16 @@ Configure the system model.
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-38
+.. GENERATED FROM PYTHON SOURCE LINES 32-40
 
 .. code-block:: Python
 
 
     est_par = par  # Assume accurate model parameter estimates
-    cfg = control.ObserverBasedVHzControllerCfg(psi_s_nom=base.psi, i_s_max=1.5 * base.i)
-    vhz_ctrl = control.ObserverBasedVHzController(est_par, cfg)
+    reference_gen = control.FluxReferenceGenerator(
+        est_par, psi_s_nom=base.psi, i_s_max=1.5 * base.i
+    )
+    vhz_ctrl = control.ObserverBasedVHzController(est_par, reference_gen)
     ctrl = control.VHzControlSystem(vhz_ctrl, slew_rate=2 * pi * 120)
 
 
@@ -88,11 +90,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-40
+.. GENERATED FROM PYTHON SOURCE LINES 41-42
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-45
+.. GENERATED FROM PYTHON SOURCE LINES 42-47
 
 .. code-block:: Python
 
@@ -108,11 +110,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-47
+.. GENERATED FROM PYTHON SOURCE LINES 48-49
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-51
+.. GENERATED FROM PYTHON SOURCE LINES 49-53
 
 .. code-block:: Python
 
@@ -135,7 +137,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.038 seconds)
+   **Total running time of the script:** (0 minutes 3.321 seconds)
 
 
 .. _sphx_glr_download_drive_examples_vhz_plot_2kw_im_ovhz.py:

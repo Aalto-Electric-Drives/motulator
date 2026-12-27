@@ -49,9 +49,12 @@ mdl = CompositeModel({"grid": grid_sys, "drive": drive_sys})
 # Configure the control system.
 
 est_par = par  # Assume accurate model parameter estimates
-cfg = control.CurrentVectorControllerCfg(i_s_max=1.5 * base.i, T_s=250e-6)
-observer = control.SpeedFluxObserver(est_par, cfg.T_s, alpha_o=2 * pi * 100)
-vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
+T_s = 250e-6  # Sampling period (s)
+reference_gen = control.ReferenceGenerator(est_par, i_s_max=1.5 * base.i)
+observer = control.SpeedFluxObserver(est_par, alpha_o=2 * pi * 100, T_s=T_s)
+vector_ctrl = control.CurrentVectorController(
+    est_par, reference_gen, observer=observer, T_s=T_s
+)
 speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

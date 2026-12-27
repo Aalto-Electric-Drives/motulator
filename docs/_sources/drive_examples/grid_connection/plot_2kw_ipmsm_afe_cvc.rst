@@ -97,25 +97,28 @@ modulator, and combined into a composite model.
 Configure the control systems. The grid-side control runs at 10 kHz (5-kHz switching
 frequency) and the machine-side control at 8 kHz (4-kHz switching frequency).
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-76
+.. GENERATED FROM PYTHON SOURCE LINES 58-79
 
 .. code-block:: Python
 
 
-    cfg_g = grid_control.CurrentVectorControllerCfg(
-        i_max=1.5 * base_g.i, L=0.1 * base_g.L, T_s=100e-6
+    inner_ctrl = grid_control.CurrentVectorController(
+        grid_control.CurrentReferenceGenerator(i_max=1.5 * base_g.i),
+        grid_control.CurrentController(L=0.1 * base_g.L),
+        T_s=100e-6,
     )
     dc_bus_voltage_ctrl = grid_control.DCBusVoltageController(
         C_dc=470e-6, alpha_dc=2 * pi * 50, p_max=1.5 * base_g.p
     )
-    ctrl_g = grid_control.GridConverterControlSystem(
-        grid_control.CurrentVectorController(cfg_g), dc_bus_voltage_ctrl
-    )
+    ctrl_g = grid_control.GridConverterControlSystem(inner_ctrl, dc_bus_voltage_ctrl)
 
     est_par = par  # Assume accurate model parameter estimates
-    cfg_m = sm_control.CurrentVectorControllerCfg(i_s_max=1.5 * base_m.i, T_s=125e-6)
-    observer = sm_control.SpeedFluxObserver(est_par, cfg_m.T_s, alpha_o=2 * pi * 100)
-    vector_ctrl = sm_control.CurrentVectorController(est_par, cfg_m, observer)
+    T_s = 125e-6  # Sampling period (s) of the machine-side control
+    reference_gen = sm_control.ReferenceGenerator(est_par, i_s_max=1.5 * base_m.i)
+    observer = sm_control.SpeedFluxObserver(est_par, alpha_o=2 * pi * 100, T_s=T_s)
+    vector_ctrl = sm_control.CurrentVectorController(
+        est_par, reference_gen, observer=observer, T_s=T_s
+    )
     speed_ctrl = sm_control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
     ctrl_m = sm_control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -126,12 +129,12 @@ frequency) and the machine-side control at 8 kHz (4-kHz switching frequency).
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-79
+.. GENERATED FROM PYTHON SOURCE LINES 80-82
 
 Set the references and the external load torque. The speed is reversed under load,
 after which the drive regenerates power to the grid.
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-85
+.. GENERATED FROM PYTHON SOURCE LINES 82-88
 
 .. code-block:: Python
 
@@ -148,12 +151,12 @@ after which the drive regenerates power to the grid.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 86-88
+.. GENERATED FROM PYTHON SOURCE LINES 89-91
 
 Simulate the system. The machine-side control starts 40 µs after the grid-side
 control.
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-94
+.. GENERATED FROM PYTHON SOURCE LINES 91-97
 
 .. code-block:: Python
 
@@ -170,11 +173,11 @@ control.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 95-96
+.. GENERATED FROM PYTHON SOURCE LINES 98-99
 
 Plot the drive and grid-side results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 96-101
+.. GENERATED FROM PYTHON SOURCE LINES 99-104
 
 .. code-block:: Python
 
@@ -207,13 +210,13 @@ Plot the drive and grid-side results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-105
+.. GENERATED FROM PYTHON SOURCE LINES 105-108
 
 Plot the DC-bus voltage and the power balance. Except during the DC-bus voltage
 transients, the grid power estimated by the grid-side control equals the mechanical
 power plus the losses, mainly the stator resistive losses.
 
-.. GENERATED FROM PYTHON SOURCE LINES 105-126
+.. GENERATED FROM PYTHON SOURCE LINES 108-129
 
 .. code-block:: Python
 
@@ -250,12 +253,12 @@ power plus the losses, mainly the stator resistive losses.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-129
+.. GENERATED FROM PYTHON SOURCE LINES 130-132
 
 Plot the switched phase-a voltages of the two converters over one millisecond. The
 switching periods differ, and the switching instants are not aligned.
 
-.. GENERATED FROM PYTHON SOURCE LINES 129-143
+.. GENERATED FROM PYTHON SOURCE LINES 132-146
 
 .. code-block:: Python
 
@@ -288,7 +291,7 @@ switching periods differ, and the switching instants are not aligned.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 23.301 seconds)
+   **Total running time of the script:** (0 minutes 38.330 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_ipmsm_afe_cvc.py:

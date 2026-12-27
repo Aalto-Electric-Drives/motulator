@@ -229,8 +229,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -256,17 +256,17 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/grid_connection/index.html">Grid Connection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_im_dol.html">2.2-kW IM, direct-on-line start</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_6kw_im_deep_bars_dol.html">5.6-kW deep-bar IM, direct-on-line start</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_im_diode_vhz.html">2.2-kW IM, diode bridge, V/Hz control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/extending/plot_2kw_ipmsm_custom_controller.html">2.2-kW IPMSM, custom current controller</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/extending/plot_2kw_ipmsm_custom_model.html">2.2-kW IPMSM, custom mechanical model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../drive_examples/extending/plot_2kw_ipmsm_custom_observer.html">2.2-kW IPMSM, custom observer</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../drive_examples/extending/plot_2kw_ipmsm_custom_controller.html">2.2-kW IPMSM, custom current controller</a></li>
 </ul>
 </details></li>
 </ul>
@@ -533,6 +533,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#main-control-loop">Main Control Loop</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vector-controllers">Vector Controllers</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gate-enable">Gate Enable</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-flow-and-storage">Data Flow and Storage</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accessing-the-data">Accessing the Data</a></li>
@@ -560,6 +561,16 @@
 <li><p>Update the states of the control system for the next sampling instant.</p></li>
 <li><p>Return the sampling period <code class="docutils literal notranslate"><span class="pre">T_s</span></code> and the duty ratios <code class="docutils literal notranslate"><span class="pre">d_abc</span></code> for the modulator of the converter.</p></li>
 </ol>
+</section>
+<section id="vector-controllers">
+<h2>Vector Controllers<a class="headerlink" href="#vector-controllers" title="Link to this heading">#</a></h2>
+<p>The vector controllers of drives and grid converters take their parts as arguments. The interface of each part is given in parentheses:</p>
+<ul class="simple">
+<li><p>The observer, or the phase-locked loop, gives the feedback signals (<a class="reference internal" href="../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.Observer" title="motulator.drive.control.sm.Observer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Observer</span></code></a>).</p></li>
+<li><p>The reference generator computes the flux and torque references (<a class="reference internal" href="../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.BaseFluxReferenceGenerator" title="motulator.drive.control.sm.BaseFluxReferenceGenerator"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseFluxReferenceGenerator</span></code></a>) or the current reference (<a class="reference internal" href="../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.BaseCurrentReferenceGenerator" title="motulator.drive.control.sm.BaseCurrentReferenceGenerator"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseCurrentReferenceGenerator</span></code></a>).</p></li>
+<li><p>The control law, i.e., the flux and torque controller or the current controller, computes the voltage reference (<a class="reference internal" href="../../autoapi/motulator/common/control/index.html#motulator.common.control.ControlLaw" title="motulator.common.control.ControlLaw"><code class="xref py py-class docutils literal notranslate"><span class="pre">ControlLaw</span></code></a>).</p></li>
+</ul>
+<p>For grid converters, the interfaces are <a class="reference internal" href="../../autoapi/motulator/grid/control/index.html#motulator.grid.control.Observer" title="motulator.grid.control.Observer"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.grid.control.Observer</span></code></a> and <a class="reference internal" href="../../autoapi/motulator/grid/control/index.html#motulator.grid.control.BaseCurrentReferenceGenerator" title="motulator.grid.control.BaseCurrentReferenceGenerator"><code class="xref py py-class docutils literal notranslate"><span class="pre">motulator.grid.control.BaseCurrentReferenceGenerator</span></code></a>. Each part has its own settings. You can also use your own part, which needs only the methods and attributes of the interface, see the examples in <a class="reference internal" href="../../drive_examples/extending/index.html"><span class="doc">Custom Controllers and Models</span></a>.</p>
 </section>
 <section id="gate-enable">
 <h2>Gate Enable<a class="headerlink" href="#gate-enable" title="Link to this heading">#</a></h2>
@@ -654,6 +665,7 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#main-control-loop">Main Control Loop</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vector-controllers">Vector Controllers</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gate-enable">Gate Enable</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-flow-and-storage">Data Flow and Storage</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accessing-the-data">Accessing the Data</a></li>

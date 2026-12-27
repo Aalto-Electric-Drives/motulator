@@ -68,20 +68,19 @@ Configure the system model.
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-41
+.. GENERATED FROM PYTHON SOURCE LINES 29-40
 
 .. code-block:: Python
 
 
-    cfg = control.ObserverBasedGridFormingControllerCfg(
+    inner_ctrl = control.ObserverBasedGridFormingController(
         i_max=1.3 * base.i,
         L=0.35 * base.L,
         R=0.05 * base.Z,
-        R_a=0.2 * base.Z,
         u_nom=base.u,
         w_nom=base.w,
+        R_a=0.2 * base.Z,
     )
-    inner_ctrl = control.ObserverBasedGridFormingController(cfg)
     ctrl = control.GridConverterControlSystem(inner_ctrl)
 
 
@@ -91,11 +90,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-43
+.. GENERATED FROM PYTHON SOURCE LINES 41-42
 
 Set the references for converter output voltage magnitude and active power.
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-52
+.. GENERATED FROM PYTHON SOURCE LINES 42-51
 
 .. code-block:: Python
 
@@ -115,11 +114,11 @@ Set the references for converter output voltage magnitude and active power.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-54
+.. GENERATED FROM PYTHON SOURCE LINES 52-53
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-59
+.. GENERATED FROM PYTHON SOURCE LINES 53-58
 
 .. code-block:: Python
 
@@ -155,7 +154,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.135 seconds)
+   **Total running time of the script:** (0 minutes 5.080 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm.py:

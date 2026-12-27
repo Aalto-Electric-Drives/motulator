@@ -224,8 +224,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -251,17 +251,17 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/grid_connection/index.html">Grid Connection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_im_dol.html">2.2-kW IM, direct-on-line start</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_6kw_im_deep_bars_dol.html">5.6-kW deep-bar IM, direct-on-line start</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_im_diode_vhz.html">2.2-kW IM, diode bridge, V/Hz control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/extending/plot_2kw_ipmsm_custom_controller.html">2.2-kW IPMSM, custom current controller</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/extending/plot_2kw_ipmsm_custom_model.html">2.2-kW IPMSM, custom mechanical model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/extending/plot_2kw_ipmsm_custom_observer.html">2.2-kW IPMSM, custom observer</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/extending/plot_2kw_ipmsm_custom_controller.html">2.2-kW IPMSM, custom current controller</a></li>
 </ul>
 </details></li>
 </ul>
@@ -485,12 +485,15 @@
 <span></span><span class="sd">"""Flux-vector control of induction machine drives."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ControlLaw</span><span class="p">,</span> <span class="n">TimeSeries</span><span class="p">,</span> <span class="n">check_sampling_period</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">sign</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Measurements</span><span class="p">,</span> <span class="n">Observer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">BaseFluxReferenceGenerator</span><span class="p">,</span>
+    <span class="n">Measurements</span><span class="p">,</span>
+    <span class="n">Observer</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.control._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">FluxTorqueControllerBase</span><span class="p">,</span> <span class="n">References</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.control._im_observers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">FluxObserver</span><span class="p">,</span>
@@ -501,12 +504,13 @@
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.utils._parameters</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">BaseInductionMachineControlPars</span><span class="p">,</span>
-    <span class="n">InductionMachineInvGammaPars</span><span class="p">,</span>
     <span class="n">inv_gamma_pars</span><span class="p">,</span>
 <span class="p">)</span>
 
 
 <span class="c1"># %%</span>
+<div class="viewcode-block" id="FluxTorqueController">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.FluxTorqueController">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FluxTorqueController</span><span class="p">(</span><span class="n">FluxTorqueControllerBase</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Flux and torque controller for induction machines.</span>
@@ -518,96 +522,89 @@
 <span class="sd">    ----------</span>
 <span class="sd">    par : BaseInductionMachineControlPars</span>
 <span class="sd">        Machine model parameters.</span>
-<span class="sd">    alpha_psi : float</span>
-<span class="sd">        Flux-control bandwidth (rad/s).</span>
-<span class="sd">    alpha_tau : float</span>
-<span class="sd">        Torque-control bandwidth (rad/s).</span>
+<span class="sd">    alpha_tau : float, optional</span>
+<span class="sd">        Torque-control bandwidth (rad/s), defaults to 2*pi*100.</span>
+<span class="sd">    alpha_psi : float, optional</span>
+<span class="sd">        Flux-control bandwidth (rad/s), defaults to `alpha_tau`.</span>
 <span class="sd">    alpha_i : float, optional</span>
-<span class="sd">        Integral-action bandwidth (rad/s), defaults to 0.</span>
+<span class="sd">        Integral-action bandwidth (rad/s), defaults to `alpha_tau`.</span>
 
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">par</span><span class="p">:</span> <span class="n">BaseInductionMachineControlPars</span><span class="p">,</span>
-        <span class="n">alpha_psi</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">alpha_tau</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">alpha_i</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">alpha_tau</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="n">alpha_psi</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">alpha_i</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">alpha_psi</span><span class="p">,</span> <span class="n">alpha_tau</span><span class="p">,</span> <span class="n">alpha_i</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">L_ell</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">gamma_pars</span><span class="p">()</span><span class="o">.</span><span class="n">L_ell</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span><span class="p">,</span> <span class="n">alpha_tau</span><span class="p">,</span> <span class="n">alpha_psi</span><span class="p">,</span> <span class="n">alpha_i</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">par</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">gamma_pars</span><span class="p">()</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">psi_s_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Calculate the voltage reference.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        psi_s_ref : float</span>
-<span class="sd">            Stator flux reference (Vs).</span>
-<span class="sd">        tau_M_ref : float</span>
-<span class="sd">            Torque reference (Nm).</span>
-<span class="sd">        fbk : ObserverOutputs</span>
-<span class="sd">            Feedback signals.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        complex</span>
-<span class="sd">            Voltage reference (V).</span>
-
-<span class="sd">        """</span>
-        <span class="n">i_a</span> <span class="o">=</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_r</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_ell</span>
+<div class="viewcode-block" id="FluxTorqueController.compute_output">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.FluxTorqueController.compute_output">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Compute the voltage reference from the flux and torque references."""</span>
+        <span class="n">i_a</span> <span class="o">=</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_r</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">L_ell</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_voltage_ref</span><span class="p">(</span>
-            <span class="n">psi_s_ref</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">,</span> <span class="n">i_a</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">w_s</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">R_s</span>
-        <span class="p">)</span>
+            <span class="n">ref</span><span class="o">.</span><span class="n">psi_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span><span class="p">,</span> <span class="n">fbk</span><span class="p">,</span> <span class="n">i_a</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">w_s</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">R_s</span>
+        <span class="p">)</span></div>
+</div>
+
 
 
 <span class="c1"># %%</span>
-<div class="viewcode-block" id="ReferenceGenerator">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ReferenceGenerator">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">ReferenceGenerator</span><span class="p">:</span>
+<div class="viewcode-block" id="FluxReferenceGenerator">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.FluxReferenceGenerator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FluxReferenceGenerator</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Reference generator for flux-vector control and observer-based V/Hz control.</span>
+<span class="sd">    Flux and torque reference generator for induction machines.</span>
 
-<span class="sd">    The current and breakdown torque limits are computed with the inverse-Γ model</span>
-<span class="sd">    parameters at the operating point, see :doc:`/control/drive/reference_gen`.</span>
+<span class="sd">    This class is used in flux-vector control and observer-based V/Hz control. The</span>
+<span class="sd">    current and breakdown torque limits are computed with the inverse-Γ model parameters</span>
+<span class="sd">    at the operating point, see :doc:`/control/drive/reference_gen`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
+<span class="sd">    par : BaseInductionMachineControlPars</span>
+<span class="sd">        Machine model parameters.</span>
 <span class="sd">    psi_s_nom : float</span>
 <span class="sd">        Nominal stator flux linkage (Vs).</span>
 <span class="sd">    i_s_max : float</span>
 <span class="sd">        Maximum stator current (A).</span>
-<span class="sd">    tau_M_max : float</span>
-<span class="sd">        Maximum torque reference (Nm).</span>
-<span class="sd">    k_u : float</span>
-<span class="sd">        Voltage utilization factor.</span>
-<span class="sd">    k_b : float</span>
-<span class="sd">        Breakdown torque margin.</span>
+<span class="sd">    tau_M_max : float, optional</span>
+<span class="sd">        Maximum torque reference (Nm), defaults to `inf`.</span>
+<span class="sd">    k_u : float, optional</span>
+<span class="sd">        Voltage utilization factor, defaults to 0.9.</span>
+<span class="sd">    k_b : float, optional</span>
+<span class="sd">        Breakdown torque margin, defaults to 0.9.</span>
 
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">psi_s_nom</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">i_s_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">tau_M_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">k_u</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">k_b</span><span class="p">:</span> <span class="nb">float</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">par</span><span class="p">:</span> <span class="n">BaseInductionMachineControlPars</span><span class="p">,</span>
+        <span class="n">psi_s_nom</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">i_s_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">tau_M_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">inf</span><span class="p">,</span>
+        <span class="n">k_u</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span><span class="p">,</span>
+        <span class="n">k_b</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">par</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">gamma_pars</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cage</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">cage</span>  <span class="c1"># Read once, since the property builds the impedance</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_nom</span> <span class="o">=</span> <span class="n">psi_s_nom</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">i_s_max</span> <span class="o">=</span> <span class="n">i_s_max</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_max</span> <span class="o">=</span> <span class="n">tau_M_max</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k_u</span> <span class="o">=</span> <span class="n">k_u</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k_b</span> <span class="o">=</span> <span class="n">k_b</span>
 
-<div class="viewcode-block" id="ReferenceGenerator.compute_output">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ReferenceGenerator.compute_output">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">,</span>
-        <span class="n">op_par</span><span class="p">:</span> <span class="n">InductionMachineInvGammaPars</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<div class="viewcode-block" id="FluxReferenceGenerator.compute_flux_and_torque_refs">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.FluxReferenceGenerator.compute_flux_and_torque_refs">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_flux_and_torque_refs</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Compute the stator flux and limited torque references.</span>
+<span class="sd">        Compute the flux and torque references.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -615,15 +612,15 @@
 <span class="sd">            Torque reference (Nm).</span>
 <span class="sd">        fbk : ObserverOutputs</span>
 <span class="sd">            Feedback signals.</span>
-<span class="sd">        op_par : InductionMachineInvGammaPars</span>
-<span class="sd">            Inverse-Γ model parameters at the operating point.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        tuple[float, float]</span>
-<span class="sd">            Stator flux magnitude reference (Vs) and limited torque reference (Nm).</span>
+<span class="sd">        References</span>
+<span class="sd">            Reference signals with the stator flux magnitude reference `psi_s` and the</span>
+<span class="sd">            limited torque reference `tau_M`.</span>
 
 <span class="sd">        """</span>
+        <span class="n">op_par</span> <span class="o">=</span> <span class="n">inv_gamma_pars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cage</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span><span class="p">))</span>
         <span class="c1"># Rotor flux magnitude of the inverse-Γ model</span>
         <span class="n">psi_R</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span> <span class="o">-</span> <span class="n">op_par</span><span class="o">.</span><span class="n">L_sgm</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_s</span><span class="p">)</span>
         <span class="n">u_s_max</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_u</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">/</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
@@ -645,54 +642,16 @@
             <span class="p">)</span>
             <span class="n">psi_sq</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">psi_s_ref</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="nb">max</span><span class="p">(</span><span class="n">psi_sd</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
             <span class="n">tau_M_cl</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">op_par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="n">psi_R</span> <span class="o">*</span> <span class="n">psi_sq</span> <span class="o">/</span> <span class="n">op_par</span><span class="o">.</span><span class="n">L_sgm</span>
-        <span class="n">tau_M_ref</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_max</span><span class="p">,</span> <span class="n">tau_b</span><span class="p">,</span> <span class="n">tau_M_cl</span><span class="p">)</span> <span class="o">*</span> <span class="n">sign</span><span class="p">(</span>
-            <span class="n">tau_M_ref</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="n">psi_s_ref</span><span class="p">,</span> <span class="n">tau_M_ref</span></div>
+        <span class="n">tau_M_max</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tau_M_max</span><span class="p">,</span> <span class="n">tau_b</span><span class="p">,</span> <span class="n">tau_M_cl</span><span class="p">)</span>
+        <span class="n">tau_M_ref</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">),</span> <span class="n">tau_M_max</span><span class="p">)</span> <span class="o">*</span> <span class="n">sign</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">References</span><span class="p">(</span><span class="n">tau_M</span><span class="o">=</span><span class="n">tau_M_ref</span><span class="p">,</span> <span class="n">psi_s</span><span class="o">=</span><span class="n">psi_s_ref</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FluxReferenceGenerator.update">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.FluxReferenceGenerator.update">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""No states to update."""</span></div>
 </div>
-
-
-
-<span class="c1"># %%</span>
-<div class="viewcode-block" id="FluxVectorControllerCfg">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.FluxVectorControllerCfg">[docs]</a>
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">FluxVectorControllerCfg</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Flux-vector controller configuration.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    psi_s_nom : float</span>
-<span class="sd">        Nominal stator flux linkage (Vs).</span>
-<span class="sd">    i_s_max : float</span>
-<span class="sd">        Maximum stator current (A).</span>
-<span class="sd">    alpha_tau : float, optional</span>
-<span class="sd">        Torque-control bandwidth (rad/s), defaults to 2*pi*100.</span>
-<span class="sd">    alpha_psi : float | None, optional</span>
-<span class="sd">        Flux-control bandwidth (rad/s), defaults to `alpha_tau`.</span>
-<span class="sd">    alpha_i : float | None, optional</span>
-<span class="sd">        Integral-action bandwidth (rad/s), defaults to `alpha_tau`.</span>
-<span class="sd">    tau_M_max : float, optional</span>
-<span class="sd">        Maximum torque reference (Nm), defaults to `inf`.</span>
-<span class="sd">    k_u : float, optional</span>
-<span class="sd">        Voltage utilization factor, defaults to 0.9.</span>
-<span class="sd">    k_b : float, optional</span>
-<span class="sd">        Breakdown torque margin, defaults to 0.9.</span>
-<span class="sd">    T_s : float, optional</span>
-<span class="sd">        Sampling period (s), defaults to 125e-6.</span>
-
-<span class="sd">    """</span>
-
-    <span class="n">psi_s_nom</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="n">i_s_max</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="n">alpha_tau</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">100</span>
-    <span class="n">alpha_psi</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">alpha_i</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">tau_M_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">inf</span>
-    <span class="n">k_u</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span>
-    <span class="n">k_b</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span>
-    <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">125e-6</span></div>
 
 
 
@@ -709,11 +668,15 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    par : BaseInductionMachineControlPars</span>
-<span class="sd">        Machine model parameters.</span>
-<span class="sd">    cfg : FluxVectorControllerCfg</span>
-<span class="sd">        Flux-vector controller configuration.</span>
+<span class="sd">        Machine model parameters for the default parts.</span>
+<span class="sd">    reference_gen : BaseFluxReferenceGenerator</span>
+<span class="sd">        Flux and torque reference generator, e.g., :class:`FluxReferenceGenerator`.</span>
+<span class="sd">    flux_torque_ctrl : ControlLaw, optional</span>
+<span class="sd">        Flux and torque controller, defaults to :class:`FluxTorqueController`.</span>
 <span class="sd">    observer : Observer[ObserverOutputs], optional</span>
 <span class="sd">        Observer, defaults to a sensorless :class:`SpeedFluxObserver`.</span>
+<span class="sd">    T_s : float, optional</span>
+<span class="sd">        Sampling period (s), defaults to 125e-6.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -723,34 +686,34 @@
 
 <span class="sd">    """</span>
 
-    <span class="n">k_comp</span> <span class="o">=</span> <span class="mf">1.5</span>
-
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">par</span><span class="p">:</span> <span class="n">BaseInductionMachineControlPars</span><span class="p">,</span>
-        <span class="n">cfg</span><span class="p">:</span> <span class="n">FluxVectorControllerCfg</span><span class="p">,</span>
+        <span class="n">reference_gen</span><span class="p">:</span> <span class="n">BaseFluxReferenceGenerator</span><span class="p">,</span>
+        <span class="n">flux_torque_ctrl</span><span class="p">:</span> <span class="n">ControlLaw</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">observer</span><span class="p">:</span> <span class="n">Observer</span><span class="p">[</span><span class="n">ObserverOutputs</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">125e-6</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">par</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">gamma_pars</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">cfg</span> <span class="o">=</span> <span class="n">cfg</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_cage</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">cage</span>  <span class="c1"># Read once, since the property builds the impedance</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span> <span class="o">=</span> <span class="n">ReferenceGenerator</span><span class="p">(</span>
-            <span class="n">cfg</span><span class="o">.</span><span class="n">psi_s_nom</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">i_s_max</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">tau_M_max</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">k_u</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">k_b</span>
-        <span class="p">)</span>
-        <span class="n">alpha_psi</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">alpha_tau</span> <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">alpha_psi</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">cfg</span><span class="o">.</span><span class="n">alpha_psi</span>
-        <span class="n">alpha_i</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">alpha_tau</span> <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">alpha_i</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">cfg</span><span class="o">.</span><span class="n">alpha_i</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span> <span class="o">=</span> <span class="n">FluxTorqueController</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="p">,</span> <span class="n">alpha_psi</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">alpha_tau</span><span class="p">,</span> <span class="n">alpha_i</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span> <span class="o">=</span> <span class="n">reference_gen</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span><span class="p">:</span> <span class="n">ControlLaw</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">FluxTorqueController</span><span class="p">(</span><span class="n">par</span><span class="p">)</span> <span class="k">if</span> <span class="n">flux_torque_ctrl</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">flux_torque_ctrl</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="p">:</span> <span class="n">Observer</span><span class="p">[</span><span class="n">ObserverOutputs</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">SpeedFluxObserver</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">T_s</span><span class="p">)</span> <span class="k">if</span> <span class="n">observer</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">observer</span>
+            <span class="n">SpeedFluxObserver</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">T_s</span><span class="o">=</span><span class="n">T_s</span><span class="p">)</span> <span class="k">if</span> <span class="n">observer</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">observer</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">T_s</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span> <span class="o">=</span> <span class="n">T_s</span>
+        <span class="n">check_sampling_period</span><span class="p">(</span><span class="n">T_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">sensorless</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""True if the rotor speed and angle are estimated instead of measured."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">sensorless</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">k_comp</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Angle-advance factor of the flux and torque controller."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span><span class="o">.</span><span class="n">k_comp</span>
 
 <div class="viewcode-block" id="FluxVectorController.get_feedback">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.FluxVectorController.get_feedback">[docs]</a>
@@ -765,10 +728,9 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.FluxVectorController.compute_output">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compute references."""</span>
-        <span class="n">ref</span> <span class="o">=</span> <span class="n">References</span><span class="p">(</span><span class="n">T_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">tau_M</span><span class="o">=</span><span class="n">tau_M_ref</span><span class="p">)</span>
-        <span class="n">op_par</span> <span class="o">=</span> <span class="n">inv_gamma_pars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cage</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span><span class="p">))</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">psi_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span><span class="p">,</span> <span class="n">fbk</span><span class="p">,</span> <span class="n">op_par</span><span class="p">)</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">u_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">psi_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">compute_flux_and_torque_refs</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">T_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">u_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">ref</span></div>
 
 
@@ -777,7 +739,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update states."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="FluxVectorController.post_process">
@@ -790,51 +753,6 @@
 
 
 <span class="c1"># %%</span>
-<div class="viewcode-block" id="ObserverBasedVHzControllerCfg">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ObserverBasedVHzControllerCfg">[docs]</a>
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">ObserverBasedVHzControllerCfg</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Observer-based V/Hz controller configuration.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    psi_s_nom : float</span>
-<span class="sd">        Nominal stator flux linkage (Vs).</span>
-<span class="sd">    i_s_max : float</span>
-<span class="sd">        Maximum stator current (A).</span>
-<span class="sd">    alpha_psi : float, optional</span>
-<span class="sd">        Flux-control bandwidth (rad/s), defaults to 2*pi*100.</span>
-<span class="sd">    alpha_tau : float, optional</span>
-<span class="sd">        Torque-control bandwidth (rad/s), defaults to 2*pi*20.</span>
-<span class="sd">    alpha_f : float, optional</span>
-<span class="sd">        Bandwidth of the low-pass filter of the torque estimate (rad/s), defaults to</span>
-<span class="sd">        2*pi*1.</span>
-<span class="sd">    k_o : Callable[[float, float], complex] | None, optional</span>
-<span class="sd">        Observer gain as a function of the electrical rotor angular speed and the</span>
-<span class="sd">        inverse rotor time constant at the operating point. If None, defaults to</span>
-<span class="sd">        ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)``.</span>
-<span class="sd">    k_u : float, optional</span>
-<span class="sd">        Voltage utilization factor, defaults to 0.9.</span>
-<span class="sd">    k_b : float, optional</span>
-<span class="sd">        Breakdown torque margin, defaults to 0.9.</span>
-<span class="sd">    T_s : float, optional</span>
-<span class="sd">        Sampling period (s), defaults to 250e-6.</span>
-
-<span class="sd">    """</span>
-
-    <span class="n">psi_s_nom</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="n">i_s_max</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="n">alpha_psi</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">100</span>
-    <span class="n">alpha_tau</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">20</span>
-    <span class="n">alpha_f</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">1</span>
-    <span class="n">k_o</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="nb">complex</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">k_u</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span>
-    <span class="n">k_b</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span>
-    <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">250e-6</span></div>
-
-
-
 <div class="viewcode-block" id="ObserverBasedVHzController">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ObserverBasedVHzController">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ObserverBasedVHzController</span><span class="p">:</span>
@@ -848,29 +766,49 @@
 <span class="sd">    ----------</span>
 <span class="sd">    par : BaseInductionMachineControlPars</span>
 <span class="sd">        Machine model parameters.</span>
-<span class="sd">    cfg : ObserverBasedVHzControllerCfg</span>
-<span class="sd">        Observer-based V/Hz controller configuration.</span>
+<span class="sd">    reference_gen : BaseFluxReferenceGenerator</span>
+<span class="sd">        Flux and torque reference generator, e.g., :class:`FluxReferenceGenerator`.</span>
+<span class="sd">    alpha_tau : float, optional</span>
+<span class="sd">        Torque-control bandwidth (rad/s), defaults to 2*pi*20.</span>
+<span class="sd">    alpha_psi : float, optional</span>
+<span class="sd">        Flux-control bandwidth (rad/s), defaults to 2*pi*100.</span>
+<span class="sd">    alpha_f : float, optional</span>
+<span class="sd">        Bandwidth of the low-pass filter of the torque estimate (rad/s), defaults to</span>
+<span class="sd">        2*pi*1.</span>
+<span class="sd">    k_o : Callable[[float, float], complex], optional</span>
+<span class="sd">        Observer gain as a function of the electrical rotor angular speed (rad/s) and</span>
+<span class="sd">        the inverse rotor time constant (1/s) at the operating point, defaults to</span>
+<span class="sd">        ``lambda w_m, alpha: (0.5*alpha + 0.2*abs(w_m))/(alpha - 1j*w_m)``.</span>
+<span class="sd">    T_s : float, optional</span>
+<span class="sd">        Sampling period (s), defaults to 250e-6.</span>
 
 <span class="sd">    """</span>
 
     <span class="n">k_comp</span> <span class="o">=</span> <span class="mf">1.5</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">par</span><span class="p">:</span> <span class="n">BaseInductionMachineControlPars</span><span class="p">,</span> <span class="n">cfg</span><span class="p">:</span> <span class="n">ObserverBasedVHzControllerCfg</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">par</span><span class="p">:</span> <span class="n">BaseInductionMachineControlPars</span><span class="p">,</span>
+        <span class="n">reference_gen</span><span class="p">:</span> <span class="n">BaseFluxReferenceGenerator</span><span class="p">,</span>
+        <span class="n">alpha_tau</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">20</span><span class="p">,</span>
+        <span class="n">alpha_psi</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="n">alpha_f</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">k_o</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="nb">complex</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">250e-6</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">par</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">gamma_pars</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">cfg</span> <span class="o">=</span> <span class="n">cfg</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_cage</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">cage</span>  <span class="c1"># Read once, since the property builds the impedance</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span> <span class="o">=</span> <span class="n">ReferenceGenerator</span><span class="p">(</span>
-            <span class="n">cfg</span><span class="o">.</span><span class="n">psi_s_nom</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">i_s_max</span><span class="p">,</span> <span class="n">inf</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">k_u</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">k_b</span>
-        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span> <span class="o">=</span> <span class="n">reference_gen</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">alpha_tau</span> <span class="o">=</span> <span class="n">alpha_tau</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">alpha_psi</span> <span class="o">=</span> <span class="n">alpha_psi</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">alpha_f</span> <span class="o">=</span> <span class="n">alpha_f</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k_o</span> <span class="o">=</span> <span class="n">sensorless_k_o</span> <span class="k">if</span> <span class="n">k_o</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">k_o</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span> <span class="o">=</span> <span class="n">T_s</span>
+        <span class="c1"># Integral action would let the speed deviate from its reference</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span> <span class="o">=</span> <span class="n">FluxTorqueController</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">alpha_psi</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">alpha_tau</span>
+            <span class="n">par</span><span class="p">,</span> <span class="n">alpha_tau</span><span class="p">,</span> <span class="n">alpha_psi</span><span class="p">,</span> <span class="n">alpha_i</span><span class="o">=</span><span class="mi">0</span>
         <span class="p">)</span>
-        <span class="n">k_o</span> <span class="o">=</span> <span class="n">sensorless_k_o</span> <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">k_o</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">cfg</span><span class="o">.</span><span class="n">k_o</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">observer</span> <span class="o">=</span> <span class="n">FluxObserver</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="p">,</span> <span class="n">k_o</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">observer</span> <span class="o">=</span> <span class="n">FluxObserver</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_o</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_lpf</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Low-pass-filtered torque estimate</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">T_s</span>
 
 <div class="viewcode-block" id="ObserverBasedVHzController.get_feedback">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ObserverBasedVHzController.get_feedback">[docs]</a>
@@ -885,22 +823,9 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ObserverBasedVHzController.compute_output">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compute references."""</span>
-        <span class="n">ref</span> <span class="o">=</span> <span class="n">References</span><span class="p">(</span><span class="n">T_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">)</span>
-        <span class="n">op_par</span> <span class="o">=</span> <span class="n">inv_gamma_pars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cage</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span><span class="p">))</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">psi_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_lpf</span><span class="p">,</span> <span class="n">fbk</span><span class="p">,</span> <span class="n">op_par</span>
-        <span class="p">)</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">u_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">psi_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">ref</span></div>
-
-
-<div class="viewcode-block" id="ObserverBasedVHzController.compute_standby_output">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ObserverBasedVHzController.compute_standby_output">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_standby_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute references while the gates are blocked."""</span>
-        <span class="c1"># The flux and torque controller tracks the estimated flux and torque</span>
-        <span class="n">ref</span> <span class="o">=</span> <span class="n">References</span><span class="p">(</span><span class="n">T_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">tau_M</span><span class="o">=</span><span class="n">fbk</span><span class="o">.</span><span class="n">tau_M</span><span class="p">,</span> <span class="n">psi_s</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span><span class="p">))</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">u_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">psi_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">compute_flux_and_torque_refs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tau_M_lpf</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">T_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">u_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">ref</span></div>
 
 
@@ -908,8 +833,10 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ObserverBasedVHzController.update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update states."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_lpf</span> <span class="o">+=</span> <span class="n">ref</span><span class="o">.</span><span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">cfg</span><span class="o">.</span><span class="n">alpha_f</span> <span class="o">*</span> <span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">tau_M</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_lpf</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_lpf</span> <span class="o">+=</span> <span class="n">ref</span><span class="o">.</span><span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_f</span> <span class="o">*</span> <span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">tau_M</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_lpf</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">flux_torque_ctrl</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="ObserverBasedVHzController.post_process">

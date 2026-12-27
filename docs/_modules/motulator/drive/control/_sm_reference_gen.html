@@ -224,8 +224,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_5kw_pmsyrm_thor_sat_cvc.html">5.1-kW saturated PM-SyRM, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_cvc_adapt.html">2.2-kW IPMSM, CVC, PM-flux adaptation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc.html">5.6-kW saturated PM-SyRM, CVC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_ipmsm_blocked_cvc.html">2.2-kW IPMSM, blocked gates, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_2kw_im_cvc_discrete.html">2.2-kW IM, discrete-time current control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/current_vector/plot_6kw_pmsyrm_sat_cvc_discrete.html">5.6-kW saturated PM-SyRM, discrete-time current control</a></li>
 </ul>
 </details></li>
@@ -251,17 +251,17 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/grid_connection/index.html">Grid Connection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_im_dol.html">2.2-kW IM, direct-on-line start</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_6kw_im_deep_bars_dol.html">5.6-kW deep-bar IM, direct-on-line start</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_im_diode_vhz.html">2.2-kW IM, diode bridge, V/Hz control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/extending/plot_2kw_ipmsm_custom_controller.html">2.2-kW IPMSM, custom current controller</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/extending/plot_2kw_ipmsm_custom_model.html">2.2-kW IPMSM, custom mechanical model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/extending/plot_2kw_ipmsm_custom_observer.html">2.2-kW IPMSM, custom observer</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/extending/plot_2kw_ipmsm_custom_controller.html">2.2-kW IPMSM, custom current controller</a></li>
 </ul>
 </details></li>
 </ul>
@@ -492,7 +492,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">root_scalar</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">clip</span><span class="p">,</span> <span class="n">sign</span><span class="p">,</span> <span class="n">wrap</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">clip</span><span class="p">,</span> <span class="n">wrap</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.control._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">References</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.control._sm_observers</span><span class="w"> </span><span class="kn">import</span> <span class="n">ObserverOutputs</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.utils._parameters</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">BaseSynchronousMachineControlPars</span><span class="p">,</span>
     <span class="n">aux_current</span><span class="p">,</span>
@@ -509,18 +511,19 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGeneratorBase">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ReferenceGeneratorBase</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Base class for the reference generators of synchronous machines.</span>
+<span class="sd">    Base class for the optimal reference generators of synchronous machines.</span>
 
-<span class="sd">    The base class holds the flux limits and the current reference, which is a state</span>
-<span class="sd">    driven toward the flux and torque references by a tracking law [#Sar2026]_. The</span>
-<span class="sd">    current reference is needed only for current-vector control. The parameters are</span>
-<span class="sd">    described in `ReferenceGenerator`.</span>
+<span class="sd">    The subclasses give the MTPA flux in `_get_mtpa_flux` and the maximum torque of the</span>
+<span class="sd">    current and MTPV limits in `_get_max_torque`. The current reference, needed only for</span>
+<span class="sd">    current-vector control, is a state driven toward the flux and torque references by a</span>
+<span class="sd">    tracking law [#Sar2026]_. The parameters are described in `ReferenceGenerator`.</span>
 
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">par</span><span class="p">:</span> <span class="n">BaseSynchronousMachineControlPars</span><span class="p">,</span>
+        <span class="n">i_s_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
         <span class="n">psi_s_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">psi_s_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
         <span class="n">k_u</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -528,18 +531,18 @@
         <span class="n">alpha_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">par</span> <span class="o">=</span> <span class="n">par</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">i_s_max</span> <span class="o">=</span> <span class="n">i_s_max</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k_u</span> <span class="o">=</span> <span class="n">k_u</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">k_mtpv</span> <span class="o">=</span> <span class="n">k_mtpv</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">=</span> <span class="n">alpha_ref</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">alpha_ref</span> <span class="o">=</span> <span class="n">alpha_ref</span>
 
-        <span class="n">psi_s_min</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">psi_f</span> <span class="k">if</span> <span class="n">psi_s_min</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">psi_s_min</span>
-        <span class="k">if</span> <span class="n">par</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">psi_s_min</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_min</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">psi_f</span> <span class="k">if</span> <span class="n">psi_s_min</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">psi_s_min</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_max</span> <span class="o">=</span> <span class="n">psi_s_max</span>
+        <span class="k">if</span> <span class="n">par</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_min</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"psi_s_min must be positive for machines without PMs."</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_limits</span> <span class="o">=</span> <span class="p">(</span><span class="n">psi_s_min</span><span class="p">,</span> <span class="n">psi_s_max</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Current-reference state, initialized by the subclasses</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_ref</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_ref</span> <span class="o">=</span> <span class="n">psi_s_min</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_i_s_err</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Tracking error of the state, for `update`</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i_s</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">complex</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Flux linkage and torque produced by the given current."""</span>
@@ -547,56 +550,98 @@
         <span class="n">tau_M</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="p">(</span><span class="n">i_s</span> <span class="o">*</span> <span class="n">psi_s</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">imag</span>
         <span class="k">return</span> <span class="n">psi_s</span><span class="p">,</span> <span class="n">tau_M</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_get_max_flux</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">w_m</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Get the maximum available flux linkage."""</span>
-        <span class="n">u_s_max</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_u</span> <span class="o">*</span> <span class="n">u_dc</span> <span class="o">/</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">u_s_max</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">w_m</span><span class="p">)</span> <span class="k">if</span> <span class="n">w_m</span> <span class="o">!=</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">inf</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_mtpa_flux</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_abs</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""MTPA flux magnitude at the given torque magnitude."""</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 
-<div class="viewcode-block" id="ReferenceGeneratorBase.compute_current_ref">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGeneratorBase.compute_current_ref">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_current_ref</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_max_torque</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">psi_s_abs</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Maximum torque (current and MTPV limits) at the given flux magnitude."""</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+
+<div class="viewcode-block" id="ReferenceGeneratorBase.compute_flux_and_torque_refs">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGeneratorBase.compute_flux_and_torque_refs">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_flux_and_torque_refs</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get the current reference.</span>
+<span class="sd">        Compute the flux and torque references.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        tau_M_ref : float</span>
-<span class="sd">            Limited torque reference (Nm), whose sign gives the sign of the q-axis</span>
-<span class="sd">            current.</span>
+<span class="sd">            Torque reference (Nm).</span>
+<span class="sd">        fbk : ObserverOutputs</span>
+<span class="sd">            Feedback signals, of which `w_m` and `u_dc` are used.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        complex</span>
-<span class="sd">            Stator current reference (A) in rotor coordinates.</span>
+<span class="sd">        References</span>
+<span class="sd">            Reference signals with the stator flux magnitude reference `psi_s` and the</span>
+<span class="sd">            limited torque reference `tau_M`.</span>
 
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="k">if</span> <span class="n">tau_M_ref</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span></div>
+        <span class="c1"># MTPA flux, limited by the available voltage (field weakening)</span>
+        <span class="n">psi_s_ref</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_get_mtpa_flux</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">)),</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_max</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">fbk</span><span class="o">.</span><span class="n">w_m</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">u_s_max</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_u</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">/</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+            <span class="n">psi_s_ref</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">psi_s_ref</span><span class="p">,</span> <span class="n">u_s_max</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">w_m</span><span class="p">))</span>
+        <span class="c1"># Current and MTPV limits</span>
+        <span class="n">tau_M_max</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_max_torque</span><span class="p">(</span><span class="n">psi_s_ref</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">References</span><span class="p">(</span><span class="n">tau_M</span><span class="o">=</span><span class="n">clip</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">,</span> <span class="o">-</span><span class="n">tau_M_max</span><span class="p">,</span> <span class="n">tau_M_max</span><span class="p">),</span> <span class="n">psi_s</span><span class="o">=</span><span class="n">psi_s_ref</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="ReferenceGeneratorBase.update">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGeneratorBase.update">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<div class="viewcode-block" id="ReferenceGeneratorBase.compute_current_ref">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGeneratorBase.compute_current_ref">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_current_ref</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Update the current-reference state.</span>
+<span class="sd">        Compute the current reference.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        T_s : float</span>
-<span class="sd">            Sampling period (s).</span>
+<span class="sd">        tau_M_ref : float</span>
+<span class="sd">            Torque reference (Nm).</span>
+<span class="sd">        fbk : ObserverOutputs</span>
+<span class="sd">            Feedback signals, of which `w_m`, `u_dc`, and `caught` are used.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        References</span>
+<span class="sd">            Reference signals with the current reference `i_s` in rotor coordinates in</span>
+<span class="sd">            addition to the flux and torque references.</span>
 
 <span class="sd">        """</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_flux_and_torque_refs</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">fbk</span><span class="o">.</span><span class="n">caught</span><span class="p">:</span>  <span class="c1"># Restart from zero current after a flying start</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>
+        <span class="c1"># The state corresponds to the torque magnitude</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">i_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="k">if</span> <span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_i_s_err</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_current_error</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">ref</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_current_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Tracking error of the current-reference state."""</span>
         <span class="n">psi_s</span><span class="p">,</span> <span class="n">tau_M</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span><span class="p">)</span>
         <span class="n">psi_s_abs</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_s</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">psi_s_abs</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">L_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">incr_ind_mat</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span><span class="p">)</span>
-            <span class="n">psi_a</span> <span class="o">=</span> <span class="n">aux_flux</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">,</span> <span class="n">L_s</span><span class="p">)</span>
-            <span class="n">ell</span> <span class="o">=</span> <span class="n">mat_vec</span><span class="p">(</span><span class="n">L_s</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">)</span> <span class="o">/</span> <span class="n">psi_s_abs</span>
-            <span class="n">den</span> <span class="o">=</span> <span class="p">(</span><span class="n">psi_a</span> <span class="o">*</span> <span class="n">ell</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">real</span>
-            <span class="k">if</span> <span class="n">den</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">err_tau</span> <span class="o">=</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tau_M_ref</span><span class="p">)</span> <span class="o">-</span> <span class="n">tau_M</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span><span class="p">)</span>
-                <span class="n">err_psi</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_ref</span> <span class="o">-</span> <span class="n">psi_s_abs</span>
-                <span class="n">err</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">ell</span> <span class="o">*</span> <span class="n">err_tau</span> <span class="o">+</span> <span class="n">psi_a</span> <span class="o">*</span> <span class="n">err_psi</span><span class="p">)</span> <span class="o">/</span> <span class="n">den</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">err</span></div>
+        <span class="k">if</span> <span class="n">psi_s_abs</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">0</span><span class="n">j</span>
+        <span class="n">L_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">incr_ind_mat</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span><span class="p">)</span>
+        <span class="n">psi_a</span> <span class="o">=</span> <span class="n">aux_flux</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">,</span> <span class="n">L_s</span><span class="p">)</span>
+        <span class="n">ell</span> <span class="o">=</span> <span class="n">mat_vec</span><span class="p">(</span><span class="n">L_s</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">)</span> <span class="o">/</span> <span class="n">psi_s_abs</span>
+        <span class="n">den</span> <span class="o">=</span> <span class="p">(</span><span class="n">psi_a</span> <span class="o">*</span> <span class="n">ell</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">real</span>
+        <span class="k">if</span> <span class="n">den</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">0</span><span class="n">j</span>
+        <span class="n">err_tau</span> <span class="o">=</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span><span class="p">)</span> <span class="o">-</span> <span class="n">tau_M</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span><span class="p">)</span>
+        <span class="n">err_psi</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">psi_s</span> <span class="o">-</span> <span class="n">psi_s_abs</span>
+        <span class="k">return</span> <span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">ell</span> <span class="o">*</span> <span class="n">err_tau</span> <span class="o">+</span> <span class="n">psi_a</span> <span class="o">*</span> <span class="n">err_psi</span><span class="p">)</span> <span class="o">/</span> <span class="n">den</span>
+
+<div class="viewcode-block" id="ReferenceGeneratorBase.update">
+<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGeneratorBase.update">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Update the current-reference state."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="o">+=</span> <span class="n">ref</span><span class="o">.</span><span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_ref</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_i_s_err</span></div>
 </div>
 
 
@@ -621,19 +666,19 @@
 <span class="sd">        Machine model parameters.</span>
 <span class="sd">    i_s_max : float</span>
 <span class="sd">        Maximum stator current (A).</span>
-<span class="sd">    psi_s_min : float | None</span>
-<span class="sd">        Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for</span>
-<span class="sd">        machines without PMs.</span>
-<span class="sd">    psi_s_max : float</span>
-<span class="sd">        Maximum stator flux (Vs).</span>
-<span class="sd">    k_u : float</span>
-<span class="sd">        Voltage utilization factor.</span>
-<span class="sd">    k_mtpv : float</span>
-<span class="sd">        MTPV margin.</span>
-<span class="sd">    alpha_ref : float</span>
-<span class="sd">        Bandwidth of the current-reference tracking (rad/s), needed only for</span>
-<span class="sd">        current-vector control. It should be well below the sampling frequency to</span>
-<span class="sd">        maintain a numerical margin.</span>
+<span class="sd">    psi_s_min : float, optional</span>
+<span class="sd">        Minimum stator flux (Vs), defaults to `par.psi_f`. It must be given for machines</span>
+<span class="sd">        without PMs.</span>
+<span class="sd">    psi_s_max : float, optional</span>
+<span class="sd">        Maximum stator flux (Vs), defaults to `inf`.</span>
+<span class="sd">    k_u : float, optional</span>
+<span class="sd">        Voltage utilization factor, defaults to 0.9.</span>
+<span class="sd">    k_mtpv : float, optional</span>
+<span class="sd">        MTPV margin, defaults to 0.9.</span>
+<span class="sd">    alpha_ref : float, optional</span>
+<span class="sd">        Bandwidth of the current-reference tracking (rad/s) in current-vector control,</span>
+<span class="sd">        defaults to 2*pi*100. It should be well below the sampling frequency to maintain</span>
+<span class="sd">        a numerical margin.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -655,14 +700,13 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">par</span><span class="p">:</span> <span class="n">BaseSynchronousMachineControlPars</span><span class="p">,</span>
         <span class="n">i_s_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">psi_s_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">psi_s_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">k_u</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">k_mtpv</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">alpha_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">psi_s_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">psi_s_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">inf</span><span class="p">,</span>
+        <span class="n">k_u</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span><span class="p">,</span>
+        <span class="n">k_mtpv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span><span class="p">,</span>
+        <span class="n">alpha_ref</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">psi_s_min</span><span class="p">,</span> <span class="n">psi_s_max</span><span class="p">,</span> <span class="n">k_u</span><span class="p">,</span> <span class="n">k_mtpv</span><span class="p">,</span> <span class="n">alpha_ref</span><span class="p">)</span>
-        <span class="n">psi_s_min</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_limits</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">i_s_max</span><span class="p">,</span> <span class="n">psi_s_min</span><span class="p">,</span> <span class="n">psi_s_max</span><span class="p">,</span> <span class="n">k_u</span><span class="p">,</span> <span class="n">k_mtpv</span><span class="p">,</span> <span class="n">alpha_ref</span><span class="p">)</span>
 
         <span class="c1"># Generate LUTs</span>
         <span class="n">loci</span> <span class="o">=</span> <span class="n">ControlLoci</span><span class="p">(</span><span class="n">par</span><span class="p">)</span>
@@ -710,50 +754,15 @@
         <span class="c1"># Zero torque: on the d axis at the minimum flux without PMs, zero current with</span>
         <span class="c1"># PMs</span>
         <span class="k">if</span> <span class="n">par</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">psi_s_min</span> <span class="o">/</span> <span class="n">par</span><span class="o">.</span><span class="n">incr_ind_mat</span><span class="p">(</span><span class="mi">0</span><span class="n">j</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">psi_s_min</span> <span class="o">/</span> <span class="n">par</span><span class="o">.</span><span class="n">incr_ind_mat</span><span class="p">(</span><span class="mi">0</span><span class="n">j</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 
-<div class="viewcode-block" id="ReferenceGenerator.compute_flux_and_torque_refs">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGenerator.compute_flux_and_torque_refs">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_flux_and_torque_refs</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_m</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Compute the flux and torque reference signals.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_mtpa_flux</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_abs</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">psi_s_mtpa</span><span class="p">(</span><span class="n">tau_M_abs</span><span class="p">))</span>
 
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        tau_M_ref : float</span>
-<span class="sd">            Torque reference (Nm).</span>
-<span class="sd">        w_m : float</span>
-<span class="sd">            Electrical angular speed (rad/s).</span>
-<span class="sd">        u_dc : float</span>
-<span class="sd">            DC-bus voltage (V).</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        tuple[float, float]</span>
-<span class="sd">            Flux and torque reference signals.</span>
-
-<span class="sd">        """</span>
-        <span class="c1"># MTPA flux</span>
-        <span class="n">psi_s_abs_ref</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">psi_s_mtpa</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">))),</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">psi_s_limits</span><span class="p">)</span>
-
-        <span class="c1"># Maximum flux (field weakening)</span>
-        <span class="n">psi_s_abs_ref</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">psi_s_abs_ref</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_max_flux</span><span class="p">(</span><span class="n">w_m</span><span class="p">,</span> <span class="n">u_dc</span><span class="p">))</span>
-
-        <span class="c1"># Current limit</span>
-        <span class="n">tau_M_cl</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tau_M_cl</span><span class="p">(</span><span class="n">psi_s_abs_ref</span><span class="p">))</span>
-        <span class="n">tau_M_ref</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">tau_M_cl</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">))</span> <span class="o">*</span> <span class="n">sign</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">)</span>
-
-        <span class="c1"># MTPV limit</span>
-        <span class="n">tau_M_mtpv</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tau_M_mtpv</span><span class="p">(</span><span class="n">psi_s_abs_ref</span><span class="p">))</span>
-        <span class="k">if</span> <span class="n">tau_M_mtpv</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">tau_M_ref</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">k_mtpv</span> <span class="o">*</span> <span class="n">tau_M_mtpv</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">))</span> <span class="o">*</span> <span class="n">sign</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">)</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_ref</span> <span class="o">=</span> <span class="n">psi_s_abs_ref</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_ref</span> <span class="o">=</span> <span class="n">tau_M_ref</span>
-        <span class="k">return</span> <span class="n">psi_s_abs_ref</span><span class="p">,</span> <span class="n">tau_M_ref</span></div>
-</div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_max_torque</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">psi_s_abs</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">tau_M_max</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tau_M_cl</span><span class="p">(</span><span class="n">psi_s_abs</span><span class="p">))</span>
+        <span class="n">tau_M_mtpv</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tau_M_mtpv</span><span class="p">(</span><span class="n">psi_s_abs</span><span class="p">))</span>
+        <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">tau_M_max</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_mtpv</span> <span class="o">*</span> <span class="n">tau_M_mtpv</span><span class="p">)</span> <span class="k">if</span> <span class="n">tau_M_mtpv</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">tau_M_max</span></div>
 
 
 
@@ -774,17 +783,17 @@
 <span class="sd">        Machine model parameters.</span>
 <span class="sd">    i_s_max : float</span>
 <span class="sd">        Maximum stator current (A).</span>
-<span class="sd">    psi_s_min : float | None</span>
-<span class="sd">        Minimum stator flux (Vs). If None, `par.psi_f` is used. It must be positive for</span>
-<span class="sd">        machines without PMs.</span>
-<span class="sd">    psi_s_max : float</span>
-<span class="sd">        Maximum stator flux (Vs).</span>
-<span class="sd">    k_u : float</span>
-<span class="sd">        Voltage utilization factor.</span>
-<span class="sd">    k_mtpv : float</span>
-<span class="sd">        MTPV margin.</span>
-<span class="sd">    alpha_ref : float</span>
-<span class="sd">        Bandwidth of the reference tracking (rad/s).</span>
+<span class="sd">    psi_s_min : float, optional</span>
+<span class="sd">        Minimum stator flux (Vs), defaults to `par.psi_f`. It must be given for machines</span>
+<span class="sd">        without PMs.</span>
+<span class="sd">    psi_s_max : float, optional</span>
+<span class="sd">        Maximum stator flux (Vs), defaults to `inf`.</span>
+<span class="sd">    k_u : float, optional</span>
+<span class="sd">        Voltage utilization factor, defaults to 0.9.</span>
+<span class="sd">    k_mtpv : float, optional</span>
+<span class="sd">        MTPV margin, defaults to 0.9.</span>
+<span class="sd">    alpha_ref : float, optional</span>
+<span class="sd">        Bandwidth of the reference tracking (rad/s), defaults to 2*pi*100.</span>
 
 <span class="sd">    """</span>
 
@@ -792,20 +801,19 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">par</span><span class="p">:</span> <span class="n">BaseSynchronousMachineControlPars</span><span class="p">,</span>
         <span class="n">i_s_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">psi_s_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">psi_s_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">k_u</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">k_mtpv</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">alpha_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">psi_s_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">psi_s_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">inf</span><span class="p">,</span>
+        <span class="n">k_u</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span><span class="p">,</span>
+        <span class="n">k_mtpv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span><span class="p">,</span>
+        <span class="n">alpha_ref</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">psi_s_min</span><span class="p">,</span> <span class="n">psi_s_max</span><span class="p">,</span> <span class="n">k_u</span><span class="p">,</span> <span class="n">k_mtpv</span><span class="p">,</span> <span class="n">alpha_ref</span><span class="p">)</span>
-        <span class="n">psi_s_min</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_limits</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">i_s_max</span><span class="p">,</span> <span class="n">psi_s_min</span><span class="p">,</span> <span class="n">psi_s_max</span><span class="p">,</span> <span class="n">k_u</span><span class="p">,</span> <span class="n">k_mtpv</span><span class="p">,</span> <span class="n">alpha_ref</span><span class="p">)</span>
 
         <span class="c1"># Dynamic tracking states</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">psi_f</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># SyRM</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">gamma_limits</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.25</span> <span class="o">*</span> <span class="n">pi</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">pi</span><span class="p">)</span>
             <span class="n">L_d0</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">incr_ind_mat</span><span class="p">(</span><span class="mi">0</span><span class="n">j</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
-            <span class="n">i_s_min</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">psi_s_min</span> <span class="o">/</span> <span class="n">L_d0</span> <span class="k">if</span> <span class="n">L_d0</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">EPS</span> <span class="o">*</span> <span class="n">i_s_max</span><span class="p">)</span>
+            <span class="n">i_s_min</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">psi_s_min</span> <span class="o">/</span> <span class="n">L_d0</span> <span class="k">if</span> <span class="n">L_d0</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">EPS</span> <span class="o">*</span> <span class="n">i_s_max</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">i_s_limits</span> <span class="o">=</span> <span class="p">(</span><span class="n">i_s_min</span><span class="p">,</span> <span class="n">i_s_max</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>  <span class="c1"># With PMs</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">gamma_limits</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">pi</span><span class="p">,</span> <span class="n">pi</span><span class="p">)</span>
@@ -830,7 +838,7 @@
         <span class="c1"># Zero torque at the minimum flux corresponds to pure d-axis current</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">i_s_ref</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_limits</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 
-        <span class="c1"># Cached from compute_flux_and_torque_refs, reused by the tracker updates</span>
+        <span class="c1"># Evaluated for the references, reused by the tracker updates</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_mtpa_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpa</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_mtpv_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpv</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_cl_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_i_s_cl</span><span class="p">)</span>
@@ -848,56 +856,21 @@
         <span class="n">gamma</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span><span class="n">mid</span> <span class="o">+</span> <span class="n">wrap</span><span class="p">(</span><span class="n">phase</span><span class="p">(</span><span class="n">i_s</span><span class="p">)</span> <span class="o">-</span> <span class="n">mid</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_limits</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">max_angle</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">i_s</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_s_limits</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">gamma</span><span class="p">)</span>
 
-<div class="viewcode-block" id="ReferenceGeneratorOnline.compute_flux_and_torque_refs">
-<a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGeneratorOnline.compute_flux_and_torque_refs">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_flux_and_torque_refs</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_m</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Compute flux and torque references.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        tau_M_ref : float</span>
-<span class="sd">            Torque reference (Nm).</span>
-<span class="sd">        w_m : float</span>
-<span class="sd">            Electrical angular speed (rad/s).</span>
-<span class="sd">        u_dc : float</span>
-<span class="sd">            DC-bus voltage (V).</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        tuple[float, float]</span>
-<span class="sd">            Flux and torque reference signals.</span>
-
-<span class="sd">        """</span>
-        <span class="c1"># MTPA flux</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_mtpa_flux</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_abs</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_mtpa_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpa</span><span class="p">)</span>
-        <span class="n">psi_s_abs_ref</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_mtpa_state</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">psi_s_limits</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_mtpa_state</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 
-        <span class="c1"># Maximum flux (field weakening)</span>
-        <span class="n">psi_s_abs_ref</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">psi_s_abs_ref</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_max_flux</span><span class="p">(</span><span class="n">w_m</span><span class="p">,</span> <span class="n">u_dc</span><span class="p">))</span>
-
-        <span class="c1"># Current limit</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_max_torque</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">psi_s_abs</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_cl_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_i_s_cl</span><span class="p">)</span>
-        <span class="n">tau_M_cl</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cl_state</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-        <span class="n">tau_M_ref</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">tau_M_cl</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">))</span> <span class="o">*</span> <span class="n">sign</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">)</span>
-
-        <span class="c1"># MTPV limit</span>
+        <span class="n">tau_M_max</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cl_state</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_mtpv</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_mtpv_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpv</span><span class="p">)</span>
             <span class="n">tau_M_mtpv</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_mtpv_state</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
             <span class="k">if</span> <span class="n">tau_M_mtpv</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">tau_M_ref</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">k_mtpv</span> <span class="o">*</span> <span class="n">tau_M_mtpv</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">tau_M_ref</span><span class="p">))</span> <span class="o">*</span> <span class="n">sign</span><span class="p">(</span>
-                    <span class="n">tau_M_ref</span>
-                <span class="p">)</span>
+                <span class="n">tau_M_max</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">tau_M_max</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_mtpv</span> <span class="o">*</span> <span class="n">tau_M_mtpv</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">tau_M_max</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_ref</span> <span class="o">=</span> <span class="n">psi_s_abs_ref</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">tau_M_ref</span> <span class="o">=</span> <span class="n">tau_M_ref</span>
-        <span class="k">return</span> <span class="n">psi_s_abs_ref</span><span class="p">,</span> <span class="n">tau_M_ref</span></div>
-
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_update_mtpa</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_update_mtpa</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">tau_M_abs</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update the MTPA tracker state."""</span>
         <span class="n">psi_s</span><span class="p">,</span> <span class="n">tau_M</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mtpa_state</span>
         <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">psi_s</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
@@ -908,12 +881,12 @@
 
             <span class="n">den</span> <span class="o">=</span> <span class="p">(</span><span class="n">psi_a</span> <span class="o">*</span> <span class="n">phi_a</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">real</span>
             <span class="k">if</span> <span class="n">den</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">err_tau</span> <span class="o">=</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tau_M_ref</span><span class="p">)</span> <span class="o">-</span> <span class="n">tau_M</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span><span class="p">)</span>
+                <span class="n">err_tau</span> <span class="o">=</span> <span class="p">(</span><span class="n">tau_M_abs</span> <span class="o">-</span> <span class="n">tau_M</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span><span class="p">)</span>
                 <span class="n">err_mtpa</span> <span class="o">=</span> <span class="p">(</span><span class="n">psi_a</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpa</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">real</span>
                 <span class="n">err</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">phi_a</span> <span class="o">*</span> <span class="n">err_tau</span> <span class="o">-</span> <span class="n">psi_a</span> <span class="o">*</span> <span class="n">err_mtpa</span><span class="p">)</span> <span class="o">/</span> <span class="n">den</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpa</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">err</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpa</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_ref</span> <span class="o">*</span> <span class="n">err</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_update_mtpv</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_update_mtpv</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">psi_s_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update the MTPV tracker state."""</span>
         <span class="c1"># Tracks the current vector satisfying the MTPV condition for a given flux</span>
         <span class="n">psi_s</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mtpv_state</span>
@@ -930,12 +903,12 @@
 
             <span class="n">den</span> <span class="o">=</span> <span class="p">(</span><span class="n">ell</span> <span class="o">*</span> <span class="n">phi_e</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">imag</span>
             <span class="k">if</span> <span class="n">den</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">err_psi</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_ref</span> <span class="o">-</span> <span class="n">psi_s_abs</span>
+                <span class="n">err_psi</span> <span class="o">=</span> <span class="n">psi_s_ref</span> <span class="o">-</span> <span class="n">psi_s_abs</span>
                 <span class="n">err_mtpv</span> <span class="o">=</span> <span class="p">(</span><span class="n">i_a</span> <span class="o">*</span> <span class="n">psi_s</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">real</span>
                 <span class="n">err</span> <span class="o">=</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="p">(</span><span class="n">phi_e</span> <span class="o">*</span> <span class="n">err_psi</span> <span class="o">+</span> <span class="n">ell</span> <span class="o">*</span> <span class="n">err_mtpv</span><span class="p">)</span> <span class="o">/</span> <span class="n">den</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpv</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">err</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpv</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_ref</span> <span class="o">*</span> <span class="n">err</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_update_lim</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_update_lim</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">psi_s_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update the current-limit tracker state."""</span>
         <span class="c1"># Tracks the angle on the current limit that provides the requested flux, with</span>
         <span class="c1"># the Newton step limited to one radian. The flux magnitude decreases with the</span>
@@ -948,23 +921,23 @@
             <span class="n">L_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">incr_ind_mat</span><span class="p">(</span><span class="n">i_s</span><span class="p">)</span>
             <span class="n">ell</span> <span class="o">=</span> <span class="n">mat_vec</span><span class="p">(</span><span class="n">L_s</span><span class="p">,</span> <span class="n">psi_s</span><span class="p">)</span> <span class="o">/</span> <span class="n">psi_s_abs</span>
             <span class="n">den</span> <span class="o">=</span> <span class="nb">min</span><span class="p">((</span><span class="n">ell</span> <span class="o">*</span> <span class="n">i_s</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span> <span class="o">-</span><span class="n">EPS</span> <span class="o">*</span> <span class="n">psi_s_abs</span><span class="p">)</span>
-            <span class="n">err</span> <span class="o">=</span> <span class="n">clip</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">psi_s_ref</span> <span class="o">-</span> <span class="n">psi_s_abs</span><span class="p">)</span> <span class="o">/</span> <span class="n">den</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">gamma_cl</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">err</span>
+            <span class="n">err</span> <span class="o">=</span> <span class="n">clip</span><span class="p">((</span><span class="n">psi_s_ref</span> <span class="o">-</span> <span class="n">psi_s_abs</span><span class="p">)</span> <span class="o">/</span> <span class="n">den</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">gamma_cl</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_ref</span> <span class="o">*</span> <span class="n">err</span>
 
 <div class="viewcode-block" id="ReferenceGeneratorOnline.update">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGeneratorOnline.update">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update the tracking states."""</span>
         <span class="n">max_angle</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_limits</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_update_mtpa</span><span class="p">(</span><span class="n">T_s</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_mtpa</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">tau_M</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpa</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_clip_state</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpa</span><span class="p">,</span> <span class="n">max_angle</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_mtpv</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_update_mtpv</span><span class="p">(</span><span class="n">T_s</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_update_mtpv</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">psi_s</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpv</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_clip_state</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpv</span><span class="p">,</span> <span class="n">max_angle</span><span class="p">)</span>
             <span class="n">max_angle</span> <span class="o">=</span> <span class="n">phase</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_s_mtpv</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_update_lim</span><span class="p">(</span><span class="n">T_s</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_lim</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">psi_s</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">gamma_cl</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gamma_cl</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_limits</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">max_angle</span><span class="p">)</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">T_s</span><span class="p">)</span></div>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span></div>
 </div>
 
 </pre></div>

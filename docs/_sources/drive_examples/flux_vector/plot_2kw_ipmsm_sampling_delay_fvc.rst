@@ -80,9 +80,9 @@ only on the current measurement.
             model.VoltageSourceConverter(u_dc=540, modulator=modulator),
             sensors=sensors,
         )
-        cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i)
-        observer = control.SpeedFluxObserver(par, cfg.T_s, sensorless=False)
-        vector_ctrl = control.FluxVectorController(par, cfg, observer)
+        reference_gen = control.ReferenceGenerator(par, i_s_max=1.5 * base.i)
+        observer = control.SpeedFluxObserver(par, sensorless=False)
+        vector_ctrl = control.FluxVectorController(par, reference_gen, observer=observer)
         ctrl = control.VectorControlSystem(vector_ctrl)
         ctrl.set_torque_ref(nom.tau)
         return model.Simulation(mdl, ctrl).simulate(t_stop=0.07, N_eval=20)
@@ -217,7 +217,7 @@ they are still loaded at the following carrier extremum.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.185 seconds)
+   **Total running time of the script:** (0 minutes 5.035 seconds)
 
 
 .. _sphx_glr_download_drive_examples_flux_vector_plot_2kw_ipmsm_sampling_delay_fvc.py:

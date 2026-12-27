@@ -66,13 +66,14 @@ Configure the system model.
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-32
+.. GENERATED FROM PYTHON SOURCE LINES 27-33
 
 .. code-block:: Python
 
 
-    cfg = control.CurrentVectorControllerCfg(i_max=1.5 * base.i, L=0.2 * base.L)
-    inner_ctrl = control.CurrentVectorController(cfg)
+    reference_gen = control.CurrentReferenceGenerator(i_max=1.5 * base.i)
+    current_ctrl = control.CurrentController(L=0.2 * base.L)
+    inner_ctrl = control.CurrentVectorController(reference_gen, current_ctrl)
     ctrl = control.GridConverterControlSystem(inner_ctrl)
 
 
@@ -82,11 +83,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-34
+.. GENERATED FROM PYTHON SOURCE LINES 34-35
 
 Set the active and reactive power references.
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-44
+.. GENERATED FROM PYTHON SOURCE LINES 35-45
 
 .. code-block:: Python
 
@@ -107,11 +108,11 @@ Set the active and reactive power references.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-46
+.. GENERATED FROM PYTHON SOURCE LINES 46-47
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-51
+.. GENERATED FROM PYTHON SOURCE LINES 47-52
 
 .. code-block:: Python
 
@@ -147,7 +148,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.515 seconds)
+   **Total running time of the script:** (0 minutes 0.793 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_following_plot_10kva_gfl.py:

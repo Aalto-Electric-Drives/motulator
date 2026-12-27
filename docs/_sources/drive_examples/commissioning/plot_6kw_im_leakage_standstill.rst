@@ -144,7 +144,7 @@ phase at high currents.
         for i_s in (0.02, 0.05, 0.1, 0.2, 0.5, 1.0)
     ]
     test_ctrl = commissioning.SingleAxisTestController(
-        steps, L=0.2 * base.L, T_s=T_s, theta=pi / 2
+        steps, L=0.2 * base.L, theta=pi / 2, T_s=T_s
     )
     ctrl = commissioning.StandstillTestControlSystem(test_ctrl)
     res = model.Simulation(create_model(), ctrl).simulate(t_stop=test_ctrl.duration)
@@ -207,7 +207,7 @@ increases until the amplitude of the rotor current is close to the nominal curre
     ]
     steps += frequency_sweep + amplitude_sweep
     test_ctrl = commissioning.SingleAxisTestController(steps, L=0.2 * base.L, T_s=T_s)
-    ctrl = commissioning.StandstillTestControlSystem(test_ctrl, control.PWM(d_err=err))
+    ctrl = commissioning.StandstillTestControlSystem(test_ctrl, pwm=control.PWM(d_err=err))
     res = model.Simulation(create_model(), ctrl).simulate(t_stop=test_ctrl.duration)
     commissioning.plot_single_axis_tests(res, base)
 
@@ -349,7 +349,7 @@ Simulate sensorless FVC using the identified model with the leakage inductance c
 to the nominal current. The voltage error of the converter is compensated for as in
 the tests.
 
-.. GENERATED FROM PYTHON SOURCE LINES 190-204
+.. GENERATED FROM PYTHON SOURCE LINES 190-206
 
 .. code-block:: Python
 
@@ -357,10 +357,12 @@ the tests.
     est_par = model.InductionMachinePars(
         n_p=2, R_s=R_s, R_r=cage_fit, L_ell=L_ell, L_s=L_s_fit
     )
-    cfg = control.FluxVectorControllerCfg(psi_s_nom=base.psi, i_s_max=1.5 * base.i, T_s=T_s)
-    vector_ctrl = control.FluxVectorController(est_par, cfg)
+    reference_gen = control.FluxReferenceGenerator(
+        est_par, psi_s_nom=base.psi, i_s_max=1.5 * base.i
+    )
+    vector_ctrl = control.FluxVectorController(est_par, reference_gen, T_s=T_s)
     speed_ctrl = control.SpeedController(J=0.1, alpha_s=2 * pi * 4)
-    ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl, control.PWM(d_err=err))
+    ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl, pwm=control.PWM(d_err=err))
     ctrl.set_speed_ref(lambda t: (t > 0.2) * 0.5 * base.w_M)
     mdl = create_model()
     mdl.mechanics.set_external_load_torque(lambda t: (t > 1) * nom.tau)
@@ -379,7 +381,7 @@ the tests.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 205-228
+.. GENERATED FROM PYTHON SOURCE LINES 207-230
 
 .. rubric:: References
 
@@ -408,7 +410,7 @@ the tests.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (2 minutes 37.431 seconds)
+   **Total running time of the script:** (4 minutes 9.402 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_6kw_im_leakage_standstill.py:

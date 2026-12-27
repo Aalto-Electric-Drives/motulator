@@ -130,9 +130,9 @@ the mechanical-model-based speed observer is used.
     est_par = control.SaturatedSynchronousMachinePars(
         n_p=2, R_s=0.2, psi_s_dq_fcn=fem_flux_map
     )
-    cfg = control.CurrentVectorControllerCfg(i_s_max=2 * base.i)
-    observer = control.SpeedFluxObserver(est_par, cfg.T_s, J=2 * 0.0042)
-    vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
+    reference_gen = control.ReferenceGenerator(est_par, i_s_max=2 * base.i)
+    observer = control.SpeedFluxObserver(est_par, J=2 * 0.0042)
+    vector_ctrl = control.CurrentVectorController(est_par, reference_gen, observer=observer)
     speed_ctrl = control.SpeedController(J=2 * 0.0042, alpha_s=2 * pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -254,7 +254,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.164 seconds)
+   **Total running time of the script:** (0 minutes 16.621 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_5kw_pmsyrm_thor_sat_cvc.py:

@@ -368,23 +368,6 @@ These examples are for current-vector control (CVC) of induction and synchronous
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example compares the continuous-time and direct discrete-time designs of the current controller in sensorless current-vector control of a 2.2-kW induction machine (IM). The sampling frequency is 5 kHz and the current-control bandwidth is 2π·700 rad/s, which is high compared with the sampling frequency.">
-
-.. only:: html
-
-  .. image:: /drive_examples/current_vector/images/thumb/sphx_glr_plot_2kw_im_cvc_discrete_thumb.png
-    :alt:
-
-  :doc:`/drive_examples/current_vector/plot_2kw_im_cvc_discrete`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2.2-kW IM, discrete-time current control</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive, whose converter gates are blocked before the start and during coasting, see /control/common/control_system. The gates are released at 0.05 s, and the drive accelerates. At 0.6 s, the gates are blocked, and the loaded machine coasts and decelerates. At 0.8 s, the gates are released, and the control system catches the rotating machine with a flying start (cf. [#Tan2009]_).">
 
 .. only:: html
@@ -397,6 +380,23 @@ These examples are for current-vector control (CVC) of induction and synchronous
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, blocked gates, CVC</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example compares the continuous-time and direct discrete-time designs of the current controller in sensorless current-vector control of a 2.2-kW induction machine (IM). The sampling frequency is 5 kHz and the current-control bandwidth is 2π·700 rad/s, which is high compared with the sampling frequency.">
+
+.. only:: html
+
+  .. image:: /drive_examples/current_vector/images/thumb/sphx_glr_plot_2kw_im_cvc_discrete_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/current_vector/plot_2kw_im_cvc_discrete`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2.2-kW IM, discrete-time current control</div>
     </div>
 
 
@@ -735,23 +735,6 @@ These examples demonstrate machines connected directly to the grid and drives fe
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive, fed from a six-pulse diode bridge. The diode bridge is supplied from a stiff grid through an AC choke.">
-
-.. only:: html
-
-  .. image:: /drive_examples/grid_connection/images/thumb/sphx_glr_plot_2kw_ipmsm_diode_cvc_thumb.png
-    :alt:
-
-  :doc:`/drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, diode bridge, CVC</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="This example simulates the direct-on-line start of a 5.6-kW induction machine (IM) with deep rotor bars. At high slip frequencies, the eddy currents in the bars increase the rotor resistance and decrease the rotor leakage inductance (deep-bar effect), which increases the starting torque. The deep-bar effect is modeled by means of the cage impedance [#Mol2020]_, and the main-flux saturation is also included. The parameters of the machine are given in [#Mol2021]_.">
 
 .. only:: html
@@ -764,6 +747,23 @@ These examples demonstrate machines connected directly to the grid and drives fe
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">5.6-kW deep-bar IM, direct-on-line start</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates sensorless current-vector control (CVC) of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive, fed from a six-pulse diode bridge. The diode bridge is supplied from a stiff grid through an AC choke.">
+
+.. only:: html
+
+  .. image:: /drive_examples/grid_connection/images/thumb/sphx_glr_plot_2kw_ipmsm_diode_cvc_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, diode bridge, CVC</div>
     </div>
 
 
@@ -843,6 +843,23 @@ These examples demonstrate how to simulate your own controllers, observers, and 
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="This example shows how to simulate your own controller without changing motulator. A PI current controller is implemented for current-vector control of a 2.2-kW interior permanent-magnet synchronous machine (IPMSM).">
+
+.. only:: html
+
+  .. image:: /drive_examples/extending/images/thumb/sphx_glr_plot_2kw_ipmsm_custom_controller_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/extending/plot_2kw_ipmsm_custom_controller`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, custom current controller</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="This example shows how to simulate your own system model without changing motulator. A 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drives the drum of a washing machine with unbalanced laundry. The drum model and its parameters are from [#Mar2021]_.">
 
 .. only:: html
@@ -872,23 +889,6 @@ These examples demonstrate how to simulate your own controllers, observers, and 
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, custom observer</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="This example shows how to simulate your own controller without changing motulator. A sensored PI current controller is implemented for a 2.2-kW interior permanent-magnet synchronous machine (IPMSM).">
-
-.. only:: html
-
-  .. image:: /drive_examples/extending/images/thumb/sphx_glr_plot_2kw_ipmsm_custom_controller_thumb.png
-    :alt:
-
-  :doc:`/drive_examples/extending/plot_2kw_ipmsm_custom_controller`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, custom current controller</div>
     </div>
 
 

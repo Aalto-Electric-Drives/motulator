@@ -33,6 +33,7 @@ Classes
 .. autoapisummary::
 
    motulator.common.control.ComplexPIController
+   motulator.common.control.ControlLaw
    motulator.common.control.ControlSystem
    motulator.common.control.ConverterControlSystem
    motulator.common.control.ConverterFeedbacks
@@ -170,6 +171,114 @@ Package Contents
       :type u: complex
       :param w_c: Angular speed (rad/s) of the coordinates.
       :type w_c: float
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: ControlLaw
+
+   Bases: :py:obj:`Protocol`
+
+
+   
+   Interface of the control laws of the vector controllers.
+
+   The control laws are, e.g., current controllers and flux and torque controllers.
+   They get the reference signals `ref` from the reference generator and the feedback
+   signals `fbk` from the observer. The sampling period is `ref.T_s`, and the realized
+   voltage, e.g., for the anti-windup, is `fbk.u_s` in drives and `fbk.u_c` in grid
+   converters. At every sampling instant, `compute_output` is called before the
+   modulation and `update` after it. A control law may have states, so every controller
+   needs its own. A control law designed for a sampling period has it as the attribute
+   `T_s`, which must equal that of the controller.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_output(ref, fbk)
+
+      
+      Compute the voltage reference (V) in the controller coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: k_comp
+      :type: float
+
+
+      
+      Angle-advance factor, see :class:`ConverterControlSystem`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      Update the states.
+
 
 
 
@@ -599,6 +708,8 @@ Package Contents
       
       Extract the sampling period and the duty ratios from the references.
 
+      NaN duty ratios, e.g., due to a reference that is not given, stop the
+      simulation.
 
 
 
@@ -910,6 +1021,32 @@ Package Contents
 
    ..
        !! processed by numpydoc !!
+
+   .. py:property:: k_comp
+      :type: float
+
+
+      
+      Angle-advance factor, see :class:`ConverterControlSystem`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
 
    .. py:method:: post_process(ts)
 

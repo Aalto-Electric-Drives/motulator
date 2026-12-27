@@ -122,29 +122,29 @@ the model has small errors.
 
 Simulate the drive in torque-control mode at the constant speed of 1.5 p.u.
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-105
+.. GENERATED FROM PYTHON SOURCE LINES 69-108
 
 .. code-block:: Python
 
 
+    T_s = 200e-6  # Sampling period (s)
 
-    def simulate(discrete: bool):
+
+    def simulate(current_ctrl: control.ControlLaw):
         mdl = model.Drive(
             model.SynchronousMachine(par),
             model.ExternalRotorSpeed(1.5 * base.w_M),
             model.VoltageSourceConverter(u_dc=540, modulator=model.CarrierComparison()),
         )
-        cfg = control.CurrentVectorControllerCfg(
-            i_s_max=2 * base.i,
-            alpha_c=2 * pi * 500,
-            alpha_ref=2 * pi * 500,  # Fast reference generation
-            online_ref=True,
-            T_s=200e-6,
-            discrete=discrete,
+        # Fast reference generation
+        reference_gen = control.ReferenceGeneratorOnline(
+            est_par, i_s_max=2 * base.i, alpha_ref=2 * pi * 500
         )
-        observer = control.SpeedFluxObserver(est_par, cfg.T_s)
+        observer = control.SpeedFluxObserver(est_par, T_s=T_s)
         observer.w_M = 1.5 * base.w_M  # Initial speed estimate
-        vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
+        vector_ctrl = control.CurrentVectorController(
+            est_par, reference_gen, current_ctrl=current_ctrl, observer=observer, T_s=T_s
+        )
         ctrl = control.VectorControlSystem(vector_ctrl)
         ctrl.set_torque_ref(
             lambda t: (
@@ -160,7 +160,10 @@ Simulate the drive in torque-control mode at the constant speed of 1.5 p.u.
         return model.Simulation(mdl, ctrl).simulate(t_stop=0.1)
 
 
-    res_cont, res_disc = simulate(discrete=False), simulate(discrete=True)
+    res_cont = simulate(control.CurrentController(est_par, alpha_c=2 * pi * 500))
+    res_disc = simulate(
+        control.DiscreteCurrentController(est_par, alpha_c=2 * pi * 500, T_s=T_s)
+    )
 
 
 
@@ -169,11 +172,11 @@ Simulate the drive in torque-control mode at the constant speed of 1.5 p.u.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-107
+.. GENERATED FROM PYTHON SOURCE LINES 109-110
 
 Plot the speed estimates and the current responses in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-131
+.. GENERATED FROM PYTHON SOURCE LINES 110-134
 
 .. code-block:: Python
 
@@ -213,7 +216,7 @@ Plot the speed estimates and the current responses in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-141
+.. GENERATED FROM PYTHON SOURCE LINES 135-144
 
 At this bandwidth, the continuous-time design is sensitive to the errors in the flux
 linkage map, resulting in poorly damped oscillations, while the discrete-time design
@@ -228,7 +231,7 @@ remains well damped. In the largest steps, the voltage is limited.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.828 seconds)
+   **Total running time of the script:** (0 minutes 2.636 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_6kw_pmsyrm_sat_cvc_discrete.py:

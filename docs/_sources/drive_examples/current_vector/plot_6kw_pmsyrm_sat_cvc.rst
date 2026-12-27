@@ -118,9 +118,9 @@ overestimated q-axis inductance, see :ref:`sm_obs_margin`.
     est_par = control.SaturatedSynchronousMachinePars(
         n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
     )
-    cfg = control.CurrentVectorControllerCfg(i_s_max=2 * base.i, online_ref=True)
-    observer = control.SpeedFluxObserver(est_par, cfg.T_s, c_q=0.95, J=0.05)
-    vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
+    reference_gen = control.ReferenceGeneratorOnline(est_par, i_s_max=2 * base.i)
+    observer = control.SpeedFluxObserver(est_par, c_q=0.95, J=0.05)
+    vector_ctrl = control.CurrentVectorController(est_par, reference_gen, observer=observer)
     speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * np.pi * 4)
     ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -186,7 +186,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.722 seconds)
+   **Total running time of the script:** (0 minutes 14.586 seconds)
 
 
 .. _sphx_glr_download_drive_examples_current_vector_plot_6kw_pmsyrm_sat_cvc.py:

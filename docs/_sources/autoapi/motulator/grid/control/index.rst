@@ -32,14 +32,15 @@ Classes
 
 .. autoapisummary::
 
+   motulator.grid.control.BaseCurrentReferenceGenerator
+   motulator.grid.control.ControlLaw
    motulator.grid.control.CurrentController
    motulator.grid.control.CurrentLimiter
+   motulator.grid.control.CurrentReferenceGenerator
    motulator.grid.control.CurrentVectorController
-   motulator.grid.control.CurrentVectorControllerCfg
    motulator.grid.control.DCBusVoltageController
    motulator.grid.control.DisturbanceObserverOutputs
    motulator.grid.control.DualVoltageFormingController
-   motulator.grid.control.DualVoltageFormingControllerCfg
    motulator.grid.control.DualVoltageFormingFeedbacks
    motulator.grid.control.Feedbacks
    motulator.grid.control.GridController
@@ -48,16 +49,13 @@ Classes
    motulator.grid.control.Measurements
    motulator.grid.control.Observer
    motulator.grid.control.ObserverBasedGridFormingController
-   motulator.grid.control.ObserverBasedGridFormingControllerCfg
    motulator.grid.control.ObserverOutputs
    motulator.grid.control.PLL
    motulator.grid.control.PWM
    motulator.grid.control.PowerSynchronizationController
-   motulator.grid.control.PowerSynchronizationControllerCfg
    motulator.grid.control.PowerSynchronizationFeedbacks
    motulator.grid.control.References
    motulator.grid.control.SequenceObserverBasedGridFormingController
-   motulator.grid.control.SequenceObserverBasedGridFormingControllerCfg
    motulator.grid.control.SequenceObserverOutputs
    motulator.grid.control.SequenceReferences
 
@@ -65,21 +63,215 @@ Classes
 Package Contents
 ----------------
 
-.. py:class:: CurrentController(L, alpha_c, alpha_i = None)
+.. py:class:: BaseCurrentReferenceGenerator
 
-   Bases: :py:obj:`motulator.common.control._controllers.ComplexPIController`
+   Bases: :py:obj:`Protocol`
 
+
+   
+   Interface of the current reference generators.
+
+   These generators are used in current-vector control. The method
+   `compute_current_ref` is called before the control law and `update` after it. A
+   generator may have states, so every controller needs its own.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_current_ref(p_g_ref, q_g_ref, fbk)
+
+      
+      Compute the current reference.
+
+      :param p_g_ref: Active-power reference (W).
+      :type p_g_ref: float
+      :param q_g_ref: Reactive-power reference (VAr).
+      :type q_g_ref: float
+      :param fbk: Feedback signals, given by the observer.
+      :type fbk: ObserverOutputs
+
+      :returns: Reference signals with the converter current reference `i_c` in the
+                controller coordinates and the limited power references `p_g` and `q_g`, of
+                which the DC-bus voltage controller needs `p_g` for its anti-windup.
+      :rtype: References
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      Update the states.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: ControlLaw
+
+   Bases: :py:obj:`Protocol`
+
+
+   
+   Interface of the control laws of the vector controllers.
+
+   The control laws are, e.g., current controllers and flux and torque controllers.
+   They get the reference signals `ref` from the reference generator and the feedback
+   signals `fbk` from the observer. The sampling period is `ref.T_s`, and the realized
+   voltage, e.g., for the anti-windup, is `fbk.u_s` in drives and `fbk.u_c` in grid
+   converters. At every sampling instant, `compute_output` is called before the
+   modulation and `update` after it. A control law may have states, so every controller
+   needs its own. A control law designed for a sampling period has it as the attribute
+   `T_s`, which must equal that of the controller.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_output(ref, fbk)
+
+      
+      Compute the voltage reference (V) in the controller coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: k_comp
+      :type: float
+
+
+      
+      Angle-advance factor, see :class:`ConverterControlSystem`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      Update the states.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: CurrentController(L, alpha_c = 2 * pi * 400, alpha_i = None)
 
    
    2DOF PI current controller for grid converters.
 
    The gains are selected such that the reference tracking has first-order dynamics
-   with the bandwidth `alpha_c` if the inductance `L` is accurate.
+   with the bandwidth `alpha_c` if the inductance `L` is accurate. The PCC voltage is
+   used as the feedforward signal.
 
    :param L: Inductance (H).
    :type L: float
-   :param alpha_c: Current-control bandwidth (rad/s).
-   :type alpha_c: float
+   :param alpha_c: Current-control bandwidth (rad/s), defaults to 2*pi*400.
+   :type alpha_c: float, optional
    :param alpha_i: Integral-action bandwidth (rad/s), defaults to `alpha_c`.
    :type alpha_i: float, optional
 
@@ -99,6 +291,54 @@ Package Contents
 
    ..
        !! processed by numpydoc !!
+
+   .. py:method:: compute_output(ref, fbk)
+
+      
+      Compute the voltage reference from the current reference.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      Update the states.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
 
 .. py:class:: CurrentLimiter(i_max)
 
@@ -125,15 +365,105 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: CurrentVectorController(cfg, observer = None)
+.. py:class:: CurrentReferenceGenerator(i_max)
+
+   
+   Current reference generator for grid-following control.
+
+   The current reference is computed from the power references and the PCC voltage, and
+   its magnitude is limited.
+
+   :param i_max: Maximum current (A), peak value.
+   :type i_max: float
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_current_ref(p_g_ref, q_g_ref, fbk)
+
+      
+      Compute the current reference.
+
+      :param p_g_ref: Active-power reference (W).
+      :type p_g_ref: float
+      :param q_g_ref: Reactive-power reference (VAr).
+      :type q_g_ref: float
+      :param fbk: Feedback signals.
+      :type fbk: ObserverOutputs
+
+      :returns: Reference signals with the converter current reference `i_c` in the
+                controller coordinates and the limited power references `p_g` and `q_g`.
+      :rtype: References
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      No states to update.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: CurrentVectorController(reference_gen, current_ctrl, observer = None, T_s = 0.000125)
 
    
    Current-vector grid-following controller.
 
-   :param cfg: Configuration parameters.
-   :type cfg: CurrentVectorControllerCfg
+   :param reference_gen: Current reference generator, e.g., :class:`CurrentReferenceGenerator`.
+   :type reference_gen: BaseCurrentReferenceGenerator
+   :param current_ctrl: Current controller, e.g., :class:`CurrentController`.
+   :type current_ctrl: ControlLaw
    :param observer: Observer, defaults to `PLL()`.
    :type observer: Observer[ObserverOutputs], optional
+   :param T_s: Sampling period (s), defaults to 125e-6.
+   :type T_s: float, optional
 
 
 
@@ -179,7 +509,7 @@ Package Contents
    .. py:method:: compute_standby_output(fbk)
 
       
-      Compute references while the gates are blocked.
+      Compute references for zero power while the gates are blocked.
 
 
 
@@ -204,6 +534,32 @@ Package Contents
 
       
       Get the feedback signals.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: k_comp
+      :type: float
+
+
+      
+      Angle-advance factor of the current controller.
 
 
 
@@ -271,39 +627,6 @@ Package Contents
       ..
           !! processed by numpydoc !!
 
-
-.. py:class:: CurrentVectorControllerCfg
-
-   
-   Configuration for current-vector grid-following controller.
-
-   :param i_max: Maximum current (A), peak value.
-   :type i_max: float
-   :param L: Filter inductance (H).
-   :type L: float
-   :param alpha_c: Current-control bandwidth (rad/s), defaults to 2*pi*400.
-   :type alpha_c: float, optional
-   :param alpha_i: Integral-action bandwidth (rad/s), defaults to `alpha_c`.
-   :type alpha_i: float | None, optional
-   :param T_s: Sampling period (s), defaults to 125e-6.
-   :type T_s: float, optional
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
 
 .. py:class:: DCBusVoltageController(C_dc, alpha_dc, p_max = inf)
 
@@ -403,7 +726,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: DualVoltageFormingController(cfg)
+.. py:class:: DualVoltageFormingController(i_max, L, C_dc, R = 0.0, u_nom = sqrt(2 / 3) * 400, w_nom = 2 * pi * 50, k_d = None, alpha_dc = 2 * pi * 7.5, k_v = None, alpha_o = 2 * pi * 100, alpha_o_dc = 2 * pi * 60, alpha_c = 2 * pi * 400, T_s = 0.000125)
 
    
    Dual-voltage-forming controller.
@@ -415,8 +738,34 @@ Package Contents
    law feeds this estimate forward, so that no cascaded DC-bus voltage controller is
    needed. Transparent current control is also implemented.
 
-   :param cfg: Dual-voltage-forming control configuration.
-   :type cfg: DualVoltageFormingControllerCfg
+   :param i_max: Maximum current (A), peak value.
+   :type i_max: float
+   :param L: Total inductance estimate (H).
+   :type L: float
+   :param C_dc: DC-bus capacitance estimate (F).
+   :type C_dc: float
+   :param R: Total series resistance estimate (Ω), defaults to 0.
+   :type R: float, optional
+   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
+   :type u_nom: float, optional
+   :param w_nom: Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
+   :type w_nom: float, optional
+   :param k_d: DC-bus power gain (V/W), defaults to `1/(1.5*i_max)`.
+   :type k_d: float | None, optional
+   :param alpha_dc: Approximate closed-loop bandwidth of the DC-bus energy control (rad/s), defaults
+                    to 2*pi*7.5.
+   :type alpha_dc: float, optional
+   :param k_v: Voltage control gain, defaults to `alpha_o/w_nom`.
+   :type k_v: float | None, optional
+   :param alpha_o: Observer bandwidth of the quasi-static converter voltage (rad/s), defaults to
+                   2*pi*100.
+   :type alpha_o: float, optional
+   :param alpha_o_dc: Observer bandwidth of the disturbance power (rad/s), defaults to 2*pi*60.
+   :type alpha_o_dc: float, optional
+   :param alpha_c: Current-control bandwidth (rad/s), defaults to 2*pi*400.
+   :type alpha_c: float, optional
+   :param T_s: Sampling period (s), defaults to 125e-6.
+   :type T_s: float, optional
 
    .. rubric:: Notes
 
@@ -567,58 +916,6 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: DualVoltageFormingControllerCfg
-
-   
-   Dual-voltage-forming controller configuration.
-
-   :param i_max: Maximum current (A), peak value.
-   :type i_max: float
-   :param L: Total inductance estimate (H).
-   :type L: float
-   :param C_dc: DC-bus capacitance estimate (F).
-   :type C_dc: float
-   :param R: Total series resistance estimate (Ω), defaults to 0.
-   :type R: float, optional
-   :param k_d: DC-bus power gain (V/W), defaults to `1/(1.5*i_max)`.
-   :type k_d: float | None, optional
-   :param alpha_dc: Approximate closed-loop bandwidth of the DC-bus energy control (rad/s), defaults
-                    to 2*pi*7.5.
-   :type alpha_dc: float, optional
-   :param alpha_o: Observer bandwidth of the quasi-static converter voltage (rad/s), defaults to
-                   2*pi*100.
-   :type alpha_o: float, optional
-   :param alpha_o_dc: Observer bandwidth of the disturbance power (rad/s), defaults to 2*pi*60.
-   :type alpha_o_dc: float, optional
-   :param k_v: Voltage control gain, defaults to `alpha_o/w_nom`.
-   :type k_v: float | None, optional
-   :param alpha_c: Current-control bandwidth (rad/s), defaults to 2*pi*400.
-   :type alpha_c: float, optional
-   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to
-                 `sqrt(2/3)*400`.
-   :type u_nom: float, optional
-   :param w_nom: Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-   :type w_nom: float, optional
-   :param T_s: Sampling period (s), defaults to 125e-6.
-   :type T_s: float, optional
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
 .. py:class:: DualVoltageFormingFeedbacks
 
    Bases: :py:obj:`motulator.grid.control._gfm_observer.DisturbanceObserverOutputs`
@@ -704,10 +1001,14 @@ Package Contents
    .. py:method:: compute_output(dc_ref, ac_ref, fbk, /)
 
       
-      Compute control output.
+      Compute the references from the external references and the feedback signals.
 
       The reference `dc_ref` is the active power or the DC-bus voltage, and `ac_ref`
-      is the AC voltage or the reactive power, depending on the controller.
+      is the AC voltage or the reactive power, depending on the controller. The
+      references include the sampling period `T_s` and the converter voltage reference
+      `u_c` in the controller coordinates. A controller used with a DC-bus voltage
+      controller gives also the limited active-power reference `p_g` for its
+      anti-windup.
 
 
 
@@ -1111,9 +1412,11 @@ Package Contents
    
    Interface of the observers of the vector controllers.
 
-   The type parameter is the type of the output signals. At every sampling instant,
-   `compute_output` is called before the control law and `update` after it. An observer
-   has states, so every controller needs its own.
+   The type parameter is the type of the output signals, which is `ObserverOutputs` or
+   its subclass. At every sampling instant, `compute_output` is called before the
+   control law and `update` after it. An observer has states, so every controller needs
+   its own. An observer designed for a sampling period has it as the attribute `T_s`,
+   which must equal that of the controller.
 
 
 
@@ -1188,7 +1491,7 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: ObserverBasedGridFormingController(cfg)
+.. py:class:: ObserverBasedGridFormingController(i_max, L, R = 0.0, u_nom = sqrt(2 / 3) * 400, w_nom = 2 * pi * 50, R_a = None, k_v = None, alpha_o = 2 * pi * 50, alpha_c = 2 * pi * 400, T_s = 0.000125)
 
    
    Disturbance-observer-based grid-forming controller.
@@ -1201,8 +1504,26 @@ Package Contents
    limited accordingly, similarly to [#Maa2026]_, which helps to maintain synchronism
    during grid-voltage sags.
 
-   :param cfg: Grid-forming control configuration.
-   :type cfg: ObserverBasedGridFormingControllerCfg
+   :param i_max: Maximum current (A), peak value.
+   :type i_max: float
+   :param L: Total inductance estimate (H).
+   :type L: float
+   :param R: Total series resistance estimate (Ω), defaults to 0.
+   :type R: float, optional
+   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
+   :type u_nom: float, optional
+   :param w_nom: Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
+   :type w_nom: float, optional
+   :param R_a: Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
+   :type R_a: float | None, optional
+   :param k_v: Voltage control gain, defaults to `alpha_o/w_nom`.
+   :type k_v: float | None, optional
+   :param alpha_o: Observer bandwidth (rad/s), defaults to 2*pi*50.
+   :type alpha_o: float, optional
+   :param alpha_c: Current-control bandwidth (rad/s), defaults to 2*pi*400.
+   :type alpha_c: float, optional
+   :param T_s: Sampling period (s), defaults to 125e-6.
+   :type T_s: float, optional
 
    .. rubric:: References
 
@@ -1350,50 +1671,6 @@ Package Contents
       ..
           !! processed by numpydoc !!
 
-
-.. py:class:: ObserverBasedGridFormingControllerCfg
-
-   
-   Disturbance-observer-based grid-forming controller configuration.
-
-   :param i_max: Maximum current (A), peak value.
-   :type i_max: float
-   :param L: Total inductance estimate (H).
-   :type L: float
-   :param R: Total series resistance estimate (Ω), defaults to 0.
-   :type R: float, optional
-   :param R_a: Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
-   :type R_a: float | None, optional
-   :param k_v: Voltage control gain, defaults to `alpha_o/w_nom`.
-   :type k_v: float | None, optional
-   :param alpha_o: Observer bandwidth (rad/s), defaults to 2*pi*50.
-   :type alpha_o: float, optional
-   :param alpha_c: Current-control bandwidth (rad/s), defaults to 2*pi*400.
-   :type alpha_c: float, optional
-   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to
-                 `sqrt(2/3)*400`.
-   :type u_nom: float, optional
-   :param w_nom: Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-   :type w_nom: float, optional
-   :param T_s: Sampling period (s), defaults to 125e-6.
-   :type T_s: float, optional
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
 
 .. py:class:: ObserverOutputs
 
@@ -1740,7 +2017,7 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: PowerSynchronizationController(cfg)
+.. py:class:: PowerSynchronizationController(i_max, R = 0.0, u_nom = sqrt(2 / 3) * 400, w_nom = 2 * pi * 50, R_a = None, w_b = 2 * pi * 5, T_s = 0.000125)
 
    
    Reference-feedforward power-synchronization controller.
@@ -1749,8 +2026,21 @@ Package Contents
    Gate blocking is not supported, since the controller synchronizes with the grid
    through the active power.
 
-   :param cfg: Configuration object.
-   :type cfg: PowerSynchronizationControllerCfg
+   :param i_max: Maximum current (A), peak value.
+   :type i_max: float
+   :param R: Total series resistance estimate (Ω), defaults to 0.
+   :type R: float, optional
+   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
+   :type u_nom: float, optional
+   :param w_nom: Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
+   :type w_nom: float, optional
+   :param R_a: Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
+   :type R_a: float | None, optional
+   :param w_b: Bandwidth (rad/s) of the low-pass filter of the converter current, defaults to
+               2*pi*5.
+   :type w_b: float, optional
+   :param T_s: Sampling period (s), defaults to 125e-6.
+   :type T_s: float, optional
 
    .. rubric:: References
 
@@ -1895,44 +2185,6 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: PowerSynchronizationControllerCfg
-
-   
-   Configuration for the reference-feedforward power-synchronization controller.
-
-   :param i_max: Maximum current (A), peak value.
-   :type i_max: float
-   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
-   :type u_nom: float, optional
-   :param w_nom: Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-   :type w_nom: float, optional
-   :param R: Total series resistance estimate (Ω), defaults to 0.
-   :type R: float, optional
-   :param R_a: Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
-   :type R_a: float | None, optional
-   :param w_b: Bandwidth (rad/s) of the low-pass filter of the converter current, defaults to
-               2*pi*5.
-   :type w_b: float, optional
-   :param T_s: Sampling period (s), defaults to 125e-6.
-   :type T_s: float, optional
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
 .. py:class:: PowerSynchronizationFeedbacks
 
    
@@ -1959,7 +2211,7 @@ Package Contents
 .. py:class:: References
 
    
-   Reference signals of the grid converter controllers.
+   Reference signals of the grid converter controllers, NaN if not used.
 
 
 
@@ -1979,7 +2231,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: SequenceObserverBasedGridFormingController(cfg)
+.. py:class:: SequenceObserverBasedGridFormingController(i_max, i_d_max, L, R = 0.0, u_nom = sqrt(2 / 3) * 400, w_nom = 2 * pi * 50, R_a = None, k_v = 1.0, k_n = 2.0, w_o = 2 * pi * 50, zeta_o = 1.0, alpha_c = 2 * pi * 300, alpha_l = 2 * pi * 50, T_s = 0.000125)
 
    
    Sequence-separated disturbance-observer-based grid-forming controller.
@@ -1993,8 +2245,36 @@ Package Contents
    sequence current references are limited such that the peak phase current does not
    exceed `i_max`.
 
-   :param cfg: Grid-forming control configuration.
-   :type cfg: SequenceObserverBasedGridFormingControllerCfg
+   :param i_max: Maximum current (A), peak value.
+   :type i_max: float
+   :param i_d_max: Maximum active current (A), peak value, for the active-power reference
+                   limitation. It should be somewhat below `i_max`, e.g., 1.1 p.u. when `i_max` is
+                   1.3 p.u., so that the current limit is not reached in steady state.
+   :type i_d_max: float
+   :param L: Total inductance estimate (H).
+   :type L: float
+   :param R: Total series resistance estimate (Ω), defaults to 0.
+   :type R: float, optional
+   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
+   :type u_nom: float, optional
+   :param w_nom: Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
+   :type w_nom: float, optional
+   :param R_a: Active resistance (Ω), defaults to `0.2*u_nom/i_max`.
+   :type R_a: float | None, optional
+   :param k_v: Voltage control gain, defaults to 1.
+   :type k_v: float, optional
+   :param k_n: Negative-sequence voltage gain, defaults to 2.
+   :type k_n: float, optional
+   :param w_o: Observer natural frequency (rad/s), defaults to 2*pi*50.
+   :type w_o: float, optional
+   :param zeta_o: Observer damping ratio, defaults to 1.
+   :type zeta_o: float, optional
+   :param alpha_c: Current-control bandwidth (rad/s), defaults to 2*pi*300.
+   :type alpha_c: float, optional
+   :param alpha_l: Power-limitation bandwidth (rad/s), defaults to 2*pi*50.
+   :type alpha_l: float, optional
+   :param T_s: Sampling period (s), defaults to 125e-6.
+   :type T_s: float, optional
 
    .. rubric:: Notes
 
@@ -2138,60 +2418,6 @@ Package Contents
       ..
           !! processed by numpydoc !!
 
-
-.. py:class:: SequenceObserverBasedGridFormingControllerCfg
-
-   
-   Sequence-separated disturbance-observer-based grid-forming controller configuration.
-
-   :param i_max: Maximum current (A), peak value.
-   :type i_max: float
-   :param i_d_max: Maximum active current (A), peak value, for the active-power reference
-                   limitation. It should be somewhat below `i_max`, e.g., 1.1 p.u. when `i_max` is
-                   1.3 p.u., so that the current limit is not reached in steady state.
-   :type i_d_max: float
-   :param L: Total inductance estimate (H).
-   :type L: float
-   :param R: Total series resistance estimate (Ω), defaults to 0.
-   :type R: float, optional
-   :param R_a: Active resistance (Ω), defaults to `0.2*u_nom/i_max`.
-   :type R_a: float | None, optional
-   :param k_v: Voltage control gain, defaults to 1.
-   :type k_v: float, optional
-   :param k_n: Negative-sequence voltage gain, defaults to 2.
-   :type k_n: float, optional
-   :param alpha_c: Current-control bandwidth (rad/s), defaults to 2*pi*300.
-   :type alpha_c: float, optional
-   :param alpha_l: Power-limitation bandwidth (rad/s), defaults to 2*pi*50.
-   :type alpha_l: float, optional
-   :param w_o: Observer natural frequency (rad/s), defaults to 2*pi*50.
-   :type w_o: float, optional
-   :param zeta_o: Observer damping ratio, defaults to 1.
-   :type zeta_o: float, optional
-   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to
-                 `sqrt(2/3)*400`.
-   :type u_nom: float, optional
-   :param w_nom: Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-   :type w_nom: float, optional
-   :param T_s: Sampling period (s), defaults to 125e-6.
-   :type T_s: float, optional
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
 
 .. py:class:: SequenceObserverOutputs
 

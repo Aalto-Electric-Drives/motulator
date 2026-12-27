@@ -103,34 +103,35 @@ frequency) and the machine-side control at 8 kHz (4-kHz switching frequency). Th
 gains of the dual-voltage-forming controller are given in per-unit values of the grid
 converter [#Mou2025]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-91
+.. GENERATED FROM PYTHON SOURCE LINES 64-92
 
 .. code-block:: Python
 
 
-    cfg_g = grid_control.DualVoltageFormingControllerCfg(
+    inner_ctrl = grid_control.DualVoltageFormingController(
         i_max=1.5 * base_g.i,
         L=0.3 * base_g.L,
         C_dc=470e-6,
         R=0.05 * base_g.Z,
-        k_d=base_g.u / base_g.p,
-        alpha_dc=0.15 * base_g.w,
-        alpha_o=2 * base_g.w,
-        alpha_o_dc=1.2 * base_g.w,
-        k_v=6,
-        alpha_c=6 * base_g.w,
         u_nom=base_g.u,
         w_nom=base_g.w,
+        k_d=base_g.u / base_g.p,
+        alpha_dc=0.15 * base_g.w,
+        k_v=6,
+        alpha_o=2 * base_g.w,
+        alpha_o_dc=1.2 * base_g.w,
+        alpha_c=6 * base_g.w,
         T_s=100e-6,
     )
-    ctrl_g = grid_control.GridConverterControlSystem(
-        grid_control.DualVoltageFormingController(cfg_g)
-    )
+    ctrl_g = grid_control.GridConverterControlSystem(inner_ctrl)
 
     est_par = par  # Assume accurate model parameter estimates
-    cfg_m = sm_control.CurrentVectorControllerCfg(i_s_max=1.5 * base_m.i, T_s=125e-6)
-    observer = sm_control.SpeedFluxObserver(est_par, cfg_m.T_s, alpha_o=2 * pi * 100)
-    vector_ctrl = sm_control.CurrentVectorController(est_par, cfg_m, observer)
+    T_s = 125e-6  # Sampling period (s) of the machine-side control
+    reference_gen = sm_control.ReferenceGenerator(est_par, i_s_max=1.5 * base_m.i)
+    observer = sm_control.SpeedFluxObserver(est_par, alpha_o=2 * pi * 100, T_s=T_s)
+    vector_ctrl = sm_control.CurrentVectorController(
+        est_par, reference_gen, observer=observer, T_s=T_s
+    )
     speed_ctrl = sm_control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
     ctrl_m = sm_control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -141,12 +142,12 @@ converter [#Mou2025]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-94
+.. GENERATED FROM PYTHON SOURCE LINES 93-95
 
 Set the references and the external load torque. The speed is reversed under load,
 after which the drive regenerates power to the grid.
 
-.. GENERATED FROM PYTHON SOURCE LINES 94-100
+.. GENERATED FROM PYTHON SOURCE LINES 95-101
 
 .. code-block:: Python
 
@@ -163,12 +164,12 @@ after which the drive regenerates power to the grid.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 101-103
+.. GENERATED FROM PYTHON SOURCE LINES 102-104
 
 Simulate the system. The machine-side control starts 40 µs after the grid-side
 control.
 
-.. GENERATED FROM PYTHON SOURCE LINES 103-109
+.. GENERATED FROM PYTHON SOURCE LINES 104-110
 
 .. code-block:: Python
 
@@ -185,11 +186,11 @@ control.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 110-111
+.. GENERATED FROM PYTHON SOURCE LINES 111-112
 
 Plot the drive and grid-side results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 111-116
+.. GENERATED FROM PYTHON SOURCE LINES 112-117
 
 .. code-block:: Python
 
@@ -222,19 +223,19 @@ Plot the drive and grid-side results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 117-120
+.. GENERATED FROM PYTHON SOURCE LINES 118-121
 
 Plot the DC-bus voltage and the power balance. The estimated external power fed to the
 DC bus follows the mechanical power plus the losses, and the power drawn from the grid
 follows it with the delay of the current dynamics in the weak grid.
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-146
+.. GENERATED FROM PYTHON SOURCE LINES 121-147
 
 .. code-block:: Python
 
 
     ctrl_ts = res.ctrl.grid
-    p_loss = 1.5 * cfg_g.R * abs(ctrl_ts.fbk.i_c) ** 2
+    p_loss = 1.5 * inner_ctrl.R * abs(ctrl_ts.fbk.i_c) ** 2
     p_ext = ctrl_ts.fbk.p_dis + ctrl_ts.fbk.p_g + p_loss
     p_M = res.mdl.drive.machine.tau_M * res.mdl.drive.machine.w_M
     fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
@@ -270,12 +271,12 @@ follows it with the delay of the current dynamics in the weak grid.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 147-149
+.. GENERATED FROM PYTHON SOURCE LINES 148-150
 
 Plot the grid-side waveforms around the load torque step. The converter current
 increases within a few milliseconds, as the estimated external power is fed forward.
 
-.. GENERATED FROM PYTHON SOURCE LINES 149-154
+.. GENERATED FROM PYTHON SOURCE LINES 150-155
 
 .. code-block:: Python
 
@@ -296,7 +297,7 @@ increases within a few milliseconds, as the estimated external power is fed forw
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 155-160
+.. GENERATED FROM PYTHON SOURCE LINES 156-161
 
 .. rubric:: References
 
@@ -307,7 +308,7 @@ increases within a few milliseconds, as the estimated external power is fed forw
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 24.281 seconds)
+   **Total running time of the script:** (0 minutes 39.759 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_ipmsm_afe_dvf_cvc.py:

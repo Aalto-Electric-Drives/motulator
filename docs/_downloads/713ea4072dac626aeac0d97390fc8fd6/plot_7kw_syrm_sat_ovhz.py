@@ -35,10 +35,10 @@ mdl = model.Drive(machine, mechanics, converter)
 est_par = control.SynchronousMachinePars(
     n_p=2, R_s=0.54, L_d=37e-3, L_q=6.2e-3, psi_f=0
 )
-cfg = control.ObserverBasedVHzControllerCfg(
-    i_s_max=2 * base.i, psi_s_min=base.psi, psi_s_max=base.psi
+reference_gen = control.ReferenceGenerator(
+    est_par, i_s_max=2 * base.i, psi_s_min=base.psi, psi_s_max=base.psi
 )
-vhz_ctrl = control.ObserverBasedVHzController(est_par, cfg)
+vhz_ctrl = control.ObserverBasedVHzController(est_par, reference_gen)
 ctrl = control.VHzControlSystem(vhz_ctrl)
 
 # %%
