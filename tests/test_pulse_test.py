@@ -14,7 +14,6 @@ locking," IEEE Trans. Ind. Appl., 2017, https://doi.org/10.1109/TIA.2016.2644624
 """
 
 from dataclasses import asdict
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -106,10 +105,8 @@ def run_tests(
 
 def baldor_map() -> gn.CurrentMap:
     """GradNet current map of the 5.6-kW PM-SyRM of the examples."""
-    path = Path(__file__).parents[1] / "examples/drive/flux_vector/trained_models"
-    return gn.CurrentMap(
-        gn.load_gradnet(path / "baldor_meas_curr_map_squareplus_d12_sub10.npz")
-    )
+    path = utils.example_data("baldor_meas_curr_map_squareplus_d12_sub10.npz")
+    return gn.CurrentMap(gn.load_gradnet(path))
 
 
 def baldor_par() -> model.SaturatedSynchronousMachinePars:

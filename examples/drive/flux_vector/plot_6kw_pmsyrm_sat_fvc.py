@@ -18,8 +18,6 @@ speed-estimation bandwidth.
 """
 # %%
 
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -32,8 +30,7 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 # %%
 # Load and plot the measured flux map data, which parametrizes the machine model.
 
-p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-meas_data = np.load(p.parent / "data" / "baldor_400rpm_map.npz")
+meas_data = np.load(utils.example_data("baldor_400rpm_map.npz"))
 i_s_dq_map = meas_data["i_s_dq"]
 psi_s_dq_map = meas_data["psi_s_dq"]
 

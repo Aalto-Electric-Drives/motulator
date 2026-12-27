@@ -24,33 +24,21 @@ ls <directory>/examples/*/*
 
 - `examples/drive/`: `vhz`, `current_vector`, `flux_vector`, `signal_inj`, `commissioning`, `grid_connection` (direct-on-line start, diode bridge, active front end), `extending` (custom controller, observer, and mechanical model)
 - `examples/grid/`: `grid_following`, `grid_forming`
+- `docs/source/usage.md`: the settings of the quick start, the results, and the conventions
 - `docs/source/model/` and `docs/source/control/`: the equations, the assumptions, and the original papers
 
 Start from the example closest to the task and change what the task needs. The file names tell the machine or converter, its rating, and the method, e.g., `plot_2kw_ipmsm_fvc.py`. Its controller settings have been tuned together for the system of the example, so they are the best starting point, but they are not guaranteed to work in another system. If the ratings, the machine, the filter, the grid, or the operating range differ, check the response and retune if needed, and tell the user which settings you changed and why.
 
 The public names are in `motulator.drive` (`model`, `control.sm`, `control.im`, `utils`, `commissioning`, `gradnet`), `motulator.grid` (`model`, `control`, `utils`), and `motulator.common` (`model`, `control`, `utils`), which has the shared base classes and helper functions. Modules starting with an underscore are private: read them, but import from the public ones.
 
-## Conventions
+## Settings and results
 
-- Units are SI, and angles are in radians. Per-unit values are only for plotting, with `utils.BaseValues`.
-- Space vectors are complex and peak-valued. Nameplate values are rms, with line-to-line voltage, and `utils.NominalValues` takes them as such. `BaseValues.from_nominal` converts them to peak values. Current limits such as `i_s_max` are peak values, so 1.5 times the rated current is `1.5*base.i`.
-- The suffix `_ab` marks stationary and `_dq` rotor coordinates, and `_ref` a reference. `w_M` is the mechanical and `w_m = n_p*w_M` the electrical angular speed.
-- Per-unit torque refers to the base torque, which differs from the rated torque.
+Read `docs/source/usage.md` and the quick start in `README.md` before writing a simulation. The page describes the settings of the quick start (sensorless control, averaged converter voltage, accurate parameter estimates), how to read the results, and the conventions (peak values, coordinates, per-unit values). In addition:
 
-## Settings that are easy to miss
-
-- The vector controllers are sensorless by default. For sensored control, give the controller the argument `observer=control.SpeedFluxObserver(est_par, sensorless=False)`, and add the sensor to the model: `model.DriveSensors(theta_M=model.Sensor())` for a synchronous machine, `w_M` for an induction machine.
-- If you change the sampling period `T_s` of the controller, give the same `T_s` also to the parts that have this argument, e.g., the observer.
-- By default, the converter produces the average voltage over each sampling period. Switching ripple needs the carrier comparison as the modulator of the converter.
-- The controller has its own parameter object. Passing the parameters of the model means perfect parameter estimates, which is worth telling the user.
-
-## Results
-
-- `res.mdl` has the continuous-time signals of the physical system, e.g., `res.mdl.mechanics.w_M`. `res.ctrl.fbk` and `res.ctrl.ref` have the sampled signals of the controller. In sensorless control, `res.ctrl.fbk.w_M` is an estimate, so evaluate the performance from `res.mdl`.
+- If the controller gets the parameters of the model, tell the user that the simulation assumes accurate parameter estimates.
 - The phases differ during transients, and the magnitude of a space vector is not a phase value. Take the peak of a phase current over all three phases, `complex2abc(i)` from `motulator.common.utils`. Compare peak values with peak values and rms values with rms values.
-- The points of `res.mdl.t` are not evenly spaced, so `np.mean` gives wrong averages. Compute the means and the harmonics over the last period with `harmonics(t, x, f, n)` from `motulator.common.utils`. The order 0 gives the mean, and an rms value is the square root of the mean of the squared signal.
-- A simulation that fails numerically gives only a warning and a truncated result. Check `res.success`.
-- The plotting functions return their axes and do not show the figure. Call `plt.show()`, or without a display, set `MPLBACKEND=Agg` and save the figure with `plt.savefig`.
+- Compute the means and the harmonics over the last period with `harmonics(t, x, f, n)` from `motulator.common.utils`, not with `np.mean`. The order 0 gives the mean, and an rms value is the square root of the mean of the squared signal.
+- Without a display, set `MPLBACKEND=Agg` and save the figure with `plt.savefig`.
 
 Before reporting, look at the figure and check the numbers against physics: the torque balances the load in steady state, the currents and voltages stay within their limits, and the power agrees with the torque and speed. If something does not fit, find out why first, and give a cause only after checking it with a number or with a simulation where only that factor is changed. In particular, if a controller oscillates, loses synchronism, or exceeds a limit, find out whether the reason is its settings, its references, or a physical limit: compare the settings with the examples, and calculate whether the requested operating point is feasible within the limits.
 

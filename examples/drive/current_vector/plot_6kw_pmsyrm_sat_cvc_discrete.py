@@ -12,7 +12,6 @@ the sampling frequency.
 # %%
 
 from math import pi
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -28,8 +27,7 @@ base = utils.BaseValues.from_nominal(nom, n_p=2)
 # Configure the machine parameters based on the measured flux map, see
 # :doc:`/drive_examples/flux_vector/plot_6kw_pmsyrm_sat_fvc`.
 
-p = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-data = np.load(p.parent / "data" / "baldor_400rpm_map.npz")
+data = np.load(utils.example_data("baldor_400rpm_map.npz"))
 flux_map = utils.MagneticModel(
     i_s_dq=data["i_s_dq"], psi_s_dq=data["psi_s_dq"], type="flux_map"
 )

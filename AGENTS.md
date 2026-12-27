@@ -46,7 +46,7 @@ The vector controllers take their parts as arguments: a reference generator (e.g
 
 ### GradNet (`drive/gradnet/`)
 
-Neural-network flux and current maps learned from measured or FEM data, used by the saturated machine models and controllers. The networks are trained with PyTorch in the related package motulator-gradnet and saved as npz files (`GradNetFunction`), which the maps evaluate with NumPy in double precision. The npz format and the activation functions are the interface between the packages. Trained models are in `examples/drive/flux_vector/trained_models/`.
+Neural-network flux and current maps learned from measured or FEM data, used by the saturated machine models and controllers. The networks are trained with PyTorch in the related package motulator-gradnet and saved as npz files (`GradNetFunction`), which the maps evaluate with NumPy in double precision. The npz format and the activation functions are the interface between the packages. Trained models are in `motulator/drive/data/` and found with `motulator.drive.utils.example_data`.
 
 ### Self-commissioning (`drive/commissioning/`)
 
