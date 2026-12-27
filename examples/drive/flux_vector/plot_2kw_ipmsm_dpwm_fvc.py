@@ -47,9 +47,11 @@ def simulate(method, w_M, t_stop):
         sensors=model.DriveSensors(theta_M=model.Sensor()),  # Sensored control
     )
     T_s = 250e-6 if method == "SVPWM" else 2 / 3 * 250e-6
-    cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i, T_s=T_s)
-    observer = control.SpeedFluxObserver(par, cfg.T_s, sensorless=False)
-    vector_ctrl = control.FluxVectorController(par, cfg, observer)
+    reference_gen = control.ReferenceGenerator(par, i_s_max=1.5 * base.i)
+    observer = control.SpeedFluxObserver(par, sensorless=False, T_s=T_s)
+    vector_ctrl = control.FluxVectorController(
+        par, reference_gen, observer=observer, T_s=T_s
+    )
     ctrl = control.VectorControlSystem(vector_ctrl, pwm=control.PWM(method=method))
     ctrl.set_torque_ref(nom.tau)
     return model.Simulation(mdl, ctrl).simulate(t_stop=t_stop, N_eval=10)

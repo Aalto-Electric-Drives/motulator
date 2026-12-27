@@ -85,10 +85,11 @@ def diode_bridge(C_dc: float, I_d: float, L_f: float = 1e-3):
 
 def current_controller() -> grid_control.GridConverterControlSystem:
     """Current control system of a grid converter."""
-    cfg = grid_control.CurrentVectorControllerCfg(i_max=20, L=1e-3)
-    return grid_control.GridConverterControlSystem(
-        grid_control.CurrentVectorController(cfg)
+    inner_ctrl = grid_control.CurrentVectorController(
+        grid_control.CurrentReferenceGenerator(i_max=20),
+        grid_control.CurrentController(L=1e-3),
     )
+    return grid_control.GridConverterControlSystem(inner_ctrl)
 
 
 def test_diode_bridge_commutation() -> None:

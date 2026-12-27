@@ -97,8 +97,12 @@ def test_converter_without_diodes_and_dc_bus() -> None:
         converter.compute_internal_dc_current(converter.inp)
 
     mdl = GridSystem(converter, model.LFilter(L_f=10e-3), grid_source())
-    cfg = control.CurrentVectorControllerCfg(i_max=20.0, L=10e-3, T_s=100e-6)
-    ctrl = control.GridConverterControlSystem(control.CurrentVectorController(cfg))
+    inner_ctrl = control.CurrentVectorController(
+        control.CurrentReferenceGenerator(i_max=20.0),
+        control.CurrentController(L=10e-3),
+        T_s=100e-6,
+    )
+    ctrl = control.GridConverterControlSystem(inner_ctrl)
     ctrl.set_power_ref(5e3)
     ctrl.set_reactive_power_ref(0)
     res = Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.04)

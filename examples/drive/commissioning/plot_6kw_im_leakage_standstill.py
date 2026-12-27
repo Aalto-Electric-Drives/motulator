@@ -98,7 +98,7 @@ steps = [
     for i_s in (0.02, 0.05, 0.1, 0.2, 0.5, 1.0)
 ]
 test_ctrl = commissioning.SingleAxisTestController(
-    steps, L=0.2 * base.L, T_s=T_s, theta=pi / 2
+    steps, L=0.2 * base.L, theta=pi / 2, T_s=T_s
 )
 ctrl = commissioning.StandstillTestControlSystem(test_ctrl)
 res = model.Simulation(create_model(), ctrl).simulate(t_stop=test_ctrl.duration)
@@ -135,7 +135,7 @@ amplitude_sweep = [
 ]
 steps += frequency_sweep + amplitude_sweep
 test_ctrl = commissioning.SingleAxisTestController(steps, L=0.2 * base.L, T_s=T_s)
-ctrl = commissioning.StandstillTestControlSystem(test_ctrl, control.PWM(d_err=err))
+ctrl = commissioning.StandstillTestControlSystem(test_ctrl, pwm=control.PWM(d_err=err))
 res = model.Simulation(create_model(), ctrl).simulate(t_stop=test_ctrl.duration)
 commissioning.plot_single_axis_tests(res, base)
 
@@ -191,10 +191,12 @@ commissioning.plot_leakage_inductance(
 est_par = model.InductionMachinePars(
     n_p=2, R_s=R_s, R_r=cage_fit, L_ell=L_ell, L_s=L_s_fit
 )
-cfg = control.FluxVectorControllerCfg(psi_s_nom=base.psi, i_s_max=1.5 * base.i, T_s=T_s)
-vector_ctrl = control.FluxVectorController(est_par, cfg)
+reference_gen = control.FluxReferenceGenerator(
+    est_par, psi_s_nom=base.psi, i_s_max=1.5 * base.i
+)
+vector_ctrl = control.FluxVectorController(est_par, reference_gen, T_s=T_s)
 speed_ctrl = control.SpeedController(J=0.1, alpha_s=2 * pi * 4)
-ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl, control.PWM(d_err=err))
+ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl, pwm=control.PWM(d_err=err))
 ctrl.set_speed_ref(lambda t: (t > 0.2) * 0.5 * base.w_M)
 mdl = create_model()
 mdl.mechanics.set_external_load_torque(lambda t: (t > 1) * nom.tau)

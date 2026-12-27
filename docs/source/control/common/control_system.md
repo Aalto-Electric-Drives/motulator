@@ -11,6 +11,16 @@ The base class {class}`motulator.common.control.ControlSystem` implements the ma
 1. Update the states of the control system for the next sampling instant.
 1. Return the sampling period `T_s` and the duty ratios `d_abc` for the modulator of the converter.
 
+## Vector Controllers
+
+The vector controllers of drives and grid converters take their parts as arguments. The interface of each part is given in parentheses:
+
+- The observer, or the phase-locked loop, gives the feedback signals ({class}`~motulator.drive.control.sm.Observer`).
+- The reference generator computes the flux and torque references ({class}`~motulator.drive.control.sm.BaseFluxReferenceGenerator`) or the current reference ({class}`~motulator.drive.control.sm.BaseCurrentReferenceGenerator`).
+- The control law, i.e., the flux and torque controller or the current controller, computes the voltage reference ({class}`~motulator.common.control.ControlLaw`).
+
+For grid converters, the interfaces are {class}`motulator.grid.control.Observer` and {class}`motulator.grid.control.BaseCurrentReferenceGenerator`. Each part has its own settings. You can also use your own part, which needs only the methods and attributes of the interface, see the examples in {doc}`/drive_examples/extending/index`.
+
 ## Gate Enable
 
 The control system can block the gates of the converter with `set_enable`, constantly or as a function of time. While the gates are blocked, the reference signals are computed by `compute_standby_output` instead of `compute_output`, so that the observers or the phase-locked loop keep running, and the speed and DC-bus voltage controllers are not updated. The drive and grid converter control systems support this, except the power-synchronization control ({class}`motulator.grid.control.PowerSynchronizationController`) and the standstill tests ({class}`motulator.drive.commissioning.StandstillTestControlSystem`). After the release, a sensorless synchronous machine drive catches the rotating machine with a flying start, while a sensorless induction machine drive needs a speed search, which is not included in this package, if the speed has changed. The model of the converter with blocked gates is described in {doc}`/model/common/converters`.

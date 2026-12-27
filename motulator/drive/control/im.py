@@ -1,7 +1,10 @@
 """Controls for induction machine drives."""
 
+from motulator.common.control._base import ControlLaw
 from motulator.common.control._pwm import PWM, InverterNonlinearity
 from motulator.drive.control._base import (
+    BaseCurrentReferenceGenerator,
+    BaseFluxReferenceGenerator,
     DriveControlSystem,
     Feedbacks,
     Measurements,
@@ -12,22 +15,24 @@ from motulator.drive.control._base import (
     VHzControlSystem,
 )
 from motulator.drive.control._common import (
+    FluxTorqueControllerBase,
+    FluxTorqueFeedbacks,
     PIController,
     References,
     SpeedController,
     SpeedObserver,
 )
 from motulator.drive.control._im_current_vector import (
+    CurrentController,
     CurrentReferenceGenerator,
     CurrentVectorController,
-    CurrentVectorControllerCfg,
+    DiscreteCurrentController,
 )
 from motulator.drive.control._im_flux_vector import (
+    FluxReferenceGenerator,
+    FluxTorqueController,
     FluxVectorController,
-    FluxVectorControllerCfg,
     ObserverBasedVHzController,
-    ObserverBasedVHzControllerCfg,
-    ReferenceGenerator,
 )
 from motulator.drive.control._im_observers import (
     FluxObserver,
@@ -46,35 +51,40 @@ from motulator.drive.utils._parameters import (
 )
 
 __all__ = [
+    "BaseCurrentReferenceGenerator",
+    "BaseFluxReferenceGenerator",
     "BaseInductionMachineControlPars",
-    "DriveControlSystem",
-    "Feedbacks",
-    "Measurements",
-    "PWM",
-    "InverterNonlinearity",
+    "ControlLaw",
+    "CurrentController",
     "CurrentReferenceGenerator",
     "CurrentVectorController",
-    "CurrentVectorControllerCfg",
+    "DiscreteCurrentController",
+    "DriveControlSystem",
+    "Feedbacks",
     "FluxObserver",
-    "SpeedFluxObserver",
+    "FluxReferenceGenerator",
+    "FluxTorqueController",
+    "FluxTorqueControllerBase",
+    "FluxTorqueFeedbacks",
     "FluxVectorController",
-    "FluxVectorControllerCfg",
     "InductionMachineInvGammaPars",
     "InductionMachinePars",
+    "InverterNonlinearity",
+    "Measurements",
     "Observer",
     "ObserverBasedVHzController",
-    "ObserverBasedVHzControllerCfg",
     "ObserverOutputs",
     "OpenLoopVHzController",
     "OpenLoopVHzFeedbacks",
     "PIController",
-    "ReferenceGenerator",
+    "PWM",
     "References",
     "SpeedController",
+    "SpeedFluxObserver",
     "SpeedObserver",
     "StatorResistanceAdaptation",
-    "VectorControlSystem",
-    "VectorController",
     "VHzControlSystem",
     "VHzController",
+    "VectorControlSystem",
+    "VectorController",
 ]

@@ -3,6 +3,7 @@
 from cmath import exp
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from math import isclose
 from types import SimpleNamespace
 from typing import Any, Protocol
 
@@ -208,7 +209,10 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
 class InnerController(Protocol):
     """Interface of the inner controllers."""
 
-    k_comp: float  # Angle-advance factor, see ConverterControlSystem
+    @property
+    def k_comp(self) -> float:
+        """Angle-advance factor, see :class:`ConverterControlSystem`."""
+        ...
 
     def update(self, ref: Any, fbk: Any) -> None:
         """Update the controller states."""
@@ -225,6 +229,46 @@ class InnerController(Protocol):
 
         """
         ...
+
+
+class ControlLaw(Protocol):
+    """
+    Interface of the control laws of the vector controllers.
+
+    The control laws are, e.g., current controllers and flux and torque controllers.
+    They get the reference signals `ref` from the reference generator and the feedback
+    signals `fbk` from the observer. The sampling period is `ref.T_s`, and the realized
+    voltage, e.g., for the anti-windup, is `fbk.u_s` in drives and `fbk.u_c` in grid
+    converters. At every sampling instant, `compute_output` is called before the
+    modulation and `update` after it. A control law may have states, so every controller
+    needs its own. A control law designed for a sampling period has it as the attribute
+    `T_s`, which must equal that of the controller.
+
+    """
+
+    @property
+    def k_comp(self) -> float:
+        """Angle-advance factor, see :class:`ConverterControlSystem`."""
+        ...
+
+    def compute_output(self, ref: Any, fbk: Any) -> complex:
+        """Compute the voltage reference (V) in the controller coordinates."""
+        ...
+
+    def update(self, ref: Any, fbk: Any) -> None:
+        """Update the states."""
+        ...
+
+
+def check_sampling_period(T_s: float, *parts: object) -> None:
+    """Check that the parts designed for a sampling period have the period `T_s`."""
+    for part in parts:
+        T_s_part = getattr(part, "T_s", T_s)
+        if not isclose(T_s_part, T_s):
+            raise ValueError(
+                f"The sampling period of {type(part).__name__} is {T_s_part} s, but "
+                f"that of the controller is {T_s} s"
+            )
 
 
 class ConverterControlSystem[C: InnerController](ControlSystem):
@@ -292,7 +336,15 @@ class ConverterControlSystem[C: InnerController](ControlSystem):
         self.inner_ctrl.update(ref, fbk)
 
     def get_command(self, ref: ConverterReferences) -> tuple[float, Sequence[float]]:
-        """Extract the sampling period and the duty ratios from the references."""
+        """
+        Extract the sampling period and the duty ratios from the references.
+
+        NaN duty ratios, e.g., due to a reference that is not given, stop the
+        simulation.
+
+        """
+        if np.isnan(ref.d_abc).any():
+            raise FloatingPointError("the duty ratios are NaN")
         return ref.T_s, ref.d_abc
 
     def post_process(self) -> TimeSeries:

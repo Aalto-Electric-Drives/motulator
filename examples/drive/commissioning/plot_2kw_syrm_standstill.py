@@ -66,7 +66,7 @@ def simulate(
 ) -> model.SimulationResults:
     """Continue the simulation with the test controller and the voltage error model."""
     pwm = control.PWM(d_err=d_err)
-    ctrl = commissioning.StandstillTestControlSystem(test_ctrl, pwm)
+    ctrl = commissioning.StandstillTestControlSystem(test_ctrl, pwm=pwm)
     sim = model.Simulation(mdl, ctrl, show_progress=False)
     return sim.simulate(t_stop=mdl.t0 + duration)
 
@@ -99,7 +99,7 @@ steps = [
     for i_s in (0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 0)
 ]
 test_ctrl = commissioning.SingleAxisTestController(
-    steps, L=base.L, T_s=T_s, theta=theta_d
+    steps, L=base.L, theta=theta_d, T_s=T_s
 )
 res = simulate(test_ctrl, test_ctrl.duration)
 dc = commissioning.get_dc_step_data(res.ctrl)
@@ -115,7 +115,7 @@ tests = [
     commissioning.PulseTest(u_q=200, i_q_max=14),
     commissioning.PulseTest(u_d=200, u_q=200, i_d_max=20, i_q_max=8),
 ]
-test_ctrl = commissioning.PulseTestController(tests, T_s=T_s, theta=theta_d)
+test_ctrl = commissioning.PulseTestController(tests, theta=theta_d, T_s=T_s)
 res = simulate(test_ctrl, 0.25, err)
 
 # %%
@@ -158,14 +158,16 @@ print(
     f"Rotor angle: {np.degrees(theta_m_end):.2f}° (actual {np.degrees(theta_m):.2f}°)"
 )
 est_par = control.SaturatedSynchronousMachinePars(n_p=2, R_s=R_s, psi_s_dq_fcn=flux_map)
-cfg = control.FluxVectorControllerCfg(
-    i_s_max=1.5 * base.i, psi_s_min=0.5 * base.psi, T_s=T_s
+reference_gen = control.ReferenceGenerator(
+    est_par, i_s_max=1.5 * base.i, psi_s_min=0.5 * base.psi
 )
-observer = control.SpeedFluxObserver(est_par, cfg.T_s)
+observer = control.SpeedFluxObserver(est_par, T_s=T_s)
 observer.flux_observer.initialize(data.theta_m_end, 0j)
-vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
+vector_ctrl = control.FluxVectorController(
+    est_par, reference_gen, observer=observer, T_s=T_s
+)
 speed_ctrl = control.SpeedController(J=0.007, alpha_s=2 * np.pi * 4)
-ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl, control.PWM(d_err=err))
+ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl, pwm=control.PWM(d_err=err))
 ctrl.set_speed_ref(lambda t: (t > 0.1) * base.w_M)
 mdl = create_model(init=mdl)
 mdl.mechanics.set_external_load_torque(lambda t: (t > 0.5) * nom.tau)

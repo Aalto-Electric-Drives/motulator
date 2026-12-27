@@ -31,9 +31,9 @@ mdl = model.Drive(machine, mechanics, converter)
 # Configure the control system.
 
 est_par = par  # Assume accurate model parameter estimates
-cfg = control.CurrentVectorControllerCfg(i_s_max=2 * base.i)
-observer = control.SignalInjectionObserver(est_par, cfg.T_s, alpha_o=2 * np.pi * 40)
-vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
+reference_gen = control.ReferenceGenerator(est_par, i_s_max=2 * base.i)
+observer = control.SignalInjectionObserver(est_par, alpha_o=2 * np.pi * 40)
+vector_ctrl = control.CurrentVectorController(est_par, reference_gen, observer=observer)
 speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * np.pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

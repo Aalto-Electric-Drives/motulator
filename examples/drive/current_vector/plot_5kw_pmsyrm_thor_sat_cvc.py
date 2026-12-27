@@ -54,9 +54,9 @@ mdl = model.Drive(machine, mechanics, converter)
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.2, psi_s_dq_fcn=fem_flux_map
 )
-cfg = control.CurrentVectorControllerCfg(i_s_max=2 * base.i)
-observer = control.SpeedFluxObserver(est_par, cfg.T_s, J=2 * 0.0042)
-vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
+reference_gen = control.ReferenceGenerator(est_par, i_s_max=2 * base.i)
+observer = control.SpeedFluxObserver(est_par, J=2 * 0.0042)
+vector_ctrl = control.CurrentVectorController(est_par, reference_gen, observer=observer)
 speed_ctrl = control.SpeedController(J=2 * 0.0042, alpha_s=2 * pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

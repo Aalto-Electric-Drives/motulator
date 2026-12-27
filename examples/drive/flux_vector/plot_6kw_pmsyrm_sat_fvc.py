@@ -113,11 +113,12 @@ mdl = model.Drive(machine, mechanics, converter)
 est_par = control.SaturatedSynchronousMachinePars(
     n_p=2, R_s=0.63, psi_s_dq_fcn=est_flux_map
 )
-cfg = control.FluxVectorControllerCfg(i_s_max=2 * base.i, alpha_i=0)
-observer = control.SpeedFluxObserver(
-    est_par, cfg.T_s, alpha_o=2 * np.pi * 8, c_q=0.95, J=0.05
+reference_gen = control.ReferenceGenerator(est_par, i_s_max=2 * base.i)
+flux_torque_ctrl = control.FluxTorqueController(est_par, alpha_i=0)
+observer = control.SpeedFluxObserver(est_par, alpha_o=2 * np.pi * 8, c_q=0.95, J=0.05)
+vector_ctrl = control.FluxVectorController(
+    est_par, reference_gen, flux_torque_ctrl=flux_torque_ctrl, observer=observer
 )
-vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
 speed_ctrl = control.SpeedController(J=0.05, alpha_s=2 * np.pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

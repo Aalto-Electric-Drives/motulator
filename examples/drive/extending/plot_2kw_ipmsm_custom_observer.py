@@ -113,9 +113,9 @@ mdl = model.Drive(machine, mechanics, converter)
 # Configure the control system.
 
 est_par = par  # Assume accurate model parameter estimates
-cfg = control.FluxVectorControllerCfg(i_s_max=1.5 * base.i)
+reference_gen = control.ReferenceGenerator(est_par, i_s_max=1.5 * base.i)
 observer = ActiveFluxObserver(est_par)
-vector_ctrl = control.FluxVectorController(est_par, cfg, observer)
+vector_ctrl = control.FluxVectorController(est_par, reference_gen, observer=observer)
 speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

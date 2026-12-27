@@ -4,10 +4,14 @@ from cmath import exp
 from dataclasses import dataclass
 from math import copysign, pi, sqrt
 
-from motulator.common.control._base import TimeSeries
+from motulator.common.control._base import ControlLaw, TimeSeries, check_sampling_period
 from motulator.common.control._controllers import ComplexPIController
 from motulator.common.utils._utils import wrap
-from motulator.grid.control._base import Measurements, Observer
+from motulator.grid.control._base import (
+    BaseCurrentReferenceGenerator,
+    Measurements,
+    Observer,
+)
 from motulator.grid.control._common import CurrentLimiter, References
 
 
@@ -112,89 +116,138 @@ class PLL:
 
 
 # %%
-class CurrentController(ComplexPIController):
+class CurrentReferenceGenerator:
     """
-    2DOF PI current controller for grid converters.
+    Current reference generator for grid-following control.
 
-    The gains are selected such that the reference tracking has first-order dynamics
-    with the bandwidth `alpha_c` if the inductance `L` is accurate.
-
-    Parameters
-    ----------
-    L : float
-        Inductance (H).
-    alpha_c : float
-        Current-control bandwidth (rad/s).
-    alpha_i : float, optional
-        Integral-action bandwidth (rad/s), defaults to `alpha_c`.
-
-    """
-
-    def __init__(self, L: float, alpha_c: float, alpha_i: float | None = None) -> None:
-        alpha_i = alpha_c if alpha_i is None else alpha_i
-        k_t = alpha_c * L
-        k_i = alpha_c * alpha_i * L
-        k_p = (alpha_c + alpha_i) * L
-        super().__init__(k_p, k_i, k_t)
-
-
-# %%
-@dataclass(kw_only=True)
-class CurrentVectorControllerCfg:
-    """
-    Configuration for current-vector grid-following controller.
+    The current reference is computed from the power references and the PCC voltage, and
+    its magnitude is limited.
 
     Parameters
     ----------
     i_max : float
         Maximum current (A), peak value.
-    L : float
-        Filter inductance (H).
-    alpha_c : float, optional
-        Current-control bandwidth (rad/s), defaults to 2*pi*400.
-    alpha_i : float | None, optional
-        Integral-action bandwidth (rad/s), defaults to `alpha_c`.
-    T_s : float, optional
-        Sampling period (s), defaults to 125e-6.
 
     """
 
-    i_max: float
-    L: float
-    alpha_c: float = 2 * pi * 400
-    alpha_i: float | None = None
-    T_s: float = 125e-6
+    def __init__(self, i_max: float) -> None:
+        self.i_max = i_max
+        self.current_limiter = CurrentLimiter(i_max)
+
+    def compute_current_ref(
+        self, p_g_ref: float, q_g_ref: float, fbk: ObserverOutputs
+    ) -> References:
+        """
+        Compute the current reference.
+
+        Parameters
+        ----------
+        p_g_ref : float
+            Active-power reference (W).
+        q_g_ref : float
+            Reactive-power reference (VAr).
+        fbk : ObserverOutputs
+            Feedback signals.
+
+        Returns
+        -------
+        References
+            Reference signals with the converter current reference `i_c` in the
+            controller coordinates and the limited power references `p_g` and `q_g`.
+
+        """
+        # Reference current, with the voltage bounded away from zero
+        u_g = copysign(max(abs(fbk.u_g), 1e-6), fbk.u_g)
+        i_c_ref = self.current_limiter((p_g_ref - 1j * q_g_ref) / (1.5 * u_g))
+        # Power references corresponding to the limited current, which are also used for
+        # the anti-windup of the DC-bus voltage controller
+        s_g_ref = 1.5 * fbk.u_g * i_c_ref.conjugate()
+        return References(p_g=s_g_ref.real, q_g=s_g_ref.imag, i_c=i_c_ref)
+
+    def update(self, ref: References, fbk: ObserverOutputs) -> None:
+        """No states to update."""
 
 
+# %%
+class CurrentController:
+    """
+    2DOF PI current controller for grid converters.
+
+    The gains are selected such that the reference tracking has first-order dynamics
+    with the bandwidth `alpha_c` if the inductance `L` is accurate. The PCC voltage is
+    used as the feedforward signal.
+
+    Parameters
+    ----------
+    L : float
+        Inductance (H).
+    alpha_c : float, optional
+        Current-control bandwidth (rad/s), defaults to 2*pi*400.
+    alpha_i : float, optional
+        Integral-action bandwidth (rad/s), defaults to `alpha_c`.
+
+    """
+
+    k_comp = 1.5
+
+    def __init__(
+        self, L: float, alpha_c: float = 2 * pi * 400, alpha_i: float | None = None
+    ) -> None:
+        alpha_i = alpha_c if alpha_i is None else alpha_i
+        self.L, self.alpha_c, self.alpha_i = L, alpha_c, alpha_i
+        self.pi_ctrl = ComplexPIController(
+            k_p=(alpha_c + alpha_i) * L, k_i=alpha_c * alpha_i * L, k_t=alpha_c * L
+        )
+
+    def compute_output(self, ref: References, fbk: ObserverOutputs) -> complex:
+        """Compute the voltage reference from the current reference."""
+        return self.pi_ctrl.compute_output(ref.i_c, fbk.i_c, fbk.u_g)
+
+    def update(self, ref: References, fbk: ObserverOutputs) -> None:
+        """Update the states."""
+        self.pi_ctrl.update(ref.T_s, fbk.u_c, fbk.w_c)
+
+
+# %%
 class CurrentVectorController:
     """
     Current-vector grid-following controller.
 
     Parameters
     ----------
-    cfg : CurrentVectorControllerCfg
-        Configuration parameters.
+    reference_gen : BaseCurrentReferenceGenerator
+        Current reference generator, e.g., :class:`CurrentReferenceGenerator`.
+    current_ctrl : ControlLaw
+        Current controller, e.g., :class:`CurrentController`.
     observer : Observer[ObserverOutputs], optional
         Observer, defaults to `PLL()`.
+    T_s : float, optional
+        Sampling period (s), defaults to 125e-6.
 
     """
 
     grid_forming = False
     dc_bus_forming = False
-    k_comp = 1.5
 
     def __init__(
         self,
-        cfg: CurrentVectorControllerCfg,
+        reference_gen: BaseCurrentReferenceGenerator,
+        current_ctrl: ControlLaw,
         observer: Observer[ObserverOutputs] | None = None,
+        T_s: float = 125e-6,
     ) -> None:
-        self.cfg = cfg
-        self.current_ctrl = CurrentController(cfg.L, cfg.alpha_c, cfg.alpha_i)
+        self.reference_gen = reference_gen
+        self.current_ctrl = current_ctrl
         self.observer: Observer[ObserverOutputs] = (
             PLL() if observer is None else observer
         )
-        self.current_limiter = CurrentLimiter(cfg.i_max)
-        self.T_s = cfg.T_s
+        self.T_s = T_s
+        check_sampling_period(T_s, current_ctrl, self.observer)
+
+    @property
+    def k_comp(self) -> float:
+        """Angle-advance factor of the current controller."""
+        return self.current_ctrl.k_comp
 
     def get_feedback(self, u_c_ab: complex, meas: Measurements) -> ObserverOutputs:
         """Get the feedback signals."""
@@ -204,32 +257,20 @@ class CurrentVectorController:
         self, p_g_ref: float, q_g_ref: float, fbk: ObserverOutputs
     ) -> References:
         """Compute references."""
-        ref = References(T_s=self.T_s, p_g=p_g_ref, q_g=q_g_ref)
-
-        # Compute the reference current, with the voltage bounded away from zero
-        u_g = copysign(max(abs(fbk.u_g), 1e-6), fbk.u_g)
-        ref.i_c = (ref.p_g - 1j * ref.q_g) / (1.5 * u_g)
-        ref.i_c = self.current_limiter(ref.i_c)
-        # Power references corresponding to the limited current, which are also used for
-        # the anti-windup of the DC-bus voltage controller
-        s_g_ref = 1.5 * fbk.u_g * ref.i_c.conjugate()
-        ref.p_g, ref.q_g = s_g_ref.real, s_g_ref.imag
-
-        # Compute the reference voltage
-        ref.u_c = self.current_ctrl.compute_output(ref.i_c, fbk.i_c, fbk.u_g)
+        ref = self.reference_gen.compute_current_ref(p_g_ref, q_g_ref, fbk)
+        ref.T_s = self.T_s
+        ref.u_c = self.current_ctrl.compute_output(ref, fbk)
         return ref
 
     def compute_standby_output(self, fbk: ObserverOutputs) -> References:
-        """Compute references while the gates are blocked."""
-        # The current controller tracks the measured current and voltage
-        ref = References(T_s=self.T_s, i_c=fbk.i_c)
-        ref.u_c = self.current_ctrl.compute_output(ref.i_c, fbk.i_c, fbk.u_g)
-        return ref
+        """Compute references for zero power while the gates are blocked."""
+        return self.compute_output(0.0, 0.0, fbk)
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:
         """Update states."""
         self.observer.update(ref.T_s, fbk)
-        self.current_ctrl.update(ref.T_s, fbk.u_c, fbk.w_c)
+        self.reference_gen.update(ref, fbk)
+        self.current_ctrl.update(ref, fbk)
 
     def post_process(self, ts: TimeSeries) -> None:
         """Keep the time series in the controller coordinates."""

@@ -39,10 +39,12 @@ mdl = model.Drive(machine, mechanics, converter)
 est_par = model.InductionMachineInvGammaPars(
     n_p=2, R_s=0.9 * 3.7, R_R=2.1, L_sgm=0.021, L_M=0.224
 )
-cfg = control.CurrentVectorControllerCfg(psi_s_nom=base.psi, i_s_max=1.5 * base.i)
+reference_gen = control.CurrentReferenceGenerator(
+    est_par, psi_s_nom=base.psi, i_s_max=1.5 * base.i
+)
 R_s_adaptation = control.StatorResistanceAdaptation(psi_r_min=0.5 * base.psi)
-observer = control.SpeedFluxObserver(est_par, cfg.T_s, R_s_adaptation=R_s_adaptation)
-vector_ctrl = control.CurrentVectorController(est_par, cfg, observer)
+observer = control.SpeedFluxObserver(est_par, R_s_adaptation=R_s_adaptation)
+vector_ctrl = control.CurrentVectorController(est_par, reference_gen, observer=observer)
 speed_ctrl = control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
 ctrl = control.VectorControlSystem(vector_ctrl, speed_ctrl)
 

@@ -32,8 +32,9 @@ mdl = model.GridConverterSystem(converter, ac_filter, ac_source, dc_bus=dc_bus)
 # %%
 # Configure the control system.
 
-cfg = control.CurrentVectorControllerCfg(i_max=1.5 * base.i, L=0.2 * base.L)
-inner_ctrl = control.CurrentVectorController(cfg)
+reference_gen = control.CurrentReferenceGenerator(i_max=1.5 * base.i)
+current_ctrl = control.CurrentController(L=0.2 * base.L)
+inner_ctrl = control.CurrentVectorController(reference_gen, current_ctrl)
 dc_bus_voltage_ctrl = control.DCBusVoltageController(
     C_dc=1e-3, alpha_dc=2 * np.pi * 30, p_max=base.p
 )

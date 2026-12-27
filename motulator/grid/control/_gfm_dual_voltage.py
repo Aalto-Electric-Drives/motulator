@@ -53,60 +53,6 @@ class DisturbancePowerObserver:
 
 
 # %%
-@dataclass(kw_only=True)
-class DualVoltageFormingControllerCfg:
-    """
-    Dual-voltage-forming controller configuration.
-
-    Parameters
-    ----------
-    i_max : float
-        Maximum current (A), peak value.
-    L : float
-        Total inductance estimate (H).
-    C_dc : float
-        DC-bus capacitance estimate (F).
-    R : float, optional
-        Total series resistance estimate (Ω), defaults to 0.
-    k_d : float | None, optional
-        DC-bus power gain (V/W), defaults to `1/(1.5*i_max)`.
-    alpha_dc : float, optional
-        Approximate closed-loop bandwidth of the DC-bus energy control (rad/s), defaults
-        to 2*pi*7.5.
-    alpha_o : float, optional
-        Observer bandwidth of the quasi-static converter voltage (rad/s), defaults to
-        2*pi*100.
-    alpha_o_dc : float, optional
-        Observer bandwidth of the disturbance power (rad/s), defaults to 2*pi*60.
-    k_v : float | None, optional
-        Voltage control gain, defaults to `alpha_o/w_nom`.
-    alpha_c : float, optional
-        Current-control bandwidth (rad/s), defaults to 2*pi*400.
-    u_nom : float, optional
-        Nominal grid voltage (V), line-to-neutral peak value, defaults to
-        `sqrt(2/3)*400`.
-    w_nom : float, optional
-        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-    T_s : float, optional
-        Sampling period (s), defaults to 125e-6.
-
-    """
-
-    i_max: float
-    L: float
-    C_dc: float
-    R: float = 0.0
-    k_d: float | None = None
-    alpha_dc: float = 2 * pi * 7.5
-    alpha_o: float = 2 * pi * 100
-    alpha_o_dc: float = 2 * pi * 60
-    k_v: float | None = None
-    alpha_c: float = 2 * pi * 400
-    u_nom: float = sqrt(2 / 3) * 400
-    w_nom: float = 2 * pi * 50
-    T_s: float = 125e-6
-
-
 class DualVoltageFormingController:
     """
     Dual-voltage-forming controller.
@@ -120,8 +66,34 @@ class DualVoltageFormingController:
 
     Parameters
     ----------
-    cfg : DualVoltageFormingControllerCfg
-        Dual-voltage-forming control configuration.
+    i_max : float
+        Maximum current (A), peak value.
+    L : float
+        Total inductance estimate (H).
+    C_dc : float
+        DC-bus capacitance estimate (F).
+    R : float, optional
+        Total series resistance estimate (Ω), defaults to 0.
+    u_nom : float, optional
+        Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
+    w_nom : float, optional
+        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
+    k_d : float | None, optional
+        DC-bus power gain (V/W), defaults to `1/(1.5*i_max)`.
+    alpha_dc : float, optional
+        Approximate closed-loop bandwidth of the DC-bus energy control (rad/s), defaults
+        to 2*pi*7.5.
+    k_v : float | None, optional
+        Voltage control gain, defaults to `alpha_o/w_nom`.
+    alpha_o : float, optional
+        Observer bandwidth of the quasi-static converter voltage (rad/s), defaults to
+        2*pi*100.
+    alpha_o_dc : float, optional
+        Observer bandwidth of the disturbance power (rad/s), defaults to 2*pi*60.
+    alpha_c : float, optional
+        Current-control bandwidth (rad/s), defaults to 2*pi*400.
+    T_s : float, optional
+        Sampling period (s), defaults to 125e-6.
 
     Notes
     -----
@@ -141,25 +113,40 @@ class DualVoltageFormingController:
     dc_bus_forming = True
     k_comp = 1.5
 
-    def __init__(self, cfg: DualVoltageFormingControllerCfg) -> None:
-        self.cfg = cfg
-        self.observer = DisturbanceObserver(
-            u_nom=cfg.u_nom,
-            w_nom=cfg.w_nom,
-            L=cfg.L,
-            alpha_o=cfg.alpha_o,
-            T_s=cfg.T_s,
-            R=cfg.R,
-        )
-        self.power_observer = DisturbancePowerObserver(cfg.L, cfg.alpha_o_dc)
-        self.current_limiter = CurrentLimiter(cfg.i_max)
-        self.C_dc = cfg.C_dc
-        self.k_d = 1 / (1.5 * cfg.i_max) if cfg.k_d is None else cfg.k_d
-        self.alpha_dc = cfg.alpha_dc
-        self.k_w = cfg.alpha_dc * self.k_d  # DC-bus energy gain
-        self.k_v = cfg.alpha_o / cfg.w_nom if cfg.k_v is None else cfg.k_v
-        self.k_c = cfg.alpha_c * cfg.L  # Current control gain
-        self.T_s = cfg.T_s
+    def __init__(
+        self,
+        i_max: float,
+        L: float,
+        C_dc: float,
+        R: float = 0.0,
+        u_nom: float = sqrt(2 / 3) * 400,
+        w_nom: float = 2 * pi * 50,
+        k_d: float | None = None,
+        alpha_dc: float = 2 * pi * 7.5,
+        k_v: float | None = None,
+        alpha_o: float = 2 * pi * 100,
+        alpha_o_dc: float = 2 * pi * 60,
+        alpha_c: float = 2 * pi * 400,
+        T_s: float = 125e-6,
+    ) -> None:
+        self.i_max = i_max
+        self.L = L
+        self.C_dc = C_dc
+        self.R = R
+        self.u_nom = u_nom
+        self.w_nom = w_nom
+        self.k_d = 1 / (1.5 * i_max) if k_d is None else k_d
+        self.alpha_dc = alpha_dc
+        self.k_v = alpha_o / w_nom if k_v is None else k_v
+        self.alpha_o = alpha_o
+        self.alpha_o_dc = alpha_o_dc
+        self.alpha_c = alpha_c
+        self.T_s = T_s
+        self.observer = DisturbanceObserver(u_nom, w_nom, L, R, alpha_o, T_s)
+        self.power_observer = DisturbancePowerObserver(L, alpha_o_dc)
+        self.current_limiter = CurrentLimiter(i_max)
+        self.k_w = alpha_dc * self.k_d  # DC-bus energy gain
+        self.k_c = alpha_c * L  # Current control gain
 
     def get_feedback(
         self, u_c_ab: complex, meas: Measurements
@@ -198,14 +185,14 @@ class DualVoltageFormingController:
         e_c = self.k_c * (ref.i_c - fbk.i_c)
 
         # Voltage reference
-        ref.u_c = e_c + fbk.v_c + self.cfg.R * fbk.i_c
+        ref.u_c = e_c + fbk.v_c + self.R * fbk.i_c
         return ref
 
     def compute_standby_output(self, fbk: DualVoltageFormingFeedbacks) -> References:
         """Compute references while the gates are blocked."""
         # The voltage reference equals the estimated quasi-static converter voltage
         ref = References(T_s=self.T_s, p_g=fbk.p_g, v_c=abs(fbk.v_c), i_c=fbk.i_c)
-        ref.u_c = fbk.v_c + self.cfg.R * fbk.i_c
+        ref.u_c = fbk.v_c + self.R * fbk.i_c
         return ref
 
     def update(self, ref: References, fbk: DualVoltageFormingFeedbacks) -> None:
@@ -215,7 +202,7 @@ class DualVoltageFormingController:
         # limitations. The realized voltage is averaged over the ongoing sampling period
         # in the observer coordinates, i.e., rotated by half a sampling period.
         u_c = fbk.u_c_zoh * exp(-0.5j * fbk.w_c * ref.T_s)
-        e_c = u_c - fbk.v_c - self.cfg.R * fbk.i_c
+        e_c = u_c - fbk.v_c - self.R * fbk.i_c
         self.power_observer.update(ref.T_s, fbk.u_g, e_c, fbk.p_dis)
 
     def post_process(self, ts: TimeSeries) -> None:

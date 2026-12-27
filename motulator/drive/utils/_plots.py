@@ -10,6 +10,7 @@ from numpy.typing import ArrayLike
 from motulator.common.model._simulation import SimulationResults
 from motulator.common.utils._plotting import (
     configure_axes,
+    has_signal,
     save_and_show,
     set_style,
     setup_time_series_plot,
@@ -18,14 +19,9 @@ from motulator.common.utils._utils import BaseValues, complex2abc
 
 
 # %%
-def _has(ctrl, group: str, name: str) -> bool:
-    """Check if the controller signal is available and not identically zero."""
-    return ctrl is not None and bool(np.any(getattr(getattr(ctrl, group), name, 0)))
-
-
 def _plot_speeds(ax, ctrl, mdl, base: BaseValues, M: str) -> None:
     """Plot angular speeds, using the LaTeX subscript `M` of mechanical quantities."""
-    if _has(ctrl, "ref", "w_M"):
+    if has_signal(ctrl, "ref", "w_M"):
         ax.plot(
             ctrl.t,
             ctrl.ref.w_M / base.w_M,
@@ -47,7 +43,7 @@ def _plot_speeds(ax, ctrl, mdl, base: BaseValues, M: str) -> None:
 def _plot_torques(ax, ctrl, mdl, base: BaseValues, M: str) -> None:
     """Plot torques, using the LaTeX subscript `M` of mechanical quantities."""
     # Plot torque reference only if it is nonzero
-    if _has(ctrl, "ref", "tau_M"):
+    if has_signal(ctrl, "ref", "tau_M"):
         ax.plot(
             ctrl.t,
             ctrl.ref.tau_M / base.tau,
@@ -57,7 +53,7 @@ def _plot_torques(ax, ctrl, mdl, base: BaseValues, M: str) -> None:
         )
     ax.plot(mdl.t, mdl.machine.tau_M / base.tau, label=rf"$\tau_{M}$")
     # Plot estimated torque only if it is nonzero
-    if _has(ctrl, "fbk", "tau_M"):
+    if has_signal(ctrl, "fbk", "tau_M"):
         ax.plot(
             ctrl.t,
             ctrl.fbk.tau_M / base.tau,
@@ -81,7 +77,7 @@ def _plot_currents(ax, ctrl, mdl, base: BaseValues) -> None:
         ax.plot(mdl.t, i_s, label=r"$i_\mathrm{s}$")
         ax.legend(loc="upper right")
         return
-    if _has(ctrl, "ref", "i_s"):
+    if has_signal(ctrl, "ref", "i_s"):
         ax.plot(
             ctrl.t,
             ctrl.ref.i_s.real / base.i,
@@ -92,7 +88,7 @@ def _plot_currents(ax, ctrl, mdl, base: BaseValues) -> None:
     ax.plot(
         ctrl.t, ctrl.fbk.i_s.real / base.i, label=r"$i_\mathrm{d}$", ds="steps-post"
     )
-    if _has(ctrl, "ref", "i_s"):
+    if has_signal(ctrl, "ref", "i_s"):
         ax.plot(
             ctrl.t,
             ctrl.ref.i_s.imag / base.i,
@@ -134,7 +130,7 @@ def _plot_voltages(ax, ctrl, mdl, base: BaseValues) -> None:
 
 def _plot_flux_linkages(ax, ctrl, mdl, base: BaseValues) -> None:
     """Plot flux linkages."""
-    if _has(ctrl, "ref", "psi_s"):
+    if has_signal(ctrl, "ref", "psi_s"):
         ax.plot(
             ctrl.t,
             np.abs(ctrl.ref.psi_s) / base.psi,

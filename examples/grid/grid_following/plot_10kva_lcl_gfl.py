@@ -27,10 +27,9 @@ mdl = model.GridConverterSystem(converter, ac_filter, ac_source)
 # %%
 # Configure the control system.
 
-cfg = control.CurrentVectorControllerCfg(
-    i_max=1.5 * base.i, L=0.073 * base.L, T_s=100e-6
-)
-inner_ctrl = control.CurrentVectorController(cfg)
+reference_gen = control.CurrentReferenceGenerator(i_max=1.5 * base.i)
+current_ctrl = control.CurrentController(L=0.073 * base.L)
+inner_ctrl = control.CurrentVectorController(reference_gen, current_ctrl, T_s=100e-6)
 ctrl = control.GridConverterControlSystem(inner_ctrl)
 
 

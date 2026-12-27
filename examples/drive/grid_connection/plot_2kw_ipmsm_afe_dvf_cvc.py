@@ -62,29 +62,30 @@ mdl = CompositeModel({"grid": grid_sys, "drive": drive_sys})
 # gains of the dual-voltage-forming controller are given in per-unit values of the grid
 # converter [#Mou2025]_.
 
-cfg_g = grid_control.DualVoltageFormingControllerCfg(
+inner_ctrl = grid_control.DualVoltageFormingController(
     i_max=1.5 * base_g.i,
     L=0.3 * base_g.L,
     C_dc=470e-6,
     R=0.05 * base_g.Z,
-    k_d=base_g.u / base_g.p,
-    alpha_dc=0.15 * base_g.w,
-    alpha_o=2 * base_g.w,
-    alpha_o_dc=1.2 * base_g.w,
-    k_v=6,
-    alpha_c=6 * base_g.w,
     u_nom=base_g.u,
     w_nom=base_g.w,
+    k_d=base_g.u / base_g.p,
+    alpha_dc=0.15 * base_g.w,
+    k_v=6,
+    alpha_o=2 * base_g.w,
+    alpha_o_dc=1.2 * base_g.w,
+    alpha_c=6 * base_g.w,
     T_s=100e-6,
 )
-ctrl_g = grid_control.GridConverterControlSystem(
-    grid_control.DualVoltageFormingController(cfg_g)
-)
+ctrl_g = grid_control.GridConverterControlSystem(inner_ctrl)
 
 est_par = par  # Assume accurate model parameter estimates
-cfg_m = sm_control.CurrentVectorControllerCfg(i_s_max=1.5 * base_m.i, T_s=125e-6)
-observer = sm_control.SpeedFluxObserver(est_par, cfg_m.T_s, alpha_o=2 * pi * 100)
-vector_ctrl = sm_control.CurrentVectorController(est_par, cfg_m, observer)
+T_s = 125e-6  # Sampling period (s) of the machine-side control
+reference_gen = sm_control.ReferenceGenerator(est_par, i_s_max=1.5 * base_m.i)
+observer = sm_control.SpeedFluxObserver(est_par, alpha_o=2 * pi * 100, T_s=T_s)
+vector_ctrl = sm_control.CurrentVectorController(
+    est_par, reference_gen, observer=observer, T_s=T_s
+)
 speed_ctrl = sm_control.SpeedController(J=0.015, alpha_s=2 * pi * 4)
 ctrl_m = sm_control.VectorControlSystem(vector_ctrl, speed_ctrl)
 
@@ -119,7 +120,7 @@ grid_utils.plot_control_signals(res_grid, base_g)
 # follows it with the delay of the current dynamics in the weak grid.
 
 ctrl_ts = res.ctrl.grid
-p_loss = 1.5 * cfg_g.R * abs(ctrl_ts.fbk.i_c) ** 2
+p_loss = 1.5 * inner_ctrl.R * abs(ctrl_ts.fbk.i_c) ** 2
 p_ext = ctrl_ts.fbk.p_dis + ctrl_ts.fbk.p_g + p_loss
 p_M = res.mdl.drive.machine.tau_M * res.mdl.drive.machine.w_M
 fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)

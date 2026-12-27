@@ -31,8 +31,10 @@ mdl = model.Drive(machine, mechanics, converter)
 # Configure the control system.
 
 est_par = par  # Assume accurate model parameter estimates
-cfg = control.ObserverBasedVHzControllerCfg(psi_s_nom=base.psi, i_s_max=1.5 * base.i)
-vhz_ctrl = control.ObserverBasedVHzController(est_par, cfg)
+reference_gen = control.FluxReferenceGenerator(
+    est_par, psi_s_nom=base.psi, i_s_max=1.5 * base.i
+)
+vhz_ctrl = control.ObserverBasedVHzController(est_par, reference_gen)
 ctrl = control.VHzControlSystem(vhz_ctrl, slew_rate=2 * pi * 120)
 
 # %%

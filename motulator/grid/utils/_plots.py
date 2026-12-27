@@ -9,6 +9,7 @@ from numpy.typing import ArrayLike
 from motulator.common.model._simulation import SimulationResults
 from motulator.common.utils._plotting import (
     configure_axes,
+    has_signal,
     save_and_show,
     setup_time_series_plot,
 )
@@ -31,7 +32,7 @@ def _plot_powers(ax, ctrl, mdl, base: BaseValues) -> None:
     )
     ax.plot(mdl.t, p_g / base.p, label=r"$p_\mathrm{g}$")
 
-    if np.any(ctrl.ref.q_g):
+    if has_signal(ctrl, "ref", "q_g"):
         ax.plot(
             ctrl.t,
             ctrl.ref.q_g / base.p,
@@ -83,7 +84,7 @@ def _plot_voltages(ax, ctrl, mdl, base: BaseValues) -> None:
         ds="steps-post",
     )
 
-    if np.any(ctrl.ref.v_c):
+    if has_signal(ctrl, "ref", "v_c"):
         ax.plot(
             ctrl.t,
             np.abs(ctrl.ref.v_c / base.u),
@@ -99,7 +100,7 @@ def _plot_voltages(ax, ctrl, mdl, base: BaseValues) -> None:
             ds="steps-post",
         )
 
-    if np.any(ctrl.ref.u_dc):
+    if has_signal(ctrl, "ref", "u_dc"):
         ax.plot(
             ctrl.t,
             ctrl.ref.u_dc / np.sqrt(3) / base.u,

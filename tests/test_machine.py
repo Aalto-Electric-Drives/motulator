@@ -115,10 +115,9 @@ def test_im_current_map_with_mutual_saturation() -> None:
 
     mdl = im_drive(par)
     est_par = im_par()
-    cfg = im_control.ObserverBasedVHzControllerCfg(psi_s_nom=1.04, i_s_max=10.6)
-    ctrl = im_control.VHzControlSystem(
-        im_control.ObserverBasedVHzController(est_par, cfg), slew_rate=2 * pi * 120
-    )
+    reference_gen = im_control.FluxReferenceGenerator(est_par, 1.04, i_s_max=10.6)
+    vhz_ctrl = im_control.ObserverBasedVHzController(est_par, reference_gen)
+    ctrl = im_control.VHzControlSystem(vhz_ctrl, slew_rate=2 * pi * 120)
     ctrl.set_speed_ref(50.0)
     res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.2)
     assert res.success
@@ -285,10 +284,11 @@ def test_im_deep_bars() -> None:
     est_par = im_control.InductionMachineInvGammaPars(
         n_p=2, R_s=R_s, R_R=R_dc, L_sgm=L_ell + L_dc, L_M=L_s
     )
-    cfg = im_control.ObserverBasedVHzControllerCfg(psi_s_nom=1.0, i_s_max=30)
-    ctrl = im_control.VHzControlSystem(
-        im_control.ObserverBasedVHzController(est_par, cfg), slew_rate=2 * pi * 120
+    reference_gen = im_control.FluxReferenceGenerator(
+        est_par, psi_s_nom=1.0, i_s_max=30
     )
+    vhz_ctrl = im_control.ObserverBasedVHzController(est_par, reference_gen)
+    ctrl = im_control.VHzControlSystem(vhz_ctrl, slew_rate=2 * pi * 120)
     ctrl.set_speed_ref(50.0)
     mdl.mechanics.set_external_load_torque(20.0)
     res = model.Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.8)

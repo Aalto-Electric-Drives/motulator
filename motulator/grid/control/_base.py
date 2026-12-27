@@ -3,6 +3,7 @@
 from cmath import exp
 from collections.abc import Callable
 from dataclasses import dataclass
+from math import nan
 from typing import Any, Protocol
 
 from motulator.common.control._base import (
@@ -47,9 +48,11 @@ class Observer[Out](Protocol):
     """
     Interface of the observers of the vector controllers.
 
-    The type parameter is the type of the output signals. At every sampling instant,
-    `compute_output` is called before the control law and `update` after it. An observer
-    has states, so every controller needs its own.
+    The type parameter is the type of the output signals, which is `ObserverOutputs` or
+    its subclass. At every sampling instant, `compute_output` is called before the
+    control law and `update` after it. An observer has states, so every controller needs
+    its own. An observer designed for a sampling period has it as the attribute `T_s`,
+    which must equal that of the controller.
 
     """
 
@@ -79,6 +82,47 @@ class Observer[Out](Protocol):
 
 
 # %%
+class BaseCurrentReferenceGenerator(Protocol):
+    """
+    Interface of the current reference generators.
+
+    These generators are used in current-vector control. The method
+    `compute_current_ref` is called before the control law and `update` after it. A
+    generator may have states, so every controller needs its own.
+
+    """
+
+    def compute_current_ref(
+        self, p_g_ref: float, q_g_ref: float, fbk: Any
+    ) -> References:
+        """
+        Compute the current reference.
+
+        Parameters
+        ----------
+        p_g_ref : float
+            Active-power reference (W).
+        q_g_ref : float
+            Reactive-power reference (VAr).
+        fbk : ObserverOutputs
+            Feedback signals, given by the observer.
+
+        Returns
+        -------
+        References
+            Reference signals with the converter current reference `i_c` in the
+            controller coordinates and the limited power references `p_g` and `q_g`, of
+            which the DC-bus voltage controller needs `p_g` for its anti-windup.
+
+        """
+        ...
+
+    def update(self, ref: Any, fbk: Any) -> None:
+        """Update the states."""
+        ...
+
+
+# %%
 class GridController(InnerController, Protocol):
     """
     Interface of the inner controllers of grid converters.
@@ -99,10 +143,14 @@ class GridController(InnerController, Protocol):
 
     def compute_output(self, dc_ref: float, ac_ref: float, fbk: Any, /) -> References:
         """
-        Compute control output.
+        Compute the references from the external references and the feedback signals.
 
         The reference `dc_ref` is the active power or the DC-bus voltage, and `ac_ref`
-        is the AC voltage or the reactive power, depending on the controller.
+        is the AC voltage or the reactive power, depending on the controller. The
+        references include the sampling period `T_s` and the converter voltage reference
+        `u_c` in the controller coordinates. A controller used with a DC-bus voltage
+        controller gives also the limited active-power reference `p_g` for its
+        anti-windup.
 
         """
         ...
@@ -238,7 +286,7 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
             ac_ref = self._get_ref(ext_ref.q_g, "Reactive-power")
         # DC-bus voltage reference (DC-bus forming) or active-power reference (from the
         # DC-bus voltage controller or external)
-        u_dc_ref = None
+        u_dc_ref = nan
         if inner_ctrl.dc_bus_forming:
             dc_ref = u_dc_ref = self._get_ref(ext_ref.u_dc, "DC-bus voltage")
         elif self.dc_bus_voltage_ctrl is not None:
