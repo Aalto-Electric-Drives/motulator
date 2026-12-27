@@ -2567,7 +2567,7 @@ Module Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: SignalInjectionObserver(par, U_inj = 250, N_inj = 1, alpha_o = None, J = None, T_s = 0.000125)
+.. py:class:: SignalInjectionObserver(par, U_inj, N_inj = 1, alpha_o = None, J = None, T_s = 0.000125)
 
    
    Speed and angle observer with signal injection.
@@ -2582,8 +2582,8 @@ Module Contents
 
    :param par: Machine model parameters.
    :type par: BaseSynchronousMachineControlPars
-   :param U_inj: Injected voltage amplitude (V), defaults to 250.
-   :type U_inj: float, optional
+   :param U_inj: Injected voltage amplitude (V).
+   :type U_inj: float
    :param N_inj: Number of sampling periods per injection voltage half-period, defaults to 1. The
                  injection frequency is ``1/(2*N_inj*T_s)``. Reducing this frequency requires
                  reducing `alpha_o` accordingly.

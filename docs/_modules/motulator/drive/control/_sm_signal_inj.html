@@ -581,8 +581,8 @@
 <span class="sd">    ----------</span>
 <span class="sd">    par : BaseSynchronousMachineControlPars</span>
 <span class="sd">        Machine model parameters.</span>
-<span class="sd">    U_inj : float, optional</span>
-<span class="sd">        Injected voltage amplitude (V), defaults to 250.</span>
+<span class="sd">    U_inj : float</span>
+<span class="sd">        Injected voltage amplitude (V).</span>
 <span class="sd">    N_inj : int, optional</span>
 <span class="sd">        Number of sampling periods per injection voltage half-period, defaults to 1. The</span>
 <span class="sd">        injection frequency is ``1/(2*N_inj*T_s)``. Reducing this frequency requires</span>
@@ -626,7 +626,7 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">par</span><span class="p">:</span> <span class="n">BaseSynchronousMachineControlPars</span><span class="p">,</span>
-        <span class="n">U_inj</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">250</span><span class="p">,</span>
+        <span class="n">U_inj</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
         <span class="n">N_inj</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="n">alpha_o</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">J</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
