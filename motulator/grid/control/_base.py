@@ -14,7 +14,7 @@ from motulator.common.control._base import (
 from motulator.common.control._pwm import PWM
 from motulator.common.utils._utils import abc2complex, get_value, line2complex
 from motulator.grid.control._common import DCBusVoltageController, References
-from motulator.grid.model import GridConverterSystem, VoltageSourceConverter
+from motulator.grid.model import GridConverterSystem
 
 
 # %%
@@ -255,9 +255,7 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
             raise ValueError("DC-bus voltage control requires dc_bus_voltage_ctrl")
         self.ext_ref.u_dc = ref_fcn
 
-    def get_measurement(
-        self, mdl: GridConverterSystem[VoltageSourceConverter]
-    ) -> Measurements:
+    def get_measurement(self, mdl: GridConverterSystem) -> Measurements:
         """Sample the sensors."""
         sensors = mdl.sensors
         i_c_ab = abc2complex(sensors.i_c.sample())

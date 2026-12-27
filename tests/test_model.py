@@ -1,8 +1,9 @@
 """Tests for the model base class with custom subsystems."""
 
-from collections.abc import Callable
+from collections.abc import Callable, MutableMapping
 from dataclasses import dataclass
 from math import pi
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -10,8 +11,10 @@ import pytest
 
 from motulator.common.model import (
     CompositeModel,
+    DCBus,
     Model,
     ModelTimeSeries,
+    Sensor,
     Simulation,
     Subsystem,
     ThreePhaseSource,
@@ -21,6 +24,7 @@ from motulator.drive.model import (
     SynchronousMachine,
     SynchronousMachinePars,
     TwoMassMechanicalSystem,
+    VoltageSourceConverter,
 )
 
 K = 10.0  # Slope of the ramp load torque (Nm/s)
@@ -124,6 +128,99 @@ def test_model_alone_and_in_composite() -> None:
     assert ts.mechanics.w_M == pytest.approx(speed(ts.t))
     with pytest.raises(ValueError, match="same time"):
         simulate(composite, 0.04)
+
+
+class _Resistor(Subsystem):
+    """Resistor connected to a DC bus."""
+
+    feedthrough = frozenset({"u_dc"})
+
+    def __init__(self, R: float) -> None:
+        self.R = R
+        self.inp = SimpleNamespace(u_dc=0.0)
+        self.out = SimpleNamespace(i_dc=0.0)
+        self.state = None
+
+    def set_outputs(self, t: float) -> None:
+        self.out.i_dc = -self.inp.u_dc / self.R
+
+
+@pytest.mark.parametrize("composite", [False, True])
+def test_dc_bus_loads(composite: bool) -> None:
+    """The loads of a DC bus discharge it and are in the results by their names. The
+    loads of a DC bus shared by the models of a composite model are connected once."""
+    C_dc, u_dc, R = 1e-3, 600.0, 20.0
+    loads: dict[str, Subsystem] = {"a": _Resistor(R), "b": _Resistor(R)}
+    dc_bus = DCBus(C_dc, u_dc, loads)
+    loads["c"] = loads["a"]  # The DC bus has its own copy of the loads
+    mdl = Model(None, {}, {}, dc_bus=dc_bus)
+    if composite:
+        mdl = CompositeModel({"x": mdl, "y": Model(None, {}, {}, dc_bus=dc_bus)})
+    res = Simulation(mdl, show_progress=False).simulate(0.02)
+    ts = res.mdl.x if composite else res.mdl
+    # Two resistors in parallel
+    u_dc_exact = u_dc * np.exp(-res.mdl.t / (R / 2 * C_dc))
+    assert ts.dc_bus.u_dc == pytest.approx(u_dc_exact, rel=1e-3)
+    assert ts.a.i_dc == pytest.approx(-ts.dc_bus.u_dc / R)
+
+
+def test_dc_bus_errors() -> None:
+    """Invalid uses of a DC bus and its loads are errors."""
+    C_dc, u_dc = 1e-3, 600.0
+    dc_bus = DCBus(C_dc, u_dc, loads={"a": _Resistor(20.0)})
+    with pytest.raises(ValueError):  # The output i_dc is missing
+        DCBus(C_dc, u_dc, loads={"sensor": Sensor()})
+    assert not isinstance(dc_bus.loads, MutableMapping)  # No loads afterward
+    with pytest.raises(ValueError):  # The name of a load is in use
+        Model(None, {"a": Sensor()}, {}, dc_bus=dc_bus)
+    with pytest.raises(ValueError):  # The DC bus reads the current of its load
+        Model(None, {}, {("dc_bus", "i_dc"): ("a", "i_dc")}, dc_bus=dc_bus)
+    with pytest.raises(ValueError):  # The DC bus is given as dc_bus
+        Simulation(Model(None, {"bus": DCBus(C_dc, u_dc)}, {}))
+    converter = VoltageSourceConverter()
+    with pytest.raises(ValueError):  # Unknown input
+        connections = {("converter", "x"): ("dc_bus", "u_dc")}
+        Model(converter, {"converter": converter}, connections, dc_bus=dc_bus)
+    assert not dc_bus.converters  # A failed model is not connected to the DC bus
+
+
+def test_extend() -> None:
+    """Subsystems and connections can be added to a model, e.g., a sensor of a load
+    current, until the model is simulated or combined with other models. A failed
+    extension leaves the model as it was."""
+    dc_bus = DCBus(C_dc=1e-3, u_dc=600.0, loads={"load": _Resistor(10.0)})
+    mdl = Model(None, {}, {}, dc_bus=dc_bus)
+    sensor = Sensor(gain=2.0)
+    for connections in (
+        {("sensor", "x"): ("load", "i")},  # Unknown output
+        {("sensor", "x"): ("battery", "i_dc")},  # Unknown subsystem
+        {("load", "u_dc"): ("sensor", "y")},  # Input already connected
+    ):
+        with pytest.raises(ValueError):
+            mdl.extend({"sensor": sensor}, connections)
+    with pytest.raises(ValueError):  # Name in use
+        mdl.extend({"load": Sensor()}, {})
+    mdl.extend({"sensor": sensor}, {("sensor", "x"): ("load", "i_dc")})
+    mdl.set_outputs(0.0)
+    assert sensor.sample() == pytest.approx(-120.0)
+    res = Simulation(mdl, show_progress=False).simulate(1e-3)
+    assert res.mdl.sensor.y == pytest.approx(res.mdl.load.i_dc)
+    other = Model(None, {}, {}, dc_bus=dc_bus)
+    for model in (mdl, other, CompositeModel({"other": other})):
+        with pytest.raises(ValueError):  # Simulated or combined
+            model.extend({"new": Sensor()}, {})
+
+
+def test_conflicting_connections() -> None:
+    """The models of a composite model cannot connect different sources to the same
+    input of a shared subsystem."""
+    dc_bus = DCBus(C_dc=1e-3, u_dc=600.0)
+    connections = {("dc_bus", "i_dc"): ("sensor", "y")}
+    models = {
+        k: Model(None, {"sensor": Sensor()}, connections, dc_bus=dc_bus) for k in "ab"
+    }
+    with pytest.raises(ValueError):
+        CompositeModel(models)
 
 
 @dataclass(slots=True)
