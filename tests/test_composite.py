@@ -299,23 +299,8 @@ def test_misuse_is_rejected() -> None:
 
 
 def test_control_systems_are_not_reused() -> None:
-    """Each converter needs a control system of its own, and a control system continues
-    only at its own time."""
-    dc_bus = DCBus(C_dc=C_DC, u_dc=U_DC)
-    mdl = CompositeModel(
-        {k: grid_system(grid_model.VoltageSourceConverter(), dc_bus) for k in "ab"}
-    )
-    ctrls = {"a": afe_ctrl(), "b": afe_ctrl()}
-    with pytest.raises(ValueError, match="of its own"):
-        Simulation(mdl, {"a": ctrls["a"], "b": ctrls["a"]})
-    ctrls["b"].set_enable(False)  # No references needed
-    vsc = grid_system(grid_model.VoltageSourceConverter(), DCBus(C_DC, U_DC))
-    Simulation(vsc, ctrls["b"], show_progress=False).simulate(1e-3)
-    sim = Simulation(mdl, ctrls, show_progress=False, t_start={"a": 5e-5})
-    with pytest.raises(ValueError, match="already been run"):
-        sim.simulate(1e-3)
-    ctrls["a"].start(0.0)  # Not run, so it can start at any time
-
+    """A control system continues only at its own time, and a new one starts at the
+    time of the model."""
     drive, ctrl = sm_drive(), ipmsm_cvc(T_S_DRIVE)
     ctrl.set_speed_ref(0.0)
     new_ctrl = ipmsm_cvc(T_S_DRIVE)

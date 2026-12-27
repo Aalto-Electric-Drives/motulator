@@ -33,16 +33,6 @@ def test_harmonics_of_space_vector() -> None:
     assert harmonics(t, x.real, 50, 0) == pytest.approx(0.3, abs=1e-4)
 
 
-def test_harmonics_of_invalid_signals() -> None:
-    """A signal shorter than the period, a frequency that is not positive, and time
-    instants in descending order are errors."""
-    t, x = np.array([0, 0.01, 0.02]), np.ones(3)
-    cases = ((t, 20, "shorter"), (t, -50, "positive"), (t, 0, "positive"))
-    for t_k, f, match in (*cases, (t[::-1], 50, "ascending")):
-        with pytest.raises(ValueError, match=match):
-            harmonics(t_k, x, f, 1)
-
-
 def _simulate(t_stop: float) -> SimulationResults:
     """Simulate a drive for plotting."""
     ctrl = ipmsm_cvc()

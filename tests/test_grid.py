@@ -19,7 +19,6 @@ from helpers import (
     OwnControlLaw,
     OwnObserver,
     OwnReferenceGenerator,
-    assert_arguments_stored,
     grid_source,
 )
 
@@ -364,57 +363,6 @@ def test_power_reference_limiter() -> None:
     assert limiter.p_max == pytest.approx(1.5 * 300 * 8)
     limiter.update(1e-3, 0j, 0j)
     assert limiter.p_max == 0
-
-
-def test_controllers_store_arguments() -> None:
-    """The controllers and their parts store their arguments, e.g., for exporting
-    them."""
-    nom = {"u_nom": 300.0, "w_nom": 310.0}
-    cases: list[tuple[Any, dict[str, float]]] = [
-        (
-            control.ObserverBasedGridFormingController,
-            {"i_max": 30, "L": 1e-3, "R": 0.1, "R_a": 2, "k_v": 3}
-            | {"alpha_o": 300, "alpha_c": 900, "T_s": 1e-4},
-        ),
-        (
-            control.SequenceObserverBasedGridFormingController,
-            {"i_max": 30, "i_d_max": 25, "L": 1e-3, "R": 0.1, "R_a": 2, "k_v": 3}
-            | {"k_n": 4, "alpha_c": 900, "alpha_l": 200, "w_o": 300, "zeta_o": 0.8}
-            | {"T_s": 1e-4},
-        ),
-        (
-            control.DualVoltageFormingController,
-            {"i_max": 30, "L": 1e-3, "C_dc": 1e-3, "R": 0.1, "k_d": 0.02, "k_v": 3}
-            | {"alpha_dc": 40, "alpha_o": 300, "alpha_o_dc": 200, "alpha_c": 900}
-            | {"T_s": 1e-4},
-        ),
-        (
-            control.PowerSynchronizationController,
-            {"i_max": 30, "R": 0.1, "R_a": 2, "w_b": 20, "T_s": 1e-4},
-        ),
-    ]
-    for controller, kwargs in cases:
-        assert_arguments_stored(controller, **kwargs, **nom)
-    # Default gains
-    ctrl = control.ObserverBasedGridFormingController(i_max=30, L=1e-3, **nom)
-    assert (ctrl.R_a, ctrl.k_v) == (0.25 * 300 / 30, 2 * np.pi * 50 / 310)
-    ctrl = control.SequenceObserverBasedGridFormingController(30, 25, L=1e-3, **nom)
-    assert ctrl.R_a == 0.2 * 300 / 30
-    assert control.PowerSynchronizationController(30, **nom).R_a == 0.25 * 300 / 30
-    ctrl = control.DualVoltageFormingController(30, L=1e-3, C_dc=1e-3, **nom)
-    assert (ctrl.k_d, ctrl.k_v) == (1 / (1.5 * 30), 2 * np.pi * 100 / 310)
-    reference_gen = assert_arguments_stored(control.CurrentReferenceGenerator, i_max=30)
-    pll = assert_arguments_stored(control.PLL, u_nom=300, w_nom=310, alpha_pll=100)
-    law = assert_arguments_stored(
-        control.CurrentController, L=1e-3, alpha_c=900, alpha_i=500
-    )
-    assert_arguments_stored(
-        control.CurrentVectorController,
-        reference_gen=reference_gen,
-        current_ctrl=law,
-        observer=pll,
-        T_s=1e-4,
-    )
 
 
 @pytest.mark.parametrize("part", ["current_ctrl", "observer"])

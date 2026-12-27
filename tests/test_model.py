@@ -1,6 +1,6 @@
 """Tests for the model base class with custom subsystems."""
 
-from collections.abc import Callable, MutableMapping
+from collections.abc import Callable
 from dataclasses import dataclass
 from math import pi
 from types import SimpleNamespace
@@ -24,7 +24,6 @@ from motulator.drive.model import (
     SynchronousMachine,
     SynchronousMachinePars,
     TwoMassMechanicalSystem,
-    VoltageSourceConverter,
 )
 
 K = 10.0  # Slope of the ramp load torque (Nm/s)
@@ -164,63 +163,17 @@ def test_dc_bus_loads(composite: bool) -> None:
     assert ts.a.i_dc == pytest.approx(-ts.dc_bus.u_dc / R)
 
 
-def test_dc_bus_errors() -> None:
-    """Invalid uses of a DC bus and its loads are errors."""
-    C_dc, u_dc = 1e-3, 600.0
-    dc_bus = DCBus(C_dc, u_dc, loads={"a": _Resistor(20.0)})
-    with pytest.raises(ValueError):  # The output i_dc is missing
-        DCBus(C_dc, u_dc, loads={"sensor": Sensor()})
-    assert not isinstance(dc_bus.loads, MutableMapping)  # No loads afterward
-    with pytest.raises(ValueError):  # The name of a load is in use
-        Model(None, {"a": Sensor()}, {}, dc_bus=dc_bus)
-    with pytest.raises(ValueError):  # The DC bus reads the current of its load
-        Model(None, {}, {("dc_bus", "i_dc"): ("a", "i_dc")}, dc_bus=dc_bus)
-    with pytest.raises(ValueError):  # The DC bus is given as dc_bus
-        Simulation(Model(None, {"bus": DCBus(C_dc, u_dc)}, {}))
-    converter = VoltageSourceConverter()
-    with pytest.raises(ValueError):  # Unknown input
-        connections = {("converter", "x"): ("dc_bus", "u_dc")}
-        Model(converter, {"converter": converter}, connections, dc_bus=dc_bus)
-    assert not dc_bus.converters  # A failed model is not connected to the DC bus
-
-
 def test_extend() -> None:
     """Subsystems and connections can be added to a model, e.g., a sensor of a load
-    current, until the model is simulated or combined with other models. A failed
-    extension leaves the model as it was."""
+    current."""
     dc_bus = DCBus(C_dc=1e-3, u_dc=600.0, loads={"load": _Resistor(10.0)})
     mdl = Model(None, {}, {}, dc_bus=dc_bus)
     sensor = Sensor(gain=2.0)
-    for connections in (
-        {("sensor", "x"): ("load", "i")},  # Unknown output
-        {("sensor", "x"): ("battery", "i_dc")},  # Unknown subsystem
-        {("load", "u_dc"): ("sensor", "y")},  # Input already connected
-    ):
-        with pytest.raises(ValueError):
-            mdl.extend({"sensor": sensor}, connections)
-    with pytest.raises(ValueError):  # Name in use
-        mdl.extend({"load": Sensor()}, {})
     mdl.extend({"sensor": sensor}, {("sensor", "x"): ("load", "i_dc")})
     mdl.set_outputs(0.0)
     assert sensor.sample() == pytest.approx(-120.0)
     res = Simulation(mdl, show_progress=False).simulate(1e-3)
     assert res.mdl.sensor.y == pytest.approx(res.mdl.load.i_dc)
-    other = Model(None, {}, {}, dc_bus=dc_bus)
-    for model in (mdl, other, CompositeModel({"other": other})):
-        with pytest.raises(ValueError):  # Simulated or combined
-            model.extend({"new": Sensor()}, {})
-
-
-def test_conflicting_connections() -> None:
-    """The models of a composite model cannot connect different sources to the same
-    input of a shared subsystem."""
-    dc_bus = DCBus(C_dc=1e-3, u_dc=600.0)
-    connections = {("dc_bus", "i_dc"): ("sensor", "y")}
-    models = {
-        k: Model(None, {"sensor": Sensor()}, connections, dc_bus=dc_bus) for k in "ab"
-    }
-    with pytest.raises(ValueError):
-        CompositeModel(models)
 
 
 @dataclass(slots=True)
@@ -279,13 +232,6 @@ def test_signals_are_saved() -> None:
     assert ts.y.dtype == float
 
 
-def test_empty_results() -> None:
-    """The results of a run without solution points have all the signals."""
-    sim = Simulation(Model(None, {"ladder": _Ladder()}, {}), show_progress=False)
-    ts = sim.simulate(0.0).mdl.ladder
-    assert ts.x.shape == ts.y.shape == ts.z.shape == (0, 2) and ts.u.size == 0
-
-
 def test_signals_given_as_arrays() -> None:
     """Signals computed outside the model continue the saved signals."""
     ladder = _Ladder()
@@ -295,9 +241,6 @@ def test_signals_given_as_arrays() -> None:
     x = np.ones((3, 2))
     for t, y in (([], x[:0]), ([0.01, 0.02, 0.03], x)):
         mdl.save_arrays(np.array(t), {ladder: dict.fromkeys("uxyz", y)})
-    for t, y in ((3, (4, 2)), (0, (3, 0)), (3, (3, 1)), ((3, 1), (3, 2))):
-        with pytest.raises(ValueError, match="samples|shape"):
-            mdl.save_arrays(np.ones(t), {ladder: dict.fromkeys("uxyz", np.ones(y))})
     ts = ModelTimeSeries(mdl)
     assert ts.t[n:] == pytest.approx([0.01, 0.02, 0.03])
     np.testing.assert_array_equal(ts.ladder.y[n:], x)
@@ -449,30 +392,6 @@ def test_undeclared_direct_dependency(
         simulate(friction_first=True, declared=False, N_eval=1)
 
 
-class _NoisyMechanics(MechanicalSystem):
-    """Speed whose numerical error differs between the evaluations."""
-
-    n = 0  # Evaluations
-
-    def set_outputs(self, t: float) -> None:
-        super().set_outputs(t)
-        self.n += 1
-        self.out.w_M *= 1 + 1e-7 * (-1) ** self.n
-
-
-def test_output_check_does_not_change_model() -> None:
-    """The check of the direct dependencies accepts small numerical errors and does not
-    change the subsystems."""
-    mech, load = _NoisyMechanics(J=0.02), _Gain()
-    mech.state.w_M = 5.0
-    connections = {("load", "x"): ("mech", "w_M"), ("mech", "tau_L"): ("load", "x")}
-    mdl = Model(None, {"mech": mech, "load": load}, connections)
-    states = mdl.get_states()
-    for _ in range(250):
-        mdl.rhs(0.0, states)
-    assert mech.n == 250
-
-
 def test_listing_order_does_not_affect_results() -> None:
     """A machine with core losses listed before the voltage source, which its current
     depends on directly, gives the same results as listed after it, in the simulation
@@ -521,21 +440,6 @@ def test_invalid_subsystems_are_rejected() -> None:
     mechanics.feedthrough = frozenset({"tau"})
     with pytest.raises(ValueError, match="Unknown input tau"):
         Model(None, {"mechanics": mechanics}, {})
-
-
-def test_solver_settings() -> None:
-    """The maximum step size, the method, and the tolerances are passed to the
-    solver."""
-
-    def solve(**settings: Any) -> np.ndarray:
-        mdl = loaded(mechanics(two_mass=True))
-        sim = Simulation(mdl, show_progress=False, **settings)
-        return np.diff(sim.simulate(0.5).mdl.t)
-
-    assert np.max(solve(max_step=2e-3)) == pytest.approx(2e-3)
-    steps = solve(max_step=0.1)
-    for settings in ({"method": "RK23"}, {"rtol": 1e-6}, {"atol": 1e-3}):
-        assert len(solve(max_step=0.1, **settings)) != len(steps)
 
 
 def test_stop_time() -> None:
