@@ -384,7 +384,7 @@ estimated rotor angle at the end of the tests, solved from the equation of motio
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 20.006 seconds)
+   **Total running time of the script:** (0 minutes 9.197 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_2kw_syrm_standstill.py:
