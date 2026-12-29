@@ -49,12 +49,18 @@ class PulseTestData:
 
 def _flux_at_zero_current(i: np.ndarray, psi: np.ndarray) -> float:
     """Flux linkage at the zero crossings of the current, the mean if no crossings."""
-    k = np.flatnonzero(i[:-1] * i[1:] < 0)
+    # Find changes of sign between consecutive nonzero samples
+    nz = np.flatnonzero(i)
+    k = np.flatnonzero(np.diff(np.signbit(i[nz])))
     if k.size == 0:
         return float(np.mean(psi))
-    psi_0 = psi[k] - i[k] * (psi[k + 1] - psi[k]) / (i[k + 1] - i[k])
+    left, right = nz[k], nz[k + 1]
+    psi_0 = psi[left] - i[left] * (psi[right] - psi[left]) / (i[right] - i[left])
+    # At a sampled zero crossing, use the samples at zero instead of interpolating
+    for j in np.flatnonzero(right > left + 1):
+        psi_0[j] = np.mean(psi[left[j] + 1 : right[j]])
     # Equal weights for the rising and falling crossings, which differ due to losses
-    rising = i[k + 1] > i[k]
+    rising = i[right] > i[left]
     return float(
         np.mean([np.mean(x) for x in (psi_0[rising], psi_0[~rising]) if x.size])
     )
