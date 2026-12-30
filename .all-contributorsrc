@@ -240,6 +240,16 @@
         "code",
         "ideas"
       ]
+    },
+    {
+      "login": "ckl123456-ctrl",
+      "name": "ckl123456-ctrl",
+      "avatar_url": "https://avatars.githubusercontent.com/u/193774614?v=4",
+      "profile": "https://github.com/ckl123456-ctrl",
+      "contributions": [
+        "code",
+        "bug"
+      ]
     }
   ],
   "contributorsPerLine": 7,
