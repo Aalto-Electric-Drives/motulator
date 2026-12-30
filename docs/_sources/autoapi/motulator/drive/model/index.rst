@@ -2048,7 +2048,8 @@ Package Contents
                     gates of a converter are blocked or without control systems, and unlimited
                     otherwise.
    :type max_step: float, optional
-   :param method: Integration method, defaults to "RK45".
+   :param method: Integration method of `scipy.integrate.solve_ivp`, one of "RK45", "RK23",
+                  "DOP853", and "BDF", defaults to "RK45".
    :type method: str, optional
    :param rtol: Relative tolerance of the solver, defaults to 1e-3.
    :type rtol: float, optional

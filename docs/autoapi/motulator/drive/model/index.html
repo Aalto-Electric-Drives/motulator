@@ -1999,7 +1999,8 @@ model. A control system that has already been run can only continue at its time
 <li><p><strong>max_step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Maximum step size (s) of the solver. Defaults to None, i.e., 1e-4 s while the
 gates of a converter are blocked or without control systems, and unlimited
 otherwise.</p></li>
-<li><p><strong>method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Integration method, defaults to “RK45”.</p></li>
+<li><p><strong>method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Integration method of <cite>scipy.integrate.solve_ivp</cite>, one of “RK45”, “RK23”,
+“DOP853”, and “BDF”, defaults to “RK45”.</p></li>
 <li><p><strong>rtol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Relative tolerance of the solver, defaults to 1e-3.</p></li>
 <li><p><strong>atol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Absolute tolerance of the solver, defaults to 1e-6.</p></li>
 </ul>

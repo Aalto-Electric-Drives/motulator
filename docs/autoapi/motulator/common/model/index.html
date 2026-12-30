@@ -987,7 +987,7 @@ bus.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.common.model.Converter.compute_internal_dc_current">
 <span class="sig-name descname"><span class="pre">compute_internal_dc_current</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inp</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/model/_base.html#Converter.compute_internal_dc_current"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.common.model.Converter.compute_internal_dc_current" title="Link to this definition">#</a></dt>
-<dd><p>Compute the internal DC current (A) from the inputs.</p>
+<dd><p>Compute the internal DC current (A), positive when drawn from the DC bus.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>inp</strong> (<em>Any</em>)</p>
@@ -1373,8 +1373,7 @@ be extended only before it is simulated or given to a composite model.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.common.model.Model.set_states">
 <span class="sig-name descname"><span class="pre">set_states</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state_list</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/model/_base.html#Model.set_states"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.common.model.Model.set_states" title="Link to this definition">#</a></dt>
-<dd><p>Set the states from the complex state vector of the solver. The real states
-take the real part.</p>
+<dd><p>Set the states from the complex state vector of the solver.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>state_list</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em>]</em>)</p>
@@ -1586,7 +1585,8 @@ model. A control system that has already been run can only continue at its time
 <li><p><strong>max_step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Maximum step size (s) of the solver. Defaults to None, i.e., 1e-4 s while the
 gates of a converter are blocked or without control systems, and unlimited
 otherwise.</p></li>
-<li><p><strong>method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Integration method, defaults to “RK45”.</p></li>
+<li><p><strong>method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Integration method of <cite>scipy.integrate.solve_ivp</cite>, one of “RK45”, “RK23”,
+“DOP853”, and “BDF”, defaults to “RK45”.</p></li>
 <li><p><strong>rtol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Relative tolerance of the solver, defaults to 1e-3.</p></li>
 <li><p><strong>atol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Absolute tolerance of the solver, defaults to 1e-6.</p></li>
 </ul>

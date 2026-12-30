@@ -209,7 +209,7 @@ reactive current, similarly to [#Maa2026]_.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 9.416 seconds)
+   **Total running time of the script:** (0 minutes 6.757 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm.py:

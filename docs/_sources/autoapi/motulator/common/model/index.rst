@@ -456,7 +456,7 @@ Package Contents
    .. py:method:: compute_internal_dc_current(inp)
 
       
-      Compute the internal DC current (A) from the inputs.
+      Compute the internal DC current (A), positive when drawn from the DC bus.
 
 
 
@@ -1165,8 +1165,7 @@ Package Contents
    .. py:method:: set_states(state_list)
 
       
-      Set the states from the complex state vector of the solver. The real states
-      take the real part.
+      Set the states from the complex state vector of the solver.
 
 
 
@@ -1492,7 +1491,8 @@ Package Contents
                     gates of a converter are blocked or without control systems, and unlimited
                     otherwise.
    :type max_step: float, optional
-   :param method: Integration method, defaults to "RK45".
+   :param method: Integration method of `scipy.integrate.solve_ivp`, one of "RK45", "RK23",
+                  "DOP853", and "BDF", defaults to "RK45".
    :type method: str, optional
    :param rtol: Relative tolerance of the solver, defaults to 1e-3.
    :type rtol: float, optional

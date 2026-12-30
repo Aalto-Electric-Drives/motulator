@@ -704,9 +704,10 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_average_directions</span><span class="p">(</span><span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">complex</span><span class="p">]]])</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Average the results for each current magnitude, in ascending order of the</span>
-<span class="sd">    magnitudes, over the steps of each direction and then over the directions, the signs</span>
-<span class="sd">    of the negative results being reversed.</span>
+<span class="sd">    Average the results for each current magnitude in ascending order.</span>
+
+<span class="sd">    The results are averaged over the steps of each direction and then over the</span>
+<span class="sd">    directions, the signs of the results of the negative direction being reversed.</span>
 
 <span class="sd">    """</span>
     <span class="n">groups</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">,</span> <span class="nb">list</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>

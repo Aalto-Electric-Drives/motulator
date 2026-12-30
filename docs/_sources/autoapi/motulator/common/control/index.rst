@@ -758,8 +758,7 @@ Package Contents
    .. py:method:: post_process()
 
       
-      Convert the stored signals to time series, post-processed by the inner
-      controller.
+      Convert the stored signals to time series and post-process them.
 
 
 

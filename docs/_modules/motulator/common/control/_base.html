@@ -916,8 +916,7 @@
 <div class="viewcode-block" id="ConverterControlSystem.post_process">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/control/index.html#motulator.common.control.ConverterControlSystem.post_process">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">post_process</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TimeSeries</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Convert the stored signals to time series, post-processed by the inner</span>
-<span class="sd">        controller."""</span>
+<span class="w">        </span><span class="sd">"""Convert the stored signals to time series and post-process them."""</span>
         <span class="n">ts</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">post_process</span><span class="p">()</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_t</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">inner_ctrl</span><span class="o">.</span><span class="n">post_process</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span>

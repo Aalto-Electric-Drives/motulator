@@ -628,8 +628,11 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_rate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_m</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Adaptation rate (1/s) at the operating point, where `k` is the observer gain</span>
-<span class="sd">        acting on the error component along the rotor flux (``2*k_o1`` when sensorless).</span>
+<span class="sd">        Compute the adaptation rate (1/s) at the operating point.</span>
+
+<span class="sd">        The observer gain `k` acts on the error component along the rotor flux</span>
+<span class="sd">        (``2*k_o1`` when sensorless).</span>
+
 <span class="sd">        """</span>
         <span class="n">w_r</span> <span class="o">=</span> <span class="n">w_s</span> <span class="o">-</span> <span class="n">w_m</span>
         <span class="n">kappa</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_R</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">w_s</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">w_D</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">w_r</span><span class="p">)</span>

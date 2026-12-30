@@ -576,9 +576,13 @@
         <span class="n">w</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
         <span class="n">R_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Voltage reference for the control directions given by the auxiliary current</span>
-<span class="sd">        `i_a` (flux control only if zero), with the feedforward term</span>
-<span class="sd">        ``R_s*i_s + 1j*w*psi_s``."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute the voltage reference.</span>
+
+<span class="sd">        The auxiliary current `i_a` gives the control directions. The feedforward term</span>
+<span class="sd">        is ``R_s*i_s + 1j*w*psi_s``.</span>
+
+<span class="sd">        """</span>
         <span class="c1"># Torque-production factor and directions. If the torque cannot be controlled</span>
         <span class="c1"># (e.g., at zero flux), only the flux magnitude is controlled, along the real</span>
         <span class="c1"># axis of the controller coordinates.</span>
@@ -748,9 +752,13 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">matched_pole</span><span class="p">(</span><span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Pole ``(1 - exp(-alpha*T_s))/T_s`` for the gain formulas of a forward Euler</span>
-<span class="sd">    update, which places the discrete-time poles of a design with the poles at</span>
-<span class="sd">    ``s = -alpha`` at ``exp(-alpha*T_s)``."""</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Matched pole for the gain formulas of a forward Euler update.</span>
+
+<span class="sd">    With the returned value ``(1 - exp(-alpha*T_s))/T_s``, the discrete-time poles of a</span>
+<span class="sd">    design with the poles at ``s = -alpha`` are at ``exp(-alpha*T_s)``.</span>
+
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="o">-</span><span class="n">expm1</span><span class="p">(</span><span class="o">-</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">T_s</span><span class="p">)</span> <span class="o">/</span> <span class="n">T_s</span>
 </pre></div>
 

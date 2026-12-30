@@ -508,7 +508,7 @@ estimate and the measured current.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 26.092 seconds)
+   **Total running time of the script:** (0 minutes 17.124 seconds)
 
 
 .. _sphx_glr_download_drive_examples_commissioning_plot_6kw_pmsyrm_standstill.py:

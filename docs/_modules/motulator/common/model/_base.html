@@ -638,7 +638,7 @@
 <div class="viewcode-block" id="Converter.compute_internal_dc_current">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Converter.compute_internal_dc_current">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_internal_dc_current</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">inp</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the internal DC current (A) from the inputs."""</span>
+<span class="w">        </span><span class="sd">"""Compute the internal DC current (A), positive when drawn from the DC bus."""</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> must override compute_internal_dc_current to be "</span>
             <span class="s2">"fed from a DC bus"</span>
@@ -886,8 +886,13 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_plan</span><span class="p">((</span><span class="kc">False</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_plan</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocked</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Plan</span><span class="p">,</span> <span class="n">Plan</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Evaluation plans of the outputs, given which converters are blocked: of all</span>
-<span class="sd">        the subsystems and of those affecting the integration."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Get the evaluation plans of the outputs for the given blocked converters.</span>
+
+<span class="sd">        The first plan has all the subsystems and the second one those affecting the</span>
+<span class="sd">        integration.</span>
+
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="n">blocked</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plans</span><span class="p">:</span>
             <span class="n">converters</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="p">,</span> <span class="n">blocked</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">b</span><span class="p">]</span>
             <span class="n">order</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sort</span><span class="p">(</span><span class="n">converters</span><span class="p">)</span>
@@ -940,8 +945,7 @@
 <div class="viewcode-block" id="Model.set_states">
 <a class="viewcode-back" href="../../../../autoapi/motulator/common/model/index.html#motulator.common.model.Model.set_states">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_states</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">complex</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set the states from the complex state vector of the solver. The real states</span>
-<span class="sd">        take the real part."""</span>
+<span class="w">        </span><span class="sd">"""Set the states from the complex state vector of the solver."""</span>
         <span class="n">states</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">state_list</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_real</span><span class="p">:</span>
             <span class="n">states</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">real</span>
@@ -975,8 +979,7 @@
                 <span class="nb">setattr</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">inp</span><span class="p">,</span> <span class="n">inp</span><span class="p">,</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">subsystem</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="n">out</span><span class="p">))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">plan</span><span class="p">:</span> <span class="n">Plan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Check that the outputs do not depend on the inputs computed after them, i.e.,</span>
-<span class="sd">        that the direct dependencies are declared, see `Subsystem`."""</span>
+<span class="w">        </span><span class="sd">"""Check that the direct dependencies are declared, see `Subsystem`."""</span>
         <span class="n">late_inputs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="n">computed</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">Subsystem</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">source</span><span class="p">,</span> <span class="n">outgoing</span> <span class="ow">in</span> <span class="n">plan</span><span class="p">:</span>

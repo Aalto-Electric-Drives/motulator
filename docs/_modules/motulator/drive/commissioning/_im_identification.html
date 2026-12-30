@@ -680,7 +680,9 @@
 <span class="c1"># %%</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_count_magnitudes</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Count the largest number of magnitudes that differ from zero and from each other</span>
+<span class="sd">    Count the distinct nonzero magnitudes.</span>
+
+<span class="sd">    The magnitudes are distinct and nonzero if they differ from each other and from zero</span>
 <span class="sd">    by more than 1% of the largest magnitude.</span>
 
 <span class="sd">    """</span>
