@@ -33,6 +33,7 @@ from motulator.drive.commissioning import (
     get_pulse_test_data,
     resolve_pm_polarity,
 )
+from motulator.drive.commissioning._sm_identification import _flux_at_zero_current
 
 J_LOCKED = 1e3  # Inertia (kgm²) that keeps the rotor practically at standstill
 
@@ -149,6 +150,18 @@ def rms_error(fit, curr_map, psi_s_dq: np.ndarray) -> float:
 
 
 # %%
+def test_flux_at_zero_current() -> None:
+    """A crossing can pass through one or more samples at zero current."""
+    # A 10-mH inductor with asymmetric peaks and a 3-mWb integration offset
+    i = np.array([3.0, 2, 1, 0, -1, -2, -1, 0, 1, 2])
+    assert _flux_at_zero_current(i, 0.01 * i + 0.003) == pytest.approx(0.003)
+
+    # Rising crossings at 0.1 and 0.5 Vs, falling crossing at 0.2 Vs
+    i = np.array([-1.0, 0, 1, -1, 0, 0, 1])
+    psi = np.array([-1.0, 0.1, 1.2, -0.8, 0.4, 0.6, 1.6])
+    assert _flux_at_zero_current(i, psi) == pytest.approx(0.25)
+
+
 def test_syrm_locked_rotor() -> None:
     """With a locked rotor, the model is recovered."""
     curr_map = syrm_map()
