@@ -124,7 +124,7 @@ class Converter(Subsystem, Protocol):
         return
 
     def compute_internal_dc_current(self, inp: Any) -> Any:
-        """Compute the internal DC current (A) from the inputs."""
+        """Compute the internal DC current (A), positive when drawn from the DC bus."""
         raise TypeError(
             f"{type(self).__name__} must override compute_internal_dc_current to be "
             "fed from a DC bus"
@@ -353,8 +353,13 @@ class Model[C: Converter | None]:
         self._plan((False,) * len(self.converters))
 
     def _plan(self, blocked: tuple[bool, ...]) -> tuple[Plan, Plan]:
-        """Evaluation plans of the outputs, given which converters are blocked: of all
-        the subsystems and of those affecting the integration."""
+        """
+        Get the evaluation plans of the outputs for the given blocked converters.
+
+        The first plan has all the subsystems and the second one those affecting the
+        integration.
+
+        """
         if blocked not in self._plans:
             converters = [c for c, b in zip(self.converters, blocked, strict=True) if b]
             order = self._sort(converters)
@@ -402,8 +407,7 @@ class Model[C: Converter | None]:
         return states
 
     def set_states(self, state_list: list[complex]) -> None:
-        """Set the states from the complex state vector of the solver. The real states
-        take the real part."""
+        """Set the states from the complex state vector of the solver."""
         states = list(state_list)
         for k in self._real:
             states[k] = states[k].real
@@ -433,8 +437,7 @@ class Model[C: Converter | None]:
                 setattr(target.inp, inp, getattr(subsystem.out, out))
 
     def _check_outputs(self, t: float, plan: Plan) -> None:
-        """Check that the outputs do not depend on the inputs computed after them, i.e.,
-        that the direct dependencies are declared, see `Subsystem`."""
+        """Check that the direct dependencies are declared, see `Subsystem`."""
         late_inputs: dict[Subsystem, list[str]] = {}
         computed: set[Subsystem] = set()
         for source, outgoing in plan:

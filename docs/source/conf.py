@@ -280,7 +280,6 @@ mathjax3_config = {
             # Bandwidths
             "alphac": "\\alpha_\\mathrm{c}",
             "alphas": "\\alpha_\\mathrm{s}",
-            "alphai": "\\alpha_\\mathrm{i}",
             "alphao": "\\alpha_\\mathrm{o}",
             "alphadc": "\\alpha_\\mathrm{dc}",
             "alphapll": "\\alpha_\\mathrm{pll}",

@@ -85,9 +85,13 @@ class FluxTorqueControllerBase:
         w: float,
         R_s: float,
     ) -> complex:
-        """Voltage reference for the control directions given by the auxiliary current
-        `i_a` (flux control only if zero), with the feedforward term
-        ``R_s*i_s + 1j*w*psi_s``."""
+        """
+        Compute the voltage reference.
+
+        The auxiliary current `i_a` gives the control directions. The feedforward term
+        is ``R_s*i_s + 1j*w*psi_s``.
+
+        """
         # Torque-production factor and directions. If the torque cannot be controlled
         # (e.g., at zero flux), only the flux magnitude is controlled, along the real
         # axis of the controller coordinates.
@@ -241,7 +245,11 @@ def hold_equivalent(T_s: float, w_c: float) -> tuple[complex, complex]:
 
 
 def matched_pole(alpha: float, T_s: float) -> float:
-    """Pole ``(1 - exp(-alpha*T_s))/T_s`` for the gain formulas of a forward Euler
-    update, which places the discrete-time poles of a design with the poles at
-    ``s = -alpha`` at ``exp(-alpha*T_s)``."""
+    """
+    Matched pole for the gain formulas of a forward Euler update.
+
+    With the returned value ``(1 - exp(-alpha*T_s))/T_s``, the discrete-time poles of a
+    design with the poles at ``s = -alpha`` are at ``exp(-alpha*T_s)``.
+
+    """
     return -expm1(-alpha * T_s) / T_s

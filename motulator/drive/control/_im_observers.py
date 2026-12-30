@@ -140,8 +140,11 @@ class StatorResistanceAdaptation:
 
     def _rate(self, alpha: float, w_m: float, w_s: float, k: complex) -> float:
         """
-        Adaptation rate (1/s) at the operating point, where `k` is the observer gain
-        acting on the error component along the rotor flux (``2*k_o1`` when sensorless).
+        Compute the adaptation rate (1/s) at the operating point.
+
+        The observer gain `k` acts on the error component along the rotor flux
+        (``2*k_o1`` when sensorless).
+
         """
         w_r = w_s - w_m
         kappa = self.k_R * max(1 - abs(w_s) / self.w_D, 0.0) * abs(w_r)

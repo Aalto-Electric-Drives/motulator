@@ -85,7 +85,8 @@ class Simulation:
         gates of a converter are blocked or without control systems, and unlimited
         otherwise.
     method : str, optional
-        Integration method, defaults to "RK45".
+        Integration method of `scipy.integrate.solve_ivp`, one of "RK45", "RK23",
+        "DOP853", and "BDF", defaults to "RK45".
     rtol : float, optional
         Relative tolerance of the solver, defaults to 1e-3.
     atol : float, optional

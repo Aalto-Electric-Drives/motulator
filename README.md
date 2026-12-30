@@ -4,7 +4,7 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/motulator.svg)](https://pypi.org/project/motulator/)
 [![Python versions](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://pypi.org/project/motulator/)
-[![Build Status](https://github.com/Aalto-Electric-Drives/motulator/actions/workflows/update_gh-pages.yml/badge.svg)](https://github.com/Aalto-Electric-Drives/motulator/actions/workflows/update_gh-pages.yml)
+[![Build Status](https://github.com/Aalto-Electric-Drives/motulator/actions/workflows/tests.yml/badge.svg)](https://github.com/Aalto-Electric-Drives/motulator/actions/workflows/tests.yml)
 [![License](https://img.shields.io/github/license/Aalto-Electric-Drives/motulator)](https://github.com/Aalto-Electric-Drives/motulator/blob/main/LICENSE)
 [![DOI](https://zenodo.org/badge/377399301.svg)](https://zenodo.org/doi/10.5281/zenodo.10223090)
 

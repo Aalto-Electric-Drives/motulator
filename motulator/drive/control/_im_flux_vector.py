@@ -4,7 +4,7 @@ from collections.abc import Callable
 from math import inf, pi, sqrt
 
 from motulator.common.control._base import ControlLaw, TimeSeries, check_sampling_period
-from motulator.common.utils._utils import sign
+from motulator.common.utils._utils import clip
 from motulator.drive.control._base import (
     BaseFluxReferenceGenerator,
     Measurements,
@@ -149,7 +149,7 @@ class FluxReferenceGenerator:
             psi_sq = sqrt(max(psi_s_ref**2 - max(psi_sd, 0) ** 2, 0))
             tau_M_cl = 1.5 * op_par.n_p * psi_R * psi_sq / op_par.L_sgm
         tau_M_max = min(self.tau_M_max, tau_b, tau_M_cl)
-        tau_M_ref = min(abs(tau_M_ref), tau_M_max) * sign(tau_M_ref)
+        tau_M_ref = clip(tau_M_ref, -tau_M_max, tau_M_max)
         return References(tau_M=tau_M_ref, psi_s=psi_s_ref)
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:

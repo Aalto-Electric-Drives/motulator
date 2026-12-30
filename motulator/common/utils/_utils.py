@@ -333,12 +333,6 @@ def clip(value: float, min_value: float, max_value: float) -> float:
 
 
 # %%
-def sign(x: float) -> int:
-    """Return the sign of x: -1 for negative, 0 for zero, 1 for positive."""
-    return -1 if x < 0 else (1 if x > 0 else 0)
-
-
-# %%
 def harmonics(t: Any, x: Any, f: float, n: Any) -> Any:
     """
     Compute the mean and the harmonics of a signal over its last period.
