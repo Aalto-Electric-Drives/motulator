@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**04:01.624** total execution time for 4 files **from drive_examples/commissioning**:
+**05:14.124** total execution time for 4 files **from drive_examples/commissioning**:
 
 .. container::
 
@@ -33,14 +33,14 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_drive_examples_commissioning_plot_6kw_im_leakage_standstill.py` (``plot_6kw_im_leakage_standstill.py``)
-     - 02:40.454
+     - 03:25.651
      - 0.0
    * - :ref:`sphx_glr_drive_examples_commissioning_plot_2kw_im_standstill.py` (``plot_2kw_im_standstill.py``)
-     - 00:52.715
+     - 01:10.455
      - 0.0
    * - :ref:`sphx_glr_drive_examples_commissioning_plot_6kw_pmsyrm_standstill.py` (``plot_6kw_pmsyrm_standstill.py``)
-     - 00:19.257
+     - 00:26.092
      - 0.0
    * - :ref:`sphx_glr_drive_examples_commissioning_plot_2kw_syrm_standstill.py` (``plot_2kw_syrm_standstill.py``)
-     - 00:09.197
+     - 00:11.926
      - 0.0
