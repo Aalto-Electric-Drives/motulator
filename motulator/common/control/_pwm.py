@@ -378,8 +378,7 @@ class PWM:
         d_ref: np.ndarray,
         d_err: Callable[[np.ndarray], np.ndarray] | None = None,
     ) -> tuple[list[float], np.ndarray]:
-        """Limit the duty ratios of the switching legs to `[d_min, 1 - d_min]`,
-        returning the limited and the realized duty ratios."""
+        """Limit the pulse widths, returning the limited and realized duty ratios."""
         d = np.array(d_abc, dtype=float)
         d_realized = np.array(d_ref, dtype=float)
         for k in range(3):

@@ -12,8 +12,7 @@ from motulator.drive.utils._parameters import BaseSynchronousMachineControlPars
 
 # %%
 class SquareWaveInjection:
-    """Square-wave injection in the estimated d axis and demodulation of the position
-    error signal, with the computational delay taken into account."""
+    """Square-wave injection and demodulation of the position error signal."""
 
     def __init__(
         self,

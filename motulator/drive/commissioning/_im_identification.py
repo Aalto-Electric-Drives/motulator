@@ -182,7 +182,9 @@ def get_impedance_data(ts: TimeSeries) -> ImpedanceData:
 # %%
 def _count_magnitudes(x: np.ndarray) -> int:
     """
-    Count the largest number of magnitudes that differ from zero and from each other
+    Count the distinct nonzero magnitudes.
+
+    The magnitudes are distinct and nonzero if they differ from each other and from zero
     by more than 1% of the largest magnitude.
 
     """

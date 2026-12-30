@@ -348,8 +348,7 @@ class ConverterControlSystem[C: InnerController](ControlSystem):
         return ref.T_s, ref.d_abc
 
     def post_process(self) -> TimeSeries:
-        """Convert the stored signals to time series, post-processed by the inner
-        controller."""
+        """Convert the stored signals to time series and post-process them."""
         ts = super().post_process()
         if self._t:
             self.inner_ctrl.post_process(ts)

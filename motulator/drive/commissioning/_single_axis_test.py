@@ -203,9 +203,10 @@ def _dc_values(
 
 def _average_directions(results: list[tuple[float, Sequence[complex]]]) -> np.ndarray:
     """
-    Average the results for each current magnitude, in ascending order of the
-    magnitudes, over the steps of each direction and then over the directions, the signs
-    of the negative results being reversed.
+    Average the results for each current magnitude in ascending order.
+
+    The results are averaged over the steps of each direction and then over the
+    directions, the signs of the results of the negative direction being reversed.
 
     """
     groups: dict[float, tuple[list, list]] = {}

@@ -54,8 +54,7 @@ def aux_flux(i_s: complex, psi_s: complex, L_s: np.ndarray) -> complex:
 
 
 def aux_current(psi_s: complex, i_s: complex, L_s: np.ndarray) -> complex:
-    """Auxiliary current of a synchronous machine in the coordinates of the arguments,
-    with the incremental inductance matrix `L_s`."""
+    """Auxiliary current of a synchronous machine in rotor coordinates."""
     (a, b), (_, d) = L_s.tolist()
     return mat_vec(L_s, psi_s) / (a * d - b**2) - i_s
 
@@ -936,8 +935,10 @@ def inv_gamma_pars(
     par: InductionMachinePars, cage: CageImpedance, psi_s: float
 ) -> InductionMachineInvGammaPars:
     """
-    Inverse-Γ model parameters at the stator flux magnitude `psi_s` (Vs), with the cage
-    approximated by ``R[0] + s*L[0]``.
+    Compute the inverse-Γ model parameters at the given stator flux magnitude.
+
+    The cage is approximated by ``R[0] + s*L[0]``.
+
     """
     L_s = get_value(par.L_s, psi_s)
     # The DC inductance of the cage adds to the leakage inductance
