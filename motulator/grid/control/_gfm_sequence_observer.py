@@ -3,7 +3,7 @@
 from cmath import exp, phase
 from cmath import sqrt as csqrt
 from dataclasses import dataclass
-from math import cos, pi, sqrt
+from math import cos, nan, pi, sqrt
 
 import numpy as np
 
@@ -22,10 +22,10 @@ from motulator.grid.control._common import PowerReferenceLimiter, References
 class SequenceReferences(References):
     """Reference signals, including the sequence components."""
 
-    u_cp: complex = 0j  # Positive-sequence converter-voltage reference
-    u_cn: complex = 0j  # Negative-sequence converter-voltage reference
-    i_cp: complex = 0j  # Positive-sequence converter-current reference
-    i_cn: complex = 0j  # Negative-sequence converter-current reference
+    u_cp: complex = complex(nan, nan)  # Positive-sequence converter-voltage reference
+    u_cn: complex = complex(nan, nan)  # Negative-sequence converter-voltage reference
+    i_cp: complex = complex(nan, nan)  # Positive-sequence converter-current reference
+    i_cn: complex = complex(nan, nan)  # Negative-sequence converter-current reference
 
 
 class SequenceCurrentLimiter:
@@ -78,9 +78,9 @@ class SequenceObserverOutputs:
     q_g: float  # Reactive power
     w_c: float  # Angular speed of the coordinate system
     theta_c: float  # Coordinate system angle
-    # Set by the control system
-    u_dc: float = 0.0  # DC-bus voltage
-    u_c: complex = 0j  # Average converter voltage of the previous and ongoing periods
+    u_dc: float  # DC-bus voltage
+    # Realized converter voltage for the control laws (set by the control system)
+    u_c: complex = complex(nan, nan)
 
 
 class SequenceObserver:
@@ -175,6 +175,7 @@ class SequenceObserver:
             q_g=s_g.imag,
             w_c=self.w_g,
             theta_c=self.theta_c,
+            u_dc=meas.u_dc,
         )
 
     def update(self, T_s: float, out: SequenceObserverOutputs) -> None:

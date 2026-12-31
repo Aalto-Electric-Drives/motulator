@@ -770,12 +770,29 @@ def test_power_references_follow_current_limit() -> None:
 
     psc = control.PowerSynchronizationController(i_max=10, u_nom=U_NOM, w_nom=W_NOM)
     for p_g_ref in (9e3, -9e3, 1e3):
-        fbk_psc = control.PowerSynchronizationFeedbacks(i_c=0j, theta_c=0.0, u_c=U_NOM)
+        fbk_psc = psc.get_feedback(0j, control.Measurements(0j, 0j, u_dc=650))
+        fbk_psc.u_c = U_NOM
         ref = psc.compute_output(p_g_ref, U_NOM, fbk_psc)
         p_max = 1.5 * U_NOM * 10
         assert ref.p_g == pytest.approx(np.clip(p_g_ref, -p_max, p_max))
         # The droop uses the power reference before the limitation
         assert fbk_psc.w_c == pytest.approx(W_NOM + psc.k_p_psc * p_g_ref)
+
+
+def test_missing_converter_voltage() -> None:
+    """The signals that need the realized converter voltage are NaN without it."""
+    meas = control.Measurements(0j, U_NOM, u_dc=650)
+    gfl = control.CurrentVectorController(*gfl_parts(30, L_BASE))
+    fbk = gfl.get_feedback(0j, meas)
+    gfl.update(gfl.compute_output(1e3, 0.0, fbk), fbk)
+    fbk = gfl.get_feedback(0j, meas)
+    assert np.isnan(gfl.compute_output(1e3, 0.0, fbk).u_c)
+
+    psc = control.PowerSynchronizationController(i_max=30, u_nom=U_NOM, w_nom=W_NOM)
+    fbk_psc = psc.get_feedback(0j, meas)
+    assert np.isnan(fbk_psc.p_g) and np.isnan(fbk_psc.w_c)  # Given by the control law
+    psc.compute_output(1e3, U_NOM, fbk_psc)
+    assert np.isnan(fbk_psc.p_g) and np.isnan(fbk_psc.w_c)
 
 
 def test_power_reference_limiter() -> None:

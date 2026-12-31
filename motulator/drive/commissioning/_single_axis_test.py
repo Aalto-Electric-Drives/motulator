@@ -151,6 +151,7 @@ class SingleAxisTestController(StandstillTestController):
         """Compute the voltage reference."""
         ref = SingleAxisTestReferences(T_s=self.T_s)
         if self.done:
+            ref.u_s = 0j
             return ref
         step = self.steps[self._n]
         ref.step = self._n

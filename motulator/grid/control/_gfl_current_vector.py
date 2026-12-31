@@ -2,7 +2,7 @@
 
 from cmath import exp
 from dataclasses import dataclass
-from math import pi, sqrt
+from math import nan, pi, sqrt
 
 from motulator.common.control._base import ControlLaw, TimeSeries, check_sampling_period
 from motulator.common.control._controllers import ComplexPIController
@@ -27,11 +27,11 @@ class ObserverOutputs:
     w_g: float  # Grid angular frequency estimate
     w_c: float  # Angular speed of the coordinate system
     theta_c: float  # Coordinate system angle
+    u_dc: float  # DC-bus voltage
     u_g_meas: complex = 0j  # Measured PCC voltage
     eps: float = 0.0  # Error signal
-    # Set by the control system
-    u_dc: float = 0.0  # DC-bus voltage
-    u_c: complex = 0j  # Average converter voltage of the previous and ongoing periods
+    # Realized converter voltage for the control laws (set by the control system)
+    u_c: complex = complex(nan, nan)
 
 
 class PLL:
@@ -106,6 +106,7 @@ class PLL:
             w_g=self.w_g,
             w_c=self.w_g + self.k_p * eps,
             theta_c=self.theta_c,
+            u_dc=meas.u_dc,
             u_g_meas=u_g_meas,
             eps=eps,
         )

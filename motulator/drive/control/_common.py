@@ -13,15 +13,15 @@ from motulator.common.control._controllers import PIController
 class References:
     """Reference signals of the drive controllers, NaN if not used."""
 
-    T_s: float = 0.0  # Sampling period for the next control step
+    T_s: float = nan  # Sampling period for the next control step
     tau_M: float = nan  # Torque reference
     psi_s: float = nan  # Stator flux magnitude reference
     i_s: complex = complex(nan, nan)  # Stator current reference
-    u_s: complex = 0j  # Stator voltage reference
+    u_s: complex = complex(nan, nan)  # Stator voltage reference
     # Limited voltage reference without the angle advance (set by the control system)
-    u_s_lim: complex = 0j
+    u_s_lim: complex = complex(nan, nan)
     w_M: float = nan  # Speed reference (set by the control system)
-    d_abc: Sequence[float] = (0.0, 0.0, 0.0)  # Duty ratios (set by the control system)
+    d_abc: Sequence[float] = (nan, nan, nan)  # Duty ratios (set by the control system)
     enabled: bool = True  # Gate enable (set by the control system)
 
 
@@ -198,7 +198,7 @@ class SpeedObserver:
         """Compute outputs."""
         return self.w_M, self.tau_L
 
-    def update(self, T_s: float, eps: float, tau_M: float = 0.0) -> None:
+    def update(self, T_s: float, eps: float, tau_M: float) -> None:
         """
         Update mechanical state estimates.
 
@@ -209,8 +209,8 @@ class SpeedObserver:
         eps : float
             Estimation error signal: mechanical speed (rad/s) or mechanical position
             (rad) for induction machines or synchronous machines, respectively.
-        tau_M : float, optional
-            Electromagnetic torque estimate (Nm), defaults to 0.
+        tau_M : float
+            Electromagnetic torque estimate (Nm), used if `J` is given.
 
         """
         if self.J is None:

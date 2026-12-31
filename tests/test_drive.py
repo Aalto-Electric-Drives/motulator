@@ -555,9 +555,10 @@ def test_sm_flux_observer_update(w_M: float) -> None:
     par = sm_control.SynchronousMachinePars(n_p=2, R_s=0, L_d=0.03, L_q=0.01, psi_f=0)
     observer = sm_control.FluxObserver(par, 0, lambda w_m: 0, lambda w_m: 0)
     T_s, u_s_ab = 125e-6, 100 * np.exp(1j)
+    meas = sm_control.Measurements(0j, u_dc=540)
     psi_s_ab = 0j
     for _ in range(10):
-        out = observer.compute_output(u_s_ab, 0j, w_M)
+        out = observer.compute_output(u_s_ab, meas, w_M)
         assert np.exp(1j * out.theta_c) * out.psi_s == pytest.approx(psi_s_ab)
         observer.update(T_s, out)
         psi_s_ab += T_s * u_s_ab
@@ -577,15 +578,16 @@ def test_sm_flux_observer_q_axis_factor() -> None:
     est_par = sm_control.SynchronousMachinePars(
         n_p=2, R_s=0, L_d=0.03, L_q=0.05 / c_q, psi_f=0.5
     )
+    meas = sm_control.Measurements(i_s, u_dc=540)
     out = []
     for factor in (1.0, c_q):
         observer = sm_control.SpeedFluxObserver(est_par, c_q=factor).flux_observer
         observer.psi_s = complex(par.psi_s_dq(i_s))  # Flux linkage of the machine
-        out.append(observer.compute_output(0j, i_s, 0.0))
+        out.append(observer.compute_output(0j, meas, 0.0))
     assert out[0].eps < 0
     assert out[1].eps == pytest.approx(0, abs=1e-12)
     assert (out[1].e_o, out[1].eps_f) == (out[0].e_o, out[0].eps_f)
-    out_unknown = observer.compute_output(None, i_s, 0.0)
+    out_unknown = observer.compute_output(None, meas, 0.0)
     assert (out_unknown.eps, out_unknown.eps_f) == (0, 0)
 
 
@@ -710,6 +712,35 @@ def test_wrong_control_law(machine: str) -> None:
     assert np.isnan(res.ctrl.ref.i_s[-1])
 
 
+@pytest.mark.parametrize("controller", ["fvc", "vhz"])
+@pytest.mark.parametrize("machine", ["sm", "im"])
+def test_flux_control_without_control_system(machine: str, controller: str) -> None:
+    """
+    The flux controllers can be called without a control system.
+
+    In field weakening, the flux reference corresponds to the measured DC-bus voltage.
+    If the realized voltage is not given, the integral states become NaN.
+
+    """
+    control, _, par, args, (flux_gen, _) = PARTS_CASES[machine]
+    u_dc, w_M = 60.0, 150.0
+    meas = control.Measurements(0j, u_dc)
+    reference_gen = flux_gen(par, *args)
+    if controller == "fvc":
+        ctrl = control.FluxVectorController(par, reference_gen)
+        ctrl.observer.w_M = w_M
+        fbk = ctrl.get_feedback(0j, meas)
+        ref = ctrl.compute_output(0.0, fbk)
+    else:
+        ctrl = control.ObserverBasedVHzController(par, reference_gen)
+        fbk = ctrl.get_feedback(0j, meas, w_M)
+        ref = ctrl.compute_output(fbk)
+    u_s_max = reference_gen.k_u * u_dc / sqrt(3)
+    assert ref.psi_s == pytest.approx(u_s_max / (par.n_p * w_M))
+    ctrl.update(ref, fbk)
+    assert np.isnan(ctrl.flux_torque_ctrl.x_psi)
+
+
 @pytest.mark.parametrize("part", ["control_law", "observer"])
 @pytest.mark.parametrize(
     "controller", ["CurrentVectorController", "FluxVectorController"]
@@ -745,11 +776,11 @@ def test_signal_injection_observer(N_inj: int, k_restart: int) -> None:
     observer = sm_control.SignalInjectionObserver(par, U_inj, N_inj, 0, T_s=T_s)
     psi_s, u_sd_inj, eps = complex(par.psi_f), [0.0], []
     for k in range(60):
-        u_c_ab = None if k in (30, 31) else 0j
+        u_s_ab = None if k in (30, 31) else 0j
         i_s_ab = complex(np.exp(1j * theta_m) * par.i_s_dq(psi_s))
-        out = observer.compute_output(u_c_ab, sm_control.Measurements(i_s_ab, u_dc=540))
+        out = observer.compute_output(u_s_ab, sm_control.Measurements(i_s_ab, u_dc=540))
         observer.update(T_s, out)
-        if u_c_ab is not None:  # The voltage is applied after one sampling period
+        if u_s_ab is not None:  # The voltage is applied after one sampling period
             psi_s += T_s * np.exp(-1j * theta_m) * u_sd_inj[-1]
         u_sd_inj.append(out.u_sd_inj)
         eps.append(out.eps)
@@ -1013,7 +1044,7 @@ def test_im_flux_observer_unknown_voltage_with_deep_bars() -> None:
     """
     par = im_rect_bar_par()
     observer = im_control.FluxObserver(par, lambda w_m, alpha: 0)
-    out = observer.compute_output(None, 1.0, 0.0)
+    out = observer.compute_output(None, im_control.Measurements(1 + 0j, 540), 0.0)
     T_s = 1e-9
     observer.update(T_s, out)
     psi_s = par.psi_s(out.i_s, observer._psi_r_pred)
@@ -1029,10 +1060,11 @@ def test_im_flux_observer_current_model() -> None:
     gamma = par.L_M / (par.L_M + par.L_sgm)
     observer = im_control.FluxObserver(par, lambda w_m, alpha: 1)
     T_s, i_s = [1e-3, 2e-3, 0.5e-3, 1e-3] * 5, 5.0
+    meas = im_control.Measurements(complex(i_s), u_dc=540)
     psi_r = []
     for T in T_s:
         # At zero speed and with zero voltage, the voltage model keeps the flux constant
-        out = observer.compute_output(0j, i_s, 0, 0, 1)
+        out = observer.compute_output(0j, meas, 0, 0, 1)
         psi_r.append(gamma * out.psi_r)  # Rotor flux of the inverse-Γ model
         observer.update(T, out)
     for k in range(len(T_s) - 1):
@@ -1054,7 +1086,7 @@ def test_im_fvc_at_zero_rotor_flux(magnetics: str) -> None:
     flux_torque_ctrl = im_control.FluxTorqueController(par)
     observer = im_control.FluxObserver(par, sensorless_k_o)
     for u_s, i_s in [(0j, 0j), (100 + 300j, 0j), (100 + 300j, 3j)]:
-        fbk = observer.compute_output(u_s, i_s, 0)
+        fbk = observer.compute_output(u_s, im_control.Measurements(i_s, u_dc=540), 0)
         observer.update(125e-6, fbk)
     u_s_ref = [
         flux_torque_ctrl.compute_output(
@@ -1078,8 +1110,9 @@ def test_im_flux_observer_after_unknown_voltage() -> None:
     """
     observer = im_control.FluxObserver(im_par(), lambda w_m, alpha: 1)
     observer.psi_s = 1.0
+    meas = im_control.Measurements(0j, u_dc=540)
     for u_s_ab in [None, None, None, 0j]:
-        out = observer.compute_output(u_s_ab, 0j, 300.0)
+        out = observer.compute_output(u_s_ab, meas, 300.0)
         assert out.e_o == 0
         observer.update(125e-6, out)
 
@@ -1337,6 +1370,7 @@ def test_flux_torque_controller_without_torque_control() -> None:
         w_M=0.0,
         theta_c=0.0,
         theta_m=0.0,
+        u_dc=540,
     )
     u_s = [
         ctrl.compute_output(

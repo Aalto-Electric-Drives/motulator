@@ -24,7 +24,7 @@ base = utils.BaseValues.from_nominal(nom, n_p=3)
 # :class:`motulator.drive.control.sm.ControlLaw`. At every sampling instant, the vector
 # controller calls the methods `compute_output` and `update`. The argument `ref` has the
 # references given by the reference generator, and `fbk` has the feedback signals given
-# by the observer.
+# by the observer and the realized voltage `u_s`.
 
 
 class PICurrentController:

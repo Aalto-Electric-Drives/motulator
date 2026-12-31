@@ -2,6 +2,7 @@
 
 from cmath import exp
 from dataclasses import dataclass
+from math import nan
 from typing import Any
 
 from motulator.common.control._base import TimeSeries
@@ -18,11 +19,11 @@ class StandstillTestFeedbacks:
     i_s: complex  # Stator current
     u_s_zoh: complex  # Stator voltage averaged over the ongoing sampling period
     theta_c: float  # Angle of the coordinates of the tests
+    u_dc: float  # DC-bus voltage
     w_c: float = 0.0  # Angular speed of the coordinate system
     w_M: float = 0.0  # Mechanical angular rotor speed, assumed zero
-    # Set by the control system
-    u_dc: float = 0.0  # DC-bus voltage
-    u_s: complex = 0j  # Stator voltage, not used here
+    # Realized stator voltage (set by the control system), not used here
+    u_s: complex = complex(nan, nan)
 
 
 class StandstillTestController:
@@ -82,15 +83,16 @@ class StandstillTestControlSystem(DriveControlSystem[StandstillTestController]):
         super().__init__(inner_ctrl, pwm if pwm is not None else PWM())
 
     def _get_inner_feedback(
-        self, u_c_ab: complex | None, meas: Measurements
+        self, u_s_ab: complex | None, meas: Measurements
     ) -> StandstillTestFeedbacks:
-        if u_c_ab is None:
+        if u_s_ab is None:
             raise TypeError(f"{type(self).__name__} does not support gate blocking")
         theta = self.inner_ctrl.theta
         return StandstillTestFeedbacks(
-            i_s=exp(-1j * theta) * meas.i_c_ab,
-            u_s_zoh=exp(-1j * theta) * u_c_ab,
+            i_s=exp(-1j * theta) * meas.i_s_ab,
+            u_s_zoh=exp(-1j * theta) * u_s_ab,
             theta_c=theta,
+            u_dc=meas.u_dc,
         )
 
     def _compute_inner_output(self, fbk: Any) -> References:

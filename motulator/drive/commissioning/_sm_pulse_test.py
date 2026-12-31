@@ -211,6 +211,7 @@ class PulseTestController(StandstillTestController):
         """Compute the voltage reference and advance the sequence of the tests."""
         ref = PulseTestReferences(T_s=self.T_s)
         if self.done:
+            ref.u_s = 0j
             return ref
         ref.test = self._n
         d, q = self._axes
