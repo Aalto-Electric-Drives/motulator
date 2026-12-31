@@ -43,7 +43,7 @@ mdl = model.GridConverterSystem(converter, ac_filter, ac_source)
 # %%
 # Configure the control system.
 
-inner_ctrl = control.SequenceObserverBasedGridFormingController(
+inner_ctrl = control.SequenceObserverBasedGridController(
     i_max=1.3 * base.i, i_d_max=1.1 * base.i, L=0.2 * base.L, T_s=1 / 16e3
 )
 ctrl = control.GridConverterControlSystem(inner_ctrl)

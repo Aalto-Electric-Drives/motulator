@@ -1,12 +1,9 @@
 """Common control functions and classes for machine drives."""
 
-from cmath import exp
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import expm1, inf, nan, pi
+from math import expm1, inf, nan
 from typing import Protocol
-
-import numpy as np
 
 from motulator.common.control._controllers import PIController
 
@@ -228,22 +225,6 @@ class SpeedObserver:
 
 
 # %%
-def hold_equivalent(T_s: float, w_c: float) -> tuple[complex, complex]:
-    """
-    Hold-equivalent coefficients of ``d(psi)/dt = u + v - 1j*w_c*psi``.
-
-    With `u` constant in stator coordinates and `v` in the coordinates rotating at
-    `w_c`, ``psi(k+1) = Phi*(psi(k) + T_s*u(k)) + Gamma*v(k)``. The coefficients are
-    ``Phi = exp(-1j*w_c*T_s)`` and ``Gamma = (1 - Phi)/(1j*w_c)``, whose limit is `T_s`
-    at ``w_c = 0``.
-
-    """
-    # Half-angle form, requiring a single sine-cosine pair
-    x = -0.5 * w_c * T_s
-    exp_jx = exp(1j * x)
-    return exp_jx * exp_jx, T_s * float(np.sinc(x / pi)) * exp_jx
-
-
 def matched_pole(alpha: float, T_s: float) -> float:
     """
     Matched pole for the gain formulas of a forward Euler update.

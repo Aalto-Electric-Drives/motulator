@@ -7,7 +7,11 @@ from math import cos, pi, sqrt
 
 import numpy as np
 
-from motulator.common.control._base import TimeSeries, rotate_coordinates
+from motulator.common.control._base import (
+    TimeSeries,
+    hold_equivalent,
+    rotate_coordinates,
+)
 from motulator.common.utils._utils import wrap
 from motulator.grid.control._base import Measurements
 from motulator.grid.control._common import PowerReferenceLimiter, References
@@ -99,10 +103,10 @@ class SequenceObserver:
         self.L: float = L
         self.w_g: float = w_nom
         # Coefficients of the hold-equivalent model
-        self.Phi = exp(-1j * w_nom * T_s)
+        self.Phi, Gamma = hold_equivalent(T_s, w_nom)
         self.Phi_n = self.Phi**2  # State transition of the negative sequence
         self.gamma_c = T_s * self.Phi / L
-        self.gamma_p = (self.Phi - 1) / (1j * w_nom * L)
+        self.gamma_p = -Gamma / L
         self.gamma_n = self.Phi * self.gamma_p
         # Continuous-time observer poles in synchronous coordinates
         d = w_o * csqrt(zeta_o**2 - 1)
@@ -127,9 +131,14 @@ class SequenceObserver:
         self.theta_c: float = 0.0
 
     def compute_output(
-        self, u_c_ab: complex, meas: Measurements
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> SequenceObserverOutputs:
         """Compute the feedback signals for the control system."""
+        # An unknown converter voltage (blocked gates) approximately equals the measured
+        # PCC voltage once the current has decayed
+        if u_c_ab is None:
+            u_c_ab = meas.u_g_ab
+
         # Transform the current and the voltage into synchronous coordinates
         i_c = exp(-1j * self.theta_c) * meas.i_c_ab
         u_c_zoh = exp(-1j * self.theta_c) * u_c_ab
@@ -184,7 +193,7 @@ class SequenceObserver:
 
 
 # %%
-class SequenceObserverBasedGridFormingController:
+class SequenceObserverBasedGridController:
     """
     Sequence-separated disturbance-observer-based grid-forming controller.
 
@@ -281,7 +290,7 @@ class SequenceObserverBasedGridFormingController:
         self.exp_j_delay = exp(1.5j * w_nom * T_s)
 
     def get_feedback(
-        self, u_c_ab: complex, meas: Measurements
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> SequenceObserverOutputs:
         """Get the feedback signals."""
         return self.observer.compute_output(u_c_ab, meas)

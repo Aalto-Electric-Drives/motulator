@@ -48,23 +48,23 @@ class Observer[Out](Protocol):
     """
     Interface of the observers of the vector controllers.
 
-    The type parameter is the type of the output signals, which is `ObserverOutputs` or
-    its subclass. At every sampling instant, `compute_output` is called before the
-    control law and `update` after it. An observer has states, so every controller needs
-    its own. An observer designed for a sampling period has it as the attribute `T_s`,
-    which must equal that of the controller.
+    The type parameter is the type of the output signals, e.g., `ObserverOutputs` or
+    `DisturbanceObserverOutputs`. At every sampling instant, `compute_output` is called
+    before the control law and `update` after it. An observer has states, so every
+    controller needs its own. An observer designed for a sampling period has it as the
+    attribute `T_s`, which must equal that of the controller.
 
     """
 
-    def compute_output(self, u_c_ab: complex, meas: Measurements) -> Out:
+    def compute_output(self, u_c_ab: complex | None, meas: Measurements) -> Out:
         """
         Compute the feedback signals for the control system.
 
         Parameters
         ----------
-        u_c_ab : complex
+        u_c_ab : complex | None
             Converter voltage (V) in stationary coordinates, averaged over the ongoing
-            sampling period.
+            sampling period, or None if unknown (e.g., with blocked gates).
         meas : Measurements
             Measured signals.
 
@@ -122,6 +122,75 @@ class BaseCurrentReferenceGenerator(Protocol):
         ...
 
 
+class GridReferenceGenerator[Fbk](Protocol):
+    """
+    Interface of the current reference generators that select the mode.
+
+    These generators are used in `ObserverBasedGridController`. The methods are those
+    of `BaseCurrentReferenceGenerator`, except that the references given to
+    `compute_current_ref` depend on the mode and that the current-control gain is also
+    given. The type parameter is the type of the feedback signals, i.e., the output
+    signals of the observer.
+
+    """
+
+    @property
+    def grid_forming(self) -> bool:
+        """
+        Mode of the AC side.
+
+        True if the generator takes the AC voltage reference and False if it takes the
+        reactive-power reference.
+
+        """
+        ...
+
+    @property
+    def dc_bus_forming(self) -> bool:
+        """
+        Mode of the DC side.
+
+        True if the generator takes the DC-bus voltage reference and False if it takes
+        the active-power reference.
+
+        """
+        ...
+
+    def compute_current_ref(
+        self, dc_ref: float, ac_ref: float, fbk: Fbk, k_c: float, /
+    ) -> References:
+        """
+        Compute the current reference.
+
+        Parameters
+        ----------
+        dc_ref : float
+            Active-power reference (W) or DC-bus voltage reference (V), depending on the
+            mode.
+        ac_ref : float
+            Converter voltage magnitude reference (V) or reactive-power reference (VAr),
+            depending on the mode.
+        fbk : Fbk
+            Feedback signals, given by the observer.
+        k_c : float
+            Current-control gain (Ω), which converts the feedback correction to the
+            current reference.
+
+        Returns
+        -------
+        References
+            Reference signals with the limited converter current reference `i_c` in the
+            controller coordinates and the limited active-power reference `p_g`, which
+            the DC-bus voltage controller needs for its anti-windup.
+
+        """
+        ...
+
+    def update(self, ref: Any, fbk: Fbk) -> None:
+        """Update the states."""
+        ...
+
+
 # %%
 class GridController(InnerController, Protocol):
     """
@@ -130,15 +199,39 @@ class GridController(InnerController, Protocol):
     The attribute `grid_forming` is True if the controller takes the AC voltage
     reference and False if it takes the reactive-power reference. The attribute
     `dc_bus_forming` is True if the controller takes the DC-bus voltage reference and
-    False if it takes the active-power reference.
+    False if it takes the active-power reference. The attributes are read at every
+    sampling instant, so the mode can change during the operation.
 
     """
 
-    grid_forming: bool
-    dc_bus_forming: bool
+    @property
+    def grid_forming(self) -> bool:
+        """True if the controller takes the AC voltage reference."""
+        ...
 
-    def get_feedback(self, u_c_ab: complex, meas: Measurements) -> Feedbacks:
-        """Get feedback signals, `u_c_ab` being the voltage of the ongoing period."""
+    @property
+    def dc_bus_forming(self) -> bool:
+        """True if the controller takes the DC-bus voltage reference."""
+        ...
+
+    def get_feedback(self, u_c_ab: complex | None, meas: Measurements) -> Feedbacks:
+        """
+        Get the feedback signals.
+
+        Parameters
+        ----------
+        u_c_ab : complex | None
+            Converter voltage (V) in stationary coordinates, averaged over the ongoing
+            sampling period, or None if unknown (e.g., with blocked gates).
+        meas : Measurements
+            Measured signals.
+
+        Returns
+        -------
+        Feedbacks
+            Feedback signals for the control system.
+
+        """
         ...
 
     def compute_output(self, dc_ref: float, ac_ref: float, fbk: Any, /) -> References:
@@ -174,8 +267,9 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
         Inner controller, e.g., grid-following or grid-forming control.
     dc_bus_voltage_ctrl : DCBusVoltageController, optional
         DC-bus voltage controller, which gives the active-power reference. If not given,
-        the active-power reference is set externally, unless the inner controller is
-        DC-bus forming.
+        the active-power reference is set externally. If the inner controller is DC-bus
+        forming, it controls the DC-bus voltage instead, and the integral state of this
+        controller follows the active-power reference of the inner controller.
     pwm : PWM, optional
         Pulse-width modulator, defaults to `PWM()`.
 
@@ -187,11 +281,14 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
         dc_bus_voltage_ctrl: DCBusVoltageController | None = None,
         pwm: PWM | None = None,
     ) -> None:
-        if inner_ctrl.dc_bus_forming and dc_bus_voltage_ctrl is not None:
-            raise ValueError("The inner controller controls the DC-bus voltage")
         super().__init__(inner_ctrl, pwm if pwm is not None else PWM())
         self.dc_bus_voltage_ctrl = dc_bus_voltage_ctrl
         self.ext_ref = ExternalReferences()
+
+    @property
+    def _dc_bus_controlled(self) -> bool:
+        """True if the DC-bus voltage reference is used."""
+        return self.inner_ctrl.dc_bus_forming or self.dc_bus_voltage_ctrl is not None
 
     def set_power_ref(self, ref_fcn: float | Callable[[float], float]) -> None:
         """
@@ -203,12 +300,12 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
             Active-power reference (W), constant or a function of time.
 
         """
-        if self.dc_bus_voltage_ctrl is not None:
-            raise ValueError("The DC-bus voltage controller gives the power reference")
         if self.inner_ctrl.dc_bus_forming:
             raise ValueError(
                 "DC-bus-forming control takes the DC-bus voltage reference"
             )
+        if self.dc_bus_voltage_ctrl is not None:
+            raise ValueError("The DC-bus voltage controller gives the power reference")
         self.ext_ref.p_g = ref_fcn
 
     def set_reactive_power_ref(self, ref_fcn: float | Callable[[float], float]) -> None:
@@ -251,7 +348,7 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
             DC-bus voltage reference (V), constant or a function of time.
 
         """
-        if self.dc_bus_voltage_ctrl is None and not self.inner_ctrl.dc_bus_forming:
+        if not self._dc_bus_controlled:
             raise ValueError("DC-bus voltage control requires dc_bus_voltage_ctrl")
         self.ext_ref.u_dc = ref_fcn
 
@@ -265,10 +362,11 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
     def get_feedback(self, meas: Measurements) -> Feedbacks:
         """Get feedback signals."""
         u_c_ab_zoh, u_c_ab = self.pwm.get_realized_voltages(meas.i_c_ab, meas.u_dc)
-        # With blocked gates, the converter voltage approximately equals the measured
-        # PCC voltage once the current has decayed
         if not self.enabled:
-            u_c_ab_zoh = u_c_ab = meas.u_g_ab
+            # The converter voltage is unknown with blocked gates. For the control laws,
+            # it approximately equals the measured PCC voltage once the current has
+            # decayed.
+            u_c_ab_zoh, u_c_ab = None, meas.u_g_ab
         fbk = self.inner_ctrl.get_feedback(u_c_ab_zoh, meas)
         fbk.u_c = exp(-1j * fbk.theta_c) * u_c_ab
         fbk.u_dc = meas.u_dc
@@ -284,14 +382,14 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
             ac_ref = self._get_ref(ext_ref.q_g, "Reactive-power")
         # DC-bus voltage reference (DC-bus forming) or active-power reference (from the
         # DC-bus voltage controller or external)
-        u_dc_ref = nan
-        if inner_ctrl.dc_bus_forming:
-            dc_ref = u_dc_ref = self._get_ref(ext_ref.u_dc, "DC-bus voltage")
-        elif self.dc_bus_voltage_ctrl is not None:
+        u_dc_ref = p_g_ref = nan
+        if self._dc_bus_controlled:
             u_dc_ref = self._get_ref(ext_ref.u_dc, "DC-bus voltage")
-            dc_ref = self.dc_bus_voltage_ctrl.compute_output(u_dc_ref, fbk.u_dc)
         else:
-            dc_ref = self._get_ref(ext_ref.p_g, "Active-power")
+            p_g_ref = self._get_ref(ext_ref.p_g, "Active-power")
+        if self.dc_bus_voltage_ctrl is not None:
+            p_g_ref = self.dc_bus_voltage_ctrl.compute_output(u_dc_ref, fbk.u_dc)
+        dc_ref = u_dc_ref if inner_ctrl.dc_bus_forming else p_g_ref
         ref = inner_ctrl.compute_output(dc_ref, ac_ref, fbk)
         ref.u_dc = u_dc_ref
         return self._add_duty_ratios(ref, fbk)
@@ -299,7 +397,7 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
     def compute_standby_output(self, fbk: Feedbacks) -> References:
         """Compute controller output while the gates are blocked."""
         ref = self.inner_ctrl.compute_standby_output(fbk)
-        if self.ext_ref.u_dc is not None:
+        if self._dc_bus_controlled and self.ext_ref.u_dc is not None:
             ref.u_dc = get_value(self.ext_ref.u_dc, self.t)
         return self._add_duty_ratios(ref, fbk)
 

@@ -2,7 +2,7 @@
 
 from cmath import exp
 from dataclasses import dataclass
-from math import copysign, pi, sqrt
+from math import pi, sqrt
 
 from motulator.common.control._base import ControlLaw, TimeSeries, check_sampling_period
 from motulator.common.control._controllers import ComplexPIController
@@ -12,7 +12,7 @@ from motulator.grid.control._base import (
     Measurements,
     Observer,
 )
-from motulator.grid.control._common import CurrentLimiter, References
+from motulator.grid.control._common import CurrentLimiter, References, get_current_ref
 
 
 # %%
@@ -69,13 +69,15 @@ class PLL:
         self.w_g: float = w_nom
         self.theta_c: float = 0.0
 
-    def compute_output(self, u_c_ab: complex, meas: Measurements) -> ObserverOutputs:
+    def compute_output(
+        self, u_c_ab: complex | None, meas: Measurements
+    ) -> ObserverOutputs:
         """
         Compute the feedback signals for the control system.
 
         Parameters
         ----------
-        u_c_ab : complex
+        u_c_ab : complex | None
             Converter voltage (V) in stationary coordinates, not used.
         meas : Measurements
             Measured signals.
@@ -156,13 +158,7 @@ class CurrentReferenceGenerator:
             controller coordinates and the limited power references `p_g` and `q_g`.
 
         """
-        # Reference current, with the voltage bounded away from zero
-        u_g = copysign(max(abs(fbk.u_g), 1e-6), fbk.u_g)
-        i_c_ref = self.current_limiter((p_g_ref - 1j * q_g_ref) / (1.5 * u_g))
-        # Power references corresponding to the limited current, which are also used for
-        # the anti-windup of the DC-bus voltage controller
-        s_g_ref = 1.5 * fbk.u_g * i_c_ref.conjugate()
-        return References(p_g=s_g_ref.real, q_g=s_g_ref.imag, i_c=i_c_ref)
+        return get_current_ref(p_g_ref, q_g_ref, fbk.u_g, self.current_limiter)
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:
         """No states to update."""
@@ -249,7 +245,9 @@ class CurrentVectorController:
         """Angle-advance factor of the current controller."""
         return self.current_ctrl.k_comp
 
-    def get_feedback(self, u_c_ab: complex, meas: Measurements) -> ObserverOutputs:
+    def get_feedback(
+        self, u_c_ab: complex | None, meas: Measurements
+    ) -> ObserverOutputs:
         """Get the feedback signals."""
         return self.observer.compute_output(u_c_ab, meas)
 

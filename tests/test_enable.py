@@ -79,8 +79,13 @@ def test_open_circuit(pwm: bool, discrete: bool) -> None:
 
 
 def test_enable_sampled_once() -> None:
-    """The gate enable is evaluated once per sampling instant, so that the converter and
-    the control system use the same value, also for an enable with a state."""
+    """
+    The gate enable is evaluated once per sampling instant.
+
+    The converter and the control system thus use the same value, also for an enable
+    with a state.
+
+    """
     calls: list[float] = []
 
     def enable(t: float) -> bool:
@@ -195,8 +200,13 @@ def test_discharged_dc_bus(system: str) -> None:
 
 
 def test_standby_feedforward_current() -> None:
-    """With blocked gates, the PWM compensation uses the measured currents, so it
-    vanishes in the standby duty ratios once the current has decayed."""
+    """
+    With blocked gates, the PWM compensation uses the measured currents.
+
+    The compensation thus vanishes in the standby duty ratios once the current has
+    decayed.
+
+    """
 
     def sign(i: np.ndarray) -> np.ndarray:
         return np.tanh(i / 0.1)  # Smooth, insensitive to numerical residuals
@@ -260,8 +270,13 @@ def test_drive_restart(sensorless: bool) -> None:
 
 @pytest.mark.parametrize("ctrl_type", ["cvc", "fvc"])
 def test_flying_start_zero_torque(ctrl_type: str) -> None:
-    """A sensorless drive released with zero torque after a decelerating coast draws no
-    current beyond the short-circuit pulse of the zero-voltage periods."""
+    """
+    A flying start with zero torque draws only the short-circuit pulse of the current.
+
+    The sensorless drive is released after a decelerating coast. The pulse is due to the
+    zero-voltage periods.
+
+    """
     par = ipmsm_par()
     mdl = sm_drive(par)
     reference_gen = sm_control.ReferenceGenerator(par, i_s_max=6.5)
@@ -293,8 +308,12 @@ def test_flying_start_zero_torque(ctrl_type: str) -> None:
 
 
 def test_catch_with_residual_current() -> None:
-    """The flying start leaves the estimates if the current has not decayed, since the
-    resistive decay of the current would be taken for the back-EMF."""
+    """
+    The flying start keeps the estimates if the current has not decayed.
+
+    The resistive decay of the current would otherwise be taken for the back-EMF.
+
+    """
     par = ipmsm_par()
     mdl = sm_drive(par, drive_model.ExternalRotorSpeed(0))
     psi_s_dq = complex(par.psi_s_dq(5 + 0j))  # Residual d-axis current
@@ -327,8 +346,13 @@ def test_catch_without_magnets() -> None:
 
 @pytest.mark.parametrize("discrete", [False, True])
 def test_controller_preset(discrete: bool) -> None:
-    """The preset integral state (used after the catch) is the steady state, in which
-    the output with zero reference and feedback holds."""
+    """
+    The preset integral state is the steady state.
+
+    The output with zero reference and feedback holds in the steady state. The preset is
+    used after the catch.
+
+    """
     T_s, u, w_c = 125e-6, 100j, 300.0
     ctrl: ComplexPIController | DiscreteComplexController
     if discrete:
@@ -346,10 +370,14 @@ def test_controller_preset(discrete: bool) -> None:
 @pytest.mark.parametrize("sensorless", [False, True])
 @pytest.mark.parametrize("ctrl_type", ["cvc", "fvc"])
 def test_induction_machine_restart(ctrl_type: str, sensorless: bool) -> None:
-    """An induction machine drive starts and restarts after its flux has decayed within
-    the current limit, the flux estimate decaying with it (the speed estimate of a
-    sensorless drive holds, which suffices here, since the unloaded machine keeps its
-    speed)."""
+    """
+    An induction machine drive starts and restarts within the current limit.
+
+    The drive is restarted after its flux has decayed, the flux estimate decaying with
+    it. The speed estimate of a sensorless drive holds, which suffices here, since the
+    unloaded machine keeps its speed.
+
+    """
     par = im_par()
     sensors = None if sensorless else drive_model.DriveSensors(w_M=drive_model.Sensor())
     mdl = im_drive(par, sensors=sensors)
@@ -381,8 +409,12 @@ def test_induction_machine_restart(ctrl_type: str, sensorless: bool) -> None:
 
 
 def test_signal_injection_coast() -> None:
-    """The angle estimate of a signal-injection drive follows the speed estimate while
-    the gates are blocked."""
+    """
+    With blocked gates, the angle estimate follows the speed estimate.
+
+    The drive is controlled with signal injection.
+
+    """
     mdl, par = sm_drive(), ipmsm_par()
     reference_gen = sm_control.ReferenceGenerator(par, i_s_max=6.5)
     observer = sm_control.SignalInjectionObserver(par, U_inj=250, J=0.015)
@@ -447,6 +479,58 @@ def test_grid_converter_startup() -> None:
     assert abs(np.angle(np.exp(1j * (res.ctrl.fbk.theta_c[k] - theta_g)))) < pi / 180
     # DC-bus voltage control after the start
     assert res.mdl.dc_bus.u_dc[-1] == pytest.approx(650, rel=0.01)
+
+
+@pytest.mark.parametrize("grid_forming", [True, False])
+def test_observer_based_startup(grid_forming: bool) -> None:
+    """
+    The converter starts without a current transient.
+
+    With blocked gates, the disturbance observer synchronizes with the measured PCC
+    voltage.
+
+    """
+    par = grid_control.GridConverterPars(L=0.2 * L_BASE, u_nom=U_NOM)
+    i_max = 1.3 * U_NOM / Z_BASE
+    generator = (
+        grid_control.GridFormingReferenceGenerator
+        if grid_forming
+        else grid_control.GridFollowingReferenceGenerator
+    )
+    observer = grid_control.DisturbanceObserver(par)
+    observer.u_g = -0.5j * U_NOM  # Initial estimate off the grid voltage
+    inner_ctrl = grid_control.ObserverBasedGridController(
+        par, generator(par, i_max), observer
+    )
+    ctrl = grid_control.GridConverterControlSystem(inner_ctrl)
+    p_g_ref = 5e3
+    ctrl.set_power_ref(lambda t: (t > 0.06) * p_g_ref)
+    if grid_forming:
+        ctrl.set_ac_voltage_ref(U_NOM)
+    else:
+        ctrl.set_reactive_power_ref(0)
+    ctrl.set_enable(lambda t: t >= 0.04)
+    mdl = grid_model.GridConverterSystem(
+        grid_model.VoltageSourceConverter(u_dc=650),
+        grid_model.LFilter(L_f=0.2 * L_BASE, L_g=0.2 * L_BASE),
+        grid_source(),
+    )
+    res = Simulation(mdl, ctrl, show_progress=False).simulate(t_stop=0.12)
+    assert res.success
+    t, fbk, ac_filter = res.ctrl.t, res.ctrl.fbk, res.mdl.ac_filter
+    # The estimate equals the grid voltage at the last sampling instant before the
+    # gates are released
+    k = np.searchsorted(t, 0.04) - 1
+    assert not res.ctrl.ref.enabled[k] and res.ctrl.ref.enabled[k + 1]
+    e_g_ab = np.interp(t[k], res.mdl.t, ac_filter.e_g_ab)
+    u_g_ab = np.exp(1j * fbk.theta_c[k]) * fbk.u_g[k]
+    assert u_g_ab == pytest.approx(e_g_ab, rel=1e-3)
+    # No current transient at the release, and the power is tracked afterwards
+    start = (res.mdl.t > 0.04) & (res.mdl.t < 0.06)
+    assert np.max(np.abs(ac_filter.i_c_ab[start])) < 0.02 * i_max
+    end = res.mdl.t > 0.1
+    p_g = 1.5 * np.real(ac_filter.e_g_ab[end] * np.conj(ac_filter.i_g_ab[end]))
+    assert np.mean(p_g) == pytest.approx(p_g_ref, abs=0.02 * 10e3)
 
 
 def test_unsupported_controllers() -> None:

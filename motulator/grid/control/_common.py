@@ -1,8 +1,9 @@
 """Common control functions and classes."""
 
+from cmath import exp, phase
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import copysign, inf, nan, sqrt
+from math import copysign, inf, nan, pi, sqrt
 
 from motulator.common.control._controllers import PIController
 
@@ -21,6 +22,38 @@ class References:
     u_dc: float = nan  # DC-bus voltage reference (set by the control system)
     d_abc: Sequence[float] = (0.0, 0.0, 0.0)  # Duty ratios (set by the control system)
     enabled: bool = True  # Gate enable (set by the control system)
+
+
+# %%
+@dataclass(frozen=True, kw_only=True)
+class GridConverterPars:
+    """
+    Grid converter parameters for the control system.
+
+    `ObserverBasedGridController` and its parts share these parameters. The object is
+    immutable, since the parts compute their gains from the parameters when created.
+
+    Parameters
+    ----------
+    L : float
+        Total inductance estimate (H).
+    R : float, optional
+        Total series resistance estimate (Ω), defaults to 0.
+    C_dc : float | None, optional
+        DC-bus capacitance estimate (F), required by `DualDisturbanceObserver` and
+        `DualVoltageFormingReferenceGenerator`.
+    u_nom : float, optional
+        Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
+    w_nom : float, optional
+        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
+
+    """
+
+    L: float
+    R: float = 0.0
+    C_dc: float | None = None
+    u_nom: float = sqrt(2 / 3) * 400
+    w_nom: float = 2 * pi * 50
 
 
 # %%
@@ -97,6 +130,24 @@ class CurrentLimiter:
         if abs(i) > self.i_max:
             i = self.i_max * i / abs(i)
         return i
+
+
+def get_current_ref(
+    p_g_ref: float, q_g_ref: float, u_g: complex, current_limiter: CurrentLimiter
+) -> References:
+    """
+    Get the limited current reference corresponding to the power references.
+
+    The current is in the same coordinates as the voltage `u_g`. The power references
+    corresponding to the limited current are also given. The DC-bus voltage controller
+    uses the active power for its anti-windup.
+
+    """
+    # The voltage magnitude is bounded away from zero, and the direction is kept
+    i_pq = (p_g_ref - 1j * q_g_ref) / (1.5 * max(abs(u_g), 1e-6))
+    i_c = current_limiter(exp(1j * phase(u_g)) * i_pq)
+    s_g = 1.5 * u_g * i_c.conjugate()
+    return References(p_g=s_g.real, q_g=s_g.imag, i_c=i_c)
 
 
 # %%
