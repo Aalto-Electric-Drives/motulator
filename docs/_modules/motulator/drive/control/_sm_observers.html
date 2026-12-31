@@ -254,8 +254,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_6kw_im_deep_bars_dol.html">5.6-kW deep-bar IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_im_diode_vhz.html">2.2-kW IM, diode bridge, V/Hz control</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -276,8 +276,9 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
 </ul>
 </details></li>
 </ul>
@@ -487,11 +488,14 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">nan</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">hold_equivalent</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrap</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Measurements</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.control._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpeedObserver</span><span class="p">,</span> <span class="n">hold_equivalent</span><span class="p">,</span> <span class="n">matched_pole</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.control._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpeedObserver</span><span class="p">,</span> <span class="n">matched_pole</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.drive.utils._parameters</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">BaseSynchronousMachineControlPars</span><span class="p">,</span>
     <span class="n">aux_flux</span><span class="p">,</span>
@@ -513,7 +517,8 @@
     <span class="n">w_M</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Mechanical angular rotor speed estimate</span>
     <span class="n">theta_c</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Coordinate system angle</span>
     <span class="n">theta_m</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Electrical rotor angle estimate</span>
-    <span class="n">psi_f</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># PM-flux linkage estimate</span>
+    <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># DC-bus voltage</span>
+    <span class="n">psi_f</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">nan</span>  <span class="c1"># PM-flux linkage estimate</span>
     <span class="n">tau_L</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Load torque estimate</span>
     <span class="n">e_o</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Flux estimation error signal</span>
     <span class="n">eps</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Mechanical position estimation error signal</span>
@@ -522,9 +527,8 @@
     <span class="n">h</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Weight of the external position error signal</span>
     <span class="n">caught</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># Estimates initialized by a flying start</span>
     <span class="n">u_sd_inj</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Injected d-axis voltage, added to the voltage reference</span>
-    <span class="c1"># Set by the control system</span>
-    <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># DC-bus voltage</span>
-    <span class="n">u_s</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Stator voltage averaged over the previous and ongoing periods</span></div>
+    <span class="c1"># Realized stator voltage for the control laws (set by the control system)</span>
+    <span class="n">u_s</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span></div>
 
 
 
@@ -623,7 +627,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">u_s_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">i_s_ab</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span>
+        <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span><span class="p">,</span>
         <span class="n">w_M</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
         <span class="n">eps_ext</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">h</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
@@ -638,8 +642,8 @@
 <span class="sd">            period, i.e., from this sampling instant to the next one. If None (unknown</span>
 <span class="sd">            voltage, e.g., with blocked gates), the flux estimate follows the current</span>
 <span class="sd">            model alone, and the internally computed error signals are zero.</span>
-<span class="sd">        i_s_ab : complex</span>
-<span class="sd">            Stator current (A) in stator coordinates.</span>
+<span class="sd">        meas : Measurements</span>
+<span class="sd">            Measured signals, of which `i_s_ab` and `u_dc` are used.</span>
 <span class="sd">        w_M : float</span>
 <span class="sd">            Mechanical rotor speed (rad/s), typically from the speed observer.</span>
 <span class="sd">        eps_ext : float, optional</span>
@@ -658,7 +662,7 @@
         <span class="n">w_m</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">n_p</span> <span class="o">*</span> <span class="n">w_M</span>
 
         <span class="c1"># Current vector in (estimated) rotor coordinates</span>
-        <span class="n">i_s</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta_m</span><span class="p">)</span> <span class="o">*</span> <span class="n">i_s_ab</span>
+        <span class="n">i_s</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta_m</span><span class="p">)</span> <span class="o">*</span> <span class="n">meas</span><span class="o">.</span><span class="n">i_s_ab</span>
 
         <span class="c1"># Flux estimation error, zero if the voltage is unknown</span>
         <span class="n">psi_s_dq</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_s_dq</span><span class="p">(</span><span class="n">i_s</span><span class="p">)</span>
@@ -679,11 +683,10 @@
         <span class="c1"># unknown, averaged over a period of the length of the previous one</span>
         <span class="k">if</span> <span class="n">u_s_ab</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">u_s_zoh</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta_m</span><span class="p">)</span> <span class="o">*</span> <span class="n">u_s_ab</span>
-        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">_T_s</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">emf</span> <span class="o">=</span> <span class="p">(</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_m</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_T_s</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_T_s</span> <span class="o">*</span> <span class="n">psi_s</span>
-            <span class="n">u_s_zoh</span> <span class="o">=</span> <span class="n">emf</span> <span class="o">+</span> <span class="n">par</span><span class="o">.</span><span class="n">R_s</span> <span class="o">*</span> <span class="n">i_s</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">u_s_zoh</span> <span class="o">=</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_m</span> <span class="o">*</span> <span class="n">psi_s</span> <span class="o">+</span> <span class="n">par</span><span class="o">.</span><span class="n">R_s</span> <span class="o">*</span> <span class="n">i_s</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">w_m</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_T_s</span>  <span class="c1"># Half the rotation over the period</span>
+            <span class="n">emf</span> <span class="o">=</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_m</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sinc</span><span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">pi</span><span class="p">))</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">x</span><span class="p">)</span> <span class="o">*</span> <span class="n">psi_s</span>
+            <span class="n">u_s_zoh</span> <span class="o">=</span> <span class="n">emf</span> <span class="o">+</span> <span class="n">par</span><span class="o">.</span><span class="n">R_s</span> <span class="o">*</span> <span class="n">i_s</span>
 
         <span class="k">return</span> <span class="n">ObserverOutputs</span><span class="p">(</span>
             <span class="n">i_s</span><span class="o">=</span><span class="n">i_s</span><span class="p">,</span>
@@ -696,6 +699,7 @@
             <span class="c1"># The coordinate system angle equals the estimated rotor angle</span>
             <span class="n">theta_c</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">theta_m</span><span class="p">,</span>
             <span class="n">theta_m</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">theta_m</span><span class="p">,</span>
+            <span class="n">u_dc</span><span class="o">=</span><span class="n">meas</span><span class="o">.</span><span class="n">u_dc</span><span class="p">,</span>
             <span class="n">psi_f</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">psi_f</span><span class="p">,</span>
             <span class="n">e_o</span><span class="o">=</span><span class="n">e_o</span><span class="p">,</span>
             <span class="n">eps</span><span class="o">=</span><span class="n">eps</span><span class="p">,</span>
@@ -823,15 +827,15 @@
 <div class="viewcode-block" id="SpeedFluxObserver.compute_output">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.SpeedFluxObserver.compute_output">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">u_s_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ObserverOutputs</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Compute the feedback signals for the control system.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        u_c_ab : complex | None</span>
-<span class="sd">            Converter voltage (V) in stationary coordinates, or None if unknown, see</span>
+<span class="sd">        u_s_ab : complex | None</span>
+<span class="sd">            Stator voltage (V) in stator coordinates, or None if unknown, see</span>
 <span class="sd">            :class:`FluxObserver`. When the voltage is known again, the estimates of a</span>
 <span class="sd">            sensorless observer are initialized with a flying start, see `catch`.</span>
 <span class="sd">        meas : Measurements</span>
@@ -843,20 +847,20 @@
 <span class="sd">            Feedback signals for the control system.</span>
 
 <span class="sd">        """</span>
-        <span class="n">fo</span><span class="p">,</span> <span class="n">i_s_ab</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_observer</span><span class="p">,</span> <span class="n">meas</span><span class="o">.</span><span class="n">i_c_ab</span>
+        <span class="n">fo</span><span class="p">,</span> <span class="n">i_s_ab</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_observer</span><span class="p">,</span> <span class="n">meas</span><span class="o">.</span><span class="n">i_s_ab</span>
         <span class="n">eps_ext</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">caught</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="kc">False</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sensorless</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">u_c_ab</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_i_s_ab</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">u_s_ab</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_i_s_ab</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">delta_i_s_ab</span> <span class="o">=</span> <span class="n">i_s_ab</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_i_s_ab</span>
                 <span class="n">caught</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">catch</span><span class="p">(</span><span class="n">delta_i_s_ab</span><span class="p">,</span> <span class="n">i_s_ab</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_T_s</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_i_s_ab</span> <span class="o">=</span> <span class="n">i_s_ab</span> <span class="k">if</span> <span class="n">u_c_ab</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_i_s_ab</span> <span class="o">=</span> <span class="n">i_s_ab</span> <span class="k">if</span> <span class="n">u_s_ab</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="k">elif</span> <span class="n">meas</span><span class="o">.</span><span class="n">theta_M</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Rotor angle must be measured in sensored mode"</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>  <span class="c1"># The measured angle alone drives the angle estimate</span>
             <span class="n">n_p</span> <span class="o">=</span> <span class="n">fo</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">n_p</span>
             <span class="n">eps_ext</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="n">wrap</span><span class="p">(</span><span class="n">n_p</span> <span class="o">*</span> <span class="n">meas</span><span class="o">.</span><span class="n">theta_M</span> <span class="o">-</span> <span class="n">fo</span><span class="o">.</span><span class="n">theta_m</span><span class="p">)</span> <span class="o">/</span> <span class="n">n_p</span><span class="p">,</span> <span class="mf">1.0</span>
         <span class="n">w_M</span><span class="p">,</span> <span class="n">tau_L</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">speed_observer</span><span class="o">.</span><span class="n">compute_output</span><span class="p">()</span>
-        <span class="n">out</span> <span class="o">=</span> <span class="n">fo</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">u_c_ab</span><span class="p">,</span> <span class="n">i_s_ab</span><span class="p">,</span> <span class="n">w_M</span><span class="p">,</span> <span class="n">eps_ext</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">fo</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">u_s_ab</span><span class="p">,</span> <span class="n">meas</span><span class="p">,</span> <span class="n">w_M</span><span class="p">,</span> <span class="n">eps_ext</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>
         <span class="n">out</span><span class="o">.</span><span class="n">tau_L</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">caught</span> <span class="o">=</span> <span class="n">tau_L</span><span class="p">,</span> <span class="n">caught</span>
         <span class="k">return</span> <span class="n">out</span></div>
 

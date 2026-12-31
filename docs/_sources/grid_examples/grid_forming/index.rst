@@ -5,7 +5,7 @@
 Grid-Forming Control
 --------------------
 
-These examples demonstrate grid-forming control. The example :doc:`/grid_examples/grid_forming/plot_13kva_rfpsc_gfm` uses a power-synchronization loop for synchronizing with the grid [#Har2020]_. In :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm`, disturbance-observer-based control is used [#Nur2024]_, also during a grid-voltage sag [#Maa2026]_. The example :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_negseq` extends the disturbance-observer-based control to unbalanced grids by controlling the positive and negative sequences separately [#Maa2026]_.
+These examples demonstrate grid-forming control. The example :doc:`/grid_examples/grid_forming/plot_13kva_rfpsc_gfm` uses a power-synchronization loop for synchronizing with the grid [#Har2020]_. In :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm`, disturbance-observer-based control is used [#Nur2024]_, also during a grid-voltage sag [#Maa2026]_. The example :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_modes` switches between the grid-forming and grid-following modes during the operation. The example :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_negseq` extends the disturbance-observer-based control to unbalanced grids by controlling the positive and negative sequences separately [#Maa2026]_.
 
 .. rubric:: References
 
@@ -46,18 +46,18 @@ These examples demonstrate grid-forming control. The example :doc:`/grid_example
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM) converter, connected to a weak grid. The converter output voltage and the active power are directly controlled. Grid synchronization is provided by the disturbance observer. A transparent current controller is included for current limitation. The simulation is continued with a grid-voltage sag.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM) converter [#Nur2024]_, connected to a strong grid. The converter operates first in the grid-forming mode, then in the grid-following mode, and finally in the grid-forming mode again. The mode is changed during the operation by replacing the reference generator.">
 
 .. only:: html
 
-  .. image:: /grid_examples/grid_forming/images/thumb/sphx_glr_plot_13kva_do_gfm_thumb.png
+  .. image:: /grid_examples/grid_forming/images/thumb/sphx_glr_plot_13kva_do_gfm_modes_thumb.png
     :alt:
 
-  :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm`
+  :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_modes`
 
 .. raw:: html
 
-      <div class="sphx-glr-thumbnail-title">12.5-kVA, DO-GFM</div>
+      <div class="sphx-glr-thumbnail-title">12.5-kVA, DO-GFM with mode switching</div>
     </div>
 
 
@@ -78,6 +78,23 @@ These examples demonstrate grid-forming control. The example :doc:`/grid_example
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM) converter, connected to a weak grid. The converter output voltage and the active power are directly controlled. Grid synchronization is provided by the disturbance observer. Transparent current control is used for current limitation. The simulation is continued with a grid-voltage sag.">
+
+.. only:: html
+
+  .. image:: /grid_examples/grid_forming/images/thumb/sphx_glr_plot_13kva_do_gfm_thumb.png
+    :alt:
+
+  :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">12.5-kVA, DO-GFM</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -89,6 +106,7 @@ These examples demonstrate grid-forming control. The example :doc:`/grid_example
    :hidden:
 
    /grid_examples/grid_forming/plot_13kva_rfpsc_gfm
-   /grid_examples/grid_forming/plot_13kva_do_gfm
+   /grid_examples/grid_forming/plot_13kva_do_gfm_modes
    /grid_examples/grid_forming/plot_13kva_do_gfm_negseq
+   /grid_examples/grid_forming/plot_13kva_do_gfm
 

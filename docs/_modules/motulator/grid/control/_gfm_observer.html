@@ -254,8 +254,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_6kw_im_deep_bars_dol.html">5.6-kW deep-bar IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_im_diode_vhz.html">2.2-kW IM, diode bridge, V/Hz control</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -276,8 +276,9 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
 </ul>
 </details></li>
 </ul>
@@ -481,18 +482,28 @@
                 <article class="bd-article">
                   
   <h1>Source code for motulator.grid.control._gfm_observer</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Disturbance-observer-based grid-forming control."""</span>
+<span></span><span class="sd">"""Disturbance-observer-based control of grid converters."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cmath</span><span class="w"> </span><span class="kn">import</span> <span class="n">exp</span><span class="p">,</span> <span class="n">phase</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">expm1</span><span class="p">,</span> <span class="n">nan</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span><span class="p">,</span> <span class="n">rotate_coordinates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">TimeSeries</span><span class="p">,</span>
+    <span class="n">check_sampling_period</span><span class="p">,</span>
+    <span class="n">hold_equivalent</span><span class="p">,</span>
+    <span class="n">rotate_coordinates</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">clip</span><span class="p">,</span> <span class="n">wrap</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Measurements</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.control._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">CurrentLimiter</span><span class="p">,</span> <span class="n">References</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridReferenceGenerator</span><span class="p">,</span> <span class="n">Measurements</span><span class="p">,</span> <span class="n">Observer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.control._common</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CurrentLimiter</span><span class="p">,</span>
+    <span class="n">GridConverterPars</span><span class="p">,</span>
+    <span class="n">References</span><span class="p">,</span>
+    <span class="n">get_current_ref</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <span class="c1"># %%</span>
@@ -500,7 +511,7 @@
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DisturbanceObserverOutputs">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">DisturbanceObserverOutputs</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Feedback signals for the control system in synchronous coordinates."""</span>
+<span class="w">    </span><span class="sd">"""Feedback signals for the control system in the controller coordinates."""</span>
 
     <span class="n">i_c</span><span class="p">:</span> <span class="nb">complex</span>  <span class="c1"># Converter current</span>
     <span class="n">u_c_zoh</span><span class="p">:</span> <span class="nb">complex</span>  <span class="c1"># Converter voltage averaged over the ongoing sampling period</span>
@@ -510,107 +521,382 @@
     <span class="n">q_g</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Reactive power</span>
     <span class="n">w_c</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Angular speed of the coordinate system</span>
     <span class="n">theta_c</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Coordinate system angle</span>
-    <span class="c1"># Set by the control system</span>
-    <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># DC-bus voltage</span>
-    <span class="n">u_c</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Average converter voltage of the previous and ongoing periods</span></div>
+    <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># DC-bus voltage</span>
+    <span class="c1"># Realized converter voltage for the control laws (set by the control system)</span>
+    <span class="n">u_c</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span></div>
 
 
 
+<div class="viewcode-block" id="DisturbanceObserver">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DisturbanceObserver">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">DisturbanceObserver</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Disturbance observer of the grid voltage, designed in discrete time.</span>
 
-<span class="sd">    The observer operates in coordinates rotating at the nominal grid angular frequency,</span>
-<span class="sd">    and its estimation-error pole is `exp(-alpha_o*T_s)`.</span>
+<span class="sd">    The observer operates in coordinates rotating at the nominal grid angular frequency</span>
+<span class="sd">    [#Nur2024]_. The grid-voltage estimate is corrected by the prediction error of the</span>
+<span class="sd">    converter current, and the pole of the estimation-error dynamics is</span>
+<span class="sd">    `exp(-alpha_o*T_s)`, see :doc:`/control/grid/grid-forming`. If the converter voltage</span>
+<span class="sd">    is unknown, it is computed from the measured PCC voltage, assuming a constant</span>
+<span class="sd">    converter current.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    par : GridConverterPars</span>
+<span class="sd">        Grid converter parameters.</span>
+<span class="sd">    alpha_o : float, optional</span>
+<span class="sd">        Observer bandwidth (rad/s), defaults to 2*pi*50.</span>
+<span class="sd">    T_s : float, optional</span>
+<span class="sd">        Sampling period (s), defaults to 125e-6.</span>
 
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">u_nom</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">w_nom</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">L</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">R</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">alpha_o</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">par</span><span class="p">:</span> <span class="n">GridConverterPars</span><span class="p">,</span> <span class="n">alpha_o</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">50</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">125e-6</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">L</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">R</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">w_g</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">w_nom</span>
-        <span class="c1"># Coefficients of the hold-equivalent model</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">Phi</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_nom</span> <span class="o">*</span> <span class="n">T_s</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">gamma_c</span> <span class="o">=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">Phi</span> <span class="o">/</span> <span class="n">L</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">gamma_g</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Phi</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_nom</span> <span class="o">*</span> <span class="n">L</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">k_o</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">alpha_o</span> <span class="o">*</span> <span class="n">T_s</span><span class="p">))</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_g</span>  <span class="c1"># Observer gain</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">par</span> <span class="o">=</span> <span class="n">par</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">alpha_o</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">alpha_o</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">T_s</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_model</span><span class="p">(</span><span class="n">par</span><span class="o">.</span><span class="n">w_nom</span><span class="p">)</span>
         <span class="c1"># States: predicted grid voltage and converter current, and the angle</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">u_g</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">u_nom</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">u_g</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">par</span><span class="o">.</span><span class="n">u_nom</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">i_c</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_model</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">w_g</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set the hold-equivalent model at the angular frequency of the coordinates."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">w_g</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">w_g</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Phi</span><span class="p">,</span> <span class="n">Gamma</span> <span class="o">=</span> <span class="n">hold_equivalent</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">w_g</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gamma_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">Phi</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">L</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gamma_g</span> <span class="o">=</span> <span class="o">-</span><span class="n">Gamma</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">L</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k_o</span> <span class="o">=</span> <span class="o">-</span><span class="n">expm1</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha_o</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_g</span>  <span class="c1"># Observer gain</span>
+
+<div class="viewcode-block" id="DisturbanceObserver.compute_output">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DisturbanceObserver.compute_output">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the feedback signals for the control system."""</span>
-        <span class="c1"># Transform the current and the voltage into synchronous coordinates</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute the feedback signals for the control system.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        u_c_ab : complex | None</span>
+<span class="sd">            Converter voltage (V) in stationary coordinates, averaged over the ongoing</span>
+<span class="sd">            sampling period, or None if unknown (e.g., with blocked gates).</span>
+<span class="sd">        meas : Measurements</span>
+<span class="sd">            Measured signals.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        out : DisturbanceObserverOutputs</span>
+<span class="sd">            Feedback signals for the control system.</span>
+
+<span class="sd">        """</span>
+        <span class="c1"># Transform the current into controller coordinates</span>
         <span class="n">i_c</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">meas</span><span class="o">.</span><span class="n">i_c_ab</span>
-        <span class="n">u_c_zoh</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">u_c_ab</span>
 
         <span class="c1"># Correct the predicted grid-voltage estimate</span>
         <span class="n">u_g</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_g</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_o</span> <span class="o">*</span> <span class="p">(</span><span class="n">i_c</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_c</span><span class="p">)</span>
 
-        <span class="c1"># Complex power</span>
-        <span class="n">s_g</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">u_g</span> <span class="o">*</span> <span class="n">i_c</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span>
+        <span class="c1"># Converter voltage. If it is unknown, the voltage with which the current of the</span>
+        <span class="c1"># model is constant in stationary coordinates is used.</span>
+        <span class="k">if</span> <span class="n">u_c_ab</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">u_g_meas</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">meas</span><span class="o">.</span><span class="n">u_g_ab</span>
+            <span class="n">u_c_zoh</span> <span class="o">=</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">gamma_g</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_c</span> <span class="o">*</span> <span class="p">(</span><span class="n">u_g_meas</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">R</span> <span class="o">*</span> <span class="n">i_c</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">u_c_zoh</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">u_c_ab</span>
 
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_outputs</span><span class="p">(</span><span class="n">i_c</span><span class="p">,</span> <span class="n">u_c_zoh</span><span class="p">,</span> <span class="n">u_g</span><span class="p">,</span> <span class="n">meas</span><span class="o">.</span><span class="n">u_dc</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_outputs</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">i_c</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">u_c_zoh</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">u_g</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Get the feedback signals corresponding to the corrected estimate."""</span>
+        <span class="n">s_g</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">u_g</span> <span class="o">*</span> <span class="n">i_c</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span>  <span class="c1"># Complex power</span>
         <span class="k">return</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">(</span>
             <span class="n">i_c</span><span class="o">=</span><span class="n">i_c</span><span class="p">,</span>
             <span class="n">u_c_zoh</span><span class="o">=</span><span class="n">u_c_zoh</span><span class="p">,</span>
             <span class="n">u_g</span><span class="o">=</span><span class="n">u_g</span><span class="p">,</span>
-            <span class="n">v_c</span><span class="o">=</span><span class="n">u_g</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">w_g</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">L</span> <span class="o">*</span> <span class="n">i_c</span><span class="p">,</span>
+            <span class="n">v_c</span><span class="o">=</span><span class="n">u_g</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">w_g</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">L</span> <span class="o">*</span> <span class="n">i_c</span><span class="p">,</span>
             <span class="n">p_g</span><span class="o">=</span><span class="n">s_g</span><span class="o">.</span><span class="n">real</span><span class="p">,</span>
             <span class="n">q_g</span><span class="o">=</span><span class="n">s_g</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span>
             <span class="n">w_c</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">w_g</span><span class="p">,</span>
             <span class="n">theta_c</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span><span class="p">,</span>
+            <span class="n">u_dc</span><span class="o">=</span><span class="n">u_dc</span><span class="p">,</span>
         <span class="p">)</span>
 
+<div class="viewcode-block" id="DisturbanceObserver.update">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DisturbanceObserver.update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update the states."""</span>
         <span class="c1"># Predict the current, the grid voltage being constant in these coordinates</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">i_c</span> <span class="o">=</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">Phi</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">i_c</span>
             <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_c</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">u_c_zoh</span>
-            <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_g</span> <span class="o">*</span> <span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">u_g</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">i_c</span><span class="p">)</span>
+            <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_g</span> <span class="o">*</span> <span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">u_g</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">R</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">i_c</span><span class="p">)</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">u_g</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">u_g</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span> <span class="o">=</span> <span class="n">wrap</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span> <span class="o">+</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">w_g</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span> <span class="o">=</span> <span class="n">wrap</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span> <span class="o">+</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">w_g</span><span class="p">)</span></div>
+</div>
+
 
 
 <span class="c1"># %%</span>
-<div class="viewcode-block" id="ObserverBasedGridFormingController">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">ObserverBasedGridFormingController</span><span class="p">:</span>
+<div class="viewcode-block" id="GridFormingReferenceGeneratorBase">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFormingReferenceGeneratorBase">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GridFormingReferenceGeneratorBase</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Disturbance-observer-based grid-forming controller.</span>
+<span class="sd">    Base class for the reference generators of the grid-forming modes.</span>
 
-<span class="sd">    This implements the grid-forming mode of the control method described in</span>
-<span class="sd">    [#Nur2024]_, which is of the reference-feedforward power-synchronization type, see</span>
-<span class="sd">    `PowerSynchronizationController`. Transparent current control is also implemented.</span>
-<span class="sd">    The correction of the reactive current is applied first, and the rest of the current</span>
+<span class="sd">    The subclasses give the active-power reference in `compute_current_ref`. The control</span>
+<span class="sd">    law, the current limitation, and the parameters are described in</span>
+<span class="sd">    `GridFormingReferenceGenerator`.</span>
+
+<span class="sd">    """</span>
+
+    <span class="n">grid_forming</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">par</span><span class="p">:</span> <span class="n">GridConverterPars</span><span class="p">,</span> <span class="n">i_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">R_a</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">k_v</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">par</span> <span class="o">=</span> <span class="n">par</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">i_max</span> <span class="o">=</span> <span class="n">i_max</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">R_a</span> <span class="o">=</span> <span class="n">R_a</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k_v</span> <span class="o">=</span> <span class="n">k_v</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">current_limiter</span> <span class="o">=</span> <span class="n">CurrentLimiter</span><span class="p">(</span><span class="n">i_max</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_power_error</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Get the error of the active power."""</span>
+        <span class="k">return</span> <span class="n">ref</span><span class="o">.</span><span class="n">p_g</span> <span class="o">-</span> <span class="n">fbk</span><span class="o">.</span><span class="n">p_g</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_current_ref</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">p_g_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">v_c_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">fbk</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">,</span>
+        <span class="n">k_c</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Compute the limited references from the active-power reference."""</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="n">References</span><span class="p">(</span><span class="n">v_c</span><span class="o">=</span><span class="n">v_c_ref</span><span class="p">)</span>
+
+        <span class="c1"># Transform the current to the coordinates aligned with v_c</span>
+        <span class="n">exp_j_theta</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">phase</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">v_c</span><span class="p">))</span>
+        <span class="n">i_c</span> <span class="o">=</span> <span class="n">exp_j_theta</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_c</span>
+
+        <span class="c1"># Transparent current limitation, the reactive-current correction first</span>
+        <span class="n">e_v</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">v_c</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">v_c</span><span class="p">)</span>
+        <span class="n">i_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_limiter</span><span class="p">(</span><span class="n">i_c</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_v</span> <span class="o">*</span> <span class="n">e_v</span> <span class="o">/</span> <span class="n">k_c</span><span class="p">)</span>
+
+        <span class="c1"># Limit the active-power reference to the rest of the current limit</span>
+        <span class="n">i_d_lim</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_max</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="n">i_c</span><span class="o">.</span><span class="n">imag</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+        <span class="n">p_max</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">v_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">i_d_lim</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">p_g</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span><span class="n">p_g_ref</span><span class="p">,</span> <span class="o">-</span><span class="n">p_max</span><span class="p">,</span> <span class="n">p_max</span><span class="p">)</span>
+
+        <span class="c1"># Active-current correction</span>
+        <span class="n">e_d</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_a</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">ref</span><span class="o">.</span><span class="n">v_c</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_power_error</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span> <span class="o">+</span> <span class="n">e_v</span>
+        <span class="n">i_d</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span><span class="n">i_c</span><span class="o">.</span><span class="n">real</span> <span class="o">+</span> <span class="n">e_d</span> <span class="o">/</span> <span class="n">k_c</span><span class="p">,</span> <span class="o">-</span><span class="n">i_d_lim</span><span class="p">,</span> <span class="n">i_d_lim</span><span class="p">)</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">i_c</span> <span class="o">=</span> <span class="n">exp_j_theta</span> <span class="o">*</span> <span class="nb">complex</span><span class="p">(</span><span class="n">i_d</span><span class="p">,</span> <span class="n">i_c</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">ref</span>
+
+<div class="viewcode-block" id="GridFormingReferenceGeneratorBase.update">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFormingReferenceGeneratorBase.update">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""No states to update."""</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="GridFormingReferenceGenerator">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFormingReferenceGenerator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GridFormingReferenceGenerator</span><span class="p">(</span><span class="n">GridFormingReferenceGeneratorBase</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Current reference generator for the grid-forming mode.</span>
+
+<span class="sd">    The active power and the converter voltage magnitude are controlled [#Nur2024]_.</span>
+<span class="sd">    This mode is of the reference-feedforward power-synchronization type, see</span>
+<span class="sd">    `PowerSynchronizationController`. The feedback correction of the control law is</span>
+<span class="sd">    converted to the current reference of the transparent current control. The</span>
+<span class="sd">    correction of the reactive current is applied first, and the rest of the current</span>
 <span class="sd">    limit `i_max` is available for the active current. The active-power reference is</span>
 <span class="sd">    limited accordingly, similarly to [#Maa2026]_, which helps to maintain synchronism</span>
 <span class="sd">    during grid-voltage sags.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
+<span class="sd">    par : GridConverterPars</span>
+<span class="sd">        Grid converter parameters.</span>
 <span class="sd">    i_max : float</span>
 <span class="sd">        Maximum current (A), peak value.</span>
-<span class="sd">    L : float</span>
-<span class="sd">        Total inductance estimate (H).</span>
-<span class="sd">    R : float, optional</span>
-<span class="sd">        Total series resistance estimate (Ω), defaults to 0.</span>
-<span class="sd">    u_nom : float, optional</span>
-<span class="sd">        Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.</span>
-<span class="sd">    w_nom : float, optional</span>
-<span class="sd">        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.</span>
 <span class="sd">    R_a : float | None, optional</span>
 <span class="sd">        Active resistance (Ω), defaults to `0.25*u_nom/i_max`.</span>
-<span class="sd">    k_v : float | None, optional</span>
-<span class="sd">        Voltage control gain, defaults to `alpha_o/w_nom`.</span>
-<span class="sd">    alpha_o : float, optional</span>
-<span class="sd">        Observer bandwidth (rad/s), defaults to 2*pi*50.</span>
+<span class="sd">    k_v : float, optional</span>
+<span class="sd">        Voltage control gain, defaults to 1. The value `alpha_o/w_nom` can be used,</span>
+<span class="sd">        where `alpha_o` is the observer bandwidth.</span>
+
+<span class="sd">    """</span>
+
+    <span class="n">dc_bus_forming</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">par</span><span class="p">:</span> <span class="n">GridConverterPars</span><span class="p">,</span>
+        <span class="n">i_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">R_a</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">k_v</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">R_a</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">R_a</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="n">par</span><span class="o">.</span><span class="n">u_nom</span> <span class="o">/</span> <span class="n">i_max</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">i_max</span><span class="p">,</span> <span class="n">R_a</span><span class="p">,</span> <span class="n">k_v</span><span class="p">)</span>
+
+<div class="viewcode-block" id="GridFormingReferenceGenerator.compute_current_ref">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFormingReferenceGenerator.compute_current_ref">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_current_ref</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">p_g_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">v_c_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">fbk</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">,</span>
+        <span class="n">k_c</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute the current reference.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        p_g_ref : float</span>
+<span class="sd">            Active-power reference (W).</span>
+<span class="sd">        v_c_ref : float</span>
+<span class="sd">            Converter voltage magnitude reference (V).</span>
+<span class="sd">        fbk : DisturbanceObserverOutputs</span>
+<span class="sd">            Feedback signals.</span>
+<span class="sd">        k_c : float</span>
+<span class="sd">            Current-control gain (Ω), which converts the feedback correction to the</span>
+<span class="sd">            current reference.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        References</span>
+<span class="sd">            Reference signals with the limited converter current reference `i_c` in the</span>
+<span class="sd">            controller coordinates and the limited active-power reference `p_g`.</span>
+
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_current_ref</span><span class="p">(</span><span class="n">p_g_ref</span><span class="p">,</span> <span class="n">v_c_ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">,</span> <span class="n">k_c</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="GridFollowingReferenceGenerator">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFollowingReferenceGenerator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GridFollowingReferenceGenerator</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Current reference generator for the grid-following mode.</span>
+
+<span class="sd">    The active and reactive powers are controlled [#Nur2024]_. The current corresponding</span>
+<span class="sd">    to the power references is computed using the grid-voltage estimate, and its</span>
+<span class="sd">    magnitude is limited. The active resistance `R_a` is the gain of the current error</span>
+<span class="sd">    in the control law, whose feedback correction is converted to the current reference</span>
+<span class="sd">    of the transparent current control.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    par : GridConverterPars</span>
+<span class="sd">        Grid converter parameters.</span>
+<span class="sd">    i_max : float</span>
+<span class="sd">        Maximum current (A), peak value.</span>
+<span class="sd">    R_a : float | None, optional</span>
+<span class="sd">        Active resistance (Ω), defaults to `0.25*u_nom/i_max`.</span>
+
+<span class="sd">    """</span>
+
+    <span class="n">grid_forming</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">dc_bus_forming</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">par</span><span class="p">:</span> <span class="n">GridConverterPars</span><span class="p">,</span> <span class="n">i_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">R_a</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">par</span> <span class="o">=</span> <span class="n">par</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">i_max</span> <span class="o">=</span> <span class="n">i_max</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">R_a</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="n">par</span><span class="o">.</span><span class="n">u_nom</span> <span class="o">/</span> <span class="n">i_max</span> <span class="k">if</span> <span class="n">R_a</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">R_a</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">current_limiter</span> <span class="o">=</span> <span class="n">CurrentLimiter</span><span class="p">(</span><span class="n">i_max</span><span class="p">)</span>
+
+<div class="viewcode-block" id="GridFollowingReferenceGenerator.compute_current_ref">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFollowingReferenceGenerator.compute_current_ref">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_current_ref</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">p_g_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">q_g_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">fbk</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">,</span>
+        <span class="n">k_c</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute the current reference.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        p_g_ref : float</span>
+<span class="sd">            Active-power reference (W).</span>
+<span class="sd">        q_g_ref : float</span>
+<span class="sd">            Reactive-power reference (VAr).</span>
+<span class="sd">        fbk : DisturbanceObserverOutputs</span>
+<span class="sd">            Feedback signals.</span>
+<span class="sd">        k_c : float</span>
+<span class="sd">            Current-control gain (Ω), which converts the feedback correction to the</span>
+<span class="sd">            current reference.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        References</span>
+<span class="sd">            Reference signals with the limited converter current reference `i_c` in the</span>
+<span class="sd">            controller coordinates and the limited power references `p_g` and `q_g`.</span>
+
+<span class="sd">        """</span>
+        <span class="c1"># Current corresponding to the power references</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="n">get_current_ref</span><span class="p">(</span><span class="n">p_g_ref</span><span class="p">,</span> <span class="n">q_g_ref</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_g</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_limiter</span><span class="p">)</span>
+
+        <span class="c1"># Transparent current limitation</span>
+        <span class="n">e_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_a</span> <span class="o">*</span> <span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">i_c</span> <span class="o">-</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_c</span><span class="p">)</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">i_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_limiter</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">i_c</span> <span class="o">+</span> <span class="n">e_c</span> <span class="o">/</span> <span class="n">k_c</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">ref</span></div>
+
+
+<div class="viewcode-block" id="GridFollowingReferenceGenerator.update">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFollowingReferenceGenerator.update">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""No states to update."""</span></div>
+</div>
+
+
+
+<span class="c1"># %%</span>
+<div class="viewcode-block" id="ObserverBasedGridController">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ObserverBasedGridController</span><span class="p">[</span><span class="n">Fbk</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Disturbance-observer-based controller for grid converters.</span>
+
+<span class="sd">    This implements the control method described in [#Nur2024]_. The current reference</span>
+<span class="sd">    given by the reference generator is realized with transparent current control, and</span>
+<span class="sd">    the disturbance observer provides the integral action. The reference generator</span>
+<span class="sd">    selects the grid-forming, grid-following, or dual-voltage-forming mode. The observer</span>
+<span class="sd">    holds the states that the modes share, so the mode can be changed during the</span>
+<span class="sd">    operation by replacing the attribute `reference_gen`. The dual-voltage-forming mode</span>
+<span class="sd">    needs the signals of `DualDisturbanceObserver`, which can be used in all the modes.</span>
+<span class="sd">    The type parameter is the type of the feedback signals.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    par : GridConverterPars</span>
+<span class="sd">        Grid converter parameters, the same as those of the parts.</span>
+<span class="sd">    reference_gen : GridReferenceGenerator[Fbk]</span>
+<span class="sd">        Current reference generator, e.g., :class:`GridFormingReferenceGenerator`,</span>
+<span class="sd">        :class:`GridFollowingReferenceGenerator`, or</span>
+<span class="sd">        :class:`DualVoltageFormingReferenceGenerator`.</span>
+<span class="sd">    observer : Observer[Fbk]</span>
+<span class="sd">        Observer, e.g., :class:`DisturbanceObserver` or</span>
+<span class="sd">        :class:`DualDisturbanceObserver`.</span>
 <span class="sd">    alpha_c : float, optional</span>
 <span class="sd">        Current-control bandwidth (rad/s), defaults to 2*pi*400.</span>
 <span class="sd">    T_s : float, optional</span>
@@ -628,97 +914,97 @@
 
 <span class="sd">    """</span>
 
-    <span class="n">grid_forming</span> <span class="o">=</span> <span class="kc">True</span>
-    <span class="n">dc_bus_forming</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="n">k_comp</span> <span class="o">=</span> <span class="mf">1.5</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">i_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">L</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">R</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">u_nom</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="mi">400</span><span class="p">,</span>
-        <span class="n">w_nom</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">50</span><span class="p">,</span>
-        <span class="n">R_a</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">k_v</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">alpha_o</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">50</span><span class="p">,</span>
+        <span class="n">par</span><span class="p">:</span> <span class="n">GridConverterPars</span><span class="p">,</span>
+        <span class="n">reference_gen</span><span class="p">:</span> <span class="n">GridReferenceGenerator</span><span class="p">[</span><span class="n">Fbk</span><span class="p">],</span>
+        <span class="n">observer</span><span class="p">:</span> <span class="n">Observer</span><span class="p">[</span><span class="n">Fbk</span><span class="p">],</span>
         <span class="n">alpha_c</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">400</span><span class="p">,</span>
         <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">125e-6</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_max</span> <span class="o">=</span> <span class="n">i_max</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">L</span> <span class="o">=</span> <span class="n">L</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">=</span> <span class="n">R</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">u_nom</span> <span class="o">=</span> <span class="n">u_nom</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">w_nom</span> <span class="o">=</span> <span class="n">w_nom</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">R_a</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="n">u_nom</span> <span class="o">/</span> <span class="n">i_max</span> <span class="k">if</span> <span class="n">R_a</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">R_a</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">k_v</span> <span class="o">=</span> <span class="n">alpha_o</span> <span class="o">/</span> <span class="n">w_nom</span> <span class="k">if</span> <span class="n">k_v</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">k_v</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">alpha_o</span> <span class="o">=</span> <span class="n">alpha_o</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">par</span> <span class="o">=</span> <span class="n">par</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">alpha_c</span> <span class="o">=</span> <span class="n">alpha_c</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span> <span class="o">=</span> <span class="n">T_s</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">observer</span> <span class="o">=</span> <span class="n">DisturbanceObserver</span><span class="p">(</span><span class="n">u_nom</span><span class="p">,</span> <span class="n">w_nom</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">alpha_o</span><span class="p">,</span> <span class="n">T_s</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">current_limiter</span> <span class="o">=</span> <span class="n">CurrentLimiter</span><span class="p">(</span><span class="n">i_max</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">k_c</span> <span class="o">=</span> <span class="n">alpha_c</span> <span class="o">*</span> <span class="n">L</span>  <span class="c1"># Current control gain</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k_c</span> <span class="o">=</span> <span class="n">alpha_c</span> <span class="o">*</span> <span class="n">par</span><span class="o">.</span><span class="n">L</span>  <span class="c1"># Current-control gain</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span> <span class="o">=</span> <span class="n">reference_gen</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">observer</span> <span class="o">=</span> <span class="n">observer</span>
+        <span class="n">check_sampling_period</span><span class="p">(</span><span class="n">T_s</span><span class="p">,</span> <span class="n">observer</span><span class="p">)</span>
 
-<div class="viewcode-block" id="ObserverBasedGridFormingController.get_feedback">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.get_feedback">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_feedback</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">:</span>
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reference_gen</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GridReferenceGenerator</span><span class="p">[</span><span class="n">Fbk</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Reference generator, which can be replaced during the operation."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reference_gen</span>
+
+    <span class="nd">@reference_gen</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reference_gen</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">reference_gen</span><span class="p">:</span> <span class="n">GridReferenceGenerator</span><span class="p">[</span><span class="n">Fbk</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">check_sampling_period</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">reference_gen</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_reference_gen</span> <span class="o">=</span> <span class="n">reference_gen</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">grid_forming</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""True if the mode takes the AC voltage reference."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">grid_forming</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dc_bus_forming</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""True if the mode takes the DC-bus voltage reference."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">dc_bus_forming</span>
+
+<div class="viewcode-block" id="ObserverBasedGridController.get_feedback">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.get_feedback">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_feedback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Fbk</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Get the feedback signals."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">u_c_ab</span><span class="p">,</span> <span class="n">meas</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="ObserverBasedGridFormingController.compute_output">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.compute_output">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">p_g_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">v_c_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute references."""</span>
-        <span class="n">ref</span> <span class="o">=</span> <span class="n">References</span><span class="p">(</span><span class="n">T_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">v_c</span><span class="o">=</span><span class="n">v_c_ref</span><span class="p">)</span>
+<div class="viewcode-block" id="ObserverBasedGridController.compute_output">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.compute_output">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dc_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">ac_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">Fbk</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute references.</span>
 
-        <span class="c1"># Transform the current to the coordinates aligned with v_c</span>
-        <span class="n">exp_j_theta</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">phase</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">v_c</span><span class="p">))</span>
-        <span class="n">i_c</span> <span class="o">=</span> <span class="n">exp_j_theta</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_c</span>
+<span class="sd">        The reference `dc_ref` is the active power or the DC-bus voltage, and `ac_ref`</span>
+<span class="sd">        is the converter voltage magnitude or the reactive power, depending on the mode.</span>
 
-        <span class="c1"># Transparent current limitation, the reactive-current correction first</span>
-        <span class="n">e_v</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">v_c</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">v_c</span><span class="p">)</span>
-        <span class="n">i_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_limiter</span><span class="p">(</span><span class="n">i_c</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_v</span> <span class="o">*</span> <span class="n">e_v</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_c</span><span class="p">)</span>
+<span class="sd">        """</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">compute_current_ref</span><span class="p">(</span><span class="n">dc_ref</span><span class="p">,</span> <span class="n">ac_ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_c</span><span class="p">)</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">T_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">u_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_voltage_ref</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">ref</span></div>
 
-        <span class="c1"># Limit the active-power reference to the rest of the current limit</span>
-        <span class="n">i_d_lim</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_max</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="n">i_c</span><span class="o">.</span><span class="n">imag</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
-        <span class="n">p_max</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">v_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">i_d_lim</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">p_g</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span><span class="n">p_g_ref</span><span class="p">,</span> <span class="o">-</span><span class="n">p_max</span><span class="p">,</span> <span class="n">p_max</span><span class="p">)</span>
 
-        <span class="c1"># Active-current correction</span>
-        <span class="n">e_d</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_a</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">ref</span><span class="o">.</span><span class="n">v_c</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">p_g</span> <span class="o">-</span> <span class="n">fbk</span><span class="o">.</span><span class="n">p_g</span><span class="p">)</span> <span class="o">+</span> <span class="n">e_v</span>
-        <span class="n">i_d</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span><span class="n">i_c</span><span class="o">.</span><span class="n">real</span> <span class="o">+</span> <span class="n">e_d</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_c</span><span class="p">,</span> <span class="o">-</span><span class="n">i_d_lim</span><span class="p">,</span> <span class="n">i_d_lim</span><span class="p">)</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">i_c</span> <span class="o">=</span> <span class="n">exp_j_theta</span> <span class="o">*</span> <span class="nb">complex</span><span class="p">(</span><span class="n">i_d</span><span class="p">,</span> <span class="n">i_c</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span>
-
-        <span class="c1"># Voltage reference</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_voltage_ref</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">Fbk</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Compute the voltage reference of the transparent current control."""</span>
         <span class="n">e_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_c</span> <span class="o">*</span> <span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">i_c</span> <span class="o">-</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_c</span><span class="p">)</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">u_c</span> <span class="o">=</span> <span class="n">e_c</span> <span class="o">+</span> <span class="n">fbk</span><span class="o">.</span><span class="n">v_c</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_c</span>
-        <span class="k">return</span> <span class="n">ref</span></div>
+        <span class="k">return</span> <span class="n">fbk</span><span class="o">.</span><span class="n">v_c</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">R</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_c</span> <span class="o">+</span> <span class="n">e_c</span>
 
-
-<div class="viewcode-block" id="ObserverBasedGridFormingController.compute_standby_output">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.compute_standby_output">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_standby_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
+<div class="viewcode-block" id="ObserverBasedGridController.compute_standby_output">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.compute_standby_output">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_standby_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">Fbk</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compute references while the gates are blocked."""</span>
-        <span class="c1"># The voltage reference equals the estimated quasi-static converter voltage</span>
-        <span class="n">ref</span> <span class="o">=</span> <span class="n">References</span><span class="p">(</span><span class="n">T_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">p_g</span><span class="o">=</span><span class="n">fbk</span><span class="o">.</span><span class="n">p_g</span><span class="p">,</span> <span class="n">v_c</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">v_c</span><span class="p">),</span> <span class="n">i_c</span><span class="o">=</span><span class="n">fbk</span><span class="o">.</span><span class="n">i_c</span><span class="p">)</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">u_c</span> <span class="o">=</span> <span class="n">fbk</span><span class="o">.</span><span class="n">v_c</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_c</span>
+        <span class="c1"># The references equal the feedback signals, so the voltage reference is the sum</span>
+        <span class="c1"># of the estimated quasi-static converter voltage and the resistive voltage drop</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="n">References</span><span class="p">(</span><span class="n">T_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">p_g</span><span class="o">=</span><span class="n">fbk</span><span class="o">.</span><span class="n">p_g</span><span class="p">,</span> <span class="n">i_c</span><span class="o">=</span><span class="n">fbk</span><span class="o">.</span><span class="n">i_c</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid_forming</span><span class="p">:</span>
+            <span class="n">ref</span><span class="o">.</span><span class="n">v_c</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">v_c</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">ref</span><span class="o">.</span><span class="n">q_g</span> <span class="o">=</span> <span class="n">fbk</span><span class="o">.</span><span class="n">q_g</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">u_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_voltage_ref</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">ref</span></div>
 
 
-<div class="viewcode-block" id="ObserverBasedGridFormingController.update">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.update">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<div class="viewcode-block" id="ObserverBasedGridController.update">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.update">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">References</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">Fbk</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update states."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reference_gen</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="ObserverBasedGridFormingController.post_process">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.post_process">[docs]</a>
+<div class="viewcode-block" id="ObserverBasedGridController.post_process">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.post_process">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">post_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ts</span><span class="p">:</span> <span class="n">TimeSeries</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Post-process controller time series."""</span>
         <span class="n">transform_to_v_c_coordinates</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span></div>

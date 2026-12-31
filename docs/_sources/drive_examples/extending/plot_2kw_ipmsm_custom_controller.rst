@@ -52,7 +52,7 @@ Define the current controller, whose interface is
 :class:`motulator.drive.control.sm.ControlLaw`. At every sampling instant, the vector
 controller calls the methods `compute_output` and `update`. The argument `ref` has the
 references given by the reference generator, and `fbk` has the feedback signals given
-by the observer.
+by the observer and the realized voltage `u_s`.
 
 .. GENERATED FROM PYTHON SOURCE LINES 28-71
 
@@ -202,7 +202,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.886 seconds)
+   **Total running time of the script:** (0 minutes 4.736 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_controller.py:

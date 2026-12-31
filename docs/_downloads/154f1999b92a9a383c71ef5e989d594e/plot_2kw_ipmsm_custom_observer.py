@@ -65,19 +65,19 @@ class ActiveFluxObserver:
         self.theta_m = 0.0  # Electrical rotor angle
 
     def compute_output(
-        self, u_c_ab: complex | None, meas: control.Measurements
+        self, u_s_ab: complex | None, meas: control.Measurements
     ) -> control.ObserverOutputs:
         """Compute the feedback signals in estimated rotor coordinates."""
         par, theta_m = self.par, self.theta_m
         w_m = par.n_p * self.w_M
-        i_s = exp(-1j * theta_m) * meas.i_c_ab
+        i_s = exp(-1j * theta_m) * meas.i_s_ab
         psi_s_dq = complex(par.psi_s_dq(i_s))  # Current model
-        if u_c_ab is None:  # Gates blocked
+        if u_s_ab is None:  # Gates blocked
             psi_s = psi_s_dq
             u_s_zoh = par.R_s * i_s + 1j * w_m * psi_s
         else:
             psi_s = exp(-1j * theta_m) * self.psi_s_ab
-            u_s_zoh = exp(-1j * theta_m) * u_c_ab
+            u_s_zoh = exp(-1j * theta_m) * u_s_ab
         eps = phase(psi_s - par.L_q * i_s) / par.n_p  # Angle of the active flux
         return control.ObserverOutputs(
             i_s=i_s,
@@ -89,6 +89,7 @@ class ActiveFluxObserver:
             w_M=self.w_M,
             theta_c=theta_m,
             theta_m=theta_m,
+            u_dc=meas.u_dc,
             psi_f=par.psi_f,
             e_o=psi_s_dq - psi_s,
             eps=eps,

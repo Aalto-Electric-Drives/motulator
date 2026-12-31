@@ -4,9 +4,9 @@
 
 This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM)
 converter, connected to a weak grid. The converter output voltage and the active power
-are directly controlled. Grid synchronization is provided by the disturbance observer. A
-transparent current controller is included for current limitation. The simulation is
-continued with a grid-voltage sag.
+are directly controlled. Grid synchronization is provided by the disturbance observer.
+Transparent current control is used for current limitation. The simulation is continued
+with a grid-voltage sag.
 
 """
 
@@ -27,16 +27,17 @@ converter = model.VoltageSourceConverter(u_dc=650)
 mdl = model.GridConverterSystem(converter, ac_filter, ac_source)
 
 # %%
-# Configure the control system.
+# Configure the control system. The controller consists of a reference generator and a
+# disturbance observer, which share the parameter estimates.
 
-inner_ctrl = control.ObserverBasedGridFormingController(
-    i_max=1.3 * base.i,
-    L=0.35 * base.L,
-    R=0.05 * base.Z,
-    u_nom=base.u,
-    w_nom=base.w,
-    R_a=0.2 * base.Z,
+est_par = control.GridConverterPars(
+    L=0.35 * base.L, R=0.05 * base.Z, u_nom=base.u, w_nom=base.w
 )
+reference_gen = control.GridFormingReferenceGenerator(
+    est_par, i_max=1.3 * base.i, R_a=0.2 * base.Z
+)
+observer = control.DisturbanceObserver(est_par)
+inner_ctrl = control.ObserverBasedGridController(est_par, reference_gen, observer)
 ctrl = control.GridConverterControlSystem(inner_ctrl)
 
 # %%

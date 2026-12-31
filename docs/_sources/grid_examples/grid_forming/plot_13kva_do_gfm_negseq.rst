@@ -89,7 +89,7 @@ Configure the control system.
 .. code-block:: Python
 
 
-    inner_ctrl = control.SequenceObserverBasedGridFormingController(
+    inner_ctrl = control.SequenceObserverBasedGridController(
         i_max=1.3 * base.i, i_d_max=1.1 * base.i, L=0.2 * base.L, T_s=1 / 16e3
     )
     ctrl = control.GridConverterControlSystem(inner_ctrl)
@@ -172,7 +172,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.111 seconds)
+   **Total running time of the script:** (0 minutes 4.992 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm_negseq.py:

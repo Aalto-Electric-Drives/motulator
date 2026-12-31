@@ -254,8 +254,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_6kw_im_deep_bars_dol.html">5.6-kW deep-bar IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_im_diode_vhz.html">2.2-kW IM, diode bridge, V/Hz control</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -276,8 +276,9 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
 </ul>
 </details></li>
 </ul>
@@ -485,7 +486,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cmath</span><span class="w"> </span><span class="kn">import</span> <span class="n">exp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">copysign</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">nan</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ControlLaw</span><span class="p">,</span> <span class="n">TimeSeries</span><span class="p">,</span> <span class="n">check_sampling_period</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._controllers</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComplexPIController</span>
@@ -495,7 +496,7 @@
     <span class="n">Measurements</span><span class="p">,</span>
     <span class="n">Observer</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.control._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">CurrentLimiter</span><span class="p">,</span> <span class="n">References</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.control._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">CurrentLimiter</span><span class="p">,</span> <span class="n">References</span><span class="p">,</span> <span class="n">get_current_ref</span>
 
 
 <span class="c1"># %%</span>
@@ -512,11 +513,11 @@
     <span class="n">w_g</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Grid angular frequency estimate</span>
     <span class="n">w_c</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Angular speed of the coordinate system</span>
     <span class="n">theta_c</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Coordinate system angle</span>
+    <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># DC-bus voltage</span>
     <span class="n">u_g_meas</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Measured PCC voltage</span>
     <span class="n">eps</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Error signal</span>
-    <span class="c1"># Set by the control system</span>
-    <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># DC-bus voltage</span>
-    <span class="n">u_c</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Average converter voltage of the previous and ongoing periods</span></div>
+    <span class="c1"># Realized converter voltage for the control laws (set by the control system)</span>
+    <span class="n">u_c</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span></div>
 
 
 
@@ -559,13 +560,15 @@
 
 <div class="viewcode-block" id="PLL.compute_output">
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.PLL.compute_output">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ObserverOutputs</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ObserverOutputs</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Compute the feedback signals for the control system.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        u_c_ab : complex</span>
+<span class="sd">        u_c_ab : complex | None</span>
 <span class="sd">            Converter voltage (V) in stationary coordinates, not used.</span>
 <span class="sd">        meas : Measurements</span>
 <span class="sd">            Measured signals.</span>
@@ -594,6 +597,7 @@
             <span class="n">w_g</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">w_g</span><span class="p">,</span>
             <span class="n">w_c</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">w_g</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_p</span> <span class="o">*</span> <span class="n">eps</span><span class="p">,</span>
             <span class="n">theta_c</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span><span class="p">,</span>
+            <span class="n">u_dc</span><span class="o">=</span><span class="n">meas</span><span class="o">.</span><span class="n">u_dc</span><span class="p">,</span>
             <span class="n">u_g_meas</span><span class="o">=</span><span class="n">u_g_meas</span><span class="p">,</span>
             <span class="n">eps</span><span class="o">=</span><span class="n">eps</span><span class="p">,</span>
         <span class="p">)</span></div>
@@ -655,13 +659,7 @@
 <span class="sd">            controller coordinates and the limited power references `p_g` and `q_g`.</span>
 
 <span class="sd">        """</span>
-        <span class="c1"># Reference current, with the voltage bounded away from zero</span>
-        <span class="n">u_g</span> <span class="o">=</span> <span class="n">copysign</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">u_g</span><span class="p">),</span> <span class="mf">1e-6</span><span class="p">),</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_g</span><span class="p">)</span>
-        <span class="n">i_c_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_limiter</span><span class="p">((</span><span class="n">p_g_ref</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">q_g_ref</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">u_g</span><span class="p">))</span>
-        <span class="c1"># Power references corresponding to the limited current, which are also used for</span>
-        <span class="c1"># the anti-windup of the DC-bus voltage controller</span>
-        <span class="n">s_g_ref</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_g</span> <span class="o">*</span> <span class="n">i_c_ref</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span>
-        <span class="k">return</span> <span class="n">References</span><span class="p">(</span><span class="n">p_g</span><span class="o">=</span><span class="n">s_g_ref</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">q_g</span><span class="o">=</span><span class="n">s_g_ref</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span> <span class="n">i_c</span><span class="o">=</span><span class="n">i_c_ref</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">get_current_ref</span><span class="p">(</span><span class="n">p_g_ref</span><span class="p">,</span> <span class="n">q_g_ref</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_g</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_limiter</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="CurrentReferenceGenerator.update">
@@ -766,7 +764,9 @@
 
 <div class="viewcode-block" id="CurrentVectorController.get_feedback">
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.CurrentVectorController.get_feedback">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_feedback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ObserverOutputs</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_feedback</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ObserverOutputs</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Get the feedback signals."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">u_c_ab</span><span class="p">,</span> <span class="n">meas</span><span class="p">)</span></div>
 

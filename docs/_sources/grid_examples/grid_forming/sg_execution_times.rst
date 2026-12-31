@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:13.789** total execution time for 3 files **from grid_examples/grid_forming**:
+**00:18.911** total execution time for 4 files **from grid_examples/grid_forming**:
 
 .. container::
 
@@ -33,11 +33,14 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_grid_examples_grid_forming_plot_13kva_do_gfm.py` (``plot_13kva_do_gfm.py``)
-     - 00:06.757
+     - 00:08.008
      - 0.0
    * - :ref:`sphx_glr_grid_examples_grid_forming_plot_13kva_do_gfm_negseq.py` (``plot_13kva_do_gfm_negseq.py``)
-     - 00:04.111
+     - 00:04.992
      - 0.0
    * - :ref:`sphx_glr_grid_examples_grid_forming_plot_13kva_rfpsc_gfm.py` (``plot_13kva_rfpsc_gfm.py``)
-     - 00:02.920
+     - 00:03.509
+     - 0.0
+   * - :ref:`sphx_glr_grid_examples_grid_forming_plot_13kva_do_gfm_modes.py` (``plot_13kva_do_gfm_modes.py``)
+     - 00:02.403
      - 0.0

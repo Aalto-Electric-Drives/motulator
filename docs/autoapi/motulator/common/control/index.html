@@ -259,8 +259,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_6kw_im_deep_bars_dol.html">5.6-kW deep-bar IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_im_diode_vhz.html">2.2-kW IM, diode bridge, V/Hz control</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -281,8 +281,9 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
 </ul>
 </details></li>
 </ul>
@@ -764,12 +765,12 @@ is <cite>u</cite>, e.g., the back-EMF of a machine at zero current.</p>
 <p>Interface of the control laws of the vector controllers.</p>
 <p>The control laws are, e.g., current controllers and flux and torque controllers.
 They get the reference signals <cite>ref</cite> from the reference generator and the feedback
-signals <cite>fbk</cite> from the observer. The sampling period is <cite>ref.T_s</cite>, and the realized
+signals <cite>fbk</cite> from the observer. The sampling period is <cite>ref.T_s</cite>. The realized
 voltage, e.g., for the anti-windup, is <cite>fbk.u_s</cite> in drives and <cite>fbk.u_c</cite> in grid
-converters. At every sampling instant, <cite>compute_output</cite> is called before the
-modulation and <cite>update</cite> after it. A control law may have states, so every controller
-needs its own. A control law designed for a sampling period has it as the attribute
-<cite>T_s</cite>, which must equal that of the controller.</p>
+converters, set by the control system. At every sampling instant, <cite>compute_output</cite>
+is called before the modulation and <cite>update</cite> after it. A control law may have
+states, so every controller needs its own. A control law designed for a sampling
+period has it as the attribute <cite>T_s</cite>, which must equal that of the controller.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.common.control.ControlLaw.compute_output">
 <span class="sig-name descname"><span class="pre">compute_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/control/_base.html#ControlLaw.compute_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.common.control.ControlLaw.compute_output" title="Link to this definition">#</a></dt>
@@ -951,6 +952,8 @@ converter consists of the duty ratios.</p>
 <dt class="sig sig-object py" id="motulator.common.control.ControlSystem.save">
 <span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">signal_groups</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/control/_base.html#ControlSystem.save"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.common.control.ControlSystem.save" title="Link to this definition">#</a></dt>
 <dd><p>Save a single timestep of data.</p>
+<p>The signals can vary between the timesteps, e.g., if a part of the controller is
+replaced. A signal is NaN at the timesteps in which it is not given.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

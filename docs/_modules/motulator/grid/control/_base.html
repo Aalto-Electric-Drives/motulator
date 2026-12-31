@@ -254,8 +254,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_6kw_im_deep_bars_dol.html">5.6-kW deep-bar IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_im_diode_vhz.html">2.2-kW IM, diode bridge, V/Hz control</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -276,8 +276,9 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
 </ul>
 </details></li>
 </ul>
@@ -539,25 +540,25 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Interface of the observers of the vector controllers.</span>
 
-<span class="sd">    The type parameter is the type of the output signals, which is `ObserverOutputs` or</span>
-<span class="sd">    its subclass. At every sampling instant, `compute_output` is called before the</span>
-<span class="sd">    control law and `update` after it. An observer has states, so every controller needs</span>
-<span class="sd">    its own. An observer designed for a sampling period has it as the attribute `T_s`,</span>
-<span class="sd">    which must equal that of the controller.</span>
+<span class="sd">    The type parameter is the type of the output signals, e.g., `ObserverOutputs` or</span>
+<span class="sd">    `DisturbanceObserverOutputs`. At every sampling instant, `compute_output` is called</span>
+<span class="sd">    before the control law and `update` after it. An observer has states, so every</span>
+<span class="sd">    controller needs its own. An observer designed for a sampling period has it as the</span>
+<span class="sd">    attribute `T_s`, which must equal that of the controller.</span>
 
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="Observer.compute_output">
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.Observer.compute_output">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Out</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Out</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Compute the feedback signals for the control system.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        u_c_ab : complex</span>
+<span class="sd">        u_c_ab : complex | None</span>
 <span class="sd">            Converter voltage (V) in stationary coordinates, averaged over the ongoing</span>
-<span class="sd">            sampling period.</span>
+<span class="sd">            sampling period, or None if unknown (e.g., with blocked gates).</span>
 <span class="sd">        meas : Measurements</span>
 <span class="sd">            Measured signals.</span>
 
@@ -629,6 +630,84 @@
 
 
 
+<div class="viewcode-block" id="GridReferenceGenerator">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridReferenceGenerator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GridReferenceGenerator</span><span class="p">[</span><span class="n">Fbk</span><span class="p">](</span><span class="n">Protocol</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Interface of the current reference generators that select the mode.</span>
+
+<span class="sd">    These generators are used in `ObserverBasedGridController`. The methods are those</span>
+<span class="sd">    of `BaseCurrentReferenceGenerator`, except that the references given to</span>
+<span class="sd">    `compute_current_ref` depend on the mode and that the current-control gain is also</span>
+<span class="sd">    given. The type parameter is the type of the feedback signals, i.e., the output</span>
+<span class="sd">    signals of the observer.</span>
+
+<span class="sd">    """</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">grid_forming</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Mode of the AC side.</span>
+
+<span class="sd">        True if the generator takes the AC voltage reference and False if it takes the</span>
+<span class="sd">        reactive-power reference.</span>
+
+<span class="sd">        """</span>
+        <span class="o">...</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dc_bus_forming</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Mode of the DC side.</span>
+
+<span class="sd">        True if the generator takes the DC-bus voltage reference and False if it takes</span>
+<span class="sd">        the active-power reference.</span>
+
+<span class="sd">        """</span>
+        <span class="o">...</span>
+
+<div class="viewcode-block" id="GridReferenceGenerator.compute_current_ref">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridReferenceGenerator.compute_current_ref">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_current_ref</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">dc_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">ac_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">Fbk</span><span class="p">,</span> <span class="n">k_c</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">/</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute the current reference.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        dc_ref : float</span>
+<span class="sd">            Active-power reference (W) or DC-bus voltage reference (V), depending on the</span>
+<span class="sd">            mode.</span>
+<span class="sd">        ac_ref : float</span>
+<span class="sd">            Converter voltage magnitude reference (V) or reactive-power reference (VAr),</span>
+<span class="sd">            depending on the mode.</span>
+<span class="sd">        fbk : Fbk</span>
+<span class="sd">            Feedback signals, given by the observer.</span>
+<span class="sd">        k_c : float</span>
+<span class="sd">            Current-control gain (Ω), which converts the feedback correction to the</span>
+<span class="sd">            current reference.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        References</span>
+<span class="sd">            Reference signals with the limited converter current reference `i_c` in the</span>
+<span class="sd">            controller coordinates and the limited active-power reference `p_g`, which</span>
+<span class="sd">            the DC-bus voltage controller needs for its anti-windup.</span>
+
+<span class="sd">        """</span>
+        <span class="o">...</span></div>
+
+
+<div class="viewcode-block" id="GridReferenceGenerator.update">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridReferenceGenerator.update">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">Fbk</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Update the states."""</span>
+        <span class="o">...</span></div>
+</div>
+
+
+
 <span class="c1"># %%</span>
 <div class="viewcode-block" id="GridController">
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridController">[docs]</a>
@@ -639,17 +718,41 @@
 <span class="sd">    The attribute `grid_forming` is True if the controller takes the AC voltage</span>
 <span class="sd">    reference and False if it takes the reactive-power reference. The attribute</span>
 <span class="sd">    `dc_bus_forming` is True if the controller takes the DC-bus voltage reference and</span>
-<span class="sd">    False if it takes the active-power reference.</span>
+<span class="sd">    False if it takes the active-power reference. The attributes are read at every</span>
+<span class="sd">    sampling instant, so the mode can change during the operation.</span>
 
 <span class="sd">    """</span>
 
-    <span class="n">grid_forming</span><span class="p">:</span> <span class="nb">bool</span>
-    <span class="n">dc_bus_forming</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">grid_forming</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""True if the controller takes the AC voltage reference."""</span>
+        <span class="o">...</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dc_bus_forming</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""True if the controller takes the DC-bus voltage reference."""</span>
+        <span class="o">...</span>
 
 <div class="viewcode-block" id="GridController.get_feedback">
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridController.get_feedback">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_feedback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Feedbacks</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Get feedback signals, `u_c_ab` being the voltage of the ongoing period."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_feedback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Feedbacks</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Get the feedback signals.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        u_c_ab : complex | None</span>
+<span class="sd">            Converter voltage (V) in stationary coordinates, averaged over the ongoing</span>
+<span class="sd">            sampling period, or None if unknown (e.g., with blocked gates).</span>
+<span class="sd">        meas : Measurements</span>
+<span class="sd">            Measured signals.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Feedbacks</span>
+<span class="sd">            Feedback signals for the control system.</span>
+
+<span class="sd">        """</span>
         <span class="o">...</span></div>
 
 
@@ -695,8 +798,9 @@
 <span class="sd">        Inner controller, e.g., grid-following or grid-forming control.</span>
 <span class="sd">    dc_bus_voltage_ctrl : DCBusVoltageController, optional</span>
 <span class="sd">        DC-bus voltage controller, which gives the active-power reference. If not given,</span>
-<span class="sd">        the active-power reference is set externally, unless the inner controller is</span>
-<span class="sd">        DC-bus forming.</span>
+<span class="sd">        the active-power reference is set externally. If the inner controller is DC-bus</span>
+<span class="sd">        forming, it controls the DC-bus voltage instead, and the integral state of this</span>
+<span class="sd">        controller follows the active-power reference of the inner controller.</span>
 <span class="sd">    pwm : PWM, optional</span>
 <span class="sd">        Pulse-width modulator, defaults to `PWM()`.</span>
 
@@ -708,11 +812,14 @@
         <span class="n">dc_bus_voltage_ctrl</span><span class="p">:</span> <span class="n">DCBusVoltageController</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">pwm</span><span class="p">:</span> <span class="n">PWM</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">inner_ctrl</span><span class="o">.</span><span class="n">dc_bus_forming</span> <span class="ow">and</span> <span class="n">dc_bus_voltage_ctrl</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The inner controller controls the DC-bus voltage"</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">inner_ctrl</span><span class="p">,</span> <span class="n">pwm</span> <span class="k">if</span> <span class="n">pwm</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">PWM</span><span class="p">())</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus_voltage_ctrl</span> <span class="o">=</span> <span class="n">dc_bus_voltage_ctrl</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ext_ref</span> <span class="o">=</span> <span class="n">ExternalReferences</span><span class="p">()</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_dc_bus_controlled</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""True if the DC-bus voltage reference is used."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">inner_ctrl</span><span class="o">.</span><span class="n">dc_bus_forming</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus_voltage_ctrl</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
 
 <div class="viewcode-block" id="GridConverterControlSystem.set_power_ref">
 <a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridConverterControlSystem.set_power_ref">[docs]</a>
@@ -726,12 +833,12 @@
 <span class="sd">            Active-power reference (W), constant or a function of time.</span>
 
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus_voltage_ctrl</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The DC-bus voltage controller gives the power reference"</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inner_ctrl</span><span class="o">.</span><span class="n">dc_bus_forming</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"DC-bus-forming control takes the DC-bus voltage reference"</span>
             <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus_voltage_ctrl</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The DC-bus voltage controller gives the power reference"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ext_ref</span><span class="o">.</span><span class="n">p_g</span> <span class="o">=</span> <span class="n">ref_fcn</span></div>
 
 
@@ -783,7 +890,7 @@
 <span class="sd">            DC-bus voltage reference (V), constant or a function of time.</span>
 
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus_voltage_ctrl</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">inner_ctrl</span><span class="o">.</span><span class="n">dc_bus_forming</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dc_bus_controlled</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"DC-bus voltage control requires dc_bus_voltage_ctrl"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ext_ref</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">=</span> <span class="n">ref_fcn</span></div>
 
@@ -803,13 +910,13 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">get_feedback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Feedbacks</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Get feedback signals."""</span>
         <span class="n">u_c_ab_zoh</span><span class="p">,</span> <span class="n">u_c_ab</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pwm</span><span class="o">.</span><span class="n">get_realized_voltages</span><span class="p">(</span><span class="n">meas</span><span class="o">.</span><span class="n">i_c_ab</span><span class="p">,</span> <span class="n">meas</span><span class="o">.</span><span class="n">u_dc</span><span class="p">)</span>
-        <span class="c1"># With blocked gates, the converter voltage approximately equals the measured</span>
-        <span class="c1"># PCC voltage once the current has decayed</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
-            <span class="n">u_c_ab_zoh</span> <span class="o">=</span> <span class="n">u_c_ab</span> <span class="o">=</span> <span class="n">meas</span><span class="o">.</span><span class="n">u_g_ab</span>
+            <span class="c1"># The converter voltage is unknown with blocked gates. For the control laws,</span>
+            <span class="c1"># it approximately equals the measured PCC voltage once the current has</span>
+            <span class="c1"># decayed.</span>
+            <span class="n">u_c_ab_zoh</span><span class="p">,</span> <span class="n">u_c_ab</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="o">.</span><span class="n">u_g_ab</span>
         <span class="n">fbk</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inner_ctrl</span><span class="o">.</span><span class="n">get_feedback</span><span class="p">(</span><span class="n">u_c_ab_zoh</span><span class="p">,</span> <span class="n">meas</span><span class="p">)</span>
         <span class="n">fbk</span><span class="o">.</span><span class="n">u_c</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">theta_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">u_c_ab</span>
-        <span class="n">fbk</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">=</span> <span class="n">meas</span><span class="o">.</span><span class="n">u_dc</span>
         <span class="k">return</span> <span class="n">fbk</span></div>
 
 
@@ -825,14 +932,14 @@
             <span class="n">ac_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_ref</span><span class="p">(</span><span class="n">ext_ref</span><span class="o">.</span><span class="n">q_g</span><span class="p">,</span> <span class="s2">"Reactive-power"</span><span class="p">)</span>
         <span class="c1"># DC-bus voltage reference (DC-bus forming) or active-power reference (from the</span>
         <span class="c1"># DC-bus voltage controller or external)</span>
-        <span class="n">u_dc_ref</span> <span class="o">=</span> <span class="n">nan</span>
-        <span class="k">if</span> <span class="n">inner_ctrl</span><span class="o">.</span><span class="n">dc_bus_forming</span><span class="p">:</span>
-            <span class="n">dc_ref</span> <span class="o">=</span> <span class="n">u_dc_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_ref</span><span class="p">(</span><span class="n">ext_ref</span><span class="o">.</span><span class="n">u_dc</span><span class="p">,</span> <span class="s2">"DC-bus voltage"</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus_voltage_ctrl</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">u_dc_ref</span> <span class="o">=</span> <span class="n">p_g_ref</span> <span class="o">=</span> <span class="n">nan</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dc_bus_controlled</span><span class="p">:</span>
             <span class="n">u_dc_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_ref</span><span class="p">(</span><span class="n">ext_ref</span><span class="o">.</span><span class="n">u_dc</span><span class="p">,</span> <span class="s2">"DC-bus voltage"</span><span class="p">)</span>
-            <span class="n">dc_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus_voltage_ctrl</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">u_dc_ref</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_dc</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">dc_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_ref</span><span class="p">(</span><span class="n">ext_ref</span><span class="o">.</span><span class="n">p_g</span><span class="p">,</span> <span class="s2">"Active-power"</span><span class="p">)</span>
+            <span class="n">p_g_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_ref</span><span class="p">(</span><span class="n">ext_ref</span><span class="o">.</span><span class="n">p_g</span><span class="p">,</span> <span class="s2">"Active-power"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus_voltage_ctrl</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">p_g_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dc_bus_voltage_ctrl</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">u_dc_ref</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_dc</span><span class="p">)</span>
+        <span class="n">dc_ref</span> <span class="o">=</span> <span class="n">u_dc_ref</span> <span class="k">if</span> <span class="n">inner_ctrl</span><span class="o">.</span><span class="n">dc_bus_forming</span> <span class="k">else</span> <span class="n">p_g_ref</span>
         <span class="n">ref</span> <span class="o">=</span> <span class="n">inner_ctrl</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">dc_ref</span><span class="p">,</span> <span class="n">ac_ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
         <span class="n">ref</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">=</span> <span class="n">u_dc_ref</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_duty_ratios</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span></div>
@@ -843,7 +950,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_standby_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">Feedbacks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compute controller output while the gates are blocked."""</span>
         <span class="n">ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inner_ctrl</span><span class="o">.</span><span class="n">compute_standby_output</span><span class="p">(</span><span class="n">fbk</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">ext_ref</span><span class="o">.</span><span class="n">u_dc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dc_bus_controlled</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">ext_ref</span><span class="o">.</span><span class="n">u_dc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">ref</span><span class="o">.</span><span class="n">u_dc</span> <span class="o">=</span> <span class="n">get_value</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ext_ref</span><span class="o">.</span><span class="n">u_dc</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_duty_ratios</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span></div>
 

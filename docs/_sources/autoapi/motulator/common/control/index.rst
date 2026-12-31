@@ -200,12 +200,12 @@ Package Contents
 
    The control laws are, e.g., current controllers and flux and torque controllers.
    They get the reference signals `ref` from the reference generator and the feedback
-   signals `fbk` from the observer. The sampling period is `ref.T_s`, and the realized
+   signals `fbk` from the observer. The sampling period is `ref.T_s`. The realized
    voltage, e.g., for the anti-windup, is `fbk.u_s` in drives and `fbk.u_c` in grid
-   converters. At every sampling instant, `compute_output` is called before the
-   modulation and `update` after it. A control law may have states, so every controller
-   needs its own. A control law designed for a sampling period has it as the attribute
-   `T_s`, which must equal that of the controller.
+   converters, set by the control system. At every sampling instant, `compute_output`
+   is called before the modulation and `update` after it. A control law may have
+   states, so every controller needs its own. A control law designed for a sampling
+   period has it as the attribute `T_s`, which must equal that of the controller.
 
 
 
@@ -560,6 +560,8 @@ Package Contents
       
       Save a single timestep of data.
 
+      The signals can vary between the timesteps, e.g., if a part of the controller is
+      replaced. A signal is NaN at the timesteps in which it is not given.
 
 
 

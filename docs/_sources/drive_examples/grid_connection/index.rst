@@ -89,23 +89,6 @@ These examples demonstrate machines connected directly to the grid and drives fe
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive whose active front end (AFE) uses dual-voltage-forming control [#Mou2025]_ and is connected to a weak grid. The grid-side converter regulates both the DC-bus voltage and its output voltage magnitude without a cascaded DC-bus voltage controller: the external power fed to the DC bus by the drive is estimated by a disturbance observer and fed forward. The machine-side converter uses sensorless current-vector control (CVC). The two control systems are independent: they have different sampling periods, and their carriers are not synchronized. The system model is the same as in /drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc, except for the weak grid and the L filter.">
-
-.. only:: html
-
-  .. image:: /drive_examples/grid_connection/images/thumb/sphx_glr_plot_2kw_ipmsm_afe_dvf_cvc_thumb.png
-    :alt:
-
-  :doc:`/drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive equipped with an active front end (AFE), i.e., a grid-connected converter that controls the DC-bus voltage. The machine-side converter uses sensorless current-vector control (CVC), and the grid-side converter uses grid-following current-vector control with a DC-bus voltage controller. The two control systems are independent: they have different sampling periods, and their carriers are not synchronized.">
 
 .. only:: html
@@ -118,6 +101,23 @@ These examples demonstrate machines connected directly to the grid and drives fe
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, active front end, CVC</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 2.2-kW interior permanent-magnet synchronous machine (IPMSM) drive whose active front end (AFE) uses dual-voltage-forming control [#Mou2025]_ and is connected to a weak grid. The grid-side converter regulates both the DC-bus voltage and its output voltage magnitude without a cascaded DC-bus voltage controller: the external power fed to the DC bus by the drive is estimated by a disturbance observer and fed forward. The machine-side converter uses sensorless current-vector control (CVC). The two control systems are independent: they have different sampling periods, and their carriers are not synchronized. The system model is the same as in /drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc, except for the weak grid and the L filter.">
+
+.. only:: html
+
+  .. image:: /drive_examples/grid_connection/images/thumb/sphx_glr_plot_2kw_ipmsm_afe_dvf_cvc_thumb.png
+    :alt:
+
+  :doc:`/drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</div>
     </div>
 
 
@@ -135,6 +135,6 @@ These examples demonstrate machines connected directly to the grid and drives fe
    /drive_examples/grid_connection/plot_6kw_im_deep_bars_dol
    /drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc
    /drive_examples/grid_connection/plot_2kw_im_diode_vhz
-   /drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc
    /drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc
+   /drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc
 

@@ -293,12 +293,12 @@ Module Contents
 
    The control laws are, e.g., current controllers and flux and torque controllers.
    They get the reference signals `ref` from the reference generator and the feedback
-   signals `fbk` from the observer. The sampling period is `ref.T_s`, and the realized
+   signals `fbk` from the observer. The sampling period is `ref.T_s`. The realized
    voltage, e.g., for the anti-windup, is `fbk.u_s` in drives and `fbk.u_c` in grid
-   converters. At every sampling instant, `compute_output` is called before the
-   modulation and `update` after it. A control law may have states, so every controller
-   needs its own. A control law designed for a sampling period has it as the attribute
-   `T_s`, which must equal that of the controller.
+   converters, set by the control system. At every sampling instant, `compute_output`
+   is called before the modulation and `update` after it. A control law may have
+   states, so every controller needs its own. A control law designed for a sampling
+   period has it as the attribute `T_s`, which must equal that of the controller.
 
 
 
@@ -648,7 +648,7 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_c_ab, meas)
+   .. py:method:: get_feedback(u_s_ab, meas)
 
       
       Get the feedback signals.
@@ -865,6 +865,9 @@ Module Contents
    control systems: the measurements, the feedback signals, the speed reference, and
    the standby. Subclasses implement the methods `_get_inner_feedback` and
    `_compute_inner_output`.
+
+   The measured converter current and the realized converter voltage are used as the
+   stator current and voltage.
 
    While the gates are blocked (see `set_enable`), the control system is in standby.
    Since the converter voltage is unknown, the inner controller gets no voltage, and
@@ -1091,7 +1094,7 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: compute_output(u_s_ab, i_s_ab, w_M, eps_ext = 0.0, h = 0.0)
+   .. py:method:: compute_output(u_s_ab, meas, w_M, eps_ext = 0.0, h = 0.0)
 
       
       Compute the feedback signals for the control system.
@@ -1101,8 +1104,8 @@ Module Contents
                      voltage, e.g., with blocked gates), the flux estimate follows the current
                      model alone, also at the next sampling instant.
       :type u_s_ab: complex | None
-      :param i_s_ab: Stator current (A) in stator coordinates.
-      :type i_s_ab: complex
+      :param meas: Measured signals, of which `i_s_ab` and `u_dc` are used.
+      :type meas: Measurements
       :param w_M: Rotor speed (mechanical rad/s), typically from the speed observer.
       :type w_M: float
       :param eps_ext: External rotor speed error signal (mechanical rad/s), defaults to 0.
@@ -1464,7 +1467,7 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_c_ab, meas)
+   .. py:method:: get_feedback(u_s_ab, meas)
 
       
       Get the feedback signals.
@@ -2004,14 +2007,14 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: compute_output(u_c_ab, meas)
+   .. py:method:: compute_output(u_s_ab, meas)
 
       
       Compute the feedback signals for the control system.
 
-      :param u_c_ab: Converter voltage (V) in stationary coordinates, averaged over the ongoing
-                     sampling period, or None if unknown (e.g., with blocked gates).
-      :type u_c_ab: complex | None
+      :param u_s_ab: Stator voltage (V) in stator coordinates, averaged over the ongoing sampling
+                     period, or None if unknown (e.g., with blocked gates).
+      :type u_s_ab: complex | None
       :param meas: Measured signals.
       :type meas: Measurements
 
@@ -2153,7 +2156,7 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_c_ab, meas, w_M_ref)
+   .. py:method:: get_feedback(u_s_ab, meas, w_M_ref)
 
       
       Get the feedback signals.
@@ -2307,10 +2310,10 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_c_ab, meas, w_M_ref)
+   .. py:method:: get_feedback(u_s_ab, meas, w_M_ref)
 
       
-      Get the feedback signals, `u_c_ab` None if unknown (blocked gates).
+      Get the feedback signals, `u_s_ab` None if unknown (blocked gates).
 
 
 
@@ -2845,14 +2848,14 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-   .. py:method:: compute_output(u_c_ab, meas)
+   .. py:method:: compute_output(u_s_ab, meas)
 
       
       Compute the feedback signals for the control system.
 
-      :param u_c_ab: Converter voltage (V) in stationary coordinates, or None if unknown, see
+      :param u_s_ab: Stator voltage (V) in stator coordinates, or None if unknown, see
                      :class:`FluxObserver`.
-      :type u_c_ab: complex | None
+      :type u_s_ab: complex | None
       :param meas: Measured signals, including the rotor speed if `sensorless` is False.
       :type meas: Measurements
 
@@ -2994,7 +2997,7 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: update(T_s, eps, tau_M = 0.0)
+   .. py:method:: update(T_s, eps, tau_M)
 
       
       Update mechanical state estimates.
@@ -3004,8 +3007,8 @@ Module Contents
       :param eps: Estimation error signal: mechanical speed (rad/s) or mechanical position
                   (rad) for induction machines or synchronous machines, respectively.
       :type eps: float
-      :param tau_M: Electromagnetic torque estimate (Nm), defaults to 0.
-      :type tau_M: float, optional
+      :param tau_M: Electromagnetic torque estimate (Nm), used if `J` is given.
+      :type tau_M: float
 
 
 
@@ -3150,10 +3153,10 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_c_ab, meas, w_M_ref)
+   .. py:method:: get_feedback(u_s_ab, meas, w_M_ref)
 
       
-      Get feedback signals, `u_c_ab` None if unknown.
+      Get feedback signals, `u_s_ab` None if unknown.
 
 
 
@@ -3415,10 +3418,10 @@ Module Contents
           !! processed by numpydoc !!
 
 
-   .. py:method:: get_feedback(u_c_ab, meas)
+   .. py:method:: get_feedback(u_s_ab, meas)
 
       
-      Get feedback signals, `u_c_ab` None if unknown.
+      Get feedback signals, `u_s_ab` None if unknown.
 
 
 

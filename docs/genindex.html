@@ -254,8 +254,8 @@
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/grid_connection/plot_6kw_im_deep_bars_dol.html">5.6-kW deep-bar IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/grid_connection/plot_2kw_im_diode_vhz.html">2.2-kW IM, diode bridge, V/Hz control</a></li>
-<li class="toctree-l3"><a class="reference internal" href="drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -276,8 +276,9 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
 </ul>
 </details></li>
 </ul>
@@ -661,6 +662,14 @@
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.CurrentReferenceGenerator.compute_current_ref">(motulator.grid.control.CurrentReferenceGenerator method)</a>
 </li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingReferenceGenerator.compute_current_ref">(motulator.grid.control.DualVoltageFormingReferenceGenerator method)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFollowingReferenceGenerator.compute_current_ref">(motulator.grid.control.GridFollowingReferenceGenerator method)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFormingReferenceGenerator.compute_current_ref">(motulator.grid.control.GridFormingReferenceGenerator method)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridReferenceGenerator.compute_current_ref">(motulator.grid.control.GridReferenceGenerator method)</a>
+</li>
       </ul></li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.Subsystem.compute_dc_port">compute_dc_port() (motulator.common.model.Subsystem method)</a>
 </li>
@@ -795,7 +804,9 @@
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DCBusVoltageController.compute_output">(motulator.grid.control.DCBusVoltageController method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingController.compute_output">(motulator.grid.control.DualVoltageFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DisturbanceObserver.compute_output">(motulator.grid.control.DisturbanceObserver method)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualDisturbanceObserver.compute_output">(motulator.grid.control.DualDisturbanceObserver method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridController.compute_output">(motulator.grid.control.GridController method)</a>
 </li>
@@ -803,7 +814,7 @@
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.Observer.compute_output">(motulator.grid.control.Observer method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.compute_output">(motulator.grid.control.ObserverBasedGridFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.compute_output">(motulator.grid.control.ObserverBasedGridController method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.PLL.compute_output">(motulator.grid.control.PLL method)</a>
 </li>
@@ -811,7 +822,7 @@
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.PWM.compute_output">(motulator.grid.control.PWM method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController.compute_output">(motulator.grid.control.SequenceObserverBasedGridFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController.compute_output">(motulator.grid.control.SequenceObserverBasedGridController method)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -825,17 +836,15 @@
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.CurrentVectorController.compute_standby_output">(motulator.grid.control.CurrentVectorController method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingController.compute_standby_output">(motulator.grid.control.DualVoltageFormingController method)</a>
-</li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridController.compute_standby_output">(motulator.grid.control.GridController method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridConverterControlSystem.compute_standby_output">(motulator.grid.control.GridConverterControlSystem method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.compute_standby_output">(motulator.grid.control.ObserverBasedGridFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.compute_standby_output">(motulator.grid.control.ObserverBasedGridController method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.PowerSynchronizationController.compute_standby_output">(motulator.grid.control.PowerSynchronizationController method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController.compute_standby_output">(motulator.grid.control.SequenceObserverBasedGridFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController.compute_standby_output">(motulator.grid.control.SequenceObserverBasedGridController method)</a>
 </li>
       </ul></li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.DCBus.connect">connect() (motulator.common.model.DCBus method)</a>
@@ -918,6 +927,14 @@
 <h2 id="D">D</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridController.dc_bus_forming">dc_bus_forming (motulator.grid.control.GridController property)</a>
+
+      <ul>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridReferenceGenerator.dc_bus_forming">(motulator.grid.control.GridReferenceGenerator property)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.dc_bus_forming">(motulator.grid.control.ObserverBasedGridController property)</a>
+</li>
+      </ul></li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.dc_voltage">dc_voltage() (in module motulator.common.model)</a>
 </li>
       <li><a href="autoapi/motulator/common/model/index.html#motulator.common.model.DCBus">DCBus (class in motulator.common.model)</a>
@@ -952,6 +969,8 @@
         <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.DiscreteCurrentController">(class in motulator.drive.control.sm)</a>
 </li>
       </ul></li>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DisturbanceObserver">DisturbanceObserver (class in motulator.grid.control)</a>
+</li>
       <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DisturbanceObserverOutputs">DisturbanceObserverOutputs (class in motulator.grid.control)</a>
 </li>
       <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.PulseTestController.done">done (motulator.drive.commissioning.PulseTestController property)</a>
@@ -970,9 +989,11 @@
       </ul></li>
       <li><a href="autoapi/motulator/drive/model/index.html#motulator.drive.model.DriveSensors">DriveSensors (class in motulator.drive.model)</a>
 </li>
-      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingController">DualVoltageFormingController (class in motulator.grid.control)</a>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualDisturbanceObserver">DualDisturbanceObserver (class in motulator.grid.control)</a>
 </li>
-      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingFeedbacks">DualVoltageFormingFeedbacks (class in motulator.grid.control)</a>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualDisturbanceObserverOutputs">DualDisturbanceObserverOutputs (class in motulator.grid.control)</a>
+</li>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingReferenceGenerator">DualVoltageFormingReferenceGenerator (class in motulator.grid.control)</a>
 </li>
       <li><a href="autoapi/motulator/drive/commissioning/index.html#motulator.drive.commissioning.SingleAxisTestController.duration">duration (motulator.drive.commissioning.SingleAxisTestController property)</a>
 </li>
@@ -1143,17 +1164,15 @@
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.CurrentVectorController.get_feedback">(motulator.grid.control.CurrentVectorController method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingController.get_feedback">(motulator.grid.control.DualVoltageFormingController method)</a>
-</li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridController.get_feedback">(motulator.grid.control.GridController method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridConverterControlSystem.get_feedback">(motulator.grid.control.GridConverterControlSystem method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.get_feedback">(motulator.grid.control.ObserverBasedGridFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.get_feedback">(motulator.grid.control.ObserverBasedGridController method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.PowerSynchronizationController.get_feedback">(motulator.grid.control.PowerSynchronizationController method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController.get_feedback">(motulator.grid.control.SequenceObserverBasedGridFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController.get_feedback">(motulator.grid.control.SequenceObserverBasedGridController method)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -1202,15 +1221,33 @@
 </li>
       <li><a href="autoapi/motulator/drive/gradnet/index.html#motulator.drive.gradnet.GradNetFunction">GradNetFunction (class in motulator.drive.gradnet)</a>
 </li>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridController.grid_forming">grid_forming (motulator.grid.control.GridController property)</a>
+
+      <ul>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridReferenceGenerator.grid_forming">(motulator.grid.control.GridReferenceGenerator property)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.grid_forming">(motulator.grid.control.ObserverBasedGridController property)</a>
+</li>
+      </ul></li>
       <li><a href="autoapi/motulator/drive/model/index.html#motulator.drive.model.GridConnectedMachine">GridConnectedMachine (class in motulator.drive.model)</a>
 </li>
       <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridController">GridController (class in motulator.grid.control)</a>
 </li>
       <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridConverterControlSystem">GridConverterControlSystem (class in motulator.grid.control)</a>
 </li>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridConverterPars">GridConverterPars (class in motulator.grid.control)</a>
+</li>
       <li><a href="autoapi/motulator/grid/model/index.html#motulator.grid.model.GridConverterSensors">GridConverterSensors (class in motulator.grid.model)</a>
 </li>
       <li><a href="autoapi/motulator/grid/model/index.html#motulator.grid.model.GridConverterSystem">GridConverterSystem (class in motulator.grid.model)</a>
+</li>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFollowingReferenceGenerator">GridFollowingReferenceGenerator (class in motulator.grid.control)</a>
+</li>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFormingReferenceGenerator">GridFormingReferenceGenerator (class in motulator.grid.control)</a>
+</li>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFormingReferenceGeneratorBase">GridFormingReferenceGeneratorBase (class in motulator.grid.control)</a>
+</li>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridReferenceGenerator">GridReferenceGenerator (class in motulator.grid.control)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -1630,7 +1667,7 @@
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.Observer">(class in motulator.grid.control)</a>
 </li>
       </ul></li>
-      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController">ObserverBasedGridFormingController (class in motulator.grid.control)</a>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController">ObserverBasedGridController (class in motulator.grid.control)</a>
 </li>
       <li><a href="autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.ObserverBasedVHzController">ObserverBasedVHzController (class in motulator.drive.control.im)</a>
 
@@ -1743,13 +1780,11 @@
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.CurrentVectorController.post_process">(motulator.grid.control.CurrentVectorController method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingController.post_process">(motulator.grid.control.DualVoltageFormingController method)</a>
-</li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.post_process">(motulator.grid.control.ObserverBasedGridFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.post_process">(motulator.grid.control.ObserverBasedGridController method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.PowerSynchronizationController.post_process">(motulator.grid.control.PowerSynchronizationController method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController.post_process">(motulator.grid.control.SequenceObserverBasedGridFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController.post_process">(motulator.grid.control.SequenceObserverBasedGridController method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/model/index.html#motulator.grid.model.DiodeBridge.post_process">(motulator.grid.model.DiodeBridge method)</a>
 </li>
@@ -1821,6 +1856,8 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/motulator/common/control/index.html#motulator.common.control.RateLimiter">RateLimiter (class in motulator.common.control)</a>
+</li>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.reference_gen">reference_gen (motulator.grid.control.ObserverBasedGridController property)</a>
 </li>
       <li><a href="autoapi/motulator/drive/control/sm/index.html#motulator.drive.control.sm.ReferenceGenerator">ReferenceGenerator (class in motulator.drive.control.sm)</a>
 </li>
@@ -1976,7 +2013,7 @@
         <li><a href="autoapi/motulator/grid/utils/index.html#motulator.grid.utils.SequenceGenerator">(class in motulator.grid.utils)</a>
 </li>
       </ul></li>
-      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController">SequenceObserverBasedGridFormingController (class in motulator.grid.control)</a>
+      <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController">SequenceObserverBasedGridController (class in motulator.grid.control)</a>
 </li>
       <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverOutputs">SequenceObserverOutputs (class in motulator.grid.control)</a>
 </li>
@@ -2351,13 +2388,21 @@
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.CurrentVectorController.update">(motulator.grid.control.CurrentVectorController method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingController.update">(motulator.grid.control.DualVoltageFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DisturbanceObserver.update">(motulator.grid.control.DisturbanceObserver method)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.DualDisturbanceObserver.update">(motulator.grid.control.DualDisturbanceObserver method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridConverterControlSystem.update">(motulator.grid.control.GridConverterControlSystem method)</a>
 </li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFollowingReferenceGenerator.update">(motulator.grid.control.GridFollowingReferenceGenerator method)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridFormingReferenceGeneratorBase.update">(motulator.grid.control.GridFormingReferenceGeneratorBase method)</a>
+</li>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.GridReferenceGenerator.update">(motulator.grid.control.GridReferenceGenerator method)</a>
+</li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.Observer.update">(motulator.grid.control.Observer method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridFormingController.update">(motulator.grid.control.ObserverBasedGridFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.ObserverBasedGridController.update">(motulator.grid.control.ObserverBasedGridController method)</a>
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.PLL.update">(motulator.grid.control.PLL method)</a>
 </li>
@@ -2365,7 +2410,7 @@
 </li>
         <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.PWM.update">(motulator.grid.control.PWM method)</a>
 </li>
-        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController.update">(motulator.grid.control.SequenceObserverBasedGridFormingController method)</a>
+        <li><a href="autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController.update">(motulator.grid.control.SequenceObserverBasedGridController method)</a>
 </li>
       </ul></li>
   </ul></td>

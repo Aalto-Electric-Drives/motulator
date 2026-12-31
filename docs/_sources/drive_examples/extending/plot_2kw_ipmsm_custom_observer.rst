@@ -60,7 +60,7 @@ active flux `psi_s - L_q*i_s`, which is parallel to the d axis of the rotor. For
 simplicity, the flux correction is proportional, and the speed estimate is taken from
 the integrator of the phase-locked loop.
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-105
+.. GENERATED FROM PYTHON SOURCE LINES 34-106
 
 .. code-block:: Python
 
@@ -98,19 +98,19 @@ the integrator of the phase-locked loop.
             self.theta_m = 0.0  # Electrical rotor angle
 
         def compute_output(
-            self, u_c_ab: complex | None, meas: control.Measurements
+            self, u_s_ab: complex | None, meas: control.Measurements
         ) -> control.ObserverOutputs:
             """Compute the feedback signals in estimated rotor coordinates."""
             par, theta_m = self.par, self.theta_m
             w_m = par.n_p * self.w_M
-            i_s = exp(-1j * theta_m) * meas.i_c_ab
+            i_s = exp(-1j * theta_m) * meas.i_s_ab
             psi_s_dq = complex(par.psi_s_dq(i_s))  # Current model
-            if u_c_ab is None:  # Gates blocked
+            if u_s_ab is None:  # Gates blocked
                 psi_s = psi_s_dq
                 u_s_zoh = par.R_s * i_s + 1j * w_m * psi_s
             else:
                 psi_s = exp(-1j * theta_m) * self.psi_s_ab
-                u_s_zoh = exp(-1j * theta_m) * u_c_ab
+                u_s_zoh = exp(-1j * theta_m) * u_s_ab
             eps = phase(psi_s - par.L_q * i_s) / par.n_p  # Angle of the active flux
             return control.ObserverOutputs(
                 i_s=i_s,
@@ -122,6 +122,7 @@ the integrator of the phase-locked loop.
                 w_M=self.w_M,
                 theta_c=theta_m,
                 theta_m=theta_m,
+                u_dc=meas.u_dc,
                 psi_f=par.psi_f,
                 e_o=psi_s_dq - psi_s,
                 eps=eps,
@@ -142,11 +143,11 @@ the integrator of the phase-locked loop.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-107
+.. GENERATED FROM PYTHON SOURCE LINES 107-108
 
 Configure the system model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-114
+.. GENERATED FROM PYTHON SOURCE LINES 108-115
 
 .. code-block:: Python
 
@@ -164,11 +165,11 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-116
+.. GENERATED FROM PYTHON SOURCE LINES 116-117
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-124
+.. GENERATED FROM PYTHON SOURCE LINES 117-125
 
 .. code-block:: Python
 
@@ -187,11 +188,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 125-126
+.. GENERATED FROM PYTHON SOURCE LINES 126-127
 
 Set the speed reference and the external load torque.
 
-.. GENERATED FROM PYTHON SOURCE LINES 126-130
+.. GENERATED FROM PYTHON SOURCE LINES 127-131
 
 .. code-block:: Python
 
@@ -206,11 +207,11 @@ Set the speed reference and the external load torque.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 131-132
+.. GENERATED FROM PYTHON SOURCE LINES 132-133
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-138
+.. GENERATED FROM PYTHON SOURCE LINES 133-139
 
 .. code-block:: Python
 
@@ -232,7 +233,7 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 139-144
+.. GENERATED FROM PYTHON SOURCE LINES 140-145
 
 .. rubric:: References
 
@@ -243,7 +244,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.588 seconds)
+   **Total running time of the script:** (0 minutes 4.454 seconds)
 
 
 .. _sphx_glr_download_drive_examples_extending_plot_2kw_ipmsm_custom_observer.py:

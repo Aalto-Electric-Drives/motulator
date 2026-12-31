@@ -23,9 +23,9 @@
 
 This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM)
 converter, connected to a weak grid. The converter output voltage and the active power
-are directly controlled. Grid synchronization is provided by the disturbance observer. A
-transparent current controller is included for current limitation. The simulation is
-continued with a grid-voltage sag.
+are directly controlled. Grid synchronization is provided by the disturbance observer.
+Transparent current control is used for current limitation. The simulation is continued
+with a grid-voltage sag.
 
 .. GENERATED FROM PYTHON SOURCE LINES 14-21
 
@@ -66,23 +66,24 @@ Configure the system model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-31
+.. GENERATED FROM PYTHON SOURCE LINES 30-32
 
-Configure the control system.
+Configure the control system. The controller consists of a reference generator and a
+disturbance observer, which share the parameter estimates.
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-42
+.. GENERATED FROM PYTHON SOURCE LINES 32-43
 
 .. code-block:: Python
 
 
-    inner_ctrl = control.ObserverBasedGridFormingController(
-        i_max=1.3 * base.i,
-        L=0.35 * base.L,
-        R=0.05 * base.Z,
-        u_nom=base.u,
-        w_nom=base.w,
-        R_a=0.2 * base.Z,
+    est_par = control.GridConverterPars(
+        L=0.35 * base.L, R=0.05 * base.Z, u_nom=base.u, w_nom=base.w
     )
+    reference_gen = control.GridFormingReferenceGenerator(
+        est_par, i_max=1.3 * base.i, R_a=0.2 * base.Z
+    )
+    observer = control.DisturbanceObserver(est_par)
+    inner_ctrl = control.ObserverBasedGridController(est_par, reference_gen, observer)
     ctrl = control.GridConverterControlSystem(inner_ctrl)
 
 
@@ -92,11 +93,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-44
+.. GENERATED FROM PYTHON SOURCE LINES 44-45
 
 Set the references for converter output voltage magnitude and active power.
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-53
+.. GENERATED FROM PYTHON SOURCE LINES 45-54
 
 .. code-block:: Python
 
@@ -116,11 +117,11 @@ Set the references for converter output voltage magnitude and active power.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-55
+.. GENERATED FROM PYTHON SOURCE LINES 55-56
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-62
+.. GENERATED FROM PYTHON SOURCE LINES 56-63
 
 .. code-block:: Python
 
@@ -155,14 +156,14 @@ Simulate and plot the results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 63-67
+.. GENERATED FROM PYTHON SOURCE LINES 64-68
 
 Continue the simulation with a grid-voltage sag. The grid voltage drops to 0.5 p.u. at
 t = 1.8 s and recovers at t = 2.4 s, while the active-power reference is the nominal
 power. The controller limits the reference to a realizable level, prioritizing the
 reactive current, similarly to [#Maa2026]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-75
+.. GENERATED FROM PYTHON SOURCE LINES 68-76
 
 .. code-block:: Python
 
@@ -198,7 +199,7 @@ reactive current, similarly to [#Maa2026]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-81
+.. GENERATED FROM PYTHON SOURCE LINES 77-82
 
 .. rubric:: References
 
@@ -209,7 +210,7 @@ reactive current, similarly to [#Maa2026]_.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.757 seconds)
+   **Total running time of the script:** (0 minutes 8.008 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm.py:

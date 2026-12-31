@@ -254,8 +254,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_6kw_im_deep_bars_dol.html">5.6-kW deep-bar IM, direct-on-line start</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_diode_cvc.html">2.2-kW IPMSM, diode bridge, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_im_diode_vhz.html">2.2-kW IM, diode bridge, V/Hz control</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_cvc.html">2.2-kW IPMSM, active front end, CVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc.html">2.2-kW IPMSM, dual-voltage-forming AFE, CVC</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../drive_examples/extending/index.html">Custom Controllers and Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -276,8 +276,9 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
 </ul>
 </details></li>
 </ul>
@@ -486,11 +487,15 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">cmath</span><span class="w"> </span><span class="kn">import</span> <span class="n">exp</span><span class="p">,</span> <span class="n">phase</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cmath</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span> <span class="k">as</span> <span class="n">csqrt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">cos</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">cos</span><span class="p">,</span> <span class="n">nan</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span><span class="p">,</span> <span class="n">rotate_coordinates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">TimeSeries</span><span class="p">,</span>
+    <span class="n">hold_equivalent</span><span class="p">,</span>
+    <span class="n">rotate_coordinates</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.utils._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrap</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Measurements</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.control._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">PowerReferenceLimiter</span><span class="p">,</span> <span class="n">References</span>
@@ -503,10 +508,10 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SequenceReferences</span><span class="p">(</span><span class="n">References</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Reference signals, including the sequence components."""</span>
 
-    <span class="n">u_cp</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Positive-sequence converter-voltage reference</span>
-    <span class="n">u_cn</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Negative-sequence converter-voltage reference</span>
-    <span class="n">i_cp</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Positive-sequence converter-current reference</span>
-    <span class="n">i_cn</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Negative-sequence converter-current reference</span></div>
+    <span class="n">u_cp</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span>  <span class="c1"># Positive-sequence converter-voltage reference</span>
+    <span class="n">u_cn</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span>  <span class="c1"># Negative-sequence converter-voltage reference</span>
+    <span class="n">i_cp</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span>  <span class="c1"># Positive-sequence converter-current reference</span>
+    <span class="n">i_cn</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span>  <span class="c1"># Negative-sequence converter-current reference</span></div>
 
 
 
@@ -562,9 +567,9 @@
     <span class="n">q_g</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Reactive power</span>
     <span class="n">w_c</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Angular speed of the coordinate system</span>
     <span class="n">theta_c</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Coordinate system angle</span>
-    <span class="c1"># Set by the control system</span>
-    <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># DC-bus voltage</span>
-    <span class="n">u_c</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>  <span class="c1"># Average converter voltage of the previous and ongoing periods</span></div>
+    <span class="n">u_dc</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># DC-bus voltage</span>
+    <span class="c1"># Realized converter voltage for the control laws (set by the control system)</span>
+    <span class="n">u_c</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span></div>
 
 
 
@@ -588,10 +593,10 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">L</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">w_g</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">w_nom</span>
         <span class="c1"># Coefficients of the hold-equivalent model</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">Phi</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_nom</span> <span class="o">*</span> <span class="n">T_s</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Phi</span><span class="p">,</span> <span class="n">Gamma</span> <span class="o">=</span> <span class="n">hold_equivalent</span><span class="p">(</span><span class="n">T_s</span><span class="p">,</span> <span class="n">w_nom</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">Phi_n</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Phi</span><span class="o">**</span><span class="mi">2</span>  <span class="c1"># State transition of the negative sequence</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">gamma_c</span> <span class="o">=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">Phi</span> <span class="o">/</span> <span class="n">L</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">gamma_p</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Phi</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_nom</span> <span class="o">*</span> <span class="n">L</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gamma_p</span> <span class="o">=</span> <span class="o">-</span><span class="n">Gamma</span> <span class="o">/</span> <span class="n">L</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">gamma_n</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Phi</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_p</span>
         <span class="c1"># Continuous-time observer poles in synchronous coordinates</span>
         <span class="n">d</span> <span class="o">=</span> <span class="n">w_o</span> <span class="o">*</span> <span class="n">csqrt</span><span class="p">(</span><span class="n">zeta_o</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
@@ -616,9 +621,14 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceObserverOutputs</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compute the feedback signals for the control system."""</span>
+        <span class="c1"># An unknown converter voltage (blocked gates) approximately equals the measured</span>
+        <span class="c1"># PCC voltage once the current has decayed</span>
+        <span class="k">if</span> <span class="n">u_c_ab</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">u_c_ab</span> <span class="o">=</span> <span class="n">meas</span><span class="o">.</span><span class="n">u_g_ab</span>
+
         <span class="c1"># Transform the current and the voltage into synchronous coordinates</span>
         <span class="n">i_c</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">meas</span><span class="o">.</span><span class="n">i_c_ab</span>
         <span class="n">u_c_zoh</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">u_c_ab</span>
@@ -655,6 +665,7 @@
             <span class="n">q_g</span><span class="o">=</span><span class="n">s_g</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span>
             <span class="n">w_c</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">w_g</span><span class="p">,</span>
             <span class="n">theta_c</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">theta_c</span><span class="p">,</span>
+            <span class="n">u_dc</span><span class="o">=</span><span class="n">meas</span><span class="o">.</span><span class="n">u_dc</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="n">SequenceObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -673,9 +684,9 @@
 
 
 <span class="c1"># %%</span>
-<div class="viewcode-block" id="SequenceObserverBasedGridFormingController">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SequenceObserverBasedGridFormingController</span><span class="p">:</span>
+<div class="viewcode-block" id="SequenceObserverBasedGridController">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SequenceObserverBasedGridController</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Sequence-separated disturbance-observer-based grid-forming controller.</span>
 
@@ -771,17 +782,17 @@
         <span class="c1"># Angle advance of the positive sequence for the delay compensation</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">exp_j_delay</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mf">1.5</span><span class="n">j</span> <span class="o">*</span> <span class="n">w_nom</span> <span class="o">*</span> <span class="n">T_s</span><span class="p">)</span>
 
-<div class="viewcode-block" id="SequenceObserverBasedGridFormingController.get_feedback">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController.get_feedback">[docs]</a>
+<div class="viewcode-block" id="SequenceObserverBasedGridController.get_feedback">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController.get_feedback">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_feedback</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceObserverOutputs</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Get the feedback signals."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">u_c_ab</span><span class="p">,</span> <span class="n">meas</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="SequenceObserverBasedGridFormingController.compute_output">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController.compute_output">[docs]</a>
+<div class="viewcode-block" id="SequenceObserverBasedGridController.compute_output">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController.compute_output">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">p_g_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">v_c_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">SequenceObserverOutputs</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceReferences</span><span class="p">:</span>
@@ -814,8 +825,8 @@
         <span class="k">return</span> <span class="n">ref</span></div>
 
 
-<div class="viewcode-block" id="SequenceObserverBasedGridFormingController.compute_standby_output">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController.compute_standby_output">[docs]</a>
+<div class="viewcode-block" id="SequenceObserverBasedGridController.compute_standby_output">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController.compute_standby_output">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_standby_output</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">SequenceObserverOutputs</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceReferences</span><span class="p">:</span>
@@ -835,16 +846,16 @@
         <span class="k">return</span> <span class="n">ref</span></div>
 
 
-<div class="viewcode-block" id="SequenceObserverBasedGridFormingController.update">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController.update">[docs]</a>
+<div class="viewcode-block" id="SequenceObserverBasedGridController.update">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController.update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">SequenceReferences</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">SequenceObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update states."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">observer</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">fbk</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">power_limiter</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">T_s</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">u_cp</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_cp</span><span class="p">,</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_cn</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="SequenceObserverBasedGridFormingController.post_process">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridFormingController.post_process">[docs]</a>
+<div class="viewcode-block" id="SequenceObserverBasedGridController.post_process">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.SequenceObserverBasedGridController.post_process">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">post_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ts</span><span class="p">:</span> <span class="n">TimeSeries</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Post-process controller time series."""</span>
         <span class="c1"># Transform to the coordinates aligned with v_cp</span>
