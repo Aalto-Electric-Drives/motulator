@@ -14,9 +14,13 @@ from motulator.drive import model
 
 
 def test_bandwidth() -> None:
-    """A sensor with a bandwidth follows a sinusoidal signal according to the
-    first-order frequency response, wherever it is listed, and a sensor without dynamics
-    passes the signal through."""
+    """
+    A sensor with a bandwidth has a first-order frequency response.
+
+    The sensor follows a sinusoidal signal according to the response, wherever it is
+    listed. A sensor without dynamics passes the signal through.
+
+    """
     w_g, alpha, e_g = 2 * pi * 50, 2 * pi * 500, 100.0
     subsystems = {
         "filtered": Sensor(alpha=alpha),
@@ -47,8 +51,12 @@ def test_invalid_sensors() -> None:
 
 
 def test_converter_current_is_measured_with_lc_filter() -> None:
-    """With an LC filter, the current sensors of both control systems measure the
-    converter current, not the stator current."""
+    """
+    With an LC filter, the current sensors measure the converter current.
+
+    This holds for both control systems. The stator current is not measured.
+
+    """
     par = im_par()
     lc_filter = model.LCFilter(L_f=8e-3, C_f=9.9e-6, R_f=0.1)
     lc_filter.state.i_c_ab = 2 + 0j
@@ -118,9 +126,14 @@ def test_complex_signal_stays_complex() -> None:
 
 
 def test_drive_sensors() -> None:
-    """The control system measures the filtered currents with their offset and the
-    filtered DC-bus voltage from its initial value, and the sampled speed and position
-    are those of the sensors."""
+    """
+    The control system measures the signals of the sensors.
+
+    The measured currents are filtered and include their offset. The DC-bus voltage is
+    filtered from its initial value. The sampled speed and position are those of the
+    sensors.
+
+    """
     par = ipmsm_par()
     offset, gain, u_dc = [0.1, 0.0, 0.0], 1.05, 540.0
     sensors = model.DriveSensors(

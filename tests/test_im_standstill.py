@@ -1,7 +1,8 @@
 """
-Tests for the standstill identification of induction machines, simulated for the
-machines of `im_deep_bar_par` and `im_sat_par`. The fitting functions are tested with
-exact samples.
+Tests for the standstill identification of induction machines.
+
+The identification is simulated for the machines of `im_deep_bar_par` and `im_sat_par`.
+The fitting functions are tested with exact samples.
 
 """
 

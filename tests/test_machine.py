@@ -30,8 +30,13 @@ def set_im_operating_point(machine: model.InductionMachine, w_M: float = 50.0) -
 
 
 def assert_ac_port(machine: model.InductionMachine) -> None:
-    """The AC port gives the stator current derivative in stator coordinates, which is
-    compared with the derivative along the state derivatives of the model."""
+    """
+    Check that the AC port gives the stator current derivative.
+
+    The derivative in stator coordinates is compared with the derivative along the state
+    derivatives of the model.
+
+    """
     port = machine.compute_ac_port()
     assert port.i == pytest.approx(machine.out.i_s_ab)
     u = machine.inp.u_s_ab - port.e
@@ -49,8 +54,12 @@ def assert_ac_port(machine: model.InductionMachine) -> None:
 
 
 def test_im_gamma_and_inverse_gamma_models() -> None:
-    """The Γ parameters and their inverse-Γ parameters give the same machine model, and
-    the inverse-Γ parameters are converted back to the Γ parameters."""
+    """
+    The Γ parameters and their inverse-Γ parameters give the same machine model.
+
+    The inverse-Γ parameters are converted back to the Γ parameters.
+
+    """
     par = model.InductionMachinePars(
         n_p=2, R_s=3.7, R_r=2.5, L_ell=0.023, L_s=0.245, G_c=0.02
     )
@@ -74,8 +83,12 @@ def test_im_gamma_and_inverse_gamma_models() -> None:
 
 
 def test_im_current_map_of_scalar_inductances() -> None:
-    """A current map built of the scalar inductances gives the same machine model as the
-    Γ-model parameters."""
+    """
+    A current map built of the scalar inductances gives the same machine model.
+
+    The machine model is compared with that of the Γ-model parameters.
+
+    """
 
     def L_s(psi: float) -> float:
         return 0.34 / (1 + (0.84 * psi) ** 7)
@@ -101,10 +114,14 @@ def test_im_current_map_of_scalar_inductances() -> None:
 
 
 def test_im_current_map_with_mutual_saturation() -> None:
-    """With a reciprocal current map, where the main flux and the leakage flux saturate
-    each other, the torque equals the torque computed from the rotor quantities and the
-    AC port gives the stator current derivative. The time series are computed with the
-    same map."""
+    """
+    The torque and the AC port are consistent with a reciprocal current map.
+
+    The main flux and the leakage flux saturate each other. The torque equals the torque
+    computed from the rotor quantities, and the AC port gives the stator current
+    derivative. The time series are computed with the same map.
+
+    """
     par = im_mutual_par()
     machine = model.InductionMachine(par)
     set_im_operating_point(machine)
@@ -131,9 +148,14 @@ def test_im_current_map_with_mutual_saturation() -> None:
 
 @pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma"])
 def test_im_control_flux_maps(magnetics: str) -> None:
-    """The stator flux of the control systems, as a function of the stator current and
-    the rotor flux, inverts the magnetic map. The rotor flux as a function of the stator
-    current and the stator flux inverts it in turn."""
+    """
+    The stator flux of the control systems inverts the magnetic map.
+
+    The stator flux is a function of the stator current and the rotor flux. The rotor
+    flux as a function of the stator current and the stator flux inverts this function
+    in turn.
+
+    """
     par = {"inv_gamma": im_par(), "gamma": im_sat_par()}[magnetics].gamma_pars()
     for i_s, psi_r in [(3 - 2j, 0.6 + 0.7j), (6 + 4j, -1.1j), (2 + 1j, 0j), (0j, 0j)]:
         psi_s = par.psi_s(i_s, psi_r)
@@ -143,8 +165,12 @@ def test_im_control_flux_maps(magnetics: str) -> None:
 
 
 def test_im_inv_gamma_pars() -> None:
-    """The inverse-Γ parameters of the saturated Γ model are its chord parameters at the
-    stator flux magnitude."""
+    """
+    The inverse-Γ parameters of the saturated Γ model are its chord parameters.
+
+    The chord parameters are those at the stator flux magnitude.
+
+    """
     par = im_sat_par()
     L_ell, R_r, L_s = par.L_ell, par.R_r, par.L_s
     assert callable(L_s) and not isinstance(R_r, model.CageImpedance)
@@ -157,9 +183,14 @@ def test_im_inv_gamma_pars() -> None:
 
 
 def test_im_cage_impedance() -> None:
-    """The ladder of rectangular bars of `im_rect_bar_par` equals the second-order
-    impedance (8) of [Mol2020] and approaches the bar impedance (6) as its order
-    increases. Elements that are not physical are rejected."""
+    """
+    The ladder of rectangular bars approaches the bar impedance (6) of [Mol2020].
+
+    The ladder of `im_rect_bar_par` equals the second-order impedance (8) and approaches
+    the bar impedance as its order increases. Elements that are not physical are
+    rejected.
+
+    """
     R_0, L_0 = 0.16, 6e-3
     s = 2j * pi * np.array([1.0, 50.0, 150.0])
     Z_2 = (15 * (L_0 * s) ** 2 + 140 * L_0 * R_0 * s + 105 * R_0**2) / (
@@ -195,9 +226,13 @@ def test_im_cage_impedance() -> None:
 
 
 def test_im_cage_flux() -> None:
-    """In the steady state, the DC resistance alone drives the cage flux of the
-    observer, and the predicted rotor flux stays constant, also if the fastest branches
-    decay within the sampling period."""
+    """
+    In the steady state, the DC resistance alone drives the cage flux.
+
+    The predicted rotor flux of the observer stays constant, also if the fastest
+    branches decay within the sampling period.
+
+    """
     par = im_rect_bar_par().R_r
     assert isinstance(par, model.CageImpedance)
     T_s, w, i_r = 250e-6, 10.0, 5 - 10j
@@ -210,8 +245,13 @@ def test_im_cage_flux() -> None:
 
 
 def test_im_stator_inductance() -> None:
-    """The flux linkage of the saturable stator inductance inverts the magnetizing
-    current, and the incremental inductance is its derivative."""
+    """
+    The flux linkage of the stator inductance inverts the magnetizing current.
+
+    The stator inductance is saturable, and the incremental inductance is the derivative
+    of its flux linkage.
+
+    """
     L_s = im_sat_par().L_s
     assert isinstance(L_s, utils.StatorInductance)
     psi = np.array([-1.5, -0.2, 0.0, 0.8, 1.4, 2.0])
@@ -226,10 +266,15 @@ def test_im_stator_inductance() -> None:
 
 
 def test_im_deep_bars() -> None:
-    """At standstill, the stator impedance of the model with the cage impedance `Z_c` is
+    """
+    The machine model with the cage impedance has the correct stator impedance.
+
+    At standstill, the stator impedance with the cage impedance `Z_c` is
     ``R_s + s*L_s || (s*L_ell + Z_c)``. The Γ-model parameters with the cage give the
     same model, and their inverse-Γ parameters are those of the DC equivalent of the
-    cage. In a simulation, the cage fluxes are in the time series."""
+    cage. In a simulation, the cage fluxes are in the time series.
+
+    """
     par_gamma = im_rect_bar_par(N=2)
     R_s, L_s, L_ell, cage = par_gamma.R_s, par_gamma.L_s, par_gamma.L_ell, par_gamma.R_r
     assert isinstance(L_s, float) and isinstance(cage, model.CageImpedance)
@@ -302,10 +347,15 @@ def test_im_deep_bars() -> None:
 
 @pytest.mark.parametrize("w_M", [-120.0, 0.0, 50.0])
 def test_im_spatial_harmonics(w_M: float) -> None:
-    """With a magnetic map that depends on the rotor angle, the machine model fulfills
-    the power balance and the AC port gives the stator current derivative, also at
-    standstill and in the reverse direction. The map is synthetic: the inverse leakage
-    inductance of the Γ model varies with the rotor angle."""
+    """
+    The machine model fulfills the power balance with spatial harmonics.
+
+    With a magnetic map that depends on the rotor angle, the AC port also gives the
+    stator current derivative. Both hold also at standstill and in the reverse
+    direction. The map is synthetic: the inverse leakage inductance of the Γ model
+    varies with the rotor angle.
+
+    """
     R_s, R_r, L_s, L_ell, eps, n = 3.7, 2.5, 0.245, 0.023, 0.1, 18
 
     def energy(psi_s: complex, psi_r: complex, theta_m: float) -> float:
@@ -342,10 +392,15 @@ def test_im_spatial_harmonics(w_M: float) -> None:
 
 @pytest.mark.parametrize("w_M", [-120.0, 0.0, 50.0])
 def test_sm_ac_port(w_M: float) -> None:
-    """The AC port of a synchronous machine gives the analytic stator current derivative
-    for an anisotropic magnetic map that depends on the rotor angle, also at standstill
-    and in the reverse direction. The map is synthetic: a spatial harmonic modulates the
-    inverse inductances of the 2.2-kW IPMSM used in the other tests."""
+    """
+    The AC port of a synchronous machine gives the stator current derivative.
+
+    The derivative equals the analytic one for an anisotropic magnetic map that depends
+    on the rotor angle, also at standstill and in the reverse direction. The map is
+    synthetic: a spatial harmonic modulates the inverse inductances of the 2.2-kW IPMSM
+    used in the other tests.
+
+    """
     n_p, R_s, L_d, L_q, psi_f, eps, n = 3, 3.6, 0.036, 0.051, 0.545, 0.1, 6
 
     def current(psi_s: Any) -> Any:

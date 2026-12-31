@@ -1,5 +1,9 @@
-"""Tests for models without control systems: a grid-connected induction machine and
-diode bridges."""
+"""
+Tests for models without control systems.
+
+The models are a grid-connected induction machine and diode bridges.
+
+"""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -58,8 +62,12 @@ def test_direct_on_line_start() -> None:
 
 
 def test_source_functions_of_time() -> None:
-    """The functions of time of the source, here written for a scalar time, are also
-    evaluated at each instant of the time series."""
+    """
+    The functions of time of the source can be written for a scalar time.
+
+    The functions are also evaluated at each instant of the time series.
+
+    """
     par = im_par()
     e_g = sqrt(2 / 3) * U_G
     source = ThreePhaseSource(
@@ -93,8 +101,12 @@ def current_controller() -> grid_control.GridConverterControlSystem:
 
 
 def test_diode_bridge_commutation() -> None:
-    """The mean DC voltage of a diode bridge with a constant DC current is reduced by
-    the commutation overlap."""
+    """
+    The commutation overlap reduces the mean DC voltage of a diode bridge.
+
+    The DC current is constant.
+
+    """
     L_f, I_d = 1e-3, 10.0
     # The small capacitance keeps the DC current nearly constant
     mdl = diode_bridge(C_dc=2e-6, I_d=I_d, L_f=L_f)
@@ -177,9 +189,14 @@ class CurrentFedRectifier(Model[DiodeBridge]):
 
 @pytest.mark.parametrize("order", ORDERS[1:])
 def test_listing_order_of_current_fed_rectifier(order: Sequence[str]) -> None:
-    """The results do not depend on the listing order of the blocked converter, the load
-    depending directly on its DC current, and the sources of the inputs of its loads, in
-    the simulation and in the post-processing."""
+    """
+    The results do not depend on the listing order of the subsystems.
+
+    The subsystems are the blocked converter, the load depending directly on its DC
+    current, and the sources of the inputs of its loads. The results are the same in the
+    simulation and in the post-processing.
+
+    """
     e, R = 400.0, 2.0
 
     def simulate(order: Sequence[str]) -> Any:
@@ -205,9 +222,13 @@ def test_listing_order_of_current_fed_rectifier(order: Sequence[str]) -> None:
 
 
 def test_current_fed_diode_bridge() -> None:
-    """The mean DC voltage of a diode bridge feeding an EMF through a DC choke equals
-    the ideal voltage reduced by the commutation overlap, and the DC voltage balances
-    the load in the steady state."""
+    """
+    A diode bridge can feed an EMF through a DC choke.
+
+    The mean DC voltage equals the ideal voltage reduced by the commutation overlap, and
+    it balances the load in the steady state.
+
+    """
     L_f, R, L_dc, e = 1e-3, 2.0, 50e-3, 400.0
     mdl = CurrentFedRectifier(DiodeBridge(), L_f, EMFLoad(e, R, L_dc))
     res = Simulation(mdl, show_progress=False).simulate(t_stop=0.3)
@@ -262,8 +283,13 @@ def test_control_systems_are_checked() -> None:
 
 
 def test_diode_bridge_with_other_control_systems() -> None:
-    """A diode bridge gives the same result alone and in a composite model with an
-    independent control system, whose first sampling instant is at the stop time."""
+    """
+    A diode bridge gives the same result alone and in a composite model.
+
+    The composite model has an independent control system, whose first sampling instant
+    is at the stop time.
+
+    """
     t_stop, N_eval = 0.1, 1000
     alone = diode_bridge(C_dc=235e-6, I_d=5.0)
     res_alone = Simulation(alone, show_progress=False).simulate(t_stop, N_eval)
@@ -283,8 +309,12 @@ def test_diode_bridge_with_other_control_systems() -> None:
 
 
 def test_clocks_of_composite_model() -> None:
-    """The clocks of the models of a composite model advance to the stop time, even if
-    no point is saved after the last diode transition."""
+    """
+    The clocks of the models of a composite model advance to the stop time.
+
+    This holds even if no point is saved after the last diode transition.
+
+    """
     bridge = diode_bridge(C_dc=235e-6, I_d=5.0)
     mdl = CompositeModel({"bridge": bridge})
     Simulation(mdl, show_progress=False).simulate(0.01, N_eval=1)

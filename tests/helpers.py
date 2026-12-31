@@ -55,8 +55,12 @@ def im_par(G_c: float = 0.0) -> model.InductionMachineInvGammaPars:
 
 
 def im_sat_par() -> model.InductionMachinePars:
-    """Γ-model parameters of the 2.2-kW induction machine with the main-flux saturation
-    of the examples, based on the measured data in [Qu2012]."""
+    """
+    Γ-model parameters of the 2.2-kW induction machine with main-flux saturation.
+
+    The saturation is that of the examples, based on the measured data in [Qu2012].
+
+    """
     return model.InductionMachinePars(
         n_p=2,
         R_s=3.7,
@@ -67,8 +71,12 @@ def im_sat_par() -> model.InductionMachinePars:
 
 
 class OwnObserver:
-    """Own observer, which has only the attributes of the interface and gives only the
-    required signals. They come from the built-in `observer`."""
+    """
+    Own observer that has only the attributes of the interface.
+
+    It gives only the required signals, which come from the built-in `observer`.
+
+    """
 
     def __init__(self, observer: Any, sensorless: bool = True) -> None:
         self._observer = observer
@@ -86,8 +94,12 @@ class OwnObserver:
 
 
 class OwnReferenceGenerator:
-    """Own reference generator, which has only the methods of the interfaces. The
-    references come from the built-in `reference_gen`, and `own` is an own signal."""
+    """
+    Own reference generator that has only the methods of the interfaces.
+
+    The references come from the built-in `reference_gen`, and `own` is an own signal.
+
+    """
 
     def __init__(self, reference_gen: Any) -> None:
         self._reference_gen = reference_gen
@@ -113,8 +125,12 @@ class OwnReferenceGenerator:
 
 
 class OwnControlLaw:
-    """Own control law, which has only the attributes of the interface. They come from
-    the built-in `control_law`."""
+    """
+    Own control law that has only the attributes of the interface.
+
+    The attributes come from the built-in `control_law`.
+
+    """
 
     def __init__(self, control_law: Any) -> None:
         self._control_law = control_law
@@ -149,8 +165,12 @@ def mutual_saturation_map(psi_s: Any, psi_r: Any) -> tuple[Any, Any]:
 
 
 def im_mutual_par() -> model.SaturatedInductionMachinePars:
-    """Parameters of the 2.2-kW induction machine with the mutual saturation model, as
-    in the example of `SaturatedInductionMachinePars`."""
+    """
+    Parameters of the 2.2-kW induction machine with the mutual saturation model.
+
+    The parameters are as in the example of `SaturatedInductionMachinePars`.
+
+    """
     return model.SaturatedInductionMachinePars(
         n_p=2,
         R_s=0.0628 * BASE.Z,
@@ -160,9 +180,14 @@ def im_mutual_par() -> model.SaturatedInductionMachinePars:
 
 
 def im_mutual_gamma_par() -> model.InductionMachinePars:
-    """Γ-model parameters of `im_mutual_par` for the control. The stator inductance is
-    given by the no-load curve of the map, and the leakage inductance is that at no load
-    at the base flux."""
+    """
+    Γ-model parameters for the control of the machine with mutual saturation.
+
+    The machine is that of `im_mutual_par`. The stator inductance is given by the
+    no-load curve of the map, and the leakage inductance is that at no load at the base
+    flux.
+
+    """
     L_su, L_ellu, alpha, _, gamma, a = TUO2010
     par = im_mutual_par()
     return model.InductionMachinePars(
@@ -175,8 +200,12 @@ def im_mutual_gamma_par() -> model.InductionMachinePars:
 
 
 def im_deep_bar_par() -> model.InductionMachinePars:
-    """Parameters of the 5.6-kW deep-bar induction machine of [Mol2021], as in the
-    example plot_6kw_im_deep_bars_dol.py."""
+    """
+    Parameters of the 5.6-kW deep-bar induction machine of [Mol2021].
+
+    The parameters are as in the example plot_6kw_im_deep_bars_dol.py.
+
+    """
     return model.InductionMachinePars(
         n_p=2,
         R_s=0.93,
@@ -187,9 +216,13 @@ def im_deep_bar_par() -> model.InductionMachinePars:
 
 
 def im_rect_bar_par(N: int = 6) -> model.InductionMachinePars:
-    """Parameters of the 5.6-kW induction machine of [Mol2020] (Table I), with the
-    ladder of `N` rectangular bars, the unsaturated stator inductance, and the fully
-    saturated inductance of the slot bridges."""
+    """
+    Parameters of the 5.6-kW induction machine of [Mol2020] (Table I).
+
+    The parameters include the ladder of `N` rectangular bars, the unsaturated stator
+    inductance, and the fully saturated inductance of the slot bridges.
+
+    """
     cage = model.CageImpedance.from_rectangular_bars(R_0=0.16, L_0=6e-3, N=N)
     return model.InductionMachinePars(n_p=2, R_s=1.0, R_r=cage, L_ell=15e-3, L_s=0.18)
 
@@ -213,10 +246,14 @@ def sm_drive(
     converter: model.VoltageSourceConverter | None = None,
     **kwargs: Any,
 ) -> model.Drive:
-    """Drive of the synchronous machine of `par`, by default the 2.2-kW IPMSM, with the
-    inertia of 0.015 kgm² and the DC-bus voltage of 540 V unless `mechanics` and
-    `converter` are given. The keyword arguments, e.g., the sensors and the DC bus, are
-    passed to `Drive`."""
+    """
+    Drive of a synchronous machine, by default the 2.2-kW IPMSM.
+
+    The parameters of the machine are `par`. The inertia is 0.015 kgm² and the DC-bus
+    voltage is 540 V unless `mechanics` and `converter` are given. The keyword
+    arguments, e.g., the sensors and the DC bus, are passed to `Drive`.
+
+    """
     return model.Drive(
         model.SynchronousMachine(par or ipmsm_par()),
         mechanics or model.MechanicalSystem(J=0.015),
@@ -228,9 +265,14 @@ def sm_drive(
 def im_drive(
     par: model.BaseInductionMachinePars | None = None, **kwargs: Any
 ) -> model.Drive:
-    """Drive of the induction machine of `par`, by default the 2.2-kW machine of
-    `im_par`, with the inertia of 0.015 kgm² and the DC-bus voltage of 540 V. The
-    keyword arguments, e.g., the sensors, are passed to `Drive`."""
+    """
+    Drive of an induction machine, by default the 2.2-kW machine.
+
+    The parameters of the machine are `par`, by default those of `im_par`. The inertia
+    is 0.015 kgm² and the DC-bus voltage is 540 V. The keyword arguments, e.g., the
+    sensors, are passed to `Drive`.
+
+    """
     return model.Drive(
         model.InductionMachine(par or im_par()),
         model.MechanicalSystem(J=0.015),
@@ -242,8 +284,12 @@ def im_drive(
 def speed_control(
     vector_ctrl: sm_control.VectorController, J: float = 0.015
 ) -> sm_control.VectorControlSystem:
-    """Vector control system with the speed controller of the bandwidth 2*pi*4 rad/s
-    for the inertia `J` (kgm²)."""
+    """
+    Vector control system with the speed controller.
+
+    The bandwidth of the speed controller is 2*pi*4 rad/s for the inertia `J` (kgm²).
+
+    """
     return sm_control.VectorControlSystem(
         vector_ctrl, sm_control.SpeedController(J=J, alpha_s=2 * pi * 4)
     )

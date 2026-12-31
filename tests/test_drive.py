@@ -219,8 +219,13 @@ def test_observer_based_vhz(machine: str) -> None:
 
 
 def test_open_loop_vhz() -> None:
-    """Open-loop V/Hz control applies the voltage reference ``1j*w_s*psi_s_nom``, and
-    the induction machine runs below the speed reference by the slip."""
+    """
+    Open-loop V/Hz control applies a voltage proportional to the frequency.
+
+    The voltage reference is ``1j*w_s*psi_s_nom``, and the induction machine runs below
+    the speed reference by the slip.
+
+    """
     vhz_ctrl = im_control.OpenLoopVHzController(
         n_p=2, u_s_ref=lambda w_s: 1j * w_s * 1.04
     )
@@ -242,8 +247,12 @@ def test_open_loop_vhz() -> None:
 
 @pytest.mark.parametrize("machine", ["im", "ipmsm"])
 def test_core_losses(machine: str) -> None:
-    """With core losses, the post-processed stator current satisfies the stator voltage
-    equation integrated by the solver."""
+    """
+    The stator voltage equation holds with core losses.
+
+    The post-processed stator current satisfies the equation integrated by the solver.
+
+    """
     G_c = 1 / 400  # Core-loss conductance (S)
     if machine == "im":
         mdl, ctrl = im_drive(im_par(G_c)), im_fvc()
@@ -267,8 +276,12 @@ def test_core_losses(machine: str) -> None:
 
 @pytest.mark.parametrize("machine", ["sm", "im"])
 def test_default_speed_observer_gain(machine: str) -> None:
-    """The default speed-estimation gain is the same with and without J. The default
-    gains are larger in the sensored mode."""
+    """
+    The default speed-estimation gain is the same with and without the inertia.
+
+    The default gains are larger in the sensored mode.
+
+    """
     k_w, k_o = [], []
     for sensorless in (True, False):
         for J in (None, 0.015):
@@ -326,8 +339,12 @@ def test_syrm_torque_step_at_start(
 
 
 def test_syrm_fvc_magnetizes_with_flux_map_offset() -> None:
-    """Sensorless FVC magnetizes a SyRM at start-up, also if the flux map of the
-    controller has a small negative d-axis offset at zero current."""
+    """
+    Sensorless FVC magnetizes a SyRM at start-up despite a flux-map offset.
+
+    The flux map of the controller has a small negative d-axis offset at zero current.
+
+    """
     par = syrm_par()
 
     def psi_s_dq_fcn(i_s_dq: complex | np.ndarray) -> complex | np.ndarray:
@@ -453,8 +470,12 @@ def test_discrete_current_control_angle_estimate() -> None:
 
 
 def test_discrete_current_control_dead_time() -> None:
-    """The feedforward compensation of the dead time and the threshold voltage causes no
-    steady-state error."""
+    """
+    The feedforward compensation causes no steady-state error.
+
+    The dead time and the threshold voltage are compensated for.
+
+    """
     par, T_s, t_d, u_th, w_M = im_par(), 200e-6, 4e-6, 1.5, 75.0
     mdl = model.Drive(
         model.InductionMachine(par),
@@ -543,9 +564,14 @@ def test_sm_flux_observer_update(w_M: float) -> None:
 
 
 def test_sm_flux_observer_q_axis_factor() -> None:
-    """The factor c_q compensates for an overestimated q-axis inductance in the position
-    error signal, which otherwise drives the angle estimate behind the rotor. Without
-    the voltage, the error signals are zero."""
+    """
+    The q-axis factor compensates for an overestimated q-axis inductance.
+
+    Without the factor `c_q` in the position error signal, the overestimated inductance
+    drives the angle estimate behind the rotor. Without the voltage, the error signals
+    are zero.
+
+    """
     c_q, i_s = 0.9, 2 + 5j
     par = sm_control.SynchronousMachinePars(n_p=2, R_s=0, L_d=0.03, L_q=0.05, psi_f=0.5)
     est_par = sm_control.SynchronousMachinePars(
@@ -587,10 +613,14 @@ PARTS_CASES = {
 @pytest.mark.parametrize("ctrl_type", ["fvc", "cvc"])
 @pytest.mark.parametrize("machine", ["sm", "im"])
 def test_own_parts(machine: str, ctrl_type: str, sensorless: bool) -> None:
-    """The vector controllers need only the interfaces of their parts and the required
-    signals of the observer. Own parts give the same response as the default ones, and
-    their own signals are saved at every sampling instant. The references that are not
-    in use are NaN."""
+    """
+    The vector controllers need only the interfaces of their parts.
+
+    The observer needs to give only the required signals. Own parts give the same
+    response as the default ones, and their own signals are saved at every sampling
+    instant. The references that are not in use are NaN.
+
+    """
     T_s = 250e-6
     control, make_mdl, par, args, (flux_gen, current_gen) = PARTS_CASES[machine]
     if ctrl_type == "fvc":
@@ -634,8 +664,12 @@ def test_own_parts(machine: str, ctrl_type: str, sensorless: bool) -> None:
 
 @pytest.mark.parametrize("machine", ["sm", "im"])
 def test_own_reference_generator_vhz(machine: str) -> None:
-    """Observer-based V/Hz control needs only the interface of the reference generator,
-    whose own signals are saved at every sampling instant."""
+    """
+    Observer-based V/Hz control needs only the interface of the reference generator.
+
+    The own signals of the reference generator are saved at every sampling instant.
+
+    """
     control, make_mdl, par, args, (flux_gen, _) = PARTS_CASES[machine]
 
     def simulate(own: bool) -> np.ndarray:
@@ -658,8 +692,12 @@ def test_own_reference_generator_vhz(machine: str) -> None:
 
 @pytest.mark.parametrize("machine", ["sm", "im"])
 def test_wrong_control_law(machine: str) -> None:
-    """The simulation stops if the control law uses a reference that is not given. The
-    sample that shows the missing reference is saved."""
+    """
+    The simulation stops if the control law uses a reference that is not given.
+
+    The sample that shows the missing reference is saved.
+
+    """
     control, make_mdl, par, args, (flux_gen, _) = PARTS_CASES[machine]
     vector_ctrl = control.FluxVectorController(
         par, flux_gen(par, *args), flux_torque_ctrl=control.CurrentController(par)
@@ -678,8 +716,12 @@ def test_wrong_control_law(machine: str) -> None:
 )
 @pytest.mark.parametrize("machine", ["sm", "im"])
 def test_different_sampling_periods(machine: str, controller: str, part: str) -> None:
-    """A control law and an observer designed for a sampling period must have that of
-    the controller."""
+    """
+    The sampling periods of the parts must equal that of the controller.
+
+    This applies to a control law and an observer designed for a sampling period.
+
+    """
     control, _, par, args, (flux_gen, current_gen) = PARTS_CASES[machine]
     gen = flux_gen if controller == "FluxVectorController" else current_gen
     own_part: Any = SimpleNamespace(T_s=250e-6)
@@ -690,16 +732,21 @@ def test_different_sampling_periods(machine: str, controller: str, part: str) ->
 
 @pytest.mark.parametrize(("N_inj", "k_restart"), [(1, 35), (3, 40)])
 def test_signal_injection_observer(N_inj: int, k_restart: int) -> None:
-    """The injected voltage is a square wave, which is zero while the converter voltage
-    is unknown. The error signal corresponds to the angle error, and it is zero until
-    enough samples are available."""
+    """
+    The injected voltage is a square wave, which gives the angle error.
+
+    The injected voltage is zero while the converter voltage is unknown. The error
+    signal corresponds to the angle error, and it is zero until enough samples are
+    available.
+
+    """
     par, T_s, theta_m, U_inj = ipmsm_par(), 125e-6, 0.1, 100
     # The zero bandwidth keeps the angle estimate at zero
     observer = sm_control.SignalInjectionObserver(par, U_inj, N_inj, 0, T_s=T_s)
     psi_s, u_sd_inj, eps = complex(par.psi_f), [0.0], []
     for k in range(60):
         u_c_ab = None if k in (30, 31) else 0j
-        i_s_ab = np.exp(1j * theta_m) * par.i_s_dq(psi_s)
+        i_s_ab = complex(np.exp(1j * theta_m) * par.i_s_dq(psi_s))
         out = observer.compute_output(u_c_ab, sm_control.Measurements(i_s_ab, u_dc=540))
         observer.update(T_s, out)
         if u_c_ab is not None:  # The voltage is applied after one sampling period
@@ -725,9 +772,14 @@ def test_signal_injection_observer(N_inj: int, k_restart: int) -> None:
 def test_delay_compensation_of_injected_voltage(
     controller: str, control_law: str, k_comp: float
 ) -> None:
-    """The vector controllers advance the injected voltage by 1.5 sampling periods,
-    including the advance `k_comp` of the control law in the coordinate transformation.
-    A control law that takes the delays into account itself has `k_comp = 0`."""
+    """
+    The vector controllers advance the injected voltage by 1.5 sampling periods.
+
+    The advance includes the advance `k_comp` of the control law in the coordinate
+    transformation. A control law that takes the delays into account itself has
+    `k_comp = 0`.
+
+    """
     par = ipmsm_par()
     reference_gen = sm_control.ReferenceGenerator(par, i_s_max=6.5)
     law: Any
@@ -749,8 +801,13 @@ def test_delay_compensation_of_injected_voltage(
 
 
 def test_sensored_observers() -> None:
-    """The measured rotor angle (synchronous machines) or speed (induction machines)
-    alone gives the error signal of the sensored observers."""
+    """
+    The measurement alone gives the error signal of the sensored observers.
+
+    The rotor angle of synchronous machines or the speed of induction machines is
+    measured.
+
+    """
     angle_meas = sm_control.Measurements(1 + 2j, u_dc=540, theta_M=0.1)
     speed_meas = sm_control.Measurements(1 + 2j, u_dc=540, w_M=5.0)
     observer = sm_control.SpeedFluxObserver(ipmsm_par(), sensorless=False)
@@ -793,10 +850,14 @@ def test_im_flux_observer_at_low_sampling_rate() -> None:
     ],
 )
 def test_im_vector_control_with_saturation(magnetics: str, controller: str) -> None:
-    """Sensorless vector control with the Γ-model parameters tracks the speed and
-    estimates the speed and the torque under load, with the main-flux saturation in
-    field weakening and with the mutual saturation of the current map of
-    `im_mutual_par` in the machine model."""
+    """
+    Sensorless vector control with the Γ-model parameters works with saturation.
+
+    The control tracks the speed and estimates the speed and the torque under load, with
+    the main-flux saturation in field weakening and with the mutual saturation of the
+    current map of `im_mutual_par` in the machine model.
+
+    """
     # Speed reference, load torque, and tolerance of the speed estimate
     if magnetics == "gamma":
         par = im_sat_par()
@@ -838,9 +899,13 @@ def test_im_vector_control_with_saturation(magnetics: str, controller: str) -> N
 
 
 def test_im_current_model_with_deep_bars() -> None:
-    """The current model of the observer includes the cage. Driven by the measured
-    speed, it follows the rotor flux of the deep-bar machine of `im_deep_bar_par`
-    through torque steps."""
+    """
+    The current model of the observer includes the cage.
+
+    Driven by the measured speed, the current model follows the rotor flux of the
+    deep-bar machine of `im_deep_bar_par` through torque steps.
+
+    """
     par = im_deep_bar_par()
     mdl = model.Drive(
         model.InductionMachine(par),
@@ -868,8 +933,12 @@ def test_im_current_model_with_deep_bars() -> None:
 
 
 def test_im_cvc_magnetizes_with_overestimated_leakage() -> None:
-    """Sensorless current-vector control builds up the flux from zero, also if the
-    leakage inductance is overestimated."""
+    """
+    The flux builds up from zero also with an overestimated leakage inductance.
+
+    The machine is under sensorless current-vector control.
+
+    """
     par = im_par()
     mdl = im_drive()
     est_par = replace(par, L_sgm=1.2 * par.L_sgm)
@@ -882,9 +951,14 @@ def test_im_cvc_magnetizes_with_overestimated_leakage() -> None:
 
 
 def test_im_cvc_magnetizes_with_deep_bars() -> None:
-    """Sensorless current-vector control builds up the flux of the deep-bar machine of
-    `im_deep_bar_par` from zero. At the start, the stator flux is below the flux of the
-    leakage inductance of the operating point, which includes the cage."""
+    """
+    Sensorless current-vector control builds up the flux of a deep-bar machine.
+
+    The flux of the machine of `im_deep_bar_par` builds up from zero. At the start, the
+    stator flux is below the flux of the leakage inductance of the operating point,
+    which includes the cage.
+
+    """
     par = im_deep_bar_par()
     mdl = model.Drive(
         model.InductionMachine(par),
@@ -900,8 +974,13 @@ def test_im_cvc_magnetizes_with_deep_bars() -> None:
 
 
 def test_im_slip_frequency_with_deep_bars() -> None:
-    """With the ladder of rectangular bars of `im_rect_bar_par`, the current-measurement
-    noise is not amplified in the stator angular frequency estimate."""
+    """
+    The current-measurement noise is not amplified in the frequency estimate.
+
+    The stator angular frequency is estimated with the ladder of rectangular bars of
+    `im_rect_bar_par`.
+
+    """
     par = im_rect_bar_par()
     sensors = model.DriveSensors(
         i_c=model.Sensor(std=0.05, rng=np.random.default_rng(0)), w_M=model.Sensor()
@@ -925,8 +1004,13 @@ def test_im_slip_frequency_with_deep_bars() -> None:
 
 
 def test_im_flux_observer_unknown_voltage_with_deep_bars() -> None:
-    """With an unknown voltage, the observer gives the stator voltage of its current
-    model at a constant stator current, including the transients of the cage."""
+    """
+    With an unknown voltage, the observer gives the voltage of its current model.
+
+    The stator voltage is given at a constant stator current, including the transients
+    of the cage.
+
+    """
     par = im_rect_bar_par()
     observer = im_control.FluxObserver(par, lambda w_m, alpha: 0)
     out = observer.compute_output(None, 1.0, 0.0)
@@ -958,10 +1042,14 @@ def test_im_flux_observer_current_model() -> None:
 
 @pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma"])
 def test_im_fvc_at_zero_rotor_flux(magnetics: str) -> None:
-    """In sensorless operation at standstill, the rotor flux estimate and the slip
-    angular frequency estimate are zero at the first sample with a stator current, and
-    the voltage reference of the flux-vector control does not depend on the torque
-    reference."""
+    """
+    Sensorless flux-vector control starts at standstill from zero rotor flux.
+
+    The rotor flux estimate and the slip angular frequency estimate are zero at the
+    first sample with a stator current, and the voltage reference does not depend on the
+    torque reference.
+
+    """
     par = {"inv_gamma": im_par(), "gamma": im_sat_par()}[magnetics]
     flux_torque_ctrl = im_control.FluxTorqueController(par)
     observer = im_control.FluxObserver(par, sensorless_k_o)
@@ -981,9 +1069,13 @@ def test_im_fvc_at_zero_rotor_flux(magnetics: str) -> None:
 
 
 def test_im_flux_observer_after_unknown_voltage() -> None:
-    """The flux estimate follows the current model while the voltage is unknown and at
-    the first sampling instant after that, so the estimation error is zero also in a
-    rotating machine."""
+    """
+    The flux estimate follows the current model while the voltage is unknown.
+
+    The estimate follows the current model also at the first sampling instant after
+    that, so the estimation error is zero also in a rotating machine.
+
+    """
     observer = im_control.FluxObserver(im_par(), lambda w_m, alpha: 1)
     observer.psi_s = 1.0
     for u_s_ab in [None, None, None, 0j]:
@@ -993,9 +1085,13 @@ def test_im_flux_observer_after_unknown_voltage() -> None:
 
 
 def test_im_stator_resistance_adaptation_is_stabilizing() -> None:
-    """With the default sensorless gain, the adaptation rate makes the linearized
-    estimation-error dynamics (43) of [Hin2010] stable in the motoring, plugging, and
-    regenerating modes."""
+    """
+    The stator resistance adaptation is stable with the default sensorless gain.
+
+    The adaptation rate makes the linearized estimation-error dynamics (43) of [Hin2010]
+    stable in the motoring, plugging, and regenerating modes.
+
+    """
     adaptation = im_control.StatorResistanceAdaptation(psi_r_min=0.5)
     alpha, n_rates = 9.4, 0
     for w_m in np.linspace(-75, 75, 16):
@@ -1023,9 +1119,14 @@ def test_im_stator_resistance_adaptation_is_stabilizing() -> None:
 
 @pytest.mark.parametrize("controller", ["fvc", "cvc"])
 def test_im_stator_resistance_adaptation(controller: str) -> None:
-    """In sensorless control at a low speed under the rated load, the stator resistance
-    estimate converges from 0.9*R_s to R_s, and the torque estimate follows its
-    reference, also without the integral action of the flux-vector control."""
+    """
+    The stator resistance estimate converges in sensorless control at a low speed.
+
+    Under the rated load, the estimate converges from 0.9*R_s to R_s, and the torque
+    estimate follows its reference, also without the integral action of the flux-vector
+    control.
+
+    """
     par = im_par()
     mdl = im_drive()
     est_par = replace(par, R_s=0.9 * par.R_s)
@@ -1059,9 +1160,13 @@ def test_im_stator_resistance_adaptation(controller: str) -> None:
 
 
 def test_im_noisy_start_with_resistance_adaptation() -> None:
-    """In a sensorless start of the deep-bar machine of `im_deep_bar_par` with
-    current-measurement noise, the stator resistance estimate does not follow the noise
-    while the rotor flux builds up."""
+    """
+    The stator resistance estimate does not follow the noise in a sensorless start.
+
+    The current measurement of the deep-bar machine of `im_deep_bar_par` is noisy, and
+    the rotor flux builds up during the start.
+
+    """
     par = im_deep_bar_par()
     mdl = model.Drive(
         model.InductionMachine(par),
@@ -1088,10 +1193,15 @@ def test_im_noisy_start_with_resistance_adaptation() -> None:
 
 @pytest.mark.parametrize("magnetics", ["inv_gamma", "gamma"])
 def test_im_reference_generators_at_operating_point(magnetics: str) -> None:
-    """At an operating point on the current limit, the limited torque reference of the
-    flux-vector control equals the torque. Given the torque of the operating point and
-    its flux-producing current, the current reference of the current-vector control
-    equals the current. Both hold also with magnetic saturation."""
+    """
+    The reference generators reproduce an operating point on the current limit.
+
+    The limited torque reference of the flux-vector control equals the torque. Given the
+    torque of the operating point and its flux-producing current, the current reference
+    of the current-vector control equals the current. Both hold also with magnetic
+    saturation.
+
+    """
     par = {"inv_gamma": im_par(), "gamma": im_sat_par()}[magnetics]
     i_s, psi_r = 4 + 9j, 0.9 + 0j
     psi_s = par.gamma_pars().psi_s(i_s, psi_r)
@@ -1157,8 +1267,12 @@ def test_speed_observer_poles(machine: str, J: float | None) -> None:
 def test_sensored_speed_control_at_low_sampling_rate(
     machine: str, J: float | None
 ) -> None:
-    """The default sensored speed estimation is stable at T_s = 1 ms. The load torque is
-    estimated if the inertia is given."""
+    """
+    The default sensored speed estimation is stable at a low sampling rate.
+
+    The sampling period is 1 ms. The load torque is estimated if the inertia is given.
+
+    """
     T_s = 1e-3
     if machine == "im":
         par = im_par()
@@ -1192,8 +1306,12 @@ def test_sensored_speed_control_at_low_sampling_rate(
 
 
 def test_implicit_solver() -> None:
-    """An implicit solver gives the same speed, although it leaves small imaginary parts
-    in the real states."""
+    """
+    An implicit solver gives the same speed as the default solver.
+
+    The implicit solver leaves small imaginary parts in the real states.
+
+    """
     w_M = []
     for method in ("RK45", "BDF"):
         ctrl = ipmsm_cvc()
@@ -1313,11 +1431,15 @@ def test_online_reference_after_deep_field_weakening() -> None:
     ],
 )
 def test_offline_torque_limit(machine: str, i_s_max: float, domain: float) -> None:
-    """The offline torque limit is computed from a flux map known only near the current
-    limit. At each flux, it is the maximum torque within the current limit, at most the
-    MTPV torque reduced by the margin where the map is known at the MTPV. The margin
-    also applies if the MTPV is beyond the current limit, as for the IPMSM below its
-    characteristic current of 15.1 A."""
+    """
+    The offline torque limit needs the flux map only near the current limit.
+
+    At each flux, the torque limit is the maximum torque within the current limit, at
+    most the MTPV torque reduced by the margin where the map is known at the MTPV. The
+    margin also applies if the MTPV is beyond the current limit, as for the IPMSM below
+    its characteristic current of 15.1 A.
+
+    """
     par = syrm_par() if machine == "syrm" else ipmsm_par()
     L_d, L_q, psi_f, k_mtpv = par.L_d, par.L_q, par.psi_f, 0.85
 
@@ -1343,11 +1465,11 @@ def test_offline_torque_limit(machine: str, i_s_max: float, domain: float) -> No
     psi_s = psi_s_abs[:, None] * np.exp(1j * np.linspace(0, pi, 20001))
     i_s = (psi_s.real - psi_f) / L_d + 1j * psi_s.imag / L_q
     tau_M = 1.5 * par.n_p * np.imag(i_s * np.conj(psi_s))
-    tau_M_max = np.where(abs(i_s) <= i_s_max, tau_M, -inf).max(axis=1)
+    tau_M_max = np.where(np.abs(i_s) <= i_s_max, tau_M, -inf).max(axis=1)
     tau_M_lim = np.minimum(tau_M_max, k_mtpv * tau_M.max(axis=1))
     # The map is known at the MTPV current everywhere with the wider domain and at
     # least within the current limit with the narrower domain
-    i_s_mtpv = np.take_along_axis(abs(i_s), tau_M.argmax(axis=1)[:, None], 1)[:, 0]
+    i_s_mtpv = np.take_along_axis(np.abs(i_s), tau_M.argmax(axis=1)[:, None], 1)[:, 0]
     known = (i_s_mtpv <= i_s_max) | (domain == 2)
     # The speed sets the flux reference, the voltage utilization factor being one
     u_dc, tol = 540.0, 0.01 * max(tau_M_max)
@@ -1360,8 +1482,12 @@ def test_offline_torque_limit(machine: str, i_s_max: float, domain: float) -> No
 
 
 def test_mtpv_current_outside_domain() -> None:
-    """No MTPV current is found where the map is not defined, although the map is
-    defined at the ends of the range of the current angle."""
+    """
+    No MTPV current is found where the flux map is not defined.
+
+    The map is defined at the ends of the range of the current angle.
+
+    """
     par = syrm_par()
 
     def psi_s_dq_fcn(i_s_dq: complex | np.ndarray) -> complex | np.ndarray:

@@ -67,8 +67,6 @@ repos:
     hooks:
       - id: pyright
         additional_dependencies: [numpy, scipy, matplotlib, tqdm, sphinx-gallery, pytest]
-        args:
-        - --venvpath=./.venv
 
   # MyST Markdown formatter
   - repo: https://github.com/executablebooks/mdformat
