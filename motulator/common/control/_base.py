@@ -3,7 +3,7 @@
 from cmath import exp
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from math import isclose
+from math import isclose, pi
 from types import SimpleNamespace
 from typing import Any, Protocol
 
@@ -57,6 +57,22 @@ class TimeSeries:
         )
 
 
+def hold_equivalent(T_s: float, w_c: float) -> tuple[complex, complex]:
+    """
+    Hold-equivalent coefficients of ``d(psi)/dt = u + v - 1j*w_c*psi``.
+
+    With `u` constant in stationary coordinates and `v` in the coordinates rotating at
+    `w_c`, ``psi(k+1) = Phi*(psi(k) + T_s*u(k)) + Gamma*v(k)``. The coefficients are
+    ``Phi = exp(-1j*w_c*T_s)`` and ``Gamma = (1 - Phi)/(1j*w_c)``, whose limit is `T_s`
+    at ``w_c = 0``.
+
+    """
+    # Half-angle form, requiring a single sine-cosine pair
+    x = -0.5 * w_c * T_s
+    exp_jx = exp(1j * x)
+    return exp_jx * exp_jx, T_s * float(np.sinc(x / pi)) * exp_jx
+
+
 def rotate_coordinates(ts: TimeSeries, theta: np.ndarray) -> None:
     """
     Transform the controller time series to the coordinates rotated by `theta`.
@@ -73,6 +89,26 @@ def rotate_coordinates(ts: TimeSeries, theta: np.ndarray) -> None:
             if np.iscomplexobj(x) and not name.endswith("_ab"):
                 setattr(group, name, (exp_j_theta.conj() * x.T).T)
     ts.fbk.theta_c = wrap(ts.fbk.theta_c + theta)
+
+
+def pad_with_nan(samples: list[Any], n: int, x: Any) -> None:
+    """
+    Pad the samples of a signal with NaN in place.
+
+    Parameters
+    ----------
+    samples : list[Any]
+        Samples of the signal.
+    n : int
+        Number of samples after the padding.
+    x : Any
+        Sample of the same signal, which gives the shape of the added samples.
+
+    """
+    if len(samples) < n:
+        shape = np.shape(x)  # A sample can also be a sequence
+        nan = np.full(shape, np.nan) if shape else np.nan
+        samples.extend([nan] * (n - len(samples)))
 
 
 class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
@@ -147,14 +183,23 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
             )
 
     def save(self, t: float, **signal_groups: Any) -> None:
-        """Save a single timestep of data."""
+        """
+        Save a single timestep of data.
+
+        The signals can vary between the timesteps, e.g., if a part of the controller is
+        replaced. A signal is NaN at the timesteps in which it is not given.
+
+        """
+        n = len(self._t)  # Number of the previous timesteps
         self._t.append(t)
         for name, signals in signal_groups.items():
             group = self._history.setdefault(name, {})
             for key, value in vars(signals).items():
                 # An array may be updated in place, so it is copied
                 x = value.copy() if isinstance(value, np.ndarray) else value
-                group.setdefault(key, []).append(x)
+                samples = group.setdefault(key, [])
+                pad_with_nan(samples, n, x)
+                samples.append(x)
 
     def run_control_loop(self, mdl: Mdl) -> tuple[float, Any]:
         """Run the control loop with the gate enable `enabled` set by `__call__`."""
@@ -195,6 +240,8 @@ class ControlSystem[Mdl, Meas, Ref: References, Fbk]:
         """Convert stored lists to numpy arrays."""
         ts = TimeSeries(t=np.array(self._t))
         for name, signals in self._history.items():
+            for samples in signals.values():
+                pad_with_nan(samples, len(self._t), samples[-1])
             group = {k: np.array(v) for k, v in signals.items()}
             setattr(ts, name, SimpleNamespace(**group))
         return ts

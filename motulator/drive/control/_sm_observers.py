@@ -6,9 +6,12 @@ from dataclasses import dataclass
 from functools import partial
 from math import pi, sqrt
 
+import numpy as np
+
+from motulator.common.control._base import hold_equivalent
 from motulator.common.utils._utils import wrap
 from motulator.drive.control._base import Measurements
-from motulator.drive.control._common import SpeedObserver, hold_equivalent, matched_pole
+from motulator.drive.control._common import SpeedObserver, matched_pole
 from motulator.drive.utils._parameters import (
     BaseSynchronousMachineControlPars,
     aux_flux,
@@ -183,11 +186,10 @@ class FluxObserver:
         # unknown, averaged over a period of the length of the previous one
         if u_s_ab is not None:
             u_s_zoh = exp(-1j * self.theta_m) * u_s_ab
-        elif self._T_s > 0:
-            emf = (exp(1j * w_m * self._T_s) - 1) / self._T_s * psi_s
-            u_s_zoh = emf + par.R_s * i_s
         else:
-            u_s_zoh = 1j * w_m * psi_s + par.R_s * i_s
+            x = 0.5 * w_m * self._T_s  # Half the rotation over the period
+            emf = 1j * w_m * float(np.sinc(x / pi)) * exp(1j * x) * psi_s
+            u_s_zoh = emf + par.R_s * i_s
 
         return ObserverOutputs(
             i_s=i_s,

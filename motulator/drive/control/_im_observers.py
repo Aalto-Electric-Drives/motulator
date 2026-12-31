@@ -7,10 +7,14 @@ from math import copysign, pi, sqrt
 
 import numpy as np
 
-from motulator.common.control._base import TimeSeries, rotate_coordinates
+from motulator.common.control._base import (
+    TimeSeries,
+    hold_equivalent,
+    rotate_coordinates,
+)
 from motulator.common.utils._utils import get_value, wrap
 from motulator.drive.control._base import Measurements
-from motulator.drive.control._common import SpeedObserver, hold_equivalent, matched_pole
+from motulator.drive.control._common import SpeedObserver, matched_pole
 from motulator.drive.utils._parameters import (
     BaseInductionMachineControlPars,
     CageImpedance,

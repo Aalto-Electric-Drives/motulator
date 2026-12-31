@@ -1,21 +1,31 @@
-"""Disturbance-observer-based grid-forming control."""
+"""Disturbance-observer-based control of grid converters."""
 
 from cmath import exp, phase
 from dataclasses import dataclass
-from math import pi, sqrt
+from math import expm1, pi, sqrt
 
 import numpy as np
 
-from motulator.common.control._base import TimeSeries, rotate_coordinates
+from motulator.common.control._base import (
+    TimeSeries,
+    check_sampling_period,
+    hold_equivalent,
+    rotate_coordinates,
+)
 from motulator.common.utils._utils import clip, wrap
-from motulator.grid.control._base import Measurements
-from motulator.grid.control._common import CurrentLimiter, References
+from motulator.grid.control._base import GridReferenceGenerator, Measurements, Observer
+from motulator.grid.control._common import (
+    CurrentLimiter,
+    GridConverterPars,
+    References,
+    get_current_ref,
+)
 
 
 # %%
 @dataclass(kw_only=True)
 class DisturbanceObserverOutputs:
-    """Feedback signals for the control system in synchronous coordinates."""
+    """Feedback signals for the control system in the controller coordinates."""
 
     i_c: complex  # Converter current
     u_c_zoh: complex  # Converter voltage averaged over the ongoing sampling period
@@ -25,8 +35,8 @@ class DisturbanceObserverOutputs:
     q_g: float  # Reactive power
     w_c: float  # Angular speed of the coordinate system
     theta_c: float  # Coordinate system angle
+    u_dc: float  # DC-bus voltage
     # Set by the control system
-    u_dc: float = 0.0  # DC-bus voltage
     u_c: complex = 0j  # Average converter voltage of the previous and ongoing periods
 
 
@@ -34,50 +44,95 @@ class DisturbanceObserver:
     """
     Disturbance observer of the grid voltage, designed in discrete time.
 
-    The observer operates in coordinates rotating at the nominal grid angular frequency,
-    and its estimation-error pole is `exp(-alpha_o*T_s)`.
+    The observer operates in coordinates rotating at the nominal grid angular frequency
+    [#Nur2024]_. The grid-voltage estimate is corrected by the prediction error of the
+    converter current, and the pole of the estimation-error dynamics is
+    `exp(-alpha_o*T_s)`, see :doc:`/control/grid/grid-forming`. If the converter voltage
+    is unknown, it is computed from the measured PCC voltage, assuming a constant
+    converter current.
+
+    Parameters
+    ----------
+    par : GridConverterPars
+        Grid converter parameters.
+    alpha_o : float, optional
+        Observer bandwidth (rad/s), defaults to 2*pi*50.
+    T_s : float, optional
+        Sampling period (s), defaults to 125e-6.
 
     """
 
     def __init__(
-        self, u_nom: float, w_nom: float, L: float, R: float, alpha_o: float, T_s: float
+        self, par: GridConverterPars, alpha_o: float = 2 * pi * 50, T_s: float = 125e-6
     ) -> None:
-        self.L: float = L
-        self.R: float = R
-        self.w_g: float = w_nom
-        # Coefficients of the hold-equivalent model
-        self.Phi = exp(-1j * w_nom * T_s)
-        self.gamma_c = T_s * self.Phi / L
-        self.gamma_g = (self.Phi - 1) / (1j * w_nom * L)
-        self.k_o = (1 - exp(-alpha_o * T_s)) / self.gamma_g  # Observer gain
+        self.par = par
+        self.alpha_o: float = alpha_o
+        self.T_s: float = T_s
+        self._set_model(par.w_nom)
         # States: predicted grid voltage and converter current, and the angle
-        self.u_g: complex = complex(u_nom)
+        self.u_g: complex = complex(par.u_nom)
         self.i_c: complex = 0j
         self.theta_c: float = 0.0
 
+    def _set_model(self, w_g: float) -> None:
+        """Set the hold-equivalent model at the angular frequency of the coordinates."""
+        self.w_g: float = w_g
+        self.Phi, Gamma = hold_equivalent(self.T_s, w_g)
+        self.gamma_c = self.T_s * self.Phi / self.par.L
+        self.gamma_g = -Gamma / self.par.L
+        self.k_o = -expm1(-self.alpha_o * self.T_s) / self.gamma_g  # Observer gain
+
     def compute_output(
-        self, u_c_ab: complex, meas: Measurements
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> DisturbanceObserverOutputs:
-        """Compute the feedback signals for the control system."""
-        # Transform the current and the voltage into synchronous coordinates
+        """
+        Compute the feedback signals for the control system.
+
+        Parameters
+        ----------
+        u_c_ab : complex | None
+            Converter voltage (V) in stationary coordinates, averaged over the ongoing
+            sampling period, or None if unknown (e.g., with blocked gates).
+        meas : Measurements
+            Measured signals.
+
+        Returns
+        -------
+        out : DisturbanceObserverOutputs
+            Feedback signals for the control system.
+
+        """
+        # Transform the current into controller coordinates
         i_c = exp(-1j * self.theta_c) * meas.i_c_ab
-        u_c_zoh = exp(-1j * self.theta_c) * u_c_ab
 
         # Correct the predicted grid-voltage estimate
         u_g = self.u_g + self.k_o * (i_c - self.i_c)
 
-        # Complex power
-        s_g = 1.5 * u_g * i_c.conjugate()
+        # Converter voltage. If it is unknown, the voltage with which the current of the
+        # model is constant in stationary coordinates is used.
+        if u_c_ab is None:
+            u_g_meas = exp(-1j * self.theta_c) * meas.u_g_ab
+            u_c_zoh = -self.gamma_g / self.gamma_c * (u_g_meas + self.par.R * i_c)
+        else:
+            u_c_zoh = exp(-1j * self.theta_c) * u_c_ab
 
+        return self._get_outputs(i_c, u_c_zoh, u_g, meas.u_dc)
+
+    def _get_outputs(
+        self, i_c: complex, u_c_zoh: complex, u_g: complex, u_dc: float
+    ) -> DisturbanceObserverOutputs:
+        """Get the feedback signals corresponding to the corrected estimate."""
+        s_g = 1.5 * u_g * i_c.conjugate()  # Complex power
         return DisturbanceObserverOutputs(
             i_c=i_c,
             u_c_zoh=u_c_zoh,
             u_g=u_g,
-            v_c=u_g + 1j * self.w_g * self.L * i_c,
+            v_c=u_g + 1j * self.w_g * self.par.L * i_c,
             p_g=s_g.real,
             q_g=s_g.imag,
             w_c=self.w_g,
             theta_c=self.theta_c,
+            u_dc=u_dc,
         )
 
     def update(self, T_s: float, out: DisturbanceObserverOutputs) -> None:
@@ -86,43 +141,243 @@ class DisturbanceObserver:
         self.i_c = (
             self.Phi * out.i_c
             + self.gamma_c * out.u_c_zoh
-            + self.gamma_g * (out.u_g + self.R * out.i_c)
+            + self.gamma_g * (out.u_g + self.par.R * out.i_c)
         )
         self.u_g = out.u_g
         self.theta_c = wrap(self.theta_c + T_s * self.w_g)
 
 
 # %%
-class ObserverBasedGridFormingController:
+class GridFormingReferenceGeneratorBase:
     """
-    Disturbance-observer-based grid-forming controller.
+    Base class for the reference generators of the grid-forming modes.
 
-    This implements the grid-forming mode of the control method described in
-    [#Nur2024]_, which is of the reference-feedforward power-synchronization type, see
-    `PowerSynchronizationController`. Transparent current control is also implemented.
-    The correction of the reactive current is applied first, and the rest of the current
+    The subclasses give the active-power reference in `compute_current_ref`. The control
+    law, the current limitation, and the parameters are described in
+    `GridFormingReferenceGenerator`.
+
+    """
+
+    grid_forming = True
+
+    def __init__(
+        self, par: GridConverterPars, i_max: float, R_a: float, k_v: float
+    ) -> None:
+        self.par = par
+        self.i_max = i_max
+        self.R_a = R_a
+        self.k_v = k_v
+        self.current_limiter = CurrentLimiter(i_max)
+
+    def _get_power_error(
+        self, ref: References, fbk: DisturbanceObserverOutputs
+    ) -> float:
+        """Get the error of the active power."""
+        return ref.p_g - fbk.p_g
+
+    def _compute_current_ref(
+        self,
+        p_g_ref: float,
+        v_c_ref: float,
+        fbk: DisturbanceObserverOutputs,
+        k_c: float,
+    ) -> References:
+        """Compute the limited references from the active-power reference."""
+        ref = References(v_c=v_c_ref)
+
+        # Transform the current to the coordinates aligned with v_c
+        exp_j_theta = exp(1j * phase(fbk.v_c))
+        i_c = exp_j_theta.conjugate() * fbk.i_c
+
+        # Transparent current limitation, the reactive-current correction first
+        e_v = ref.v_c - abs(fbk.v_c)
+        i_c = self.current_limiter(i_c - 1j * self.k_v * e_v / k_c)
+
+        # Limit the active-power reference to the rest of the current limit
+        i_d_lim = sqrt(max(self.i_max**2 - i_c.imag**2, 0.0))
+        p_max = 1.5 * abs(fbk.v_c) * i_d_lim
+        ref.p_g = clip(p_g_ref, -p_max, p_max)
+
+        # Active-current correction
+        e_d = self.R_a / (1.5 * ref.v_c) * self._get_power_error(ref, fbk) + e_v
+        i_d = clip(i_c.real + e_d / k_c, -i_d_lim, i_d_lim)
+        ref.i_c = exp_j_theta * complex(i_d, i_c.imag)
+        return ref
+
+    def update(self, ref: References, fbk: DisturbanceObserverOutputs) -> None:
+        """No states to update."""
+
+
+class GridFormingReferenceGenerator(GridFormingReferenceGeneratorBase):
+    """
+    Current reference generator for the grid-forming mode.
+
+    The active power and the converter voltage magnitude are controlled [#Nur2024]_.
+    This mode is of the reference-feedforward power-synchronization type, see
+    `PowerSynchronizationController`. The feedback correction of the control law is
+    converted to the current reference of the transparent current control. The
+    correction of the reactive current is applied first, and the rest of the current
     limit `i_max` is available for the active current. The active-power reference is
     limited accordingly, similarly to [#Maa2026]_, which helps to maintain synchronism
     during grid-voltage sags.
 
     Parameters
     ----------
+    par : GridConverterPars
+        Grid converter parameters.
     i_max : float
         Maximum current (A), peak value.
-    L : float
-        Total inductance estimate (H).
-    R : float, optional
-        Total series resistance estimate (Ω), defaults to 0.
-    u_nom : float, optional
-        Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
-    w_nom : float, optional
-        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
     R_a : float | None, optional
         Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
-    k_v : float | None, optional
-        Voltage control gain, defaults to `alpha_o/w_nom`.
-    alpha_o : float, optional
-        Observer bandwidth (rad/s), defaults to 2*pi*50.
+    k_v : float, optional
+        Voltage control gain, defaults to 1. The value `alpha_o/w_nom` can be used,
+        where `alpha_o` is the observer bandwidth.
+
+    """
+
+    dc_bus_forming = False
+
+    def __init__(
+        self,
+        par: GridConverterPars,
+        i_max: float,
+        R_a: float | None = None,
+        k_v: float = 1.0,
+    ) -> None:
+        if R_a is None:
+            R_a = 0.25 * par.u_nom / i_max
+        super().__init__(par, i_max, R_a, k_v)
+
+    def compute_current_ref(
+        self,
+        p_g_ref: float,
+        v_c_ref: float,
+        fbk: DisturbanceObserverOutputs,
+        k_c: float,
+    ) -> References:
+        """
+        Compute the current reference.
+
+        Parameters
+        ----------
+        p_g_ref : float
+            Active-power reference (W).
+        v_c_ref : float
+            Converter voltage magnitude reference (V).
+        fbk : DisturbanceObserverOutputs
+            Feedback signals.
+        k_c : float
+            Current-control gain (Ω), which converts the feedback correction to the
+            current reference.
+
+        Returns
+        -------
+        References
+            Reference signals with the limited converter current reference `i_c` in the
+            controller coordinates and the limited active-power reference `p_g`.
+
+        """
+        return self._compute_current_ref(p_g_ref, v_c_ref, fbk, k_c)
+
+
+class GridFollowingReferenceGenerator:
+    """
+    Current reference generator for the grid-following mode.
+
+    The active and reactive powers are controlled [#Nur2024]_. The current corresponding
+    to the power references is computed using the grid-voltage estimate, and its
+    magnitude is limited. The active resistance `R_a` is the gain of the current error
+    in the control law, whose feedback correction is converted to the current reference
+    of the transparent current control.
+
+    Parameters
+    ----------
+    par : GridConverterPars
+        Grid converter parameters.
+    i_max : float
+        Maximum current (A), peak value.
+    R_a : float | None, optional
+        Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
+
+    """
+
+    grid_forming = False
+    dc_bus_forming = False
+
+    def __init__(
+        self, par: GridConverterPars, i_max: float, R_a: float | None = None
+    ) -> None:
+        self.par = par
+        self.i_max = i_max
+        self.R_a = 0.25 * par.u_nom / i_max if R_a is None else R_a
+        self.current_limiter = CurrentLimiter(i_max)
+
+    def compute_current_ref(
+        self,
+        p_g_ref: float,
+        q_g_ref: float,
+        fbk: DisturbanceObserverOutputs,
+        k_c: float,
+    ) -> References:
+        """
+        Compute the current reference.
+
+        Parameters
+        ----------
+        p_g_ref : float
+            Active-power reference (W).
+        q_g_ref : float
+            Reactive-power reference (VAr).
+        fbk : DisturbanceObserverOutputs
+            Feedback signals.
+        k_c : float
+            Current-control gain (Ω), which converts the feedback correction to the
+            current reference.
+
+        Returns
+        -------
+        References
+            Reference signals with the limited converter current reference `i_c` in the
+            controller coordinates and the limited power references `p_g` and `q_g`.
+
+        """
+        # Current corresponding to the power references
+        ref = get_current_ref(p_g_ref, q_g_ref, fbk.u_g, self.current_limiter)
+
+        # Transparent current limitation
+        e_c = self.R_a * (ref.i_c - fbk.i_c)
+        ref.i_c = self.current_limiter(fbk.i_c + e_c / k_c)
+        return ref
+
+    def update(self, ref: References, fbk: DisturbanceObserverOutputs) -> None:
+        """No states to update."""
+
+
+# %%
+class ObserverBasedGridController[Fbk: DisturbanceObserverOutputs]:
+    """
+    Disturbance-observer-based controller for grid converters.
+
+    This implements the control method described in [#Nur2024]_. The current reference
+    given by the reference generator is realized with transparent current control, and
+    the disturbance observer provides the integral action. The reference generator
+    selects the grid-forming, grid-following, or dual-voltage-forming mode. The observer
+    holds the states that the modes share, so the mode can be changed during the
+    operation by replacing the attribute `reference_gen`. The dual-voltage-forming mode
+    needs the signals of `DualDisturbanceObserver`, which can be used in all the modes.
+    The type parameter is the type of the feedback signals.
+
+    Parameters
+    ----------
+    par : GridConverterPars
+        Grid converter parameters, the same as those of the parts.
+    reference_gen : GridReferenceGenerator[Fbk]
+        Current reference generator, e.g., :class:`GridFormingReferenceGenerator`,
+        :class:`GridFollowingReferenceGenerator`, or
+        :class:`DualVoltageFormingReferenceGenerator`.
+    observer : Observer[Fbk]
+        Observer, e.g., :class:`DisturbanceObserver` or
+        :class:`DualDisturbanceObserver`.
     alpha_c : float, optional
         Current-control bandwidth (rad/s), defaults to 2*pi*400.
     T_s : float, optional
@@ -140,82 +395,82 @@ class ObserverBasedGridFormingController:
 
     """
 
-    grid_forming = True
-    dc_bus_forming = False
     k_comp = 1.5
 
     def __init__(
         self,
-        i_max: float,
-        L: float,
-        R: float = 0.0,
-        u_nom: float = sqrt(2 / 3) * 400,
-        w_nom: float = 2 * pi * 50,
-        R_a: float | None = None,
-        k_v: float | None = None,
-        alpha_o: float = 2 * pi * 50,
+        par: GridConverterPars,
+        reference_gen: GridReferenceGenerator[Fbk],
+        observer: Observer[Fbk],
         alpha_c: float = 2 * pi * 400,
         T_s: float = 125e-6,
     ) -> None:
-        self.i_max = i_max
-        self.L = L
-        self.R = R
-        self.u_nom = u_nom
-        self.w_nom = w_nom
-        self.R_a = 0.25 * u_nom / i_max if R_a is None else R_a
-        self.k_v = alpha_o / w_nom if k_v is None else k_v
-        self.alpha_o = alpha_o
+        self.par = par
         self.alpha_c = alpha_c
         self.T_s = T_s
-        self.observer = DisturbanceObserver(u_nom, w_nom, L, R, alpha_o, T_s)
-        self.current_limiter = CurrentLimiter(i_max)
-        self.k_c = alpha_c * L  # Current control gain
+        self.k_c = alpha_c * par.L  # Current-control gain
+        self.reference_gen = reference_gen
+        self.observer = observer
+        check_sampling_period(T_s, observer)
 
-    def get_feedback(
-        self, u_c_ab: complex, meas: Measurements
-    ) -> DisturbanceObserverOutputs:
+    @property
+    def reference_gen(self) -> GridReferenceGenerator[Fbk]:
+        """Reference generator, which can be replaced during the operation."""
+        return self._reference_gen
+
+    @reference_gen.setter
+    def reference_gen(self, reference_gen: GridReferenceGenerator[Fbk]) -> None:
+        check_sampling_period(self.T_s, reference_gen)
+        self._reference_gen = reference_gen
+
+    @property
+    def grid_forming(self) -> bool:
+        """True if the mode takes the AC voltage reference."""
+        return self.reference_gen.grid_forming
+
+    @property
+    def dc_bus_forming(self) -> bool:
+        """True if the mode takes the DC-bus voltage reference."""
+        return self.reference_gen.dc_bus_forming
+
+    def get_feedback(self, u_c_ab: complex | None, meas: Measurements) -> Fbk:
         """Get the feedback signals."""
         return self.observer.compute_output(u_c_ab, meas)
 
-    def compute_output(
-        self, p_g_ref: float, v_c_ref: float, fbk: DisturbanceObserverOutputs
-    ) -> References:
-        """Compute references."""
-        ref = References(T_s=self.T_s, v_c=v_c_ref)
+    def compute_output(self, dc_ref: float, ac_ref: float, fbk: Fbk) -> References:
+        """
+        Compute references.
 
-        # Transform the current to the coordinates aligned with v_c
-        exp_j_theta = exp(1j * phase(fbk.v_c))
-        i_c = exp_j_theta.conjugate() * fbk.i_c
+        The reference `dc_ref` is the active power or the DC-bus voltage, and `ac_ref`
+        is the converter voltage magnitude or the reactive power, depending on the mode.
 
-        # Transparent current limitation, the reactive-current correction first
-        e_v = ref.v_c - abs(fbk.v_c)
-        i_c = self.current_limiter(i_c - 1j * self.k_v * e_v / self.k_c)
+        """
+        ref = self.reference_gen.compute_current_ref(dc_ref, ac_ref, fbk, self.k_c)
+        ref.T_s = self.T_s
+        ref.u_c = self._compute_voltage_ref(ref, fbk)
+        return ref
 
-        # Limit the active-power reference to the rest of the current limit
-        i_d_lim = sqrt(max(self.i_max**2 - i_c.imag**2, 0.0))
-        p_max = 1.5 * abs(fbk.v_c) * i_d_lim
-        ref.p_g = clip(p_g_ref, -p_max, p_max)
-
-        # Active-current correction
-        e_d = self.R_a / (1.5 * ref.v_c) * (ref.p_g - fbk.p_g) + e_v
-        i_d = clip(i_c.real + e_d / self.k_c, -i_d_lim, i_d_lim)
-        ref.i_c = exp_j_theta * complex(i_d, i_c.imag)
-
-        # Voltage reference
+    def _compute_voltage_ref(self, ref: References, fbk: Fbk) -> complex:
+        """Compute the voltage reference of the transparent current control."""
         e_c = self.k_c * (ref.i_c - fbk.i_c)
-        ref.u_c = e_c + fbk.v_c + self.R * fbk.i_c
-        return ref
+        return fbk.v_c + self.par.R * fbk.i_c + e_c
 
-    def compute_standby_output(self, fbk: DisturbanceObserverOutputs) -> References:
+    def compute_standby_output(self, fbk: Fbk) -> References:
         """Compute references while the gates are blocked."""
-        # The voltage reference equals the estimated quasi-static converter voltage
-        ref = References(T_s=self.T_s, p_g=fbk.p_g, v_c=abs(fbk.v_c), i_c=fbk.i_c)
-        ref.u_c = fbk.v_c + self.R * fbk.i_c
+        # The references equal the feedback signals, so the voltage reference is the sum
+        # of the estimated quasi-static converter voltage and the resistive voltage drop
+        ref = References(T_s=self.T_s, p_g=fbk.p_g, i_c=fbk.i_c)
+        if self.grid_forming:
+            ref.v_c = abs(fbk.v_c)
+        else:
+            ref.q_g = fbk.q_g
+        ref.u_c = self._compute_voltage_ref(ref, fbk)
         return ref
 
-    def update(self, ref: References, fbk: DisturbanceObserverOutputs) -> None:
+    def update(self, ref: References, fbk: Fbk) -> None:
         """Update states."""
         self.observer.update(ref.T_s, fbk)
+        self.reference_gen.update(ref, fbk)
 
     def post_process(self, ts: TimeSeries) -> None:
         """Post-process controller time series."""

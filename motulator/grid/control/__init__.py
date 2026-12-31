@@ -7,11 +7,16 @@ from motulator.grid.control._base import (
     Feedbacks,
     GridController,
     GridConverterControlSystem,
+    GridReferenceGenerator,
     Measurements,
     Observer,
     References,
 )
-from motulator.grid.control._common import CurrentLimiter, DCBusVoltageController
+from motulator.grid.control._common import (
+    CurrentLimiter,
+    DCBusVoltageController,
+    GridConverterPars,
+)
 from motulator.grid.control._gfl_current_vector import (
     PLL,
     CurrentController,
@@ -20,19 +25,24 @@ from motulator.grid.control._gfl_current_vector import (
     ObserverOutputs,
 )
 from motulator.grid.control._gfm_dual_voltage import (
-    DualVoltageFormingController,
-    DualVoltageFormingFeedbacks,
+    DualDisturbanceObserver,
+    DualDisturbanceObserverOutputs,
+    DualVoltageFormingReferenceGenerator,
 )
 from motulator.grid.control._gfm_observer import (
+    DisturbanceObserver,
     DisturbanceObserverOutputs,
-    ObserverBasedGridFormingController,
+    GridFollowingReferenceGenerator,
+    GridFormingReferenceGenerator,
+    GridFormingReferenceGeneratorBase,
+    ObserverBasedGridController,
 )
 from motulator.grid.control._gfm_psc import (
     PowerSynchronizationController,
     PowerSynchronizationFeedbacks,
 )
 from motulator.grid.control._gfm_sequence_observer import (
-    SequenceObserverBasedGridFormingController,
+    SequenceObserverBasedGridController,
     SequenceObserverOutputs,
     SequenceReferences,
 )
@@ -47,21 +57,28 @@ __all__ = [
     "CurrentReferenceGenerator",
     "CurrentVectorController",
     "DCBusVoltageController",
+    "DisturbanceObserver",
     "DisturbanceObserverOutputs",
-    "DualVoltageFormingController",
-    "DualVoltageFormingFeedbacks",
+    "DualDisturbanceObserver",
+    "DualDisturbanceObserverOutputs",
+    "DualVoltageFormingReferenceGenerator",
     "Feedbacks",
     "GridController",
     "GridConverterControlSystem",
+    "GridConverterPars",
+    "GridFollowingReferenceGenerator",
+    "GridFormingReferenceGenerator",
+    "GridFormingReferenceGeneratorBase",
+    "GridReferenceGenerator",
     "Measurements",
     "Observer",
-    "ObserverBasedGridFormingController",
+    "ObserverBasedGridController",
     "ObserverOutputs",
     "PLL",
     "PowerSynchronizationController",
     "PowerSynchronizationFeedbacks",
     "References",
-    "SequenceObserverBasedGridFormingController",
+    "SequenceObserverBasedGridController",
     "SequenceObserverOutputs",
     "SequenceReferences",
 ]

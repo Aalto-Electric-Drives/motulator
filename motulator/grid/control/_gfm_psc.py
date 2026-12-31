@@ -87,7 +87,7 @@ class PowerSynchronizationController:
         self.i_c_flt: complex = 0j
 
     def get_feedback(
-        self, u_c_ab: complex, meas: Measurements
+        self, u_c_ab: complex | None, meas: Measurements
     ) -> PowerSynchronizationFeedbacks:
         """Get the feedback signals."""
         # Transform the measured current into synchronous coordinates

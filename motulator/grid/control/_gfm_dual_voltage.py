@@ -1,105 +1,150 @@
-"""Dual-voltage-forming control."""
+"""Dual-voltage-forming mode of disturbance-observer-based control."""
 
-from cmath import exp, phase
+from cmath import exp
 from dataclasses import dataclass
-from math import pi, sqrt
+from math import pi
 
-from motulator.common.control._base import TimeSeries
 from motulator.grid.control._base import Measurements
-from motulator.grid.control._common import CurrentLimiter, References
+from motulator.grid.control._common import GridConverterPars, References
 from motulator.grid.control._gfm_observer import (
     DisturbanceObserver,
     DisturbanceObserverOutputs,
-    transform_to_v_c_coordinates,
+    GridFormingReferenceGeneratorBase,
 )
 
 
 # %%
 @dataclass(kw_only=True)
-class DualVoltageFormingFeedbacks(DisturbanceObserverOutputs):
-    """Feedback signals for the control system in synchronous coordinates."""
+class DualDisturbanceObserverOutputs(DisturbanceObserverOutputs):
+    """Feedback signals, including the disturbance power."""
 
-    W_dc: float  # DC-bus energy (J) from the measured DC-bus voltage
-    p_dis: float  # Estimated disturbance power (W)
+    p_dis: float  # Disturbance power
 
 
-class DisturbancePowerObserver:
+class DualDisturbanceObserver(DisturbanceObserver):
     """
-    Disturbance-power observer.
+    Disturbance observer of the grid voltage and the DC-bus power.
 
-    The observer uses the energy balance of the DC-bus capacitor and the inductor
-    [#Mou2025]_.
-
-    """
-
-    def __init__(self, L: float, alpha_o_dc: float) -> None:
-        self.L = L
-        self.alpha_o_dc = alpha_o_dc
-        self.state: float | None = None  # Auxiliary state, initialized on first call
-
-    def compute_output(self, W_dc: float, i_c: complex) -> float:
-        """Compute the disturbance power estimate (W)."""
-        W = W_dc + 0.75 * self.L * abs(i_c) ** 2
-        if self.state is None:
-            self.state = -self.alpha_o_dc * W
-        return self.state + self.alpha_o_dc * W
-
-    def update(self, T_s: float, u_g: complex, e_c: complex, p_dis: float) -> None:
-        """Update the auxiliary state."""
-        if self.state is not None:
-            d_state = -1.5 / self.L * (u_g * e_c.conjugate()).real
-            d_state -= self.alpha_o_dc * p_dis
-            self.state += T_s * d_state
-
-
-# %%
-class DualVoltageFormingController:
-    """
-    Dual-voltage-forming controller.
-
-    This controller regulates both the DC-bus voltage and the converter output voltage
-    magnitude [#Mou2025]_, extending `ObserverBasedGridFormingController` [#Nur2024]_. A
-    second disturbance observer estimates the disturbance power, i.e., the external
-    power fed to the DC bus minus the grid power and the resistive losses. The control
-    law feeds this estimate forward, so that no cascaded DC-bus voltage controller is
-    needed. Transparent current control is also implemented.
+    This observer extends `DisturbanceObserver` with an estimate of the disturbance
+    power, i.e., the external power fed to the DC bus minus the grid power and the
+    resistive losses. The estimate is based on the energy balance of the DC-bus
+    capacitor and the inductor [#Mou2025]_, and it is initially zero. If the converter
+    voltage is unknown, the grid power is modeled as constant. This observer can be used
+    in all the modes of `ObserverBasedGridController`.
 
     Parameters
     ----------
-    i_max : float
-        Maximum current (A), peak value.
-    L : float
-        Total inductance estimate (H).
-    C_dc : float
-        DC-bus capacitance estimate (F).
-    R : float, optional
-        Total series resistance estimate (Ω), defaults to 0.
-    u_nom : float, optional
-        Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
-    w_nom : float, optional
-        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-    k_d : float | None, optional
-        DC-bus power gain (V/W), defaults to `1/(1.5*i_max)`.
-    alpha_dc : float, optional
-        Approximate closed-loop bandwidth of the DC-bus energy control (rad/s), defaults
-        to 2*pi*7.5.
-    k_v : float | None, optional
-        Voltage control gain, defaults to `alpha_o/w_nom`.
+    par : GridConverterPars
+        Grid converter parameters, including the capacitance `C_dc`.
     alpha_o : float, optional
-        Observer bandwidth of the quasi-static converter voltage (rad/s), defaults to
-        2*pi*100.
+        Observer bandwidth of the grid voltage (rad/s), defaults to 2*pi*100.
     alpha_o_dc : float, optional
         Observer bandwidth of the disturbance power (rad/s), defaults to 2*pi*60.
-    alpha_c : float, optional
-        Current-control bandwidth (rad/s), defaults to 2*pi*400.
     T_s : float, optional
         Sampling period (s), defaults to 125e-6.
 
-    Notes
-    -----
-    The logged `ref.p_g` is the active-power reference
-    `p_dis + p_g - alpha_dc*(W_dc_ref - W_dc)` of the equivalent grid-forming control
-    law.
+    """
+
+    def __init__(
+        self,
+        par: GridConverterPars,
+        alpha_o: float = 2 * pi * 100,
+        alpha_o_dc: float = 2 * pi * 60,
+        T_s: float = 125e-6,
+    ) -> None:
+        super().__init__(par, alpha_o, T_s=T_s)
+        if par.C_dc is None:
+            raise ValueError("The parameter C_dc is required")
+        self.C_dc = par.C_dc
+        self.alpha_o_dc = alpha_o_dc
+        # Auxiliary state, None before the first sampling instant
+        self.x: float | None = None
+        self._d_x: float = 0.0  # Derivative of the state, saved for `update`
+
+    def compute_output(
+        self, u_c_ab: complex | None, meas: Measurements
+    ) -> DualDisturbanceObserverOutputs:
+        """
+        Compute the feedback signals for the control system.
+
+        Parameters
+        ----------
+        u_c_ab : complex | None
+            Converter voltage (V) in stationary coordinates, averaged over the ongoing
+            sampling period, or None if unknown (e.g., with blocked gates).
+        meas : Measurements
+            Measured signals.
+
+        Returns
+        -------
+        out : DualDisturbanceObserverOutputs
+            Feedback signals for the control system.
+
+        """
+        out = super().compute_output(u_c_ab, meas)
+        p_dis = self._get_disturbance_power(u_c_ab, meas, out)
+        return DualDisturbanceObserverOutputs(**vars(out), p_dis=p_dis)
+
+    def _get_disturbance_power(
+        self,
+        u_c_ab: complex | None,
+        meas: Measurements,
+        out: DisturbanceObserverOutputs,
+    ) -> float:
+        """Get the estimate and compute the derivative of its auxiliary state."""
+        # Energy of the DC-bus capacitor and the inductor
+        W = 0.5 * self.C_dc * meas.u_dc**2 + 0.75 * self.par.L * abs(out.i_c) ** 2
+        if self.x is None:
+            self.x = -self.alpha_o_dc * W
+        p_dis = self.x + self.alpha_o_dc * W
+
+        # The derivative of the grid power is obtained from the realized feedback
+        # correction, including the current and voltage limitations. The realized
+        # voltage is averaged over the ongoing sampling period in the observer
+        # coordinates, i.e., rotated by half a sampling period.
+        if u_c_ab is None:
+            d_p_g = 0.0
+        else:
+            u_c = out.u_c_zoh * exp(-0.5j * out.w_c * self.T_s)
+            e_c = u_c - out.v_c - self.par.R * out.i_c
+            d_p_g = 1.5 / self.par.L * (out.u_g * e_c.conjugate()).real
+        self._d_x = -d_p_g - self.alpha_o_dc * p_dis
+        return p_dis
+
+    def update(self, T_s: float, out: DisturbanceObserverOutputs) -> None:
+        """Update the states."""
+        super().update(T_s, out)
+        if self.x is not None:
+            self.x += T_s * self._d_x
+
+
+# %%
+class DualVoltageFormingReferenceGenerator(GridFormingReferenceGeneratorBase):
+    """
+    Current reference generator for the dual-voltage-forming mode.
+
+    The DC-bus voltage and the converter voltage magnitude are controlled [#Mou2025]_.
+    The control law and the current limitation are those of the grid-forming mode, see
+    `GridFormingReferenceGenerator`. The active-power reference is the estimated
+    external power fed to the DC bus, excluding the losses, corrected in proportion to
+    the error of the DC-bus energy. The external power is obtained from the disturbance
+    power given by `DualDisturbanceObserver`, so no cascaded DC-bus voltage controller
+    is needed.
+
+    Parameters
+    ----------
+    par : GridConverterPars
+        Grid converter parameters, including the capacitance `C_dc`.
+    i_max : float
+        Maximum current (A), peak value.
+    R_a : float | None, optional
+        Active resistance (Ω), defaults to `u_nom/i_max`.
+    k_v : float, optional
+        Voltage control gain, defaults to 2. The value `alpha_o/w_nom` can be used,
+        where `alpha_o` is the observer bandwidth.
+    alpha_dc : float, optional
+        Approximate closed-loop bandwidth of the DC-bus energy control (rad/s), defaults
+        to 2*pi*7.5.
 
     References
     ----------
@@ -109,102 +154,54 @@ class DualVoltageFormingController:
 
     """
 
-    grid_forming = True
     dc_bus_forming = True
-    k_comp = 1.5
 
     def __init__(
         self,
+        par: GridConverterPars,
         i_max: float,
-        L: float,
-        C_dc: float,
-        R: float = 0.0,
-        u_nom: float = sqrt(2 / 3) * 400,
-        w_nom: float = 2 * pi * 50,
-        k_d: float | None = None,
+        R_a: float | None = None,
+        k_v: float = 2.0,
         alpha_dc: float = 2 * pi * 7.5,
-        k_v: float | None = None,
-        alpha_o: float = 2 * pi * 100,
-        alpha_o_dc: float = 2 * pi * 60,
-        alpha_c: float = 2 * pi * 400,
-        T_s: float = 125e-6,
     ) -> None:
-        self.i_max = i_max
-        self.L = L
-        self.C_dc = C_dc
-        self.R = R
-        self.u_nom = u_nom
-        self.w_nom = w_nom
-        self.k_d = 1 / (1.5 * i_max) if k_d is None else k_d
+        if R_a is None:
+            R_a = par.u_nom / i_max
+        super().__init__(par, i_max, R_a, k_v)
+        if par.C_dc is None:
+            raise ValueError("The parameter C_dc is required")
+        self.C_dc = par.C_dc
         self.alpha_dc = alpha_dc
-        self.k_v = alpha_o / w_nom if k_v is None else k_v
-        self.alpha_o = alpha_o
-        self.alpha_o_dc = alpha_o_dc
-        self.alpha_c = alpha_c
-        self.T_s = T_s
-        self.observer = DisturbanceObserver(u_nom, w_nom, L, R, alpha_o, T_s)
-        self.power_observer = DisturbancePowerObserver(L, alpha_o_dc)
-        self.current_limiter = CurrentLimiter(i_max)
-        self.k_w = alpha_dc * self.k_d  # DC-bus energy gain
-        self.k_c = alpha_c * L  # Current control gain
 
-    def get_feedback(
-        self, u_c_ab: complex, meas: Measurements
-    ) -> DualVoltageFormingFeedbacks:
-        """Get the feedback signals."""
-        out = self.observer.compute_output(u_c_ab, meas)
-        W_dc = 0.5 * self.C_dc * meas.u_dc**2
-        p_dis = self.power_observer.compute_output(W_dc, out.i_c)
-        return DualVoltageFormingFeedbacks(**vars(out), W_dc=W_dc, p_dis=p_dis)
-
-    def compute_output(
-        self, u_dc_ref: float, v_c_ref: float, fbk: DualVoltageFormingFeedbacks
+    def compute_current_ref(
+        self,
+        u_dc_ref: float,
+        v_c_ref: float,
+        fbk: DualDisturbanceObserverOutputs,
+        k_c: float,
     ) -> References:
-        """Compute references."""
-        ref = References(T_s=self.T_s, v_c=v_c_ref)
-        W_dc_ref = 0.5 * self.C_dc * u_dc_ref**2
-        # Equivalent active-power reference, for logging only
-        ref.p_g = fbk.p_g + fbk.p_dis - self.alpha_dc * (W_dc_ref - fbk.W_dc)
+        """
+        Compute the current reference.
 
-        # Complex gains, aligned with the quasi-static converter voltage
-        exp_j_theta = exp(1j * phase(fbk.v_c))
-        k_d = exp_j_theta * self.k_d
-        k_w = exp_j_theta * self.k_w
-        k_v = exp_j_theta * (1.0 - 1j * self.k_v)
+        Parameters
+        ----------
+        u_dc_ref : float
+            DC-bus voltage reference (V).
+        v_c_ref : float
+            Converter voltage magnitude reference (V).
+        fbk : DualDisturbanceObserverOutputs
+            Feedback signals.
+        k_c : float
+            Current-control gain (Ω), which converts the feedback correction to the
+            current reference.
 
-        # Feedback correction
-        e_c = (
-            k_d * fbk.p_dis
-            - k_w * (W_dc_ref - fbk.W_dc)
-            + k_v * (ref.v_c - abs(fbk.v_c))
-        )
+        Returns
+        -------
+        References
+            Reference signals with the limited converter current reference `i_c` in the
+            controller coordinates and the limited active-power reference `p_g`.
 
-        # Transparent current limitation
-        ref.i_c = fbk.i_c + e_c / self.k_c
-        ref.i_c = self.current_limiter(ref.i_c)
-        e_c = self.k_c * (ref.i_c - fbk.i_c)
-
-        # Voltage reference
-        ref.u_c = e_c + fbk.v_c + self.R * fbk.i_c
-        return ref
-
-    def compute_standby_output(self, fbk: DualVoltageFormingFeedbacks) -> References:
-        """Compute references while the gates are blocked."""
-        # The voltage reference equals the estimated quasi-static converter voltage
-        ref = References(T_s=self.T_s, p_g=fbk.p_g, v_c=abs(fbk.v_c), i_c=fbk.i_c)
-        ref.u_c = fbk.v_c + self.R * fbk.i_c
-        return ref
-
-    def update(self, ref: References, fbk: DualVoltageFormingFeedbacks) -> None:
-        """Update states."""
-        self.observer.update(ref.T_s, fbk)
-        # The realized feedback correction, including the current and voltage
-        # limitations. The realized voltage is averaged over the ongoing sampling period
-        # in the observer coordinates, i.e., rotated by half a sampling period.
-        u_c = fbk.u_c_zoh * exp(-0.5j * fbk.w_c * ref.T_s)
-        e_c = u_c - fbk.v_c - self.R * fbk.i_c
-        self.power_observer.update(ref.T_s, fbk.u_g, e_c, fbk.p_dis)
-
-    def post_process(self, ts: TimeSeries) -> None:
-        """Post-process controller time series."""
-        transform_to_v_c_coordinates(ts)
+        """
+        # Error of the DC-bus energy
+        e_W = 0.5 * self.C_dc * (u_dc_ref**2 - fbk.u_dc**2)
+        p_g_ref = fbk.p_dis + fbk.p_g - self.alpha_dc * e_W
+        return self._compute_current_ref(p_g_ref, v_c_ref, fbk, k_c)
