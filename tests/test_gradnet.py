@@ -27,8 +27,10 @@ def random_function(
 @pytest.mark.parametrize("activation", gn.ACTIVATIONS)
 def test_function(activation: str, tmp_path) -> None:
     """
-    The analytic Jacobian of the function equals the finite differences, and the
-    function is unchanged by saving and loading.
+    The analytic Jacobian of the function equals the finite differences.
+
+    The function is unchanged by saving and loading.
+
     """
     fcn = random_function(activation, in_dim=4)
     x = np.random.default_rng(1).normal(size=(5, 4))

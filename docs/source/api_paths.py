@@ -150,8 +150,12 @@ def _resolve_bare_name(
 
 
 def setup(app: "Sphinx") -> dict[str, Any]:
-    """Connect the replacements, the type hints after AutoAPI has recorded them, and the
-    resolution of the bare names."""
+    """
+    Connect the replacements and the resolution of the bare names.
+
+    The replacements in the type hints are made after AutoAPI has recorded them.
+
+    """
     app.connect("builder-inited", _replace_in_type_hints, priority=600)
     app.connect("source-read", _replace_in_source)
     app.connect("missing-reference", _resolve_bare_name)

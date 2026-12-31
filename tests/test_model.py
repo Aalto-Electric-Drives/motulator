@@ -68,9 +68,13 @@ def loaded(mech: Subsystem) -> Model:
 @pytest.mark.parametrize("two_mass", [False, True])
 @pytest.mark.parametrize("connected", [False, True])
 def test_load_torque_in_results(two_mass: bool, connected: bool) -> None:
-    """The total load torque in the results consists of the friction, whose coefficient
-    can be changed between the runs, and the load torque, which is either connected from
-    another subsystem or an external function of time."""
+    """
+    The total load torque in the results is the sum of the friction and the load.
+
+    The friction coefficient can be changed between the runs. The load torque is either
+    connected from another subsystem or an external function of time.
+
+    """
     mech = mechanics(two_mass)
     if connected:
         mdl = loaded(mech)
@@ -90,9 +94,13 @@ def test_load_torque_in_results(two_mass: bool, connected: bool) -> None:
 
 
 def test_shared_subsystem_under_different_names() -> None:
-    """A subsystem shared by the models of a composite is integrated once, and its
-    results, computed with the complete wiring, are the same under its name in each
-    model."""
+    """
+    A subsystem shared by the models of a composite is integrated once.
+
+    Its results, computed with the complete wiring, are the same under its name in each
+    model.
+
+    """
     mech = mechanics(two_mass=False)
     mdl = CompositeModel({"a": loaded(mech), "b": Model(None, {"rotor": mech}, {})})
     assert len(mdl.get_states()) == 2
@@ -105,8 +113,12 @@ def test_shared_subsystem_under_different_names() -> None:
 
 
 def test_model_alone_and_in_composite() -> None:
-    """The models of a composite model can also be simulated alone, but they must be at
-    the same time when the composite model is simulated."""
+    """
+    The models of a composite model can also be simulated alone.
+
+    The models must be at the same time when the composite model is simulated.
+
+    """
 
     def simulate(mdl: Model, t_stop: float) -> Any:
         return Simulation(mdl, show_progress=False).simulate(t_stop).mdl
@@ -146,8 +158,12 @@ class _Resistor(Subsystem):
 
 @pytest.mark.parametrize("composite", [False, True])
 def test_dc_bus_loads(composite: bool) -> None:
-    """The loads of a DC bus discharge it and are in the results by their names. The
-    loads of a DC bus shared by the models of a composite model are connected once."""
+    """
+    The loads of a DC bus discharge it and are in the results by their names.
+
+    The loads of a DC bus shared by the models of a composite model are connected once.
+
+    """
     C_dc, u_dc, R = 1e-3, 600.0, 20.0
     loads: dict[str, Subsystem] = {"a": _Resistor(R), "b": _Resistor(R)}
     dc_bus = DCBus(C_dc, u_dc, loads)
@@ -164,8 +180,12 @@ def test_dc_bus_loads(composite: bool) -> None:
 
 
 def test_extend() -> None:
-    """Subsystems and connections can be added to a model, e.g., a sensor of a load
-    current."""
+    """
+    Subsystems and connections can be added to a model.
+
+    Here, a sensor of a load current is added.
+
+    """
     dc_bus = DCBus(C_dc=1e-3, u_dc=600.0, loads={"load": _Resistor(10.0)})
     mdl = Model(None, {}, {}, dc_bus=dc_bus)
     sensor = Sensor(gain=2.0)
@@ -193,8 +213,12 @@ class _LadderStates:
 
 
 class _Ladder(Subsystem):
-    """Complex and real states as arrays. The input list and output array are updated in
-    place."""
+    """
+    Complex and real states as arrays.
+
+    The input list and the output array are updated in place.
+
+    """
 
     def __init__(self, d_y: complex = 2.0) -> None:
         self.u = [0.0, 0.0]
@@ -217,9 +241,13 @@ class _Ladder(Subsystem):
 
 
 def test_signals_are_saved() -> None:
-    """The inputs, states, and outputs of a subsystem are in the results, also after the
-    simulation is continued, with the real signals as real numbers. Changing the results
-    does not change the saved signals."""
+    """
+    The inputs, states, and outputs of a subsystem are in the results.
+
+    The signals are saved also after the simulation is continued, with the real signals
+    as real numbers. Changing the results does not change the saved signals.
+
+    """
     sim = Simulation(Model(None, {"ladder": _Ladder()}, {}), show_progress=False)
     sim.simulate(0.05, N_eval=600).mdl.ladder.y[:] = 0
     res = sim.simulate(0.1, N_eval=600)
@@ -248,8 +276,13 @@ def test_signals_given_as_arrays() -> None:
 
 @pytest.mark.parametrize("in_solver", [False, True])
 def test_failure_keeps_model_consistent(in_solver: bool) -> None:
-    """After a failure in the solver or in saving, all the signals have the same length,
-    and the states correspond to the time of the model."""
+    """
+    The model stays consistent after a failure in the solver or in saving.
+
+    All the signals have the same length, and the states correspond to the time of the
+    model.
+
+    """
 
     def fail(t: float) -> float:
         if t > 0.025:
@@ -271,8 +304,13 @@ def test_failure_keeps_model_consistent(in_solver: bool) -> None:
 
 
 def test_real_states_stay_real() -> None:
-    """A state that is real when the model is created rejects a complex derivative and a
-    complex value. A value with a zero imaginary part is accepted as a real number."""
+    """
+    A state that is real when the model is created stays real.
+
+    A complex derivative and a complex value are rejected. A value with a zero imaginary
+    part is accepted as a real number.
+
+    """
     sim = Simulation(Model(None, {"ladder": _Ladder(1j)}, {}), show_progress=False)
     with pytest.raises(ValueError, match="derivative of the real state ladder.y"):
         sim.simulate(0.1)
@@ -287,8 +325,13 @@ def test_real_states_stay_real() -> None:
 
 
 def test_wiring_is_checked() -> None:
-    """The names must be valid and the subsystems distinct, and the connections must
-    refer to the subsystems of the model and to their existing signals."""
+    """
+    The names, the subsystems, and the connections of a model are checked.
+
+    The names must be valid and the subsystems distinct, and the connections must refer
+    to the subsystems of the model and to their existing signals.
+
+    """
     load, mech = _RampTorque(), MechanicalSystem(J=1.0)
     for name in ("t", "_mech", "1", "a.b"):
         with pytest.raises(ValueError):  # Invalid name
@@ -321,8 +364,13 @@ class _Gain(Subsystem):
 
 
 def test_direct_dependencies_order_the_evaluation() -> None:
-    """A subsystem is evaluated after the sources of the inputs its outputs depend on
-    directly, wherever it is listed, and a loop of direct dependencies is rejected."""
+    """
+    The direct dependencies determine the evaluation order of the subsystems.
+
+    A subsystem is evaluated after the sources of the inputs its outputs depend on
+    directly, wherever it is listed. A loop of direct dependencies is rejected.
+
+    """
     a, b = _Gain(), _Gain()
     mdl = Model(None, {"b": b, "a": a}, {("b", "x"): ("a", "x")})
     a.inp.x = 1.0
@@ -344,8 +392,12 @@ class _FrictionOutputs:
 
 
 class _Friction(Subsystem):
-    """Friction torques of two bearings in an array updated in place, and their sum. The
-    friction starts at `t_on`."""
+    """
+    Friction torques of two bearings and their sum.
+
+    The torques are in an array updated in place. The friction starts at `t_on`.
+
+    """
 
     def __init__(self, t_on: float) -> None:
         self.t_on = t_on
@@ -363,8 +415,13 @@ class _Friction(Subsystem):
 def test_undeclared_direct_dependency(
     t_on: float, t_stop: float, connected: bool
 ) -> None:
-    """A direct dependency missing from `feedthrough` stops the simulation if the
-    friction is computed before the speed, also if the friction is only saved."""
+    """
+    An undeclared direct dependency stops the simulation.
+
+    The dependency is missing from `feedthrough`. The simulation stops if the friction
+    is computed before the speed, also if the friction is only saved.
+
+    """
 
     def simulate(friction_first: bool, declared: bool, N_eval: int = 0) -> Any:
         friction, mech = _Friction(t_on), mechanics(two_mass=False)
@@ -393,9 +450,14 @@ def test_undeclared_direct_dependency(
 
 
 def test_listing_order_does_not_affect_results() -> None:
-    """A machine with core losses listed before the voltage source, which its current
-    depends on directly, gives the same results as listed after it, in the simulation
-    and in the post-processing."""
+    """
+    The results do not depend on the listing order of the subsystems.
+
+    A machine with core losses, whose current depends directly on the voltage source, is
+    listed before and after the source. The results are the same in the simulation and
+    in the post-processing.
+
+    """
 
     def simulate(machine_first: bool) -> Any:
         par = SynchronousMachinePars(
@@ -428,8 +490,13 @@ class _WrongDerivatives(MechanicalSystem):
 
 
 def test_invalid_subsystems_are_rejected() -> None:
-    """A wrong number of derivatives and an unknown direct dependency stop the
-    simulation, which would otherwise give wrong results."""
+    """
+    Invalid subsystems are rejected.
+
+    A wrong number of derivatives and an unknown direct dependency would otherwise give
+    wrong results.
+
+    """
     subsystems: dict[str, Subsystem] = {
         "a": _WrongDerivatives(1),
         "b": _WrongDerivatives(3),

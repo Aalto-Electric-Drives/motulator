@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "motulator"
 version = "0.32.0"
 dependencies = [
-    "numpy",
+    "numpy>=2",
     "scipy",
     "tqdm",
     "matplotlib",
@@ -68,7 +68,7 @@ line-length = 88
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "B", "I", "PL", "UP"]
+select = ["E", "F", "B", "D205", "I", "PL", "UP"]
 ignore = ["PLR2004"]  # Ignore magic value warnings
 pylint = {max-args = 14}
 flake8-bugbear = {extend-immutable-calls = ["math.sqrt"]}
@@ -76,6 +76,8 @@ flake8-bugbear = {extend-immutable-calls = ["math.sqrt"]}
 [tool.ruff.lint.per-file-ignores]
 # The plotting modules import matplotlib.pyplot when plotting, since its import is slow
 "motulator/**/_*plot*.py" = ["PLC0415"]
+# The docstrings of the gallery examples start with an underlined title
+"examples/**/plot_*.py" = ["D205"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -88,7 +90,9 @@ testpaths = ["tests", "motulator"]
 addopts = "--doctest-modules"
 
 [tool.pyright]
-include = ["motulator", "examples"]
+include = ["motulator", "examples", "tests"]
+venvPath = "."
+venv = ".venv"
 exclude = [
     "**/node_modules",
     "**/__pycache__",

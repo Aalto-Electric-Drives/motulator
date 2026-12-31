@@ -13,8 +13,12 @@ from motulator.drive import model, utils
 
 
 def test_harmonics_of_sawtooth() -> None:
-    """The mean and the harmonics of a sawtooth wave, given by its steps only, equal its
-    Fourier coefficients."""
+    """
+    The mean and the harmonics of a sawtooth wave equal its Fourier coefficients.
+
+    The wave is given by its steps only.
+
+    """
     t = np.array([0, 0.02, 0.02, 0.04, 0.04, 0.047])
     x = np.array([-1.0, 1.0, -1.0, 1.0, -1.0, -0.3])
     n = np.arange(8)
@@ -23,8 +27,13 @@ def test_harmonics_of_sawtooth() -> None:
 
 
 def test_harmonics_of_space_vector() -> None:
-    """The harmonics of a space vector with unevenly spaced samples are its components
-    rotating in the positive and negative directions."""
+    """
+    The harmonics of a space vector are its rotating components.
+
+    The components rotate in the positive and negative directions. The samples are
+    unevenly spaced.
+
+    """
     w = 2 * pi * 50
     t = np.sort(np.random.default_rng(1).uniform(0, 0.05, 20_000))
     x = 0.3 + 2 * np.exp(1j * (w * t + 0.4)) + 0.5 * np.exp(-5j * w * t)
@@ -41,8 +50,12 @@ def _simulate(t_stop: float) -> SimulationResults:
 
 
 def test_plot_axes() -> None:
-    """The plotting functions return their axes, plot on the given axes, and keep the
-    style for LaTeX documents."""
+    """
+    The plotting functions return their axes and plot on the given axes.
+
+    The functions keep the style for LaTeX documents.
+
+    """
     res = _simulate(0.01)
     with plt.rc_context():
         plt.switch_backend("Agg")
@@ -58,8 +71,12 @@ def test_plot_axes() -> None:
 
 
 def test_plot_limits() -> None:
-    """Plots of two simulations on the same axes or on shared axes show both of them
-    completely. The given time limits and the limits of the given axes are kept."""
+    """
+    Plots of two simulations on the same or shared axes show both completely.
+
+    The given time limits and the limits of the given axes are kept.
+
+    """
     res_a, res_b = _simulate(0.02), _simulate(0.01)
     with plt.rc_context():
         plt.switch_backend("Agg")

@@ -20,8 +20,13 @@ from motulator.common.utils import abc2complex, complex2abc
 @pytest.mark.parametrize("pwm_cls", [ZOH, CarrierComparison], ids=["zoh", "carrier"])
 @pytest.mark.parametrize("t_d", [0, 2e-6], ids=["ideal", "dead_time"])
 def test_average_voltage(pwm_cls: type[ZOH | CarrierComparison], t_d: float) -> None:
-    """The average switching state over a carrier period equals the duty ratios minus
-    the dead-time error, which depends on the current direction."""
+    """
+    The average switching state equals the duty ratios minus the dead-time error.
+
+    The average is over a carrier period, and the error depends on the current
+    direction.
+
+    """
     T_s, d_abc, i_abc = 1e-4, [0.3, 0.55, 0.9], np.array([4, -1, -3])
     converter = VoltageSourceConverter(u_dc=540)
     converter.inp.i_c_ab = abc2complex(i_abc)
@@ -41,8 +46,12 @@ def test_average_voltage(pwm_cls: type[ZOH | CarrierComparison], t_d: float) -> 
     "d_abc", [[0.005, 0.5, 0.995], [0, 0.995, 1]], ids=["short_pulses", "clamped"]
 )
 def test_carrier_average_near_limits(d_abc: list[float]) -> None:
-    """Near the duty-ratio limits, the carrier comparison agrees on average with the ZOH
-    and with the duty-ratio error used in the control system."""
+    """
+    Near the duty-ratio limits, the carrier comparison agrees with the ZOH.
+
+    The average also agrees with the duty-ratio error used in the control system.
+
+    """
     T_s, t_d, i_abc = 1e-4, 2e-6, np.array([4, -1, -3])
     carrier = CarrierComparison(N=10000, t_d=t_d, delay=0)
     for _ in range(2):  # Reach the steady state
@@ -74,9 +83,13 @@ def test_blanking_across_samples() -> None:
 @pytest.mark.parametrize("pwm", [False, True], ids=["zoh", "carrier"])
 @pytest.mark.parametrize("delay", [1, 2], ids=["half_period", "full_period"])
 def test_single_update(pwm: bool, delay: int) -> None:
-    """With single update, the sampling period consists of two half carrier periods,
-    whose duty ratios are delayed by the given number of half carrier periods, and the
-    mean gate signal equals the mean of their duty ratios."""
+    """
+    With single update, the sampling period consists of two half carrier periods.
+
+    The duty ratios of the half periods are delayed by the given number of half carrier
+    periods, and the mean gate signal equals the mean of their duty ratios.
+
+    """
     T_s, t_d = 2e-4, 2e-6
     d_abc = [[0.25, 0.5, 0.75], [0.5, 0.25, 0.875]]
     cls = CarrierComparison if pwm else ZOH
@@ -96,8 +109,13 @@ def test_single_update(pwm: bool, delay: int) -> None:
 
 
 def test_blocked_gates() -> None:
-    """While the gates are blocked, the gate states are zero for the whole sampling
-    period, but the duty ratios pass through the computational delay."""
+    """
+    The gate states are zero while the gates are blocked.
+
+    The gate states are zero for the whole sampling period, but the duty ratios pass
+    through the computational delay.
+
+    """
     converter = VoltageSourceConverter(u_dc=540, modulator=ZOH(delay=1))
     converter.set_enable(False)
     t_steps, gates = converter.modulate(1e-4, [0.2, 0.5, 0.8])
@@ -109,8 +127,13 @@ def test_blocked_gates() -> None:
 
 
 def test_modulator_with_other_command() -> None:
-    """A modulator subclass defines its command type, the initial command of the
-    computational delay, and the gate states, and it drives the converter."""
+    """
+    A modulator subclass defines its command type and drives the converter.
+
+    The subclass also defines the initial command of the computational delay and the
+    gate states.
+
+    """
 
     class EdgeModulator(TwoLevelModulator[list[list[float]]]):
         """Switching instants of each phase as fractions of the half carrier period."""
@@ -148,9 +171,13 @@ def test_modulator_with_other_command() -> None:
 def test_realized_voltage(
     method: Method, u_refs: tuple[float, float], feedforward: bool, average: bool
 ) -> None:
-    """The realized voltage of the control system equals that of the system model, also
-    near the duty-ratio limits, where the error depends on the duty ratios. In DPWM, the
-    feedforward compensates for the error of the clamped leg."""
+    """
+    The realized voltage of the control system equals that of the system model.
+
+    This holds also near the duty-ratio limits, where the error depends on the duty
+    ratios. In DPWM, the feedforward compensates for the error of the clamped leg.
+
+    """
     T_s, t_d, u_th, u_dc, i_c_ab = 1e-4, 2e-6, 1.5, 540, 4 + 0j
     d_err = InverterNonlinearity(t_d, u_th)
     pwm = PWM(method=method, d_err=d_err, feedforward=feedforward)
@@ -174,8 +201,13 @@ def test_realized_voltage(
 
 @pytest.mark.parametrize("average", [True, False], ids=["average", "ongoing"])
 def test_realized_voltage_follows_dc_bus(average: bool) -> None:
-    """The realized voltage uses the measured DC-bus voltage, also if it has changed
-    after the duty ratios were computed."""
+    """
+    The realized voltage uses the measured DC-bus voltage.
+
+    This holds also if the DC-bus voltage has changed after the duty ratios were
+    computed.
+
+    """
     T_s, i_c_ab = 1e-4, 4 + 0j
     pwm = PWM()
     converter = VoltageSourceConverter(600)
@@ -214,9 +246,14 @@ def test_feedforward_current_prediction() -> None:
 @pytest.mark.parametrize("method", ["SVPWM", "DPWM1"])
 @pytest.mark.parametrize("t_d", [0, 2e-6], ids=["no_d_err", "dead_time"])
 def test_min_pulse(method: Method, t_d: float) -> None:
-    """The duty ratios of the switching legs are in [d_min, 1 - d_min], those of the
-    clamped legs are 0 or 1, the limited voltage reference includes the minimum pulses,
-    and the realized voltage equals that of the system model, also in overmodulation."""
+    """
+    The pulses of the switching legs are not shorter than the minimum pulse.
+
+    The duty ratios of the switching legs are in [d_min, 1 - d_min], and those of the
+    clamped legs are 0 or 1. The limited voltage reference includes the minimum pulses,
+    and the realized voltage equals that of the system model, also in overmodulation.
+
+    """
     T_s, u_dc, d_min = 1e-4, 540, 0.04
     d_err = None if t_d == 0 else InverterNonlinearity(t_d)
     pwm = PWM(method=method, d_err=d_err, d_min=d_min)
@@ -247,9 +284,14 @@ def test_min_pulse(method: Method, t_d: float) -> None:
 
 @pytest.mark.parametrize("method", ["SVPWM", "DPWM2"])
 def test_min_pulse_threshold_voltage(method: Method) -> None:
-    """With the compensation of the threshold voltages, the limited voltage reference
-    equals the realized voltage, also in DPWM, in which the compensation shifts the
-    realized duty ratios, and the minimum pulse is selected by the realized voltage."""
+    """
+    The limited voltage reference equals the realized voltage.
+
+    The threshold voltages are compensated for. The voltages are equal also in DPWM, in
+    which the compensation shifts the realized duty ratios. The minimum pulse is
+    selected by the realized voltage.
+
+    """
     T_s, u_dc, u_th, d_min = 1e-4, 540, 1.5, 0.04
     pwm = PWM(method=method, d_err=InverterNonlinearity(u_th=u_th), d_min=d_min)
     converter = VoltageSourceConverter(u_dc, u_th=u_th)
@@ -267,8 +309,13 @@ def test_min_pulse_threshold_voltage(method: Method) -> None:
 
 
 def test_min_pulse_dead_time() -> None:
-    """With the compensation of the dead time, the duty ratio of the minimum pulse is
-    selected by the realized duty ratio, not by the compensated duty ratio."""
+    """
+    The realized duty ratio selects the duty ratio of the minimum pulse.
+
+    With the compensation of the dead time, the compensated duty ratio differs from the
+    realized one and is not used in the selection.
+
+    """
     T_s, t_d, u_dc, d_min = 1e-4, 2e-6, 540, 0.04  # Error of t_d/(2*T_s) = 0.01
     nonlin = InverterNonlinearity(t_d)
 
@@ -313,11 +360,16 @@ def test_invalid_configuration() -> None:
 def test_discontinuous_pwm(
     method: Method, segments: list[tuple[float, float]], u_ref: float
 ) -> None:
-    """In DPWM, the voltage equals that of space-vector PWM, and in the linear range,
-    one leg at a time is clamped: to the positive rail in the segments around the
-    positive peak of its voltage reference and to the negative rail in the segments
-    around the negative peak. The feedforward compensation keeps the leg clamped, also
-    if the duty-ratio error changes the order of the duty ratios."""
+    """
+    In DPWM, one leg at a time is clamped in the linear range.
+
+    The voltage equals that of space-vector PWM. The leg is clamped to the positive rail
+    in the segments around the positive peak of its voltage reference and to the
+    negative rail in the segments around the negative peak. The feedforward compensation
+    keeps the leg clamped, also if the duty-ratio error changes the order of the duty
+    ratios.
+
+    """
     T_s, u_dc = 1e-4, 540
     svpwm, dpwm = PWM(), PWM(method=method)
     ff = PWM(method=method, d_err=InverterNonlinearity(t_d=2e-6, u_th=1.5))
@@ -363,8 +415,13 @@ def gate_states_at(
 def test_sampling_delay_shifts_gate_states(
     pwm_cls: type[ZOH | CarrierComparison], single_update: bool, delay: int
 ) -> None:
-    """With the sampling delayed from the carrier extremum, the gate states are those of
-    sampling at the extremum, for the same commands at the same instants."""
+    """
+    The gate states with a sampling delay are those of sampling at the extremum.
+
+    The sampling is delayed from the carrier extremum. The gate states are compared for
+    the same commands at the same instants.
+
+    """
     T_s, sampling_delay = 125e-6, 17.7e-6
     commands = np.random.default_rng(1).uniform(0, 1, (20, 3))
     ref = pwm_cls(t_d=2e-6, delay=delay, single_update=single_update)
@@ -383,9 +440,14 @@ def test_sampling_delay_shifts_gate_states(
 
 
 def test_invalid_sampling_delay() -> None:
-    """A negative sampling delay, one without a computational delay, one not shorter
-    than a half carrier period, and a changing sampling period are rejected, and a
-    rejected call leaves the modulator unchanged."""
+    """
+    Invalid sampling delays are rejected.
+
+    A negative sampling delay, one without a computational delay, one not shorter than a
+    half carrier period, and a changing sampling period are rejected. A rejected call
+    leaves the modulator unchanged.
+
+    """
     d = [0.5, 0.4, 0.3]
     for sampling_delay in (-1e-6, float("nan")):
         with pytest.raises(ValueError):

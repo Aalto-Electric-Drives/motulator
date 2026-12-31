@@ -244,8 +244,12 @@ def test_sampling_period_changes_during_run() -> None:
 
 @pytest.mark.parametrize("passive", [True, False])
 def test_constant_dc_bus_voltage(passive: bool) -> None:
-    """Without a DC bus, the DC-bus voltage of a converter is the constant given to it,
-    which can be zero but must be given."""
+    """
+    Without a DC bus, the DC-bus voltage is the constant given to the converter.
+
+    The voltage can be zero but must be given.
+
+    """
 
     def system(u_dc: float | None) -> grid_model.GridConverterSystem:
         converter = (
@@ -299,8 +303,12 @@ def test_misuse_is_rejected() -> None:
 
 
 def test_control_systems_are_not_reused() -> None:
-    """A control system continues only at its own time, and a new one starts at the
-    time of the model."""
+    """
+    A control system continues only at its own time.
+
+    A new control system starts at the time of the model.
+
+    """
     drive, ctrl = sm_drive(), ipmsm_cvc(T_S_DRIVE)
     ctrl.set_speed_ref(0.0)
     new_ctrl = ipmsm_cvc(T_S_DRIVE)
