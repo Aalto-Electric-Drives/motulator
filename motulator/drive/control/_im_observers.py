@@ -3,7 +3,7 @@
 from cmath import exp
 from collections.abc import Callable
 from dataclasses import dataclass
-from math import copysign, pi, sqrt
+from math import copysign, nan, pi, sqrt
 
 import numpy as np
 
@@ -37,14 +37,14 @@ class ObserverOutputs:
     w_M: float  # Mechanical angular rotor speed estimate
     theta_c: float  # Coordinate system angle
     R_s: float  # Stator resistance estimate
+    u_dc: float  # DC-bus voltage
     w_r: float = 0.0  # Slip angular frequency estimate
     tau_L: float = 0.0  # Load torque estimate
     e_o: complex = 0j  # Estimation error of the rotor flux rate of the Γ model
     eps: float = 0.0  # Mechanical rotor speed estimation error signal
     h: float = 0.0  # Weight of the external speed error signal
-    # Set by the control system
-    u_dc: float = 0.0  # DC-bus voltage
-    u_s: complex = 0j  # Stator voltage averaged over the previous and ongoing periods
+    # Realized stator voltage for the control laws (set by the control system)
+    u_s: complex = complex(nan, nan)
 
 
 # %%
@@ -231,7 +231,7 @@ class FluxObserver:
     def compute_output(
         self,
         u_s_ab: complex | None,
-        i_s_ab: complex,
+        meas: Measurements,
         w_M: float,
         eps_ext: float = 0.0,
         h: float = 0.0,
@@ -246,8 +246,8 @@ class FluxObserver:
             period, i.e., from this sampling instant to the next one. If None (unknown
             voltage, e.g., with blocked gates), the flux estimate follows the current
             model alone, also at the next sampling instant.
-        i_s_ab : complex
-            Stator current (A) in stator coordinates.
+        meas : Measurements
+            Measured signals, of which `i_s_ab` and `u_dc` are used.
         w_M : float
             Rotor speed (mechanical rad/s), typically from the speed observer.
         eps_ext : float, optional
@@ -264,7 +264,7 @@ class FluxObserver:
         """
         par = self.par
         w_m = par.n_p * w_M
-        i_s = exp(-1j * self.theta_c) * i_s_ab
+        i_s = exp(-1j * self.theta_c) * meas.i_s_ab
 
         # Rotor flux predicted by the voltage model. The current model is used alone
         # during and immediately after an unknown voltage.
@@ -339,6 +339,7 @@ class FluxObserver:
             w_M=w_M,
             theta_c=self.theta_c,
             R_s=self.R_s,
+            u_dc=meas.u_dc,
             w_r=w_r,
             e_o=e_o,
             eps=h * eps_ext - (1 - h) * e_r.imag / par.n_p,
@@ -437,15 +438,15 @@ class SpeedFluxObserver:
         self.speed_observer.w_M = value
 
     def compute_output(
-        self, u_c_ab: complex | None, meas: Measurements
+        self, u_s_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
         """
         Compute the feedback signals for the control system.
 
         Parameters
         ----------
-        u_c_ab : complex | None
-            Converter voltage (V) in stationary coordinates, or None if unknown, see
+        u_s_ab : complex | None
+            Stator voltage (V) in stator coordinates, or None if unknown, see
             :class:`FluxObserver`.
         meas : Measurements
             Measured signals, including the rotor speed if `sensorless` is False.
@@ -463,7 +464,7 @@ class SpeedFluxObserver:
         else:  # The measured speed alone drives the speed estimate
             eps_ext, h = meas.w_M - self.w_M, 1.0
         w_M, tau_L = self.speed_observer.compute_output()
-        out = self.flux_observer.compute_output(u_c_ab, meas.i_c_ab, w_M, eps_ext, h)
+        out = self.flux_observer.compute_output(u_s_ab, meas, w_M, eps_ext, h)
         out.tau_L = tau_L
         return out
 

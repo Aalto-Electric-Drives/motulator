@@ -13,14 +13,14 @@ from motulator.common.control._controllers import PIController
 class References:
     """Reference signals of the grid converter controllers, NaN if not used."""
 
-    T_s: float = 0.0  # Sampling period for the next control step
+    T_s: float = nan  # Sampling period for the next control step
     p_g: float = nan  # Active-power reference
     q_g: float = nan  # Reactive-power reference
     v_c: float = nan  # Converter voltage magnitude reference
-    u_c: complex = 0j  # Converter voltage reference
+    u_c: complex = complex(nan, nan)  # Converter voltage reference
     i_c: complex = complex(nan, nan)  # Converter current reference
     u_dc: float = nan  # DC-bus voltage reference (set by the control system)
-    d_abc: Sequence[float] = (0.0, 0.0, 0.0)  # Duty ratios (set by the control system)
+    d_abc: Sequence[float] = (nan, nan, nan)  # Duty ratios (set by the control system)
     enabled: bool = True  # Gate enable (set by the control system)
 
 

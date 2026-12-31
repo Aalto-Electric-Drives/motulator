@@ -105,6 +105,14 @@ def test_transformation_keeps_stationary_signals(case: str) -> None:
                 ), name
 
 
+@pytest.mark.parametrize("case", CASES)
+def test_missing_references(case: str) -> None:
+    """The references that are not given are NaN, except for the gate enable."""
+    _, ref, _, _ = CASES[case]
+    given = [name for name, value in vars(ref).items() if not np.isnan(value).any()]
+    assert given == ["enabled"]
+
+
 def test_own_signals() -> None:
     """
     Saved arrays are copies.

@@ -52,7 +52,7 @@ def test_invalid_sensors() -> None:
 
 def test_converter_current_is_measured_with_lc_filter() -> None:
     """
-    With an LC filter, the current sensors measure the converter current.
+    With an LC filter, the converter current is used as the stator current.
 
     This holds for both control systems. The stator current is not measured.
 
@@ -76,7 +76,7 @@ def test_converter_current_is_measured_with_lc_filter() -> None:
         im_control.FluxVectorController(par, reference_gen)
     )
     for ctrl in (vhz, vector):
-        assert ctrl.get_measurement(mdl).i_c_ab == pytest.approx(2 + 0j)
+        assert ctrl.get_measurement(mdl).i_s_ab == pytest.approx(2 + 0j)
 
 
 def test_sample() -> None:

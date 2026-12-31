@@ -143,10 +143,10 @@ class FluxVectorController:
         return self.flux_torque_ctrl.k_comp
 
     def get_feedback(
-        self, u_c_ab: complex | None, meas: Measurements
+        self, u_s_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
         """Get the feedback signals."""
-        return self.observer.compute_output(u_c_ab, meas)
+        return self.observer.compute_output(u_s_ab, meas)
 
     def compute_output(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
         """Compute references."""
@@ -230,10 +230,10 @@ class ObserverBasedVHzController:
         self.tau_M_lpf: float = 0.0  # Low-pass-filtered torque estimate
 
     def get_feedback(
-        self, u_c_ab: complex | None, meas: Measurements, w_M_ref: float
+        self, u_s_ab: complex | None, meas: Measurements, w_M_ref: float
     ) -> ObserverOutputs:
         """Get the feedback signals."""
-        return self.observer.compute_output(u_c_ab, meas.i_c_ab, w_M_ref)
+        return self.observer.compute_output(u_s_ab, meas, w_M_ref)
 
     def compute_output(self, fbk: ObserverOutputs) -> References:
         """Compute references."""

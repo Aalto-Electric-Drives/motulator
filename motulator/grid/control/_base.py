@@ -369,7 +369,6 @@ class GridConverterControlSystem(ConverterControlSystem[GridController]):
             u_c_ab_zoh, u_c_ab = None, meas.u_g_ab
         fbk = self.inner_ctrl.get_feedback(u_c_ab_zoh, meas)
         fbk.u_c = exp(-1j * fbk.theta_c) * u_c_ab
-        fbk.u_dc = meas.u_dc
         return fbk
 
     def compute_output(self, fbk: Feedbacks) -> References:

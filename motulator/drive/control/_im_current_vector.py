@@ -302,10 +302,10 @@ class CurrentVectorController:
         return self.current_ctrl.k_comp
 
     def get_feedback(
-        self, u_c_ab: complex | None, meas: Measurements
+        self, u_s_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
         """Get the feedback signals."""
-        return self.observer.compute_output(u_c_ab, meas)
+        return self.observer.compute_output(u_s_ab, meas)
 
     def compute_output(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
         """Compute references."""

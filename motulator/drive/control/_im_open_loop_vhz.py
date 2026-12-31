@@ -3,6 +3,7 @@
 from cmath import exp
 from collections.abc import Callable
 from dataclasses import dataclass
+from math import nan
 
 from motulator.common.control._base import TimeSeries
 from motulator.common.utils._utils import wrap
@@ -21,9 +22,9 @@ class OpenLoopVHzFeedbacks:
     w_s: float  # Stator angular frequency
     w_c: float  # Angular speed of the coordinate system
     theta_c: float  # Coordinate system angle
-    # Set by the control system
-    u_dc: float = 0.0  # DC-bus voltage
-    u_s: complex = 0j  # Stator voltage averaged over the previous and ongoing periods
+    u_dc: float  # DC-bus voltage
+    # Realized stator voltage for the control laws (set by the control system)
+    u_s: complex = complex(nan, nan)
 
 
 # %%
@@ -59,17 +60,20 @@ class OpenLoopVHzController:
         self.theta_c: float = 0.0  # Angle of the coordinate system
 
     def get_feedback(
-        self, u_c_ab: complex | None, meas: Measurements, w_M_ref: float
+        self, u_s_ab: complex | None, meas: Measurements, w_M_ref: float
     ) -> OpenLoopVHzFeedbacks:
-        """Get the feedback signals, `u_c_ab` None if unknown (blocked gates)."""
+        """Get the feedback signals, `u_s_ab` None if unknown (blocked gates)."""
         w_s = self.n_p * w_M_ref
+        if u_s_ab is None:
+            u_s_ab = complex(nan, nan)
         return OpenLoopVHzFeedbacks(
-            i_s=exp(-1j * self.theta_c) * meas.i_c_ab,
-            u_s_zoh=0j if u_c_ab is None else exp(-1j * self.theta_c) * u_c_ab,
+            i_s=exp(-1j * self.theta_c) * meas.i_s_ab,
+            u_s_zoh=exp(-1j * self.theta_c) * u_s_ab,
             w_M=w_M_ref,
             w_s=w_s,
             w_c=w_s,
             theta_c=self.theta_c,
+            u_dc=meas.u_dc,
         )
 
     def compute_output(self, fbk: OpenLoopVHzFeedbacks) -> References:

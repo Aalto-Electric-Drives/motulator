@@ -39,7 +39,7 @@ class ExternalReferences:
 class Measurements:
     """Measured signals."""
 
-    i_c_ab: complex  # Converter current in stationary coordinates
+    i_s_ab: complex  # Stator current in stator coordinates
     u_dc: float
     w_M: float | None = None
     theta_M: float | None = None  # Mechanical angular position
@@ -63,15 +63,15 @@ class Observer[Out](Protocol):
         """True if the rotor speed and angle are estimated instead of measured."""
         ...
 
-    def compute_output(self, u_c_ab: complex | None, meas: Measurements) -> Out:
+    def compute_output(self, u_s_ab: complex | None, meas: Measurements) -> Out:
         """
         Compute the feedback signals for the control system.
 
         Parameters
         ----------
-        u_c_ab : complex | None
-            Converter voltage (V) in stationary coordinates, averaged over the ongoing
-            sampling period, or None if unknown (e.g., with blocked gates).
+        u_s_ab : complex | None
+            Stator voltage (V) in stator coordinates, averaged over the ongoing sampling
+            period, or None if unknown (e.g., with blocked gates).
         meas : Measurements
             Measured signals.
 
@@ -170,8 +170,8 @@ class VectorController(InnerController, Protocol):
         """True if the rotor speed and angle are estimated instead of measured."""
         ...
 
-    def get_feedback(self, u_c_ab: complex | None, meas: Measurements) -> Feedbacks:
-        """Get feedback signals, `u_c_ab` None if unknown."""
+    def get_feedback(self, u_s_ab: complex | None, meas: Measurements) -> Feedbacks:
+        """Get feedback signals, `u_s_ab` None if unknown."""
         ...
 
     def compute_output(self, tau_M_ref: float, fbk: Any) -> References:
@@ -198,9 +198,9 @@ class VHzController(InnerController, Protocol):
     T_s: float
 
     def get_feedback(
-        self, u_c_ab: complex | None, meas: Measurements, w_M_ref: float
+        self, u_s_ab: complex | None, meas: Measurements, w_M_ref: float
     ) -> Feedbacks:
-        """Get feedback signals, `u_c_ab` None if unknown."""
+        """Get feedback signals, `u_s_ab` None if unknown."""
         ...
 
     def compute_output(self, fbk: Any) -> References:
@@ -223,6 +223,9 @@ class DriveControlSystem[C: InnerController](ConverterControlSystem[C]):
     control systems: the measurements, the feedback signals, the speed reference, and
     the standby. Subclasses implement the methods `_get_inner_feedback` and
     `_compute_inner_output`.
+
+    The measured converter current and the realized converter voltage are used as the
+    stator current and voltage.
 
     While the gates are blocked (see `set_enable`), the control system is in standby.
     Since the converter voltage is unknown, the inner controller gets no voltage, and
@@ -255,11 +258,11 @@ class DriveControlSystem[C: InnerController](ConverterControlSystem[C]):
 
     def get_measurement(self, mdl: Drive) -> Measurements:
         """Sample the phase-current and DC-bus voltage sensors."""
-        i_c_ab = abc2complex(mdl.sensors.i_c.sample())
-        return Measurements(i_c_ab, mdl.sensors.u_dc.sample())
+        i_s_ab = abc2complex(mdl.sensors.i_c.sample())
+        return Measurements(i_s_ab, mdl.sensors.u_dc.sample())
 
     def _get_inner_feedback(
-        self, u_c_ab: complex | None, meas: Measurements
+        self, u_s_ab: complex | None, meas: Measurements
     ) -> Feedbacks:
         """Get the feedback signals from the inner controller."""
         raise NotImplementedError
@@ -278,16 +281,15 @@ class DriveControlSystem[C: InnerController](ConverterControlSystem[C]):
 
     def get_feedback(self, meas: Measurements) -> Feedbacks:
         """Get feedback signals."""
-        u_c_ab_zoh, u_c_ab = self.pwm.get_realized_voltages(meas.i_c_ab, meas.u_dc)
+        u_s_ab_zoh, u_s_ab = self.pwm.get_realized_voltages(meas.i_s_ab, meas.u_dc)
         if self._standby():
             # The voltage is unknown with blocked gates, so the observers run on their
             # open-circuit model, whose voltage is used for the control laws too
             fbk = self._get_inner_feedback(None, meas)
             fbk.u_s = fbk.u_s_zoh
         else:
-            fbk = self._get_inner_feedback(u_c_ab_zoh, meas)
-            fbk.u_s = exp(-1j * fbk.theta_c) * u_c_ab
-        fbk.u_dc = meas.u_dc
+            fbk = self._get_inner_feedback(u_s_ab_zoh, meas)
+            fbk.u_s = exp(-1j * fbk.theta_c) * u_s_ab
         return fbk
 
     def compute_output(self, fbk: Feedbacks) -> References:
@@ -386,9 +388,9 @@ class VectorControlSystem(DriveControlSystem[VectorController]):
         return not self.enabled or self._release_step
 
     def _get_inner_feedback(
-        self, u_c_ab: complex | None, meas: Measurements
+        self, u_s_ab: complex | None, meas: Measurements
     ) -> Feedbacks:
-        return self.inner_ctrl.get_feedback(u_c_ab, meas)
+        return self.inner_ctrl.get_feedback(u_s_ab, meas)
 
     def _compute_inner_standby_output(self, fbk: Feedbacks) -> References:
         # Zero torque reference: the inner controller computes the voltage of the
@@ -458,7 +460,7 @@ class VHzControlSystem(DriveControlSystem[VHzController]):
         self._w_M_ref: float = 0  # For storing ramp-limited speed reference
 
     def _get_inner_feedback(
-        self, u_c_ab: complex | None, meas: Measurements
+        self, u_s_ab: complex | None, meas: Measurements
     ) -> Feedbacks:
         if self.ext_ref.w_M is None:
             if self.enabled:
@@ -467,7 +469,7 @@ class VHzControlSystem(DriveControlSystem[VHzController]):
         else:
             w_M_ref = get_value(self.ext_ref.w_M, self.t)
         self._w_M_ref = self.rate_limiter(self.inner_ctrl.T_s, w_M_ref)
-        return self.inner_ctrl.get_feedback(u_c_ab, meas, self._w_M_ref)
+        return self.inner_ctrl.get_feedback(u_s_ab, meas, self._w_M_ref)
 
     def _compute_inner_output(self, fbk: Feedbacks) -> References:
         ref = self.inner_ctrl.compute_output(fbk)

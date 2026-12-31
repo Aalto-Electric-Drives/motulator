@@ -2,7 +2,7 @@
 
 from cmath import exp, phase
 from dataclasses import dataclass
-from math import expm1, pi, sqrt
+from math import expm1, nan, pi, sqrt
 
 import numpy as np
 
@@ -36,8 +36,8 @@ class DisturbanceObserverOutputs:
     w_c: float  # Angular speed of the coordinate system
     theta_c: float  # Coordinate system angle
     u_dc: float  # DC-bus voltage
-    # Set by the control system
-    u_c: complex = 0j  # Average converter voltage of the previous and ongoing periods
+    # Realized converter voltage for the control laws (set by the control system)
+    u_c: complex = complex(nan, nan)
 
 
 class DisturbanceObserver:

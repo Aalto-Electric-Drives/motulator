@@ -4,7 +4,7 @@ from cmath import exp, phase
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
-from math import pi, sqrt
+from math import nan, pi, sqrt
 
 import numpy as np
 
@@ -31,7 +31,8 @@ class ObserverOutputs:
     w_M: float  # Mechanical angular rotor speed estimate
     theta_c: float  # Coordinate system angle
     theta_m: float  # Electrical rotor angle estimate
-    psi_f: float = 0.0  # PM-flux linkage estimate
+    u_dc: float  # DC-bus voltage
+    psi_f: float = nan  # PM-flux linkage estimate
     tau_L: float = 0.0  # Load torque estimate
     e_o: complex = 0j  # Flux estimation error signal
     eps: float = 0.0  # Mechanical position estimation error signal
@@ -40,9 +41,8 @@ class ObserverOutputs:
     h: float = 0.0  # Weight of the external position error signal
     caught: bool = False  # Estimates initialized by a flying start
     u_sd_inj: float = 0.0  # Injected d-axis voltage, added to the voltage reference
-    # Set by the control system
-    u_dc: float = 0.0  # DC-bus voltage
-    u_s: complex = 0j  # Stator voltage averaged over the previous and ongoing periods
+    # Realized stator voltage for the control laws (set by the control system)
+    u_s: complex = complex(nan, nan)
 
 
 # %%
@@ -130,7 +130,7 @@ class FluxObserver:
     def compute_output(
         self,
         u_s_ab: complex | None,
-        i_s_ab: complex,
+        meas: Measurements,
         w_M: float,
         eps_ext: float = 0.0,
         h: float = 0.0,
@@ -145,8 +145,8 @@ class FluxObserver:
             period, i.e., from this sampling instant to the next one. If None (unknown
             voltage, e.g., with blocked gates), the flux estimate follows the current
             model alone, and the internally computed error signals are zero.
-        i_s_ab : complex
-            Stator current (A) in stator coordinates.
+        meas : Measurements
+            Measured signals, of which `i_s_ab` and `u_dc` are used.
         w_M : float
             Mechanical rotor speed (rad/s), typically from the speed observer.
         eps_ext : float, optional
@@ -165,7 +165,7 @@ class FluxObserver:
         w_m = par.n_p * w_M
 
         # Current vector in (estimated) rotor coordinates
-        i_s = exp(-1j * self.theta_m) * i_s_ab
+        i_s = exp(-1j * self.theta_m) * meas.i_s_ab
 
         # Flux estimation error, zero if the voltage is unknown
         psi_s_dq = self.psi_s_dq(i_s)
@@ -202,6 +202,7 @@ class FluxObserver:
             # The coordinate system angle equals the estimated rotor angle
             theta_c=self.theta_m,
             theta_m=self.theta_m,
+            u_dc=meas.u_dc,
             psi_f=self.psi_f,
             e_o=e_o,
             eps=eps,
@@ -320,15 +321,15 @@ class SpeedFluxObserver:
         self.speed_observer.w_M = value
 
     def compute_output(
-        self, u_c_ab: complex | None, meas: Measurements
+        self, u_s_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
         """
         Compute the feedback signals for the control system.
 
         Parameters
         ----------
-        u_c_ab : complex | None
-            Converter voltage (V) in stationary coordinates, or None if unknown, see
+        u_s_ab : complex | None
+            Stator voltage (V) in stator coordinates, or None if unknown, see
             :class:`FluxObserver`. When the voltage is known again, the estimates of a
             sensorless observer are initialized with a flying start, see `catch`.
         meas : Measurements
@@ -340,20 +341,20 @@ class SpeedFluxObserver:
             Feedback signals for the control system.
 
         """
-        fo, i_s_ab = self.flux_observer, meas.i_c_ab
+        fo, i_s_ab = self.flux_observer, meas.i_s_ab
         eps_ext, h, caught = 0.0, 0.0, False
         if self.sensorless:
-            if u_c_ab is not None and self._i_s_ab is not None:
+            if u_s_ab is not None and self._i_s_ab is not None:
                 delta_i_s_ab = i_s_ab - self._i_s_ab
                 caught = self.catch(delta_i_s_ab, i_s_ab, self._T_s)
-            self._i_s_ab = i_s_ab if u_c_ab is None else None
+            self._i_s_ab = i_s_ab if u_s_ab is None else None
         elif meas.theta_M is None:
             raise ValueError("Rotor angle must be measured in sensored mode")
         else:  # The measured angle alone drives the angle estimate
             n_p = fo.par.n_p
             eps_ext, h = wrap(n_p * meas.theta_M - fo.theta_m) / n_p, 1.0
         w_M, tau_L = self.speed_observer.compute_output()
-        out = fo.compute_output(u_c_ab, i_s_ab, w_M, eps_ext, h)
+        out = fo.compute_output(u_s_ab, meas, w_M, eps_ext, h)
         out.tau_L, out.caught = tau_L, caught
         return out
 

@@ -2,7 +2,7 @@
 
 from cmath import exp
 from dataclasses import dataclass
-from math import pi, sqrt
+from math import nan, pi, sqrt
 
 from motulator.common.control._base import TimeSeries
 from motulator.common.utils._utils import wrap
@@ -17,12 +17,12 @@ class PowerSynchronizationFeedbacks:
 
     i_c: complex  # Converter current
     theta_c: float  # Coordinate system angle
+    u_dc: float  # DC-bus voltage
     # Set by the control law
-    p_g: float = 0.0  # Active power
-    w_c: float = 0.0  # Angular speed of the coordinate system
-    # Set by the control system
-    u_dc: float = 0.0  # DC-bus voltage
-    u_c: complex = 0j  # Average converter voltage of the previous and ongoing periods
+    p_g: float = nan  # Active power
+    w_c: float = nan  # Angular speed of the coordinate system
+    # Realized converter voltage for the control laws (set by the control system)
+    u_c: complex = complex(nan, nan)
 
 
 class PowerSynchronizationController:
@@ -92,7 +92,9 @@ class PowerSynchronizationController:
         """Get the feedback signals."""
         # Transform the measured current into synchronous coordinates
         i_c = exp(-1j * self.theta_c) * meas.i_c_ab
-        return PowerSynchronizationFeedbacks(i_c=i_c, theta_c=self.theta_c)
+        return PowerSynchronizationFeedbacks(
+            i_c=i_c, theta_c=self.theta_c, u_dc=meas.u_dc
+        )
 
     def compute_output(
         self, p_g_ref: float, v_c_ref: float, fbk: PowerSynchronizationFeedbacks
