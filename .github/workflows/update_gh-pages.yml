@@ -30,6 +30,7 @@ jobs:
         sphinx-build -b html docs/source docs/build/html
 
     - name: Commit documentation changes
+      if: github.repository == 'Aalto-Electric-Drives/motulator'
       run: |
         git clone https://github.com/Aalto-Electric-Drives/motulator.git --branch gh-pages --single-branch gh-pages
         mkdir -p gh-pages/docs
@@ -47,6 +48,7 @@ jobs:
         fi
 
     - name: Push changes
+      if: github.repository == 'Aalto-Electric-Drives/motulator'
       uses: ad-m/github-push-action@v1.3.0
       with:
         branch: gh-pages
