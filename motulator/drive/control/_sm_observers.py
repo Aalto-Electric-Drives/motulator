@@ -187,8 +187,8 @@ class FluxObserver:
         if u_s_ab is not None:
             u_s_zoh = exp(-1j * self.theta_m) * u_s_ab
         else:
-            x = 0.5 * w_m * self._T_s  # Half the rotation over the period
-            emf = 1j * w_m * float(np.sinc(x / pi)) * exp(1j * x) * psi_s
+            phi = 0.5 * w_m * self._T_s  # Half the rotation over the period
+            emf = 1j * w_m * float(np.sinc(phi / pi)) * exp(1j * phi) * psi_s
             u_s_zoh = emf + par.R_s * i_s
 
         return ObserverOutputs(

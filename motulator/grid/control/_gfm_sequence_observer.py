@@ -50,9 +50,9 @@ class SequenceCurrentLimiter:
     ) -> tuple[complex, complex]:
         # Peak phase current, using the angles in stationary coordinates
         phi = phase(i_cp) + phase(i_cn) + 2 * theta_c
-        x = max(cos(phi + 2 * pi * n / 3) for n in (-1, 0, 1))
+        cos_max = max(cos(phi + 2 * pi * n / 3) for n in (-1, 0, 1))
         abs_i_cp, abs_i_cn = abs(i_cp), abs(i_cn)
-        i_ph_max = sqrt(abs_i_cp**2 + abs_i_cn**2 + 2 * x * abs_i_cp * abs_i_cn)
+        i_ph_max = sqrt(abs_i_cp**2 + abs_i_cn**2 + 2 * cos_max * abs_i_cp * abs_i_cn)
         gamma = self.i_max / max(self.i_max, i_ph_max)
         return gamma * i_cp, gamma * i_cn
 

@@ -57,9 +57,9 @@ class DualDisturbanceObserver(DisturbanceObserver):
             raise ValueError("The parameter C_dc is required")
         self.C_dc = par.C_dc
         self.alpha_o_dc = alpha_o_dc
-        # Auxiliary state, None before the first sampling instant
-        self.x: float | None = None
-        self._d_x: float = 0.0  # Derivative of the state, saved for `update`
+        # Auxiliary power (state), None before the first sampling instant
+        self.p_aux: float | None = None
+        self._d_p_aux: float = 0.0  # Derivative of the state, saved for `update`
 
     def compute_output(
         self, u_c_ab: complex | None, meas: Measurements
@@ -91,12 +91,12 @@ class DualDisturbanceObserver(DisturbanceObserver):
         meas: Measurements,
         out: DisturbanceObserverOutputs,
     ) -> float:
-        """Get the estimate and compute the derivative of its auxiliary state."""
+        """Get the estimate and compute the derivative of the auxiliary power."""
         # Energy of the DC-bus capacitor and the inductor
         W = 0.5 * self.C_dc * meas.u_dc**2 + 0.75 * self.par.L * abs(out.i_c) ** 2
-        if self.x is None:
-            self.x = -self.alpha_o_dc * W
-        p_dis = self.x + self.alpha_o_dc * W
+        if self.p_aux is None:
+            self.p_aux = -self.alpha_o_dc * W
+        p_dis = self.p_aux + self.alpha_o_dc * W
 
         # The derivative of the grid power is obtained from the realized feedback
         # correction, including the current and voltage limitations. The realized
@@ -108,14 +108,14 @@ class DualDisturbanceObserver(DisturbanceObserver):
             u_c = out.u_c_zoh * exp(-0.5j * out.w_c * self.T_s)
             e_c = u_c - out.v_c - self.par.R * out.i_c
             d_p_g = 1.5 / self.par.L * (out.u_g * e_c.conjugate()).real
-        self._d_x = -d_p_g - self.alpha_o_dc * p_dis
+        self._d_p_aux = -d_p_g - self.alpha_o_dc * p_dis
         return p_dis
 
     def update(self, T_s: float, out: DisturbanceObserverOutputs) -> None:
         """Update the states."""
         super().update(T_s, out)
-        if self.x is not None:
-            self.x += T_s * self._d_x
+        if self.p_aux is not None:
+            self.p_aux += T_s * self._d_p_aux
 
 
 # %%

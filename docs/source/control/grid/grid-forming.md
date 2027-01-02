@@ -270,11 +270,11 @@ In the dual-voltage-forming mode, the DC-bus voltage and the converter voltage m
 ---
 label: disturbance_power_observer
 ---
-\hat p_\mathrm{dis} = x + \alpha_\mathrm{o,dc}\left(\hatWdc + \frac{3}{4}\hat L |\ic|^2\right) \qquad
-\frac{\D x}{\D t} = -\frac{3}{2\hat L}\RE\{\hatug \bar{\mathbf{e}}_\mathrm{c}^*\} - \alpha_\mathrm{o,dc}\hat p_\mathrm{dis}
+\hat p_\mathrm{dis} = p_\mathrm{aux} + \alpha_\mathrm{o,dc}\left(\hatWdc + \frac{3}{4}\hat L |\ic|^2\right) \qquad
+\frac{\D p_\mathrm{aux}}{\D t} = -\frac{3}{2\hat L}\RE\{\hatug \bar{\mathbf{e}}_\mathrm{c}^*\} - \alpha_\mathrm{o,dc}\hat p_\mathrm{dis}
 ```
 
-where $x$ is an auxiliary state, $\alpha_\mathrm{o,dc}$ is the observer bandwidth, $\hatWdc = \hatCdc\udc^2/2$ is the DC-bus energy, and $\bar{\mathbf{e}}_\mathrm{c} = \uc - \hatvc - \hat R\ic$ is the realized feedback correction, computed from the realized converter voltage $\uc$ of the ongoing sampling period. If the converter voltage is unknown, as with blocked gates, the grid power is modeled as constant, i.e., $\bar{\mathbf{e}}_\mathrm{c} = 0$ is used. The feedback correction of the control law is
+where $p_\mathrm{aux}$ is an auxiliary power (the state of the observer), $\alpha_\mathrm{o,dc}$ is the observer bandwidth, $\hatWdc = \hatCdc\udc^2/2$ is the DC-bus energy, and $\bar{\mathbf{e}}_\mathrm{c} = \uc - \hatvc - \hat R\ic$ is the realized feedback correction, computed from the realized converter voltage $\uc$ of the ongoing sampling period. If the converter voltage is unknown, as with blocked gates, the grid power is modeled as constant, i.e., $\bar{\mathbf{e}}_\mathrm{c} = 0$ is used. The feedback correction of the control law is
 
 ```{math}
 ---
