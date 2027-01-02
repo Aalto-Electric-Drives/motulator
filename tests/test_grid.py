@@ -72,11 +72,11 @@ def grid_pars(
 
 
 def do_controller(
-    par: control.GridConverterPars, reference_gen: Any
+    par: control.GridConverterPars, control_law: Any
 ) -> control.ObserverBasedGridController:
-    """Observer-based controller with the given reference generator."""
+    """Observer-based controller with the given control law."""
     observer = control.DisturbanceObserver(par)
-    return control.ObserverBasedGridController(par, reference_gen, observer)
+    return control.ObserverBasedGridController(par, control_law, observer)
 
 
 def test_grid_following() -> None:
@@ -195,16 +195,14 @@ DVF_PARS = grid_pars(L=0.3 * L_BASE, R=0.05 * Z_BASE, C_dc=1e-3)
 
 
 def dual_voltage_controller(
-    reference_gen: control.GridReferenceGenerator[
-        control.DualDisturbanceObserverOutputs
-    ]
+    control_law: control.GridControlLaw[control.DualDisturbanceObserverOutputs]
     | None = None,
 ) -> control.ObserverBasedGridController[control.DualDisturbanceObserverOutputs]:
     """Observer-based controller, by default in the dual-voltage-forming mode."""
-    if reference_gen is None:
-        reference_gen = control.DualVoltageFormingReferenceGenerator(DVF_PARS, i_max=30)
+    if control_law is None:
+        control_law = control.DualVoltageFormingControlLaw(DVF_PARS, i_max=30)
     return control.ObserverBasedGridController(
-        DVF_PARS, reference_gen, control.DualDisturbanceObserver(DVF_PARS)
+        DVF_PARS, control_law, control.DualDisturbanceObserver(DVF_PARS)
     )
 
 
@@ -246,8 +244,8 @@ def test_dual_voltage_forming_control_law() -> None:
     energy, and the error of the voltage magnitude.
 
     """
-    gen = control.DualVoltageFormingReferenceGenerator(DVF_PARS, i_max=30)
-    inner_ctrl = dual_voltage_controller(gen)
+    control_law = control.DualVoltageFormingControlLaw(DVF_PARS, i_max=30)
+    inner_ctrl = dual_voltage_controller(control_law)
     assert inner_ctrl.grid_forming and inner_ctrl.dc_bus_forming
     u_dc_ref, u_dc, v_c_ref = 655.0, 648.0, 1.01 * U_NOM
     v_c, i_c = 0.98 * U_NOM * np.exp(0.3j), 6 - 2j
@@ -255,11 +253,11 @@ def test_dual_voltage_forming_control_law() -> None:
     fbk = inner_ctrl.get_feedback(None, meas)
     fbk.v_c, fbk.p_g, fbk.p_dis = v_c, 2e3, 400.0
     ref = inner_ctrl.compute_output(u_dc_ref, v_c_ref, fbk)
-    assert abs(ref.i_c) < 0.9 * gen.i_max
-    k_d = 2 * gen.alpha_p * DVF_PARS.L / (3 * v_c_ref)
-    k_w = gen.alpha_dc * k_d
+    assert abs(ref.i_c) < 0.9 * control_law.i_max
+    k_d = 2 * control_law.alpha_p * DVF_PARS.L / (3 * v_c_ref)
+    k_w = control_law.alpha_dc * k_d
     e_c = k_d * fbk.p_dis - k_w * 0.5 * 1e-3 * (u_dc_ref**2 - u_dc**2)
-    e_c += (1 - 1j * gen.alpha_v / W_NOM) * (v_c_ref - abs(v_c))
+    e_c += (1 - 1j * control_law.alpha_v / W_NOM) * (v_c_ref - abs(v_c))
     assert ref.u_c == pytest.approx(v_c + DVF_PARS.R * i_c + e_c * v_c / abs(v_c))
 
 
@@ -277,15 +275,15 @@ def test_transparent_current_control(forming: bool, alpha_c: float) -> None:
     p_g_ref, v_c_ref, q_g_ref = 6e3, 1.01 * U_NOM, 2e3
 
     def compute_output(i_max: float, i_c: complex) -> tuple[Any, Any]:
-        reference_gen = (
-            control.GridFormingReferenceGenerator(par, i_max, alpha_p, 2 * W_NOM)
+        control_law = (
+            control.GridFormingControlLaw(par, i_max, alpha_p, 2 * W_NOM)
             if forming
-            else control.GridFollowingReferenceGenerator(par, i_max, alpha_p)
+            else control.GridFollowingControlLaw(par, i_max, alpha_p)
         )
         observer = control.DisturbanceObserver(par)
         observer.i_c = i_c  # No prediction error
         inner_ctrl = control.ObserverBasedGridController(
-            par, reference_gen, observer, alpha_c
+            par, control_law, observer, alpha_c
         )
         fbk = inner_ctrl.get_feedback(0j, control.Measurements(i_c, 0j, 650))
         ac_ref = v_c_ref if forming else q_g_ref
@@ -324,14 +322,14 @@ def test_control_bandwidths(mode: str) -> None:
             i_max, 25, par.L, 0, U_NOM, W_NOM, alpha_p, alpha_v, k_n=0, T_s=T_s
         )
     else:
-        reference_gen = (
-            control.GridFormingReferenceGenerator(par, i_max, alpha_p, alpha_v)
+        control_law = (
+            control.GridFormingControlLaw(par, i_max, alpha_p, alpha_v)
             if mode == "forming"
-            else control.GridFollowingReferenceGenerator(par, i_max, alpha_p)
+            else control.GridFollowingControlLaw(par, i_max, alpha_p)
         )
         observer = control.DisturbanceObserver(par, T_s=T_s)
         inner_ctrl = control.ObserverBasedGridController(
-            par, reference_gen, observer, T_s=T_s
+            par, control_law, observer, T_s=T_s
         )
     ctrl = control.GridConverterControlSystem(inner_ctrl)
     t_p, t_ac, p_step = 0.02, 0.06, 0.1 * S_BASE
@@ -360,7 +358,7 @@ def test_capacitance_required() -> None:
     """The parts of the dual-voltage-forming mode require the capacitance."""
     par = grid_pars(L=0.3 * L_BASE)
     with pytest.raises(ValueError, match="C_dc"):
-        control.DualVoltageFormingReferenceGenerator(par, i_max=30)
+        control.DualVoltageFormingControlLaw(par, i_max=30)
     with pytest.raises(ValueError, match="C_dc"):
         control.DualDisturbanceObserver(par)
 
@@ -449,20 +447,20 @@ def test_dc_bus_mode_switching() -> None:
 
     """
     u_dc_ref = 650.0
-    following_gen = control.GridFollowingReferenceGenerator(DVF_PARS, i_max=30)
+    following_law = control.GridFollowingControlLaw(DVF_PARS, i_max=30)
     dc_ctrl = control.DCBusVoltageController(C_dc=1e-3, alpha_dc=2 * np.pi * 10)
     inner_ctrl = dual_voltage_controller()
-    dual_gen = inner_ctrl.reference_gen
+    dual_law = inner_ctrl.control_law
     ctrl = control.GridConverterControlSystem(inner_ctrl, dc_ctrl)
     ctrl.set_dc_bus_voltage_ref(u_dc_ref)
     ctrl.set_ac_voltage_ref(U_NOM)
     sim = model.Simulation(dc_bus_system(5e3), ctrl, show_progress=False)
     sim.simulate(t_stop=0.4)
-    inner_ctrl.reference_gen = following_gen
+    inner_ctrl.control_law = following_law
     assert not inner_ctrl.dc_bus_forming
     ctrl.set_reactive_power_ref(0.0)
     sim.simulate(t_stop=0.7)
-    inner_ctrl.reference_gen = dual_gen
+    inner_ctrl.control_law = dual_law
     res = sim.simulate(t_stop=1.0)
 
     # The mode changes cause only small transients
@@ -486,7 +484,7 @@ def test_dual_voltage_forming_after_power_control() -> None:
 
     """
     inner_ctrl = dual_voltage_controller(
-        control.GridFormingReferenceGenerator(DVF_PARS, i_max=30)
+        control.GridFormingControlLaw(DVF_PARS, i_max=30)
     )
     ctrl = control.GridConverterControlSystem(inner_ctrl)
     ctrl.set_ac_voltage_ref(U_NOM)
@@ -495,13 +493,11 @@ def test_dual_voltage_forming_after_power_control() -> None:
         ctrl.set_dc_bus_voltage_ref(650)
     sim = model.Simulation(dc_bus_system(5e3), ctrl, show_progress=False)
     sim.simulate(t_stop=0.1)
-    forming_gen = inner_ctrl.reference_gen
-    inner_ctrl.reference_gen = control.DualVoltageFormingReferenceGenerator(
-        DVF_PARS, i_max=30
-    )
+    forming_law = inner_ctrl.control_law
+    inner_ctrl.control_law = control.DualVoltageFormingControlLaw(DVF_PARS, i_max=30)
     ctrl.set_dc_bus_voltage_ref(650)
     sim.simulate(t_stop=0.4)
-    inner_ctrl.reference_gen = forming_gen
+    inner_ctrl.control_law = forming_law
     ctrl.set_enable(lambda t: t < 0.41)
     res = sim.simulate(t_stop=0.42)
 
@@ -517,8 +513,8 @@ def test_grid_forming(method: str) -> None:
     """Grid-forming control tracks the active power reference."""
     if method == "observer":
         par = grid_pars(L=0.35 * L_BASE)
-        reference_gen = control.GridFormingReferenceGenerator(par, i_max=30)
-        inner_ctrl: Any = do_controller(par, reference_gen)
+        control_law = control.GridFormingControlLaw(par, i_max=30)
+        inner_ctrl: Any = do_controller(par, control_law)
     else:
         inner_ctrl = control.PowerSynchronizationController(
             i_max=30, u_nom=U_NOM, w_nom=W_NOM, R_a=0.2 * Z_BASE
@@ -550,13 +546,13 @@ def test_mode_switching() -> None:
     """
     The observer-based controller tracks its references in both modes.
 
-    The mode is switched during the operation by replacing the reference generator.
+    The mode is switched during the operation by replacing the control law.
 
     """
     par, i_max = grid_pars(L=0.2 * L_BASE), 1.3 * U_NOM / Z_BASE
-    forming_gen = control.GridFormingReferenceGenerator(par, i_max)
-    following_gen = control.GridFollowingReferenceGenerator(par, i_max)
-    inner_ctrl = do_controller(par, forming_gen)
+    forming_law = control.GridFormingControlLaw(par, i_max)
+    following_law = control.GridFollowingControlLaw(par, i_max)
+    inner_ctrl = do_controller(par, forming_law)
     assert inner_ctrl.grid_forming
     ctrl = control.GridConverterControlSystem(inner_ctrl)
     p_g_ref, q_g_ref = 5e3, -4e3
@@ -564,13 +560,13 @@ def test_mode_switching() -> None:
     ctrl.set_power_ref(p_g_ref)
     sim = model.Simulation(system(), ctrl, show_progress=False)
     sim.simulate(t_stop=0.1)
-    inner_ctrl.reference_gen = following_gen
+    inner_ctrl.control_law = following_law
     assert not inner_ctrl.grid_forming
     with pytest.raises(ValueError):  # The reference of the other mode is rejected
         ctrl.set_ac_voltage_ref(U_NOM)
     ctrl.set_reactive_power_ref(lambda t: (t > 0.15) * q_g_ref)
     sim.simulate(t_stop=0.25)
-    inner_ctrl.reference_gen = forming_gen
+    inner_ctrl.control_law = forming_law
     res = sim.simulate(t_stop=0.35)
     assert res.success
 
@@ -594,9 +590,9 @@ def test_mode_switching() -> None:
     assert_controller_coordinates(res)
 
 
-class OwnModeReferenceGenerator(OwnReferenceGenerator):
+class OwnGridControlLaw(OwnReferenceGenerator):
     """
-    Own reference generator of the grid-following mode.
+    Own control law of the grid-following mode.
 
     Its own signal is complex, i.e., transformed in the post-processing.
 
@@ -615,31 +611,31 @@ def test_observer_based_parts() -> None:
     """
     The observer-based controller needs only the interfaces of its parts.
 
-    The mode is that of the reference generator, and the parts designed for a sampling
-    period must have that of the controller. The own signals of the parts are NaN while
-    the gates are blocked.
+    The mode is that of the control law, and the parts designed for a sampling period
+    must have that of the controller. The own signals of the parts are NaN while the
+    gates are blocked.
 
     """
     par, i_max = grid_pars(L=0.2 * L_BASE), 30
 
     def new_parts() -> tuple[Any, Any]:
-        reference_gen = control.GridFollowingReferenceGenerator(par, i_max)
-        return reference_gen, control.DisturbanceObserver(par)
+        control_law = control.GridFollowingControlLaw(par, i_max)
+        return control_law, control.DisturbanceObserver(par)
 
     parts = new_parts()
     inner_ctrl = control.ObserverBasedGridController(par, *parts)
     assert not inner_ctrl.grid_forming and not inner_ctrl.dc_bus_forming
-    inner_ctrl.reference_gen = control.GridFormingReferenceGenerator(par, i_max)
+    inner_ctrl.control_law = control.GridFormingControlLaw(par, i_max)
     assert inner_ctrl.grid_forming
     with pytest.raises(ValueError, match="sampling period of DisturbanceObserver"):
         control.ObserverBasedGridController(par, *parts, T_s=250e-6)
-    # Also a generator that is replaced later must have the same sampling period
-    own_gen: Any = OwnModeReferenceGenerator(parts[0])
-    own_gen.T_s = 250e-6
-    forming_gen = inner_ctrl.reference_gen
-    with pytest.raises(ValueError, match="period of OwnModeReferenceGenerator"):
-        inner_ctrl.reference_gen = own_gen
-    assert inner_ctrl.reference_gen is forming_gen
+    # Also a control law that is replaced later must have the same sampling period
+    own_law: Any = OwnGridControlLaw(parts[0])
+    own_law.T_s = 250e-6
+    forming_law = inner_ctrl.control_law
+    with pytest.raises(ValueError, match="period of OwnGridControlLaw"):
+        inner_ctrl.control_law = own_law
+    assert inner_ctrl.control_law is forming_law
 
     def simulate(*parts: Any) -> SimulationResults:
         ctrl = control.GridConverterControlSystem(
@@ -653,8 +649,8 @@ def test_observer_based_parts() -> None:
         return res
 
     i_c_ab = simulate(*new_parts()).mdl.ac_filter.i_c_ab
-    reference_gen, observer = new_parts()
-    own_parts: Any = (OwnModeReferenceGenerator(reference_gen), OwnObserver(observer))
+    control_law, observer = new_parts()
+    own_parts: Any = (OwnGridControlLaw(control_law), OwnObserver(observer))
     own_res = simulate(*own_parts)
     np.testing.assert_array_equal(own_res.mdl.ac_filter.i_c_ab, i_c_ab)
     assert all(part.updates == len(own_res.ctrl.t) for part in own_parts)
@@ -784,8 +780,8 @@ def test_observers() -> None:
 def test_grid_forming_sag(L_g: float, e_g_sag: float) -> None:
     """Grid-forming control maintains synchronism at the current limit in a sag."""
     par, i_max = grid_pars(L=0.35 * L_BASE), 1.3 * U_NOM / Z_BASE
-    reference_gen = control.GridFormingReferenceGenerator(par, i_max)
-    ctrl = control.GridConverterControlSystem(do_controller(par, reference_gen))
+    control_law = control.GridFormingControlLaw(par, i_max)
+    ctrl = control.GridConverterControlSystem(do_controller(par, control_law))
     p_g_ref = 10e3
     ctrl.set_ac_voltage_ref(U_NOM)
     ctrl.set_power_ref(p_g_ref)

@@ -13,7 +13,7 @@ from motulator.common.control._base import (
     rotate_coordinates,
 )
 from motulator.common.utils._utils import clip, wrap
-from motulator.grid.control._base import GridReferenceGenerator, Measurements, Observer
+from motulator.grid.control._base import GridControlLaw, Measurements, Observer
 from motulator.grid.control._common import (
     CurrentLimiter,
     GridConverterPars,
@@ -149,13 +149,13 @@ class DisturbanceObserver:
 
 
 # %%
-class GridFormingReferenceGeneratorBase:
+class GridFormingControlLawBase:
     """
-    Base class for the reference generators of the grid-forming modes.
+    Base class for the control laws of the grid-forming modes.
 
     The subclasses give the active-power reference in `compute_current_ref`. The control
     law, the current limitation, and the parameters are described in
-    `GridFormingReferenceGenerator`.
+    `GridFormingControlLaw`.
 
     """
 
@@ -213,9 +213,9 @@ class GridFormingReferenceGeneratorBase:
         """No states to update."""
 
 
-class GridFormingReferenceGenerator(GridFormingReferenceGeneratorBase):
+class GridFormingControlLaw(GridFormingControlLawBase):
     """
-    Current reference generator for the grid-forming mode.
+    Control law for the grid-forming mode.
 
     The active power and the converter voltage magnitude are controlled [#Nur2024]_.
     This mode is of the reference-feedforward power-synchronization type, see
@@ -282,9 +282,9 @@ class GridFormingReferenceGenerator(GridFormingReferenceGeneratorBase):
         return self._compute_current_ref(p_g_ref, v_c_ref, fbk, k_c)
 
 
-class GridFollowingReferenceGenerator:
+class GridFollowingControlLaw:
     """
-    Current reference generator for the grid-following mode.
+    Control law for the grid-following mode.
 
     The active and reactive powers are controlled [#Nur2024]_. The current corresponding
     to the power references is computed using the grid-voltage estimate, and its
@@ -359,12 +359,12 @@ class ObserverBasedGridController[Fbk: DisturbanceObserverOutputs]:
     """
     Disturbance-observer-based controller for grid converters.
 
-    This implements the control method described in [#Nur2024]_. The current reference
-    given by the reference generator is realized with transparent current control, and
-    the disturbance observer provides the integral action. The reference generator
-    selects the grid-forming, grid-following, or dual-voltage-forming mode. The observer
+    This implements the control method described in [#Nur2024]_. The control law
+    determines the mode: grid-forming, grid-following, or dual-voltage-forming. The
+    current reference given by the control law is realized with transparent current
+    control, and the disturbance observer provides the integral action. The observer
     holds the states that the modes share, so the mode can be changed during the
-    operation by replacing the attribute `reference_gen`. The dual-voltage-forming mode
+    operation by replacing the attribute `control_law`. The dual-voltage-forming mode
     needs the signals of `DualDisturbanceObserver`, which can be used in all the modes.
     The type parameter is the type of the feedback signals.
 
@@ -372,10 +372,9 @@ class ObserverBasedGridController[Fbk: DisturbanceObserverOutputs]:
     ----------
     par : GridConverterPars
         Grid converter parameters, the same as those of the parts.
-    reference_gen : GridReferenceGenerator[Fbk]
-        Current reference generator, e.g., :class:`GridFormingReferenceGenerator`,
-        :class:`GridFollowingReferenceGenerator`, or
-        :class:`DualVoltageFormingReferenceGenerator`.
+    control_law : GridControlLaw[Fbk]
+        Control law, e.g., :class:`GridFormingControlLaw`,
+        :class:`GridFollowingControlLaw`, or :class:`DualVoltageFormingControlLaw`.
     observer : Observer[Fbk]
         Observer, e.g., :class:`DisturbanceObserver` or
         :class:`DualDisturbanceObserver`.
@@ -401,7 +400,7 @@ class ObserverBasedGridController[Fbk: DisturbanceObserverOutputs]:
     def __init__(
         self,
         par: GridConverterPars,
-        reference_gen: GridReferenceGenerator[Fbk],
+        control_law: GridControlLaw[Fbk],
         observer: Observer[Fbk],
         alpha_c: float = 2 * pi * 400,
         T_s: float = 125e-6,
@@ -410,29 +409,29 @@ class ObserverBasedGridController[Fbk: DisturbanceObserverOutputs]:
         self.alpha_c = alpha_c
         self.T_s = T_s
         self.k_c = alpha_c * par.L  # Current-control gain
-        self.reference_gen = reference_gen
+        self.control_law = control_law
         self.observer = observer
         check_sampling_period(T_s, observer)
 
     @property
-    def reference_gen(self) -> GridReferenceGenerator[Fbk]:
-        """Reference generator, which can be replaced during the operation."""
-        return self._reference_gen
+    def control_law(self) -> GridControlLaw[Fbk]:
+        """Control law, which can be replaced during the operation."""
+        return self._control_law
 
-    @reference_gen.setter
-    def reference_gen(self, reference_gen: GridReferenceGenerator[Fbk]) -> None:
-        check_sampling_period(self.T_s, reference_gen)
-        self._reference_gen = reference_gen
+    @control_law.setter
+    def control_law(self, control_law: GridControlLaw[Fbk]) -> None:
+        check_sampling_period(self.T_s, control_law)
+        self._control_law = control_law
 
     @property
     def grid_forming(self) -> bool:
         """True if the mode takes the AC voltage reference."""
-        return self.reference_gen.grid_forming
+        return self.control_law.grid_forming
 
     @property
     def dc_bus_forming(self) -> bool:
         """True if the mode takes the DC-bus voltage reference."""
-        return self.reference_gen.dc_bus_forming
+        return self.control_law.dc_bus_forming
 
     def get_feedback(self, u_c_ab: complex | None, meas: Measurements) -> Fbk:
         """Get the feedback signals."""
@@ -446,7 +445,7 @@ class ObserverBasedGridController[Fbk: DisturbanceObserverOutputs]:
         is the converter voltage magnitude or the reactive power, depending on the mode.
 
         """
-        ref = self.reference_gen.compute_current_ref(dc_ref, ac_ref, fbk, self.k_c)
+        ref = self.control_law.compute_current_ref(dc_ref, ac_ref, fbk, self.k_c)
         ref.T_s = self.T_s
         ref.u_c = self._compute_voltage_ref(ref, fbk)
         return ref
@@ -471,7 +470,7 @@ class ObserverBasedGridController[Fbk: DisturbanceObserverOutputs]:
     def update(self, ref: References, fbk: Fbk) -> None:
         """Update states."""
         self.observer.update(ref.T_s, fbk)
-        self.reference_gen.update(ref, fbk)
+        self.control_law.update(ref, fbk)
 
     def post_process(self, ts: TimeSeries) -> None:
         """Post-process controller time series."""

@@ -65,7 +65,7 @@ mdl = CompositeModel({"grid": grid_sys, "drive": drive_sys})
 est_par_g = grid_control.GridConverterPars(
     L=0.3 * base_g.L, R=0.05 * base_g.Z, C_dc=470e-6, u_nom=base_g.u, w_nom=base_g.w
 )
-dvf_gen = grid_control.DualVoltageFormingReferenceGenerator(
+dvf_law = grid_control.DualVoltageFormingControlLaw(
     est_par_g,
     i_max=1.5 * base_g.i,
     alpha_p=3.3 * base_g.w,
@@ -76,7 +76,7 @@ dual_observer = grid_control.DualDisturbanceObserver(
     est_par_g, alpha_o=2 * base_g.w, alpha_o_dc=1.2 * base_g.w, T_s=100e-6
 )
 inner_ctrl = grid_control.ObserverBasedGridController(
-    est_par_g, dvf_gen, dual_observer, alpha_c=6 * base_g.w, T_s=100e-6
+    est_par_g, dvf_law, dual_observer, alpha_c=6 * base_g.w, T_s=100e-6
 )
 ctrl_g = grid_control.GridConverterControlSystem(inner_ctrl)
 

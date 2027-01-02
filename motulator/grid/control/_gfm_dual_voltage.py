@@ -9,7 +9,7 @@ from motulator.grid.control._common import GridConverterPars, References
 from motulator.grid.control._gfm_observer import (
     DisturbanceObserver,
     DisturbanceObserverOutputs,
-    GridFormingReferenceGeneratorBase,
+    GridFormingControlLawBase,
 )
 
 
@@ -119,13 +119,13 @@ class DualDisturbanceObserver(DisturbanceObserver):
 
 
 # %%
-class DualVoltageFormingReferenceGenerator(GridFormingReferenceGeneratorBase):
+class DualVoltageFormingControlLaw(GridFormingControlLawBase):
     """
-    Current reference generator for the dual-voltage-forming mode.
+    Control law for the dual-voltage-forming mode.
 
     The DC-bus voltage and the converter voltage magnitude are controlled [#Mou2025]_.
     The control law and the current limitation are those of the grid-forming mode, see
-    `GridFormingReferenceGenerator`. The active-power reference is the estimated
+    `GridFormingControlLaw`. The active-power reference is the estimated
     external power fed to the DC bus, excluding the losses, corrected in proportion to
     the error of the DC-bus energy. The external power is obtained from the disturbance
     power given by `DualDisturbanceObserver`, so no cascaded DC-bus voltage controller

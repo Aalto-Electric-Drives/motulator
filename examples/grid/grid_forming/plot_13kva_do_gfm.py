@@ -27,17 +27,17 @@ converter = model.VoltageSourceConverter(u_dc=650)
 mdl = model.GridConverterSystem(converter, ac_filter, ac_source)
 
 # %%
-# Configure the control system. The controller consists of a reference generator and a
+# Configure the control system. The controller consists of a control law and a
 # disturbance observer, which share the parameter estimates.
 
 est_par = control.GridConverterPars(
     L=0.35 * base.L, R=0.05 * base.Z, u_nom=base.u, w_nom=base.w
 )
-reference_gen = control.GridFormingReferenceGenerator(
+control_law = control.GridFormingControlLaw(
     est_par, i_max=1.3 * base.i, alpha_p=0.6 * base.w
 )
 observer = control.DisturbanceObserver(est_par)
-inner_ctrl = control.ObserverBasedGridController(est_par, reference_gen, observer)
+inner_ctrl = control.ObserverBasedGridController(est_par, control_law, observer)
 ctrl = control.GridConverterControlSystem(inner_ctrl)
 
 # %%

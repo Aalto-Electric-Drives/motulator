@@ -41,7 +41,7 @@ class GridConverterPars:
         Total series resistance estimate (Ω), defaults to 0.
     C_dc : float | None, optional
         DC-bus capacitance estimate (F), required by `DualDisturbanceObserver` and
-        `DualVoltageFormingReferenceGenerator`.
+        `DualVoltageFormingControlLaw`.
     u_nom : float, optional
         Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
     w_nom : float, optional

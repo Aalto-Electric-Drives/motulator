@@ -122,15 +122,16 @@ class BaseCurrentReferenceGenerator(Protocol):
         ...
 
 
-class GridReferenceGenerator[Fbk](Protocol):
+class GridControlLaw[Fbk](Protocol):
     """
-    Interface of the current reference generators that select the mode.
+    Interface of the control laws of `ObserverBasedGridController`.
 
-    These generators are used in `ObserverBasedGridController`. The methods are those
-    of `BaseCurrentReferenceGenerator`, except that the references given to
-    `compute_current_ref` depend on the mode and that the current-control gain is also
-    given. The type parameter is the type of the feedback signals, i.e., the output
-    signals of the observer.
+    The control law determines the mode. Unlike `ControlLaw`, it gives the current
+    reference for transparent current control instead of the voltage reference. At every
+    sampling instant, `compute_current_ref` is called before the modulation and `update`
+    after it. A control law may have states, so every controller needs its own. The type
+    parameter is the type of the feedback signals, i.e., the output signals of the
+    observer.
 
     """
 
@@ -139,7 +140,7 @@ class GridReferenceGenerator[Fbk](Protocol):
         """
         Mode of the AC side.
 
-        True if the generator takes the AC voltage reference and False if it takes the
+        True if the control law takes the AC voltage reference and False if it takes the
         reactive-power reference.
 
         """
@@ -150,7 +151,7 @@ class GridReferenceGenerator[Fbk](Protocol):
         """
         Mode of the DC side.
 
-        True if the generator takes the DC-bus voltage reference and False if it takes
+        True if the control law takes the DC-bus voltage reference and False if it takes
         the active-power reference.
 
         """
