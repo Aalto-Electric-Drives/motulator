@@ -253,6 +253,12 @@ class SequenceObserverBasedGridController:
     (`k_comp = 0`) by advancing the angle of the positive-sequence voltage reference by
     `1.5*w_nom*T_s` and retarding that of the negative sequence by the same angle.
 
+    References
+    ----------
+    .. [#Maa2026] Määttä, Hinkkanen, Nurminen, Karaca, Mourouvin, Kukkola, Harnefors,
+       "Disturbance-observer-based grid-forming control for unbalanced grids," 2026,
+       https://arxiv.org/abs/2608.11857
+
     """
 
     grid_forming = True

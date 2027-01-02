@@ -70,28 +70,7 @@ class DualVoltageFormingControlLaw(GridFormingControlLawBase):
         fbk: DisturbanceObserverOutputs,
         k_c: float,
     ) -> References:
-        """
-        Compute the current reference.
-
-        Parameters
-        ----------
-        u_dc_ref : float
-            DC-bus voltage reference (V).
-        v_c_ref : float
-            Converter voltage magnitude reference (V).
-        fbk : DisturbanceObserverOutputs
-            Feedback signals.
-        k_c : float
-            Current-control gain (Ω), which converts the feedback correction to the
-            current reference.
-
-        Returns
-        -------
-        References
-            Reference signals with the limited converter current reference `i_c` in the
-            controller coordinates and the limited active-power reference `p_g`.
-
-        """
+        """Compute the current reference from DC and AC voltage references (V)."""
         if isnan(fbk.p_dis):
             raise ValueError("The observer needs alpha_o_dc in this mode")
         # Error of the DC-bus energy

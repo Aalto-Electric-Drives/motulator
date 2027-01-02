@@ -326,19 +326,8 @@ class SpeedFluxObserver:
         """
         Compute the feedback signals for the control system.
 
-        Parameters
-        ----------
-        u_s_ab : complex | None
-            Stator voltage (V) in stator coordinates, or None if unknown, see
-            :class:`FluxObserver`. When the voltage is known again, the estimates of a
-            sensorless observer are initialized with a flying start, see `catch`.
-        meas : Measurements
-            Measured signals, including the rotor angle if `sensorless` is False.
-
-        Returns
-        -------
-        out : ObserverOutputs
-            Feedback signals for the control system.
+        When an unknown stator voltage becomes known, the estimates of a sensorless
+        observer are initialized with a flying start, see `catch`.
 
         """
         fo, i_s_ab = self.flux_observer, meas.i_s_ab

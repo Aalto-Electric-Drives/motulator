@@ -102,23 +102,7 @@ class DisturbanceObserver:
     def compute_output(
         self, u_c_ab: complex | None, meas: Measurements
     ) -> DisturbanceObserverOutputs:
-        """
-        Compute the feedback signals for the control system.
-
-        Parameters
-        ----------
-        u_c_ab : complex | None
-            Converter voltage (V) in stationary coordinates, averaged over the ongoing
-            sampling period, or None if unknown (e.g., with blocked gates).
-        meas : Measurements
-            Measured signals.
-
-        Returns
-        -------
-        out : DisturbanceObserverOutputs
-            Feedback signals for the control system.
-
-        """
+        """Compute the feedback signals for the control system."""
         # Transform the current into controller coordinates
         i_c = exp(-1j * self.theta_c) * meas.i_c_ab
 
@@ -329,28 +313,7 @@ class GridFormingControlLaw(GridFormingControlLawBase):
         fbk: DisturbanceObserverOutputs,
         k_c: float,
     ) -> References:
-        """
-        Compute the current reference.
-
-        Parameters
-        ----------
-        p_g_ref : float
-            Active-power reference (W).
-        v_c_ref : float
-            Converter voltage magnitude reference (V).
-        fbk : DisturbanceObserverOutputs
-            Feedback signals.
-        k_c : float
-            Current-control gain (Ω), which converts the feedback correction to the
-            current reference.
-
-        Returns
-        -------
-        References
-            Reference signals with the limited converter current reference `i_c` in the
-            controller coordinates and the limited active-power reference `p_g`.
-
-        """
+        """Compute the current reference from power (W) and voltage (V) references."""
         return self._compute_current_ref(p_g_ref, v_c_ref, fbk, k_c)
 
 
@@ -391,28 +354,7 @@ class GridFollowingControlLaw:
         fbk: DisturbanceObserverOutputs,
         k_c: float,
     ) -> References:
-        """
-        Compute the current reference.
-
-        Parameters
-        ----------
-        p_g_ref : float
-            Active-power reference (W).
-        q_g_ref : float
-            Reactive-power reference (VAr).
-        fbk : DisturbanceObserverOutputs
-            Feedback signals.
-        k_c : float
-            Current-control gain (Ω), which converts the feedback correction to the
-            current reference.
-
-        Returns
-        -------
-        References
-            Reference signals with the limited converter current reference `i_c` in the
-            controller coordinates and the limited power references `p_g` and `q_g`.
-
-        """
+        """Compute the current reference from the power references (W, VAr)."""
         # Current corresponding to the power references
         ref = get_current_ref(p_g_ref, q_g_ref, fbk.u_g, self.i_max)
 
@@ -435,9 +377,8 @@ class ObserverBasedGridController[Fbk: DisturbanceObserverOutputs]:
     current reference given by the control law is realized with transparent current
     control, and the disturbance observer provides the integral action. The observer
     holds the states that the modes share, so the mode can be changed during the
-    operation by replacing the attribute `control_law`. The dual-voltage-forming mode
-    also needs the disturbance power of the DC bus from the observer. The type parameter
-    is the type of the feedback signals.
+    operation by replacing the attribute `control_law`. The type parameter is the type
+    of the feedback signals.
 
     Parameters
     ----------
@@ -458,10 +399,6 @@ class ObserverBasedGridController[Fbk: DisturbanceObserverOutputs]:
     .. [#Nur2024] Nurminen, Mourouvin, Hinkkanen, Kukkola, "Multifunctional grid-forming
        converter control based on a disturbance observer," IEEE Trans. Power Electron.,
        2024, https://doi.org/10.1109/TPEL.2024.3433503
-
-    .. [#Maa2026] Määttä, Hinkkanen, Nurminen, Karaca, Mourouvin, Kukkola, Harnefors,
-       "Disturbance-observer-based grid-forming control for unbalanced grids," 2026,
-       https://arxiv.org/abs/2608.11857
 
     """
 

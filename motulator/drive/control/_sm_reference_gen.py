@@ -75,23 +75,7 @@ class ReferenceGeneratorBase:
     def compute_flux_and_torque_refs(
         self, tau_M_ref: float, fbk: ObserverOutputs
     ) -> References:
-        """
-        Compute the flux and torque references.
-
-        Parameters
-        ----------
-        tau_M_ref : float
-            Torque reference (Nm).
-        fbk : ObserverOutputs
-            Feedback signals, of which `w_m` and `u_dc` are used.
-
-        Returns
-        -------
-        References
-            Reference signals with the stator flux magnitude reference `psi_s` and the
-            limited torque reference `tau_M`.
-
-        """
+        """Compute the flux and torque references from the torque reference (Nm)."""
         # MTPA flux, limited by the available voltage (field weakening)
         psi_s_ref = clip(
             self._get_mtpa_flux(abs(tau_M_ref)), self.psi_s_min, self.psi_s_max
@@ -104,23 +88,7 @@ class ReferenceGeneratorBase:
         return References(tau_M=clip(tau_M_ref, -tau_M_max, tau_M_max), psi_s=psi_s_ref)
 
     def compute_current_ref(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
-        """
-        Compute the current reference.
-
-        Parameters
-        ----------
-        tau_M_ref : float
-            Torque reference (Nm).
-        fbk : ObserverOutputs
-            Feedback signals, of which `w_m`, `u_dc`, and `caught` are used.
-
-        Returns
-        -------
-        References
-            Reference signals with the current reference `i_s` in rotor coordinates in
-            addition to the flux and torque references.
-
-        """
+        """Compute the current, flux, and torque references (A, Vs, Nm)."""
         ref = self.compute_flux_and_torque_refs(tau_M_ref, fbk)
         if fbk.caught:  # Restart from zero current after a flying start
             self.i_s_ref = 0j

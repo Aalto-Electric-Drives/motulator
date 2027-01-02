@@ -440,23 +440,7 @@ class SpeedFluxObserver:
     def compute_output(
         self, u_s_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
-        """
-        Compute the feedback signals for the control system.
-
-        Parameters
-        ----------
-        u_s_ab : complex | None
-            Stator voltage (V) in stator coordinates, or None if unknown, see
-            :class:`FluxObserver`.
-        meas : Measurements
-            Measured signals, including the rotor speed if `sensorless` is False.
-
-        Returns
-        -------
-        out : ObserverOutputs
-            Feedback signals for the control system.
-
-        """
+        """Compute the feedback signals for the control system."""
         if self.sensorless:
             eps_ext, h = 0.0, 0.0
         elif meas.w_M is None:
