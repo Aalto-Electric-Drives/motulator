@@ -12,7 +12,7 @@ from motulator.grid.control._base import (
     Measurements,
     Observer,
 )
-from motulator.grid.control._common import CurrentLimiter, References, get_current_ref
+from motulator.grid.control._common import References, get_current_ref
 
 
 # %%
@@ -135,7 +135,6 @@ class CurrentReferenceGenerator:
 
     def __init__(self, i_max: float) -> None:
         self.i_max = i_max
-        self.current_limiter = CurrentLimiter(i_max)
 
     def compute_current_ref(
         self, p_g_ref: float, q_g_ref: float, fbk: ObserverOutputs
@@ -159,7 +158,7 @@ class CurrentReferenceGenerator:
             controller coordinates and the limited power references `p_g` and `q_g`.
 
         """
-        return get_current_ref(p_g_ref, q_g_ref, fbk.u_g, self.current_limiter)
+        return get_current_ref(p_g_ref, q_g_ref, fbk.u_g, self.i_max)
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:
         """No states to update."""

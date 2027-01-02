@@ -15,10 +15,10 @@ from motulator.common.control._base import (
 from motulator.common.utils._utils import clip, wrap
 from motulator.grid.control._base import GridControlLaw, Measurements, Observer
 from motulator.grid.control._common import (
-    CurrentLimiter,
     GridConverterPars,
     References,
     get_current_ref,
+    limit_current,
 )
 
 
@@ -168,7 +168,6 @@ class GridFormingControlLawBase:
         self.i_max = i_max
         self.alpha_p = alpha_p
         self.alpha_v = alpha_v
-        self.current_limiter = CurrentLimiter(i_max)
 
     def _get_power_error(
         self, ref: References, fbk: DisturbanceObserverOutputs
@@ -196,7 +195,7 @@ class GridFormingControlLawBase:
 
         # Transparent current limitation, the reactive-current correction first
         e_v = ref.v_c - abs(fbk.v_c)
-        i_c = self.current_limiter(i_c - 1j * k_v * e_v / k_c)
+        i_c = limit_current(i_c - 1j * k_v * e_v / k_c, self.i_max)
 
         # Limit the active-power reference to the rest of the current limit
         i_d_lim = sqrt(max(self.i_max**2 - i_c.imag**2, 0.0))
@@ -311,7 +310,6 @@ class GridFollowingControlLaw:
         self.par = par
         self.i_max = i_max
         self.alpha_p = alpha_p
-        self.current_limiter = CurrentLimiter(i_max)
 
     def compute_current_ref(
         self,
@@ -343,11 +341,11 @@ class GridFollowingControlLaw:
 
         """
         # Current corresponding to the power references
-        ref = get_current_ref(p_g_ref, q_g_ref, fbk.u_g, self.current_limiter)
+        ref = get_current_ref(p_g_ref, q_g_ref, fbk.u_g, self.i_max)
 
         # Transparent current limitation
         e_c = self.alpha_p * self.par.L * (ref.i_c - fbk.i_c)
-        ref.i_c = self.current_limiter(fbk.i_c + e_c / k_c)
+        ref.i_c = limit_current(fbk.i_c + e_c / k_c, self.i_max)
         return ref
 
     def update(self, ref: References, fbk: DisturbanceObserverOutputs) -> None:

@@ -130,13 +130,26 @@ def test_pll() -> None:
 
 def test_current_ref_direction() -> None:
     """The current reference is aligned with the voltage also near zero voltage."""
-    limiter = control.CurrentLimiter(30)
     for u_g in (-300.0, -1e-6, -1e-9, 1e-9j, 1e-9 * np.exp(1j), 300.0):
-        ref = get_current_ref(5e3, 0.0, u_g, limiter)
+        ref = get_current_ref(5e3, 0.0, u_g, i_max=30)
         i_abs = min(30, 5e3 / (1.5 * abs(u_g)))
         assert ref.i_c == pytest.approx(i_abs * u_g / abs(u_g))
         assert ref.p_g == pytest.approx(1.5 * abs(u_g) * i_abs)
-    assert abs(get_current_ref(5e3, 0.0, 0j, limiter).i_c) == pytest.approx(30)
+    assert abs(get_current_ref(5e3, 0.0, 0j, i_max=30).i_c) == pytest.approx(30)
+
+
+def test_current_limit_change() -> None:
+    """The maximum current can be changed after the creation of the control law."""
+    par = grid_pars(L=0.3 * L_BASE)
+    for control_law, ac_ref in (
+        (control.GridFormingControlLaw(par, i_max=30), U_NOM),
+        (control.GridFollowingControlLaw(par, i_max=30), 0.0),
+    ):
+        inner_ctrl = do_controller(par, control_law)
+        control_law.i_max = 10
+        fbk = inner_ctrl.get_feedback(U_NOM, control.Measurements(20, U_NOM, 650))
+        ref = inner_ctrl.compute_output(50e3, ac_ref, fbk)
+        assert abs(ref.i_c) == pytest.approx(10)
 
 
 def test_own_parts() -> None:

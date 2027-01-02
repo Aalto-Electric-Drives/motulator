@@ -111,41 +111,25 @@ class DCBusVoltageController(PIController):
 
 
 # %%
-class CurrentLimiter:
-    """
-    Limit the magnitude of the current, keeping its direction.
-
-    Parameters
-    ----------
-    i_max : float
-        Maximum current (A), peak value.
-
-    """
-
-    def __init__(self, i_max: float) -> None:
-        self.i_max = i_max
-
-    def __call__(self, i: complex) -> complex:
-        """Limit the current (A) to `i_max`, keeping its direction."""
-        if abs(i) > self.i_max:
-            i = self.i_max * i / abs(i)
-        return i
+def limit_current(i: complex, i_max: float) -> complex:
+    """Limit the magnitude of the current (A), keeping its direction."""
+    return i_max * i / abs(i) if abs(i) > i_max else i
 
 
 def get_current_ref(
-    p_g_ref: float, q_g_ref: float, u_g: complex, current_limiter: CurrentLimiter
+    p_g_ref: float, q_g_ref: float, u_g: complex, i_max: float
 ) -> References:
     """
     Get the limited current reference corresponding to the power references.
 
-    The current is in the same coordinates as the voltage `u_g`. The power references
-    corresponding to the limited current are also given. The DC-bus voltage controller
-    uses the active power for its anti-windup.
+    The current is in the same coordinates as the voltage `u_g`, and its maximum
+    magnitude is `i_max`. The power references corresponding to the limited current are
+    also given. The DC-bus voltage controller uses the active power for its anti-windup.
 
     """
     # The voltage magnitude is bounded away from zero, and the direction is kept
     i_pq = (p_g_ref - 1j * q_g_ref) / (1.5 * max(abs(u_g), 1e-6))
-    i_c = current_limiter(exp(1j * phase(u_g)) * i_pq)
+    i_c = limit_current(exp(1j * phase(u_g)) * i_pq, i_max)
     s_g = 1.5 * u_g * i_c.conjugate()
     return References(p_g=s_g.real, q_g=s_g.imag, i_c=i_c)
 

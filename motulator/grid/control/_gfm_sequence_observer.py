@@ -28,33 +28,23 @@ class SequenceReferences(References):
     i_cn: complex = complex(nan, nan)  # Negative-sequence converter-current reference
 
 
-class SequenceCurrentLimiter:
+def limit_sequence_currents(
+    i_cp: complex, i_cn: complex, theta_c: float, i_max: float
+) -> tuple[complex, complex]:
     """
-    Limit the peak phase current of the sequence current references.
+    Limit the peak phase current of the sequence components to `i_max`.
 
-    Both sequence components are scaled by the same factor, which preserves the
-    elliptical trajectory of the current vector.
-
-    Parameters
-    ----------
-    i_max : float
-        Maximum current (A), peak value.
+    Both sequence components, in coordinates at the angle `theta_c`, are scaled by the
+    same factor, which preserves the elliptical trajectory of the current vector.
 
     """
-
-    def __init__(self, i_max: float) -> None:
-        self.i_max = i_max
-
-    def __call__(
-        self, i_cp: complex, i_cn: complex, theta_c: float
-    ) -> tuple[complex, complex]:
-        # Peak phase current, using the angles in stationary coordinates
-        phi = phase(i_cp) + phase(i_cn) + 2 * theta_c
-        cos_max = max(cos(phi + 2 * pi * n / 3) for n in (-1, 0, 1))
-        abs_i_cp, abs_i_cn = abs(i_cp), abs(i_cn)
-        i_ph_max = sqrt(abs_i_cp**2 + abs_i_cn**2 + 2 * cos_max * abs_i_cp * abs_i_cn)
-        gamma = self.i_max / max(self.i_max, i_ph_max)
-        return gamma * i_cp, gamma * i_cn
+    # Peak phase current, using the angles in stationary coordinates
+    phi = phase(i_cp) + phase(i_cn) + 2 * theta_c
+    cos_max = max(cos(phi + 2 * pi * n / 3) for n in (-1, 0, 1))
+    abs_i_cp, abs_i_cn = abs(i_cp), abs(i_cn)
+    i_ph_max = sqrt(abs_i_cp**2 + abs_i_cn**2 + 2 * cos_max * abs_i_cp * abs_i_cn)
+    gamma = i_max / max(i_max, i_ph_max)
+    return gamma * i_cp, gamma * i_cn
 
 
 # %%
@@ -285,7 +275,6 @@ class SequenceObserverBasedGridController:
         self.T_s = T_s
         self.observer = SequenceObserver(u_nom, w_nom, L, w_o, zeta_o, T_s)
         self.power_limiter = PowerReferenceLimiter(i_d_max, alpha_l, u_nom)
-        self.current_limiter = SequenceCurrentLimiter(i_max)
         self.k_c = alpha_c * L  # Current control gain
         # Angle advance of the positive sequence for the delay compensation
         self.exp_j_delay = exp(1.5j * w_nom * T_s)
@@ -315,8 +304,11 @@ class SequenceObserverBasedGridController:
         e_cn = -1j * self.k_n * fbk.v_cn
 
         # Transparent current limitation
-        ref.i_cp, ref.i_cn = self.current_limiter(
-            fbk.i_cp + e_cp / self.k_c, fbk.i_cn + e_cn / self.k_c, fbk.theta_c
+        ref.i_cp, ref.i_cn = limit_sequence_currents(
+            fbk.i_cp + e_cp / self.k_c,
+            fbk.i_cn + e_cn / self.k_c,
+            fbk.theta_c,
+            self.i_max,
         )
         ref.i_c = ref.i_cp + ref.i_cn
 

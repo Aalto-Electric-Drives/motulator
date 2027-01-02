@@ -13,9 +13,9 @@ from motulator.grid.control._base import (
     References,
 )
 from motulator.grid.control._common import (
-    CurrentLimiter,
     DCBusVoltageController,
     GridConverterPars,
+    limit_current,
 )
 from motulator.grid.control._gfl_current_vector import (
     PLL,
@@ -53,7 +53,6 @@ __all__ = [
     "BaseCurrentReferenceGenerator",
     "ControlLaw",
     "CurrentController",
-    "CurrentLimiter",
     "CurrentReferenceGenerator",
     "CurrentVectorController",
     "DCBusVoltageController",
@@ -81,4 +80,5 @@ __all__ = [
     "SequenceObserverBasedGridController",
     "SequenceObserverOutputs",
     "SequenceReferences",
+    "limit_current",
 ]
