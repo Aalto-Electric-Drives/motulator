@@ -277,8 +277,8 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 </ul>
 </details></li>
 </ul>
@@ -564,9 +564,9 @@
 
 <span class="sd">    """</span>
     <span class="c1"># Half-angle form, requiring a single sine-cosine pair</span>
-    <span class="n">x</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">w_c</span> <span class="o">*</span> <span class="n">T_s</span>
-    <span class="n">exp_jx</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">x</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">exp_jx</span> <span class="o">*</span> <span class="n">exp_jx</span><span class="p">,</span> <span class="n">T_s</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sinc</span><span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">pi</span><span class="p">))</span> <span class="o">*</span> <span class="n">exp_jx</span>
+    <span class="n">phi</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">w_c</span> <span class="o">*</span> <span class="n">T_s</span>
+    <span class="n">exp_j_phi</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">phi</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">exp_j_phi</span> <span class="o">*</span> <span class="n">exp_j_phi</span><span class="p">,</span> <span class="n">T_s</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sinc</span><span class="p">(</span><span class="n">phi</span> <span class="o">/</span> <span class="n">pi</span><span class="p">))</span> <span class="o">*</span> <span class="n">exp_j_phi</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">rotate_coordinates</span><span class="p">(</span><span class="n">ts</span><span class="p">:</span> <span class="n">TimeSeries</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>

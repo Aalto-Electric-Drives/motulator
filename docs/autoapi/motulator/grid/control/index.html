@@ -282,8 +282,8 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 </ul>
 </details></li>
 </ul>
@@ -533,6 +533,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classes">Classes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#package-contents">Package Contents</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.BaseCurrentReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">BaseCurrentReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.BaseCurrentReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">BaseCurrentReferenceGenerator.compute_current_ref()</span></code></a></li>
@@ -550,7 +551,6 @@
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.CurrentController.update"><code class="docutils literal notranslate"><span class="pre">CurrentController.update()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.CurrentLimiter"><code class="docutils literal notranslate"><span class="pre">CurrentLimiter</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.CurrentReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">CurrentReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.CurrentReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">CurrentReferenceGenerator.compute_current_ref()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.CurrentReferenceGenerator.update"><code class="docutils literal notranslate"><span class="pre">CurrentReferenceGenerator.update()</span></code></a></li>
@@ -575,17 +575,18 @@
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DisturbanceObserverOutputs"><code class="docutils literal notranslate"><span class="pre">DisturbanceObserverOutputs</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualDisturbanceObserver"><code class="docutils literal notranslate"><span class="pre">DualDisturbanceObserver</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualDisturbanceObserver.compute_output"><code class="docutils literal notranslate"><span class="pre">DualDisturbanceObserver.compute_output()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualDisturbanceObserver.update"><code class="docutils literal notranslate"><span class="pre">DualDisturbanceObserver.update()</span></code></a></li>
-</ul>
-</li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualDisturbanceObserverOutputs"><code class="docutils literal notranslate"><span class="pre">DualDisturbanceObserverOutputs</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualVoltageFormingReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">DualVoltageFormingReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualVoltageFormingReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">DualVoltageFormingReferenceGenerator.compute_current_ref()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualVoltageFormingControlLaw"><code class="docutils literal notranslate"><span class="pre">DualVoltageFormingControlLaw</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualVoltageFormingControlLaw.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">DualVoltageFormingControlLaw.compute_current_ref()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.Feedbacks"><code class="docutils literal notranslate"><span class="pre">Feedbacks</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridControlLaw"><code class="docutils literal notranslate"><span class="pre">GridControlLaw</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridControlLaw.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridControlLaw.compute_current_ref()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridControlLaw.dc_bus_forming"><code class="docutils literal notranslate"><span class="pre">GridControlLaw.dc_bus_forming</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridControlLaw.grid_forming"><code class="docutils literal notranslate"><span class="pre">GridControlLaw.grid_forming</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridControlLaw.update"><code class="docutils literal notranslate"><span class="pre">GridControlLaw.update()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridController"><code class="docutils literal notranslate"><span class="pre">GridController</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridController.compute_output"><code class="docutils literal notranslate"><span class="pre">GridController.compute_output()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridController.compute_standby_output"><code class="docutils literal notranslate"><span class="pre">GridController.compute_standby_output()</span></code></a></li>
@@ -607,24 +608,17 @@
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridConverterPars"><code class="docutils literal notranslate"><span class="pre">GridConverterPars</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">GridFollowingReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridFollowingReferenceGenerator.compute_current_ref()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingReferenceGenerator.update"><code class="docutils literal notranslate"><span class="pre">GridFollowingReferenceGenerator.update()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingControlLaw"><code class="docutils literal notranslate"><span class="pre">GridFollowingControlLaw</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingControlLaw.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridFollowingControlLaw.compute_current_ref()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingControlLaw.update"><code class="docutils literal notranslate"><span class="pre">GridFollowingControlLaw.update()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">GridFormingReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridFormingReferenceGenerator.compute_current_ref()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingControlLaw"><code class="docutils literal notranslate"><span class="pre">GridFormingControlLaw</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingControlLaw.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridFormingControlLaw.compute_current_ref()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingReferenceGeneratorBase"><code class="docutils literal notranslate"><span class="pre">GridFormingReferenceGeneratorBase</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingReferenceGeneratorBase.update"><code class="docutils literal notranslate"><span class="pre">GridFormingReferenceGeneratorBase.update()</span></code></a></li>
-</ul>
-</li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">GridReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridReferenceGenerator.compute_current_ref()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridReferenceGenerator.dc_bus_forming"><code class="docutils literal notranslate"><span class="pre">GridReferenceGenerator.dc_bus_forming</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridReferenceGenerator.grid_forming"><code class="docutils literal notranslate"><span class="pre">GridReferenceGenerator.grid_forming</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridReferenceGenerator.update"><code class="docutils literal notranslate"><span class="pre">GridReferenceGenerator.update()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingControlLawBase"><code class="docutils literal notranslate"><span class="pre">GridFormingControlLawBase</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingControlLawBase.update"><code class="docutils literal notranslate"><span class="pre">GridFormingControlLawBase.update()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.InverterNonlinearity"><code class="docutils literal notranslate"><span class="pre">InverterNonlinearity</span></code></a></li>
@@ -637,11 +631,11 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.compute_output"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.compute_output()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.compute_standby_output"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.compute_standby_output()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.control_law"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.control_law</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.dc_bus_forming"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.dc_bus_forming</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.get_feedback"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.get_feedback()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.grid_forming"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.grid_forming</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.post_process"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.post_process()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.reference_gen"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.reference_gen</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.update"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.update()</span></code></a></li>
 </ul>
 </li>
@@ -678,6 +672,7 @@
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.SequenceObserverOutputs"><code class="docutils literal notranslate"><span class="pre">SequenceObserverOutputs</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.SequenceReferences"><code class="docutils literal notranslate"><span class="pre">SequenceReferences</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.limit_current"><code class="docutils literal notranslate"><span class="pre">limit_current()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -707,35 +702,29 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.CurrentController" title="motulator.grid.control.CurrentController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentController</span></code></a></p></td>
 <td><p>2DOF PI current controller for grid converters.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.CurrentLimiter" title="motulator.grid.control.CurrentLimiter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentLimiter</span></code></a></p></td>
-<td><p>Limit the magnitude of the current, keeping its direction.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.CurrentReferenceGenerator" title="motulator.grid.control.CurrentReferenceGenerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentReferenceGenerator</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.CurrentReferenceGenerator" title="motulator.grid.control.CurrentReferenceGenerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentReferenceGenerator</span></code></a></p></td>
 <td><p>Current reference generator for grid-following control.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.CurrentVectorController" title="motulator.grid.control.CurrentVectorController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentVectorController</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.CurrentVectorController" title="motulator.grid.control.CurrentVectorController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurrentVectorController</span></code></a></p></td>
 <td><p>Current-vector grid-following controller.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.DCBusVoltageController" title="motulator.grid.control.DCBusVoltageController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DCBusVoltageController</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.DCBusVoltageController" title="motulator.grid.control.DCBusVoltageController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DCBusVoltageController</span></code></a></p></td>
 <td><p>DC-bus voltage PI controller.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.DisturbanceObserver" title="motulator.grid.control.DisturbanceObserver"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DisturbanceObserver</span></code></a></p></td>
-<td><p>Disturbance observer of the grid voltage, designed in discrete time.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.DisturbanceObserver" title="motulator.grid.control.DisturbanceObserver"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DisturbanceObserver</span></code></a></p></td>
+<td><p>Disturbance observer of the grid voltage.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DisturbanceObserverOutputs</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DisturbanceObserverOutputs</span></code></a></p></td>
 <td><p>Feedback signals for the control system in the controller coordinates.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.DualDisturbanceObserver" title="motulator.grid.control.DualDisturbanceObserver"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DualDisturbanceObserver</span></code></a></p></td>
-<td><p>Disturbance observer of the grid voltage and the DC-bus power.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.DualVoltageFormingControlLaw" title="motulator.grid.control.DualVoltageFormingControlLaw"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DualVoltageFormingControlLaw</span></code></a></p></td>
+<td><p>Control law for the dual-voltage-forming mode.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.DualDisturbanceObserverOutputs" title="motulator.grid.control.DualDisturbanceObserverOutputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DualDisturbanceObserverOutputs</span></code></a></p></td>
-<td><p>Feedback signals, including the disturbance power.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.DualVoltageFormingReferenceGenerator" title="motulator.grid.control.DualVoltageFormingReferenceGenerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DualVoltageFormingReferenceGenerator</span></code></a></p></td>
-<td><p>Current reference generator for the dual-voltage-forming mode.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.Feedbacks" title="motulator.grid.control.Feedbacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Feedbacks</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.Feedbacks" title="motulator.grid.control.Feedbacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Feedbacks</span></code></a></p></td>
 <td><p>Feedback signals of the grid converter control system.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.GridControlLaw" title="motulator.grid.control.GridControlLaw"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridControlLaw</span></code></a></p></td>
+<td><p>Interface of the control laws of <cite>ObserverBasedGridController</cite>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.GridController" title="motulator.grid.control.GridController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridController</span></code></a></p></td>
 <td><p>Interface of the inner controllers of grid converters.</p></td>
@@ -746,56 +735,64 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.GridConverterPars" title="motulator.grid.control.GridConverterPars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridConverterPars</span></code></a></p></td>
 <td><p>Grid converter parameters for the control system.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.GridFollowingReferenceGenerator" title="motulator.grid.control.GridFollowingReferenceGenerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridFollowingReferenceGenerator</span></code></a></p></td>
-<td><p>Current reference generator for the grid-following mode.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.GridFollowingControlLaw" title="motulator.grid.control.GridFollowingControlLaw"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridFollowingControlLaw</span></code></a></p></td>
+<td><p>Control law for the grid-following mode.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.GridFormingReferenceGenerator" title="motulator.grid.control.GridFormingReferenceGenerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridFormingReferenceGenerator</span></code></a></p></td>
-<td><p>Current reference generator for the grid-forming mode.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.GridFormingControlLaw" title="motulator.grid.control.GridFormingControlLaw"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridFormingControlLaw</span></code></a></p></td>
+<td><p>Control law for the grid-forming mode.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.GridFormingReferenceGeneratorBase" title="motulator.grid.control.GridFormingReferenceGeneratorBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridFormingReferenceGeneratorBase</span></code></a></p></td>
-<td><p>Base class for the reference generators of the grid-forming modes.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.GridFormingControlLawBase" title="motulator.grid.control.GridFormingControlLawBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridFormingControlLawBase</span></code></a></p></td>
+<td><p>Base class for the control laws of the grid-forming modes.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.GridReferenceGenerator" title="motulator.grid.control.GridReferenceGenerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridReferenceGenerator</span></code></a></p></td>
-<td><p>Interface of the current reference generators that select the mode.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.InverterNonlinearity" title="motulator.grid.control.InverterNonlinearity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InverterNonlinearity</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.InverterNonlinearity" title="motulator.grid.control.InverterNonlinearity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InverterNonlinearity</span></code></a></p></td>
 <td><p>Duty-ratio error due to the dead time and the threshold voltages.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.Measurements" title="motulator.grid.control.Measurements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Measurements</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.Measurements" title="motulator.grid.control.Measurements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Measurements</span></code></a></p></td>
 <td><p>Measured signals.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.Observer" title="motulator.grid.control.Observer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Observer</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.Observer" title="motulator.grid.control.Observer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Observer</span></code></a></p></td>
 <td><p>Interface of the observers of the vector controllers.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.ObserverBasedGridController" title="motulator.grid.control.ObserverBasedGridController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObserverBasedGridController</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.ObserverBasedGridController" title="motulator.grid.control.ObserverBasedGridController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObserverBasedGridController</span></code></a></p></td>
 <td><p>Disturbance-observer-based controller for grid converters.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.ObserverOutputs" title="motulator.grid.control.ObserverOutputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObserverOutputs</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.ObserverOutputs" title="motulator.grid.control.ObserverOutputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObserverOutputs</span></code></a></p></td>
 <td><p>Feedback signals for the control system in estimated PCC voltage coordinates.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.PLL" title="motulator.grid.control.PLL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PLL</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.PLL" title="motulator.grid.control.PLL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PLL</span></code></a></p></td>
 <td><p>Phase-locked loop including the PCC voltage filtering.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.PWM" title="motulator.grid.control.PWM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PWM</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.PWM" title="motulator.grid.control.PWM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PWM</span></code></a></p></td>
 <td><p>Duty ratios and realized voltage for three-phase carrier-based PWM.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.PowerSynchronizationController" title="motulator.grid.control.PowerSynchronizationController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PowerSynchronizationController</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.PowerSynchronizationController" title="motulator.grid.control.PowerSynchronizationController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PowerSynchronizationController</span></code></a></p></td>
 <td><p>Reference-feedforward power-synchronization controller.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.PowerSynchronizationFeedbacks" title="motulator.grid.control.PowerSynchronizationFeedbacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PowerSynchronizationFeedbacks</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.PowerSynchronizationFeedbacks" title="motulator.grid.control.PowerSynchronizationFeedbacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PowerSynchronizationFeedbacks</span></code></a></p></td>
 <td><p>Feedback signals for the control system in synchronous coordinates.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References"><code class="xref py py-obj docutils literal notranslate"><span class="pre">References</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References"><code class="xref py py-obj docutils literal notranslate"><span class="pre">References</span></code></a></p></td>
 <td><p>Reference signals of the grid converter controllers, NaN if not used.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.SequenceObserverBasedGridController" title="motulator.grid.control.SequenceObserverBasedGridController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceObserverBasedGridController</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.SequenceObserverBasedGridController" title="motulator.grid.control.SequenceObserverBasedGridController"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceObserverBasedGridController</span></code></a></p></td>
 <td><p>Sequence-separated disturbance-observer-based grid-forming controller.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.SequenceObserverOutputs" title="motulator.grid.control.SequenceObserverOutputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceObserverOutputs</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.SequenceObserverOutputs" title="motulator.grid.control.SequenceObserverOutputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceObserverOutputs</span></code></a></p></td>
 <td><p>Feedback signals for the control system in synchronous coordinates.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.SequenceReferences" title="motulator.grid.control.SequenceReferences"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceReferences</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#motulator.grid.control.SequenceReferences" title="motulator.grid.control.SequenceReferences"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceReferences</span></code></a></p></td>
 <td><p>Reference signals, including the sequence components.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#motulator.grid.control.limit_current" title="motulator.grid.control.limit_current"><code class="xref py py-obj docutils literal notranslate"><span class="pre">limit_current</span></code></a>(i, i_max)</p></td>
+<td><p>Limit the magnitude of the current (A), keeping its direction.</p></td>
 </tr>
 </tbody>
 </table>
@@ -966,17 +963,6 @@ used as the feedforward signal.</p>
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="motulator.grid.control.CurrentLimiter">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">CurrentLimiter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_common.html#CurrentLimiter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.CurrentLimiter" title="Link to this definition">#</a></dt>
-<dd><p>Limit the magnitude of the current, keeping its direction.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>i_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Maximum current (A), peak value.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py class">
 <dt class="sig sig-object py" id="motulator.grid.control.CurrentReferenceGenerator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">CurrentReferenceGenerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfl_current_vector.html#CurrentReferenceGenerator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.CurrentReferenceGenerator" title="Link to this definition">#</a></dt>
 <dd><p>Current reference generator for grid-following control.</p>
@@ -990,21 +976,17 @@ its magnitude is limited.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.grid.control.CurrentReferenceGenerator.compute_current_ref">
 <span class="sig-name descname"><span class="pre">compute_current_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p_g_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_g_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfl_current_vector.html#CurrentReferenceGenerator.compute_current_ref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.CurrentReferenceGenerator.compute_current_ref" title="Link to this definition">#</a></dt>
-<dd><p>Compute the current reference.</p>
+<dd><p>Compute the current reference from the power references (W, VAr).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>p_g_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Active-power reference (W).</p></li>
-<li><p><strong>q_g_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Reactive-power reference (VAr).</p></li>
-<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.grid.control.ObserverOutputs" title="motulator.grid.control.ObserverOutputs"><em>ObserverOutputs</em></a>) – Feedback signals.</p></li>
+<li><p><strong>p_g_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>q_g_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.grid.control.ObserverOutputs" title="motulator.grid.control.ObserverOutputs"><em>ObserverOutputs</em></a>)</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Reference signals with the converter current reference <cite>i_c</cite> in the
-controller coordinates and the limited power references <cite>p_g</cite> and <cite>q_g</cite>.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References">References</a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References">motulator.grid.control.References</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1186,19 +1168,24 @@ PWM converter-inverter system,” IEEE Trans. Ind. Electron., 2001,
 
 <dl class="py class">
 <dt class="sig sig-object py" id="motulator.grid.control.DisturbanceObserver">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">DisturbanceObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_o</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.000125</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#DisturbanceObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.DisturbanceObserver" title="Link to this definition">#</a></dt>
-<dd><p>Disturbance observer of the grid voltage, designed in discrete time.</p>
-<p>The observer operates in coordinates rotating at the nominal grid angular frequency
-<a class="footnote-reference brackets" href="#nur2024" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. The grid-voltage estimate is corrected by the prediction error of the
-converter current, and the pole of the estimation-error dynamics is
-<cite>exp(-alpha_o*T_s)</cite>, see <a class="reference internal" href="../../../../control/grid/grid-forming.html"><span class="doc">Disturbance-Observer-Based Grid-Forming Control</span></a>. If the converter voltage
-is unknown, it is computed from the measured PCC voltage, assuming a constant
-converter current.</p>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">DisturbanceObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_o</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_o_dc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.000125</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#DisturbanceObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.DisturbanceObserver" title="Link to this definition">#</a></dt>
+<dd><p>Disturbance observer of the grid voltage.</p>
+<p>This is the discrete-time counterpart of the observer in <a class="footnote-reference brackets" href="#nur2024" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, in coordinates
+rotating at the nominal grid angular frequency. The grid-voltage estimate is
+corrected by the prediction error of the converter current, and the pole of the
+estimation-error dynamics is <cite>exp(-alpha_o*T_s)</cite>, see
+<a class="reference internal" href="../../../../control/grid/grid-forming.html"><span class="doc">Disturbance-Observer-Based Grid-Forming Control</span></a>. If the converter voltage is unknown, it is
+computed from the measured PCC voltage, assuming a constant converter current.</p>
+<p>If the bandwidth <cite>alpha_o_dc</cite> is given, the disturbance power of the DC bus is also
+estimated, which requires the capacitance <cite>C_dc</cite> in the parameters. The estimate is
+needed in the dual-voltage-forming mode.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>par</strong> (<a class="reference internal" href="#motulator.grid.control.GridConverterPars" title="motulator.grid.control.GridConverterPars"><em>GridConverterPars</em></a>) – Grid converter parameters.</p></li>
 <li><p><strong>alpha_o</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Observer bandwidth (rad/s), defaults to 2*pi*50.</p></li>
+<li><p><strong>alpha_o_dc</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Bandwidth of the disturbance-power estimation (rad/s). Defaults to None, i.e.,
+the disturbance power is not estimated.</p></li>
 <li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Sampling period (s), defaults to 125e-6.</p></li>
 </ul>
 </dd>
@@ -1210,16 +1197,12 @@ converter current.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>u_c_ab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>None</em>) – Converter voltage (V) in stationary coordinates, averaged over the ongoing
-sampling period, or None if unknown (e.g., with blocked gates).</p></li>
-<li><p><strong>meas</strong> (<a class="reference internal" href="#motulator.grid.control.Measurements" title="motulator.grid.control.Measurements"><em>Measurements</em></a>) – Measured signals.</p></li>
+<li><p><strong>u_c_ab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>meas</strong> (<a class="reference internal" href="#motulator.grid.control.Measurements" title="motulator.grid.control.Measurements"><em>motulator.grid.control.Measurements</em></a>)</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>out</strong> – Feedback signals for the control system.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs">DisturbanceObserverOutputs</a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs">DisturbanceObserverOutputs</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1250,93 +1233,26 @@ sampling period, or None if unknown (e.g., with blocked gates).</p></li>
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="motulator.grid.control.DualDisturbanceObserver">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">DualDisturbanceObserver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_o</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_o_dc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">60</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.000125</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_dual_voltage.html#DualDisturbanceObserver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.DualDisturbanceObserver" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#motulator.grid.control.DisturbanceObserver" title="motulator.grid.control.DisturbanceObserver"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.grid.control.DisturbanceObserver</span></code></a></p>
-<p>Disturbance observer of the grid voltage and the DC-bus power.</p>
-<p>This observer extends <cite>DisturbanceObserver</cite> with an estimate of the disturbance
-power, i.e., the external power fed to the DC bus minus the grid power and the
-resistive losses. The estimate is based on the energy balance of the DC-bus
-capacitor and the inductor <a class="footnote-reference brackets" href="#mou2025" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, and it is initially zero. If the converter
-voltage is unknown, the grid power is modeled as constant. This observer can be used
-in all the modes of <cite>ObserverBasedGridController</cite>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>par</strong> (<a class="reference internal" href="#motulator.grid.control.GridConverterPars" title="motulator.grid.control.GridConverterPars"><em>GridConverterPars</em></a>) – Grid converter parameters, including the capacitance <cite>C_dc</cite>.</p></li>
-<li><p><strong>alpha_o</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Observer bandwidth of the grid voltage (rad/s), defaults to 2*pi*100.</p></li>
-<li><p><strong>alpha_o_dc</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Observer bandwidth of the disturbance power (rad/s), defaults to 2*pi*60.</p></li>
-<li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Sampling period (s), defaults to 125e-6.</p></li>
-</ul>
-</dd>
-</dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="motulator.grid.control.DualDisturbanceObserver.compute_output">
-<span class="sig-name descname"><span class="pre">compute_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u_c_ab</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meas</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_dual_voltage.html#DualDisturbanceObserver.compute_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.DualDisturbanceObserver.compute_output" title="Link to this definition">#</a></dt>
-<dd><p>Compute the feedback signals for the control system.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>u_c_ab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>None</em>) – Converter voltage (V) in stationary coordinates, averaged over the ongoing
-sampling period, or None if unknown (e.g., with blocked gates).</p></li>
-<li><p><strong>meas</strong> (<a class="reference internal" href="#motulator.grid.control.Measurements" title="motulator.grid.control.Measurements"><em>Measurements</em></a>) – Measured signals.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>out</strong> – Feedback signals for the control system.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.grid.control.DualDisturbanceObserverOutputs" title="motulator.grid.control.DualDisturbanceObserverOutputs">DualDisturbanceObserverOutputs</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="motulator.grid.control.DualDisturbanceObserver.update">
-<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">T_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_dual_voltage.html#DualDisturbanceObserver.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.DualDisturbanceObserver.update" title="Link to this definition">#</a></dt>
-<dd><p>Update the states.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
-<li><p><strong>out</strong> (<a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs"><em>motulator.grid.control.DisturbanceObserverOutputs</em></a>)</p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
-</dd>
-</dl>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="motulator.grid.control.DualDisturbanceObserverOutputs">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">DualDisturbanceObserverOutputs</span></span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_dual_voltage.html#DualDisturbanceObserverOutputs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.DualDisturbanceObserverOutputs" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.grid.control.DisturbanceObserverOutputs</span></code></a></p>
-<p>Feedback signals, including the disturbance power.</p>
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="motulator.grid.control.DualVoltageFormingReferenceGenerator">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">DualVoltageFormingReferenceGenerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_a</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_v</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_dc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">7.5</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_dual_voltage.html#DualVoltageFormingReferenceGenerator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.DualVoltageFormingReferenceGenerator" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#motulator.grid.control.GridFormingReferenceGeneratorBase" title="motulator.grid.control.GridFormingReferenceGeneratorBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.grid.control.GridFormingReferenceGeneratorBase</span></code></a></p>
-<p>Current reference generator for the dual-voltage-forming mode.</p>
-<p>The DC-bus voltage and the converter voltage magnitude are controlled <a class="footnote-reference brackets" href="#mou2025" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.
+<dt class="sig sig-object py" id="motulator.grid.control.DualVoltageFormingControlLaw">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">DualVoltageFormingControlLaw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">150</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_v</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_dc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">7.5</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_dual_voltage.html#DualVoltageFormingControlLaw"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.DualVoltageFormingControlLaw" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#motulator.grid.control.GridFormingControlLawBase" title="motulator.grid.control.GridFormingControlLawBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.grid.control.GridFormingControlLawBase</span></code></a></p>
+<p>Control law for the dual-voltage-forming mode.</p>
+<p>The DC-bus voltage and the converter voltage magnitude are controlled <a class="footnote-reference brackets" href="#mou2025" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.
 The control law and the current limitation are those of the grid-forming mode, see
-<cite>GridFormingReferenceGenerator</cite>. The active-power reference is the estimated
-external power fed to the DC bus, excluding the losses, corrected in proportion to
-the error of the DC-bus energy. The external power is obtained from the disturbance
-power given by <cite>DualDisturbanceObserver</cite>, so no cascaded DC-bus voltage controller
-is needed.</p>
+<cite>GridFormingControlLaw</cite>. The active-power reference is the estimated external power
+fed to the DC bus, excluding the losses, corrected in proportion to the error of the
+DC-bus energy. The external power is obtained from the disturbance power given by
+the observer, so no cascaded DC-bus voltage controller is needed.</p>
+<p>The bandwidth <cite>alpha_o_dc</cite> of <cite>DisturbanceObserver</cite> must be given. With the default
+bandwidths of this control law, <cite>alpha_o</cite> = 2*pi*100 and <cite>alpha_o_dc</cite> = 2*pi*60 can
+be used.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>par</strong> (<a class="reference internal" href="#motulator.grid.control.GridConverterPars" title="motulator.grid.control.GridConverterPars"><em>GridConverterPars</em></a>) – Grid converter parameters, including the capacitance <cite>C_dc</cite>.</p></li>
 <li><p><strong>i_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Maximum current (A), peak value.</p></li>
-<li><p><strong>R_a</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Active resistance (Ω), defaults to <cite>u_nom/i_max</cite>.</p></li>
-<li><p><strong>k_v</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Voltage control gain, defaults to 2. The value <cite>alpha_o/w_nom</cite> can be used,
-where <cite>alpha_o</cite> is the observer bandwidth.</p></li>
+<li><p><strong>alpha_p</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Power-control bandwidth (rad/s), defaults to 2*pi*150.</p></li>
+<li><p><strong>alpha_v</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Voltage-control bandwidth (rad/s), defaults to 2*pi*100.</p></li>
 <li><p><strong>alpha_dc</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Approximate closed-loop bandwidth of the DC-bus energy control (rad/s), defaults
 to 2*pi*7.5.</p></li>
 </ul>
@@ -1345,33 +1261,27 @@ to 2*pi*7.5.</p></li>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="mou2025" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id4">2</a>)</span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">2</a><span class="fn-bracket">]</span></span>
 <p>Mourouvin, Nurminen, Hinkkanen, Routimo, “Direct DC-bus control for
 grid-forming converters: Toward the concept of dual-voltage-forming converters,”
 IEEE Trans. Power Electron., 2025, <a class="reference external" href="https://doi.org/10.1109/TPEL.2025.3537332">https://doi.org/10.1109/TPEL.2025.3537332</a></p>
 </aside>
 </aside>
 <dl class="py method">
-<dt class="sig sig-object py" id="motulator.grid.control.DualVoltageFormingReferenceGenerator.compute_current_ref">
-<span class="sig-name descname"><span class="pre">compute_current_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u_dc_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">v_c_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_c</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_dual_voltage.html#DualVoltageFormingReferenceGenerator.compute_current_ref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.DualVoltageFormingReferenceGenerator.compute_current_ref" title="Link to this definition">#</a></dt>
-<dd><p>Compute the current reference.</p>
+<dt class="sig sig-object py" id="motulator.grid.control.DualVoltageFormingControlLaw.compute_current_ref">
+<span class="sig-name descname"><span class="pre">compute_current_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u_dc_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">v_c_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_c</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_dual_voltage.html#DualVoltageFormingControlLaw.compute_current_ref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.DualVoltageFormingControlLaw.compute_current_ref" title="Link to this definition">#</a></dt>
+<dd><p>Compute the current reference from DC and AC voltage references (V).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>u_dc_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – DC-bus voltage reference (V).</p></li>
-<li><p><strong>v_c_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Converter voltage magnitude reference (V).</p></li>
-<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.grid.control.DualDisturbanceObserverOutputs" title="motulator.grid.control.DualDisturbanceObserverOutputs"><em>DualDisturbanceObserverOutputs</em></a>) – Feedback signals.</p></li>
-<li><p><strong>k_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Current-control gain (Ω), which converts the feedback correction to the
-current reference.</p></li>
+<li><p><strong>u_dc_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>v_c_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs"><em>motulator.grid.control.DisturbanceObserverOutputs</em></a>)</p></li>
+<li><p><strong>k_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Reference signals with the limited converter current reference <cite>i_c</cite> in the
-controller coordinates and the limited active-power reference <cite>p_g</cite>.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References">References</a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References">motulator.grid.control.References</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1383,6 +1293,89 @@ controller coordinates and the limited active-power reference <cite>p_g</cite>.<
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">Feedbacks</span></span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_base.html#Feedbacks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.Feedbacks" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../../common/control/index.html#motulator.common.control.ConverterFeedbacks" title="motulator.common.control.ConverterFeedbacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motulator.common.control.ConverterFeedbacks</span></code></a>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
 <p>Feedback signals of the grid converter control system.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="motulator.grid.control.GridControlLaw">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">GridControlLaw</span></span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_base.html#GridControlLaw"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridControlLaw" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
+<p>Interface of the control laws of <cite>ObserverBasedGridController</cite>.</p>
+<p>The control law determines the mode. Unlike <cite>ControlLaw</cite>, it gives the current
+reference for transparent current control instead of the voltage reference. At every
+sampling instant, <cite>compute_current_ref</cite> is called before the modulation and <cite>update</cite>
+after it. A control law may have states, so every controller needs its own. The type
+parameter is the type of the feedback signals, i.e., the output signals of the
+observer.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="motulator.grid.control.GridControlLaw.compute_current_ref">
+<span class="sig-name descname"><span class="pre">compute_current_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dc_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ac_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_c</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_base.html#GridControlLaw.compute_current_ref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridControlLaw.compute_current_ref" title="Link to this definition">#</a></dt>
+<dd><p>Compute the current reference.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dc_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Active-power reference (W) or DC-bus voltage reference (V), depending on the
+mode.</p></li>
+<li><p><strong>ac_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Converter voltage magnitude reference (V) or reactive-power reference (VAr),
+depending on the mode.</p></li>
+<li><p><strong>fbk</strong> (<em>Fbk</em>) – Feedback signals, given by the observer.</p></li>
+<li><p><strong>k_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Current-control gain (Ω), which converts the feedback correction to the
+current reference.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Reference signals with the limited converter current reference <cite>i_c</cite> in the
+controller coordinates and the limited active-power reference <cite>p_g</cite>, which
+the DC-bus voltage controller needs for its anti-windup.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References">References</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="motulator.grid.control.GridControlLaw.dc_bus_forming">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dc_bus_forming</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#motulator.grid.control.GridControlLaw.dc_bus_forming" title="Link to this definition">#</a></dt>
+<dd><p>Mode of the DC side.</p>
+<p>True if the control law takes the DC-bus voltage reference and False if it takes
+the active-power reference.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="motulator.grid.control.GridControlLaw.grid_forming">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">grid_forming</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#motulator.grid.control.GridControlLaw.grid_forming" title="Link to this definition">#</a></dt>
+<dd><p>Mode of the AC side.</p>
+<p>True if the control law takes the AC voltage reference and False if it takes the
+reactive-power reference.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="motulator.grid.control.GridControlLaw.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_base.html#GridControlLaw.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridControlLaw.update" title="Link to this definition">#</a></dt>
+<dd><p>Update the states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ref</strong> (<em>Any</em>)</p></li>
+<li><p><strong>fbk</strong> (<em>Fbk</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
@@ -1633,15 +1626,15 @@ controller follows the active-power reference of the inner controller.</p></li>
 <dt class="sig sig-object py" id="motulator.grid.control.GridConverterPars">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">GridConverterPars</span></span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_common.html#GridConverterPars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridConverterPars" title="Link to this definition">#</a></dt>
 <dd><p>Grid converter parameters for the control system.</p>
-<p><cite>ObserverBasedGridController</cite> and its parts share these parameters. The object is
-immutable, since the parts compute their gains from the parameters when created.</p>
+<p>The disturbance-observer-based controllers and their parts share these parameters.
+The object is immutable, since the parts compute their gains from the parameters
+when created.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>L</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Total inductance estimate (H).</p></li>
 <li><p><strong>R</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Total series resistance estimate (Ω), defaults to 0.</p></li>
-<li><p><strong>C_dc</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – DC-bus capacitance estimate (F), required by <cite>DualDisturbanceObserver</cite> and
-<cite>DualVoltageFormingReferenceGenerator</cite>.</p></li>
+<li><p><strong>C_dc</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – DC-bus capacitance estimate (F), required in the dual-voltage-forming mode.</p></li>
 <li><p><strong>u_nom</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.</p></li>
 <li><p><strong>w_nom</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Nominal grid angular frequency (rad/s), defaults to 2*pi*50.</p></li>
 </ul>
@@ -1650,50 +1643,44 @@ immutable, since the parts compute their gains from the parameters when created.
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="motulator.grid.control.GridFollowingReferenceGenerator">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">GridFollowingReferenceGenerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_a</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFollowingReferenceGenerator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFollowingReferenceGenerator" title="Link to this definition">#</a></dt>
-<dd><p>Current reference generator for the grid-following mode.</p>
-<p>The active and reactive powers are controlled <a class="footnote-reference brackets" href="#nur2024" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. The current corresponding
+<dt class="sig sig-object py" id="motulator.grid.control.GridFollowingControlLaw">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">GridFollowingControlLaw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFollowingControlLaw"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFollowingControlLaw" title="Link to this definition">#</a></dt>
+<dd><p>Control law for the grid-following mode.</p>
+<p>The active and reactive powers are controlled <a class="footnote-reference brackets" href="#nur2024" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. The current corresponding
 to the power references is computed using the grid-voltage estimate, and its
-magnitude is limited. The active resistance <cite>R_a</cite> is the gain of the current error
-in the control law, whose feedback correction is converted to the current reference
-of the transparent current control.</p>
+magnitude is limited. The feedback correction of the control law is converted to the
+current reference of the transparent current control.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>par</strong> (<a class="reference internal" href="#motulator.grid.control.GridConverterPars" title="motulator.grid.control.GridConverterPars"><em>GridConverterPars</em></a>) – Grid converter parameters.</p></li>
 <li><p><strong>i_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Maximum current (A), peak value.</p></li>
-<li><p><strong>R_a</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Active resistance (Ω), defaults to <cite>0.25*u_nom/i_max</cite>.</p></li>
+<li><p><strong>alpha_p</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Power-control bandwidth (rad/s), defaults to 2*pi*50.</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
-<dt class="sig sig-object py" id="motulator.grid.control.GridFollowingReferenceGenerator.compute_current_ref">
-<span class="sig-name descname"><span class="pre">compute_current_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p_g_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_g_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_c</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFollowingReferenceGenerator.compute_current_ref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFollowingReferenceGenerator.compute_current_ref" title="Link to this definition">#</a></dt>
-<dd><p>Compute the current reference.</p>
+<dt class="sig sig-object py" id="motulator.grid.control.GridFollowingControlLaw.compute_current_ref">
+<span class="sig-name descname"><span class="pre">compute_current_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p_g_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_g_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_c</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFollowingControlLaw.compute_current_ref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFollowingControlLaw.compute_current_ref" title="Link to this definition">#</a></dt>
+<dd><p>Compute the current reference from the power references (W, VAr).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>p_g_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Active-power reference (W).</p></li>
-<li><p><strong>q_g_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Reactive-power reference (VAr).</p></li>
-<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs"><em>DisturbanceObserverOutputs</em></a>) – Feedback signals.</p></li>
-<li><p><strong>k_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Current-control gain (Ω), which converts the feedback correction to the
-current reference.</p></li>
+<li><p><strong>p_g_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>q_g_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs"><em>DisturbanceObserverOutputs</em></a>)</p></li>
+<li><p><strong>k_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Reference signals with the limited converter current reference <cite>i_c</cite> in the
-controller coordinates and the limited power references <cite>p_g</cite> and <cite>q_g</cite>.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References">References</a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References">motulator.grid.control.References</a></p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="motulator.grid.control.GridFollowingReferenceGenerator.update">
-<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFollowingReferenceGenerator.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFollowingReferenceGenerator.update" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="motulator.grid.control.GridFollowingControlLaw.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFollowingControlLaw.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFollowingControlLaw.update" title="Link to this definition">#</a></dt>
 <dd><p>No states to update.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1711,49 +1698,43 @@ controller coordinates and the limited power references <cite>p_g</cite> and <ci
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="motulator.grid.control.GridFormingReferenceGenerator">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">GridFormingReferenceGenerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_a</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_v</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFormingReferenceGenerator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFormingReferenceGenerator" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#motulator.grid.control.GridFormingReferenceGeneratorBase" title="motulator.grid.control.GridFormingReferenceGeneratorBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridFormingReferenceGeneratorBase</span></code></a></p>
-<p>Current reference generator for the grid-forming mode.</p>
-<p>The active power and the converter voltage magnitude are controlled <a class="footnote-reference brackets" href="#nur2024" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.
+<dt class="sig sig-object py" id="motulator.grid.control.GridFormingControlLaw">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">GridFormingControlLaw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_v</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFormingControlLaw"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFormingControlLaw" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#motulator.grid.control.GridFormingControlLawBase" title="motulator.grid.control.GridFormingControlLawBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridFormingControlLawBase</span></code></a></p>
+<p>Control law for the grid-forming mode.</p>
+<p>The active power and the converter voltage magnitude are controlled <a class="footnote-reference brackets" href="#nur2024" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.
 This mode is of the reference-feedforward power-synchronization type, see
 <cite>PowerSynchronizationController</cite>. The feedback correction of the control law is
 converted to the current reference of the transparent current control. The
 correction of the reactive current is applied first, and the rest of the current
 limit <cite>i_max</cite> is available for the active current. The active-power reference is
-limited accordingly, similarly to <a class="footnote-reference brackets" href="#maa2026" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>, which helps to maintain synchronism
+limited accordingly, similarly to <a class="footnote-reference brackets" href="#maa2026" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>, which helps to maintain synchronism
 during grid-voltage sags.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>par</strong> (<a class="reference internal" href="#motulator.grid.control.GridConverterPars" title="motulator.grid.control.GridConverterPars"><em>GridConverterPars</em></a>) – Grid converter parameters.</p></li>
 <li><p><strong>i_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Maximum current (A), peak value.</p></li>
-<li><p><strong>R_a</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Active resistance (Ω), defaults to <cite>0.25*u_nom/i_max</cite>.</p></li>
-<li><p><strong>k_v</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Voltage control gain, defaults to 1. The value <cite>alpha_o/w_nom</cite> can be used,
-where <cite>alpha_o</cite> is the observer bandwidth.</p></li>
+<li><p><strong>alpha_p</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Power-control bandwidth (rad/s), defaults to 2*pi*50.</p></li>
+<li><p><strong>alpha_v</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Voltage-control bandwidth (rad/s), defaults to 2*pi*50.</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
-<dt class="sig sig-object py" id="motulator.grid.control.GridFormingReferenceGenerator.compute_current_ref">
-<span class="sig-name descname"><span class="pre">compute_current_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p_g_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">v_c_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_c</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFormingReferenceGenerator.compute_current_ref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFormingReferenceGenerator.compute_current_ref" title="Link to this definition">#</a></dt>
-<dd><p>Compute the current reference.</p>
+<dt class="sig sig-object py" id="motulator.grid.control.GridFormingControlLaw.compute_current_ref">
+<span class="sig-name descname"><span class="pre">compute_current_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p_g_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">v_c_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_c</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFormingControlLaw.compute_current_ref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFormingControlLaw.compute_current_ref" title="Link to this definition">#</a></dt>
+<dd><p>Compute the current reference from power (W) and voltage (V) references.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>p_g_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Active-power reference (W).</p></li>
-<li><p><strong>v_c_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Converter voltage magnitude reference (V).</p></li>
-<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs"><em>DisturbanceObserverOutputs</em></a>) – Feedback signals.</p></li>
-<li><p><strong>k_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Current-control gain (Ω), which converts the feedback correction to the
-current reference.</p></li>
+<li><p><strong>p_g_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>v_c_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs"><em>DisturbanceObserverOutputs</em></a>)</p></li>
+<li><p><strong>k_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Reference signals with the limited converter current reference <cite>i_c</cite> in the
-controller coordinates and the limited active-power reference <cite>p_g</cite>.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References">References</a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References">motulator.grid.control.References</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1761,113 +1742,31 @@ controller coordinates and the limited active-power reference <cite>p_g</cite>.<
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="motulator.grid.control.GridFormingReferenceGeneratorBase">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">GridFormingReferenceGeneratorBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_v</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFormingReferenceGeneratorBase"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFormingReferenceGeneratorBase" title="Link to this definition">#</a></dt>
-<dd><p>Base class for the reference generators of the grid-forming modes.</p>
+<dt class="sig sig-object py" id="motulator.grid.control.GridFormingControlLawBase">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">GridFormingControlLawBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_v</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFormingControlLawBase"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFormingControlLawBase" title="Link to this definition">#</a></dt>
+<dd><p>Base class for the control laws of the grid-forming modes.</p>
 <p>The subclasses give the active-power reference in <cite>compute_current_ref</cite>. The control
 law, the current limitation, and the parameters are described in
-<cite>GridFormingReferenceGenerator</cite>.</p>
+<cite>GridFormingControlLaw</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>par</strong> (<a class="reference internal" href="#motulator.grid.control.GridConverterPars" title="motulator.grid.control.GridConverterPars"><em>motulator.grid.control.GridConverterPars</em></a>)</p></li>
 <li><p><strong>i_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
-<li><p><strong>R_a</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
-<li><p><strong>k_v</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>alpha_p</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>alpha_v</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
-<dt class="sig sig-object py" id="motulator.grid.control.GridFormingReferenceGeneratorBase.update">
-<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFormingReferenceGeneratorBase.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFormingReferenceGeneratorBase.update" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="motulator.grid.control.GridFormingControlLawBase.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#GridFormingControlLawBase.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridFormingControlLawBase.update" title="Link to this definition">#</a></dt>
 <dd><p>No states to update.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ref</strong> (<a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References"><em>motulator.grid.control.References</em></a>)</p></li>
 <li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.grid.control.DisturbanceObserverOutputs" title="motulator.grid.control.DisturbanceObserverOutputs"><em>DisturbanceObserverOutputs</em></a>)</p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
-</dd>
-</dl>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="motulator.grid.control.GridReferenceGenerator">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">GridReferenceGenerator</span></span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_base.html#GridReferenceGenerator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridReferenceGenerator" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
-<p>Interface of the current reference generators that select the mode.</p>
-<p>These generators are used in <cite>ObserverBasedGridController</cite>. The methods are those
-of <cite>BaseCurrentReferenceGenerator</cite>, except that the references given to
-<cite>compute_current_ref</cite> depend on the mode and that the current-control gain is also
-given. The type parameter is the type of the feedback signals, i.e., the output
-signals of the observer.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="motulator.grid.control.GridReferenceGenerator.compute_current_ref">
-<span class="sig-name descname"><span class="pre">compute_current_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dc_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ac_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_c</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_base.html#GridReferenceGenerator.compute_current_ref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridReferenceGenerator.compute_current_ref" title="Link to this definition">#</a></dt>
-<dd><p>Compute the current reference.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dc_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Active-power reference (W) or DC-bus voltage reference (V), depending on the
-mode.</p></li>
-<li><p><strong>ac_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Converter voltage magnitude reference (V) or reactive-power reference (VAr),
-depending on the mode.</p></li>
-<li><p><strong>fbk</strong> (<em>Fbk</em>) – Feedback signals, given by the observer.</p></li>
-<li><p><strong>k_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Current-control gain (Ω), which converts the feedback correction to the
-current reference.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Reference signals with the limited converter current reference <cite>i_c</cite> in the
-controller coordinates and the limited active-power reference <cite>p_g</cite>, which
-the DC-bus voltage controller needs for its anti-windup.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References">References</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="motulator.grid.control.GridReferenceGenerator.dc_bus_forming">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dc_bus_forming</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#motulator.grid.control.GridReferenceGenerator.dc_bus_forming" title="Link to this definition">#</a></dt>
-<dd><p>Mode of the DC side.</p>
-<p>True if the generator takes the DC-bus voltage reference and False if it takes
-the active-power reference.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="motulator.grid.control.GridReferenceGenerator.grid_forming">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">grid_forming</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#motulator.grid.control.GridReferenceGenerator.grid_forming" title="Link to this definition">#</a></dt>
-<dd><p>Mode of the AC side.</p>
-<p>True if the generator takes the AC voltage reference and False if it takes the
-reactive-power reference.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="motulator.grid.control.GridReferenceGenerator.update">
-<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_base.html#GridReferenceGenerator.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.GridReferenceGenerator.update" title="Link to this definition">#</a></dt>
-<dd><p>Update the states.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ref</strong> (<em>Any</em>)</p></li>
-<li><p><strong>fbk</strong> (<em>Fbk</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1885,7 +1784,7 @@ reactive-power reference.</p>
 <p>Away from the duty-ratio limits, the dead time <cite>t_d</cite> causes the duty-ratio error
 <cite>sign(i)*t_d/(2*T_half)</cite>, where <cite>T_half</cite> is the half carrier period, and the
 threshold voltage <cite>u_th</cite> of the power semiconductor devices the error
-<cite>sign(i)*u_th/u_dc</cite> <a class="footnote-reference brackets" href="#cho1996" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The realized duty ratios are <cite>d_abc - d_err</cite>,
+<cite>sign(i)*u_th/u_dc</cite> <a class="footnote-reference brackets" href="#cho1996" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The realized duty ratios are <cite>d_abc - d_err</cite>,
 consistent with <cite>motulator.common.model.VoltageSourceConverter</cite>. The model is
 averaged over a carrier period.</p>
 <dl class="field-list simple">
@@ -1901,7 +1800,7 @@ used, matching the converter model, see <cite>motulator.common.utils.SmoothSign<
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="cho1996" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">3</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">3</a><span class="fn-bracket">]</span></span>
 <p>Choi, Sul, “Inverter output voltage synthesis using novel dead time
 compensation,” IEEE Trans. Power Electron., 1996,
 <a class="reference external" href="https://doi.org/10.1109/63.486169">https://doi.org/10.1109/63.486169</a></p>
@@ -1967,25 +1866,22 @@ sampling period, or None if unknown (e.g., with blocked gates).</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="motulator.grid.control.ObserverBasedGridController">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">ObserverBasedGridController</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference_gen</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">observer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">400</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.000125</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#ObserverBasedGridController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.ObserverBasedGridController" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">ObserverBasedGridController</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">control_law</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">observer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">400</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.000125</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#ObserverBasedGridController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.ObserverBasedGridController" title="Link to this definition">#</a></dt>
 <dd><p>Disturbance-observer-based controller for grid converters.</p>
-<p>This implements the control method described in <a class="footnote-reference brackets" href="#nur2024" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. The current reference
-given by the reference generator is realized with transparent current control, and
-the disturbance observer provides the integral action. The reference generator
-selects the grid-forming, grid-following, or dual-voltage-forming mode. The observer
+<p>This implements the control method described in <a class="footnote-reference brackets" href="#nur2024" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. The control law
+determines the mode: grid-forming, grid-following, or dual-voltage-forming. The
+current reference given by the control law is realized with transparent current
+control, and the disturbance observer provides the integral action. The observer
 holds the states that the modes share, so the mode can be changed during the
-operation by replacing the attribute <cite>reference_gen</cite>. The dual-voltage-forming mode
-needs the signals of <cite>DualDisturbanceObserver</cite>, which can be used in all the modes.
-The type parameter is the type of the feedback signals.</p>
+operation by replacing the attribute <cite>control_law</cite>. The type parameter is the type
+of the feedback signals.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>par</strong> (<a class="reference internal" href="#motulator.grid.control.GridConverterPars" title="motulator.grid.control.GridConverterPars"><em>GridConverterPars</em></a>) – Grid converter parameters, the same as those of the parts.</p></li>
-<li><p><strong>reference_gen</strong> (<a class="reference internal" href="#motulator.grid.control.GridReferenceGenerator" title="motulator.grid.control.GridReferenceGenerator"><em>GridReferenceGenerator</em></a><em>[</em><em>Fbk</em><em>]</em>) – Current reference generator, e.g., <a class="reference internal" href="#motulator.grid.control.GridFormingReferenceGenerator" title="motulator.grid.control.GridFormingReferenceGenerator"><code class="xref py py-class docutils literal notranslate"><span class="pre">GridFormingReferenceGenerator</span></code></a>,
-<a class="reference internal" href="#motulator.grid.control.GridFollowingReferenceGenerator" title="motulator.grid.control.GridFollowingReferenceGenerator"><code class="xref py py-class docutils literal notranslate"><span class="pre">GridFollowingReferenceGenerator</span></code></a>, or
-<a class="reference internal" href="#motulator.grid.control.DualVoltageFormingReferenceGenerator" title="motulator.grid.control.DualVoltageFormingReferenceGenerator"><code class="xref py py-class docutils literal notranslate"><span class="pre">DualVoltageFormingReferenceGenerator</span></code></a>.</p></li>
-<li><p><strong>observer</strong> (<a class="reference internal" href="#motulator.grid.control.Observer" title="motulator.grid.control.Observer"><em>Observer</em></a><em>[</em><em>Fbk</em><em>]</em>) – Observer, e.g., <a class="reference internal" href="#motulator.grid.control.DisturbanceObserver" title="motulator.grid.control.DisturbanceObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">DisturbanceObserver</span></code></a> or
-<a class="reference internal" href="#motulator.grid.control.DualDisturbanceObserver" title="motulator.grid.control.DualDisturbanceObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">DualDisturbanceObserver</span></code></a>.</p></li>
+<li><p><strong>control_law</strong> (<a class="reference internal" href="#motulator.grid.control.GridControlLaw" title="motulator.grid.control.GridControlLaw"><em>GridControlLaw</em></a><em>[</em><em>Fbk</em><em>]</em>) – Control law, e.g., <a class="reference internal" href="#motulator.grid.control.GridFormingControlLaw" title="motulator.grid.control.GridFormingControlLaw"><code class="xref py py-class docutils literal notranslate"><span class="pre">GridFormingControlLaw</span></code></a>,
+<a class="reference internal" href="#motulator.grid.control.GridFollowingControlLaw" title="motulator.grid.control.GridFollowingControlLaw"><code class="xref py py-class docutils literal notranslate"><span class="pre">GridFollowingControlLaw</span></code></a>, or <a class="reference internal" href="#motulator.grid.control.DualVoltageFormingControlLaw" title="motulator.grid.control.DualVoltageFormingControlLaw"><code class="xref py py-class docutils literal notranslate"><span class="pre">DualVoltageFormingControlLaw</span></code></a>.</p></li>
+<li><p><strong>observer</strong> (<a class="reference internal" href="#motulator.grid.control.Observer" title="motulator.grid.control.Observer"><em>Observer</em></a><em>[</em><em>Fbk</em><em>]</em>) – Observer, e.g., <a class="reference internal" href="#motulator.grid.control.DisturbanceObserver" title="motulator.grid.control.DisturbanceObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">DisturbanceObserver</span></code></a>.</p></li>
 <li><p><strong>alpha_c</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Current-control bandwidth (rad/s), defaults to 2*pi*400.</p></li>
 <li><p><strong>T_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Sampling period (s), defaults to 125e-6.</p></li>
 </ul>
@@ -1995,17 +1891,10 @@ The type parameter is the type of the feedback signals.</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="nur2024" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id5">2</a>,<a role="doc-backlink" href="#id6">3</a>,<a role="doc-backlink" href="#id9">4</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id4">2</a>,<a role="doc-backlink" href="#id5">3</a>,<a role="doc-backlink" href="#id8">4</a>)</span>
 <p>Nurminen, Mourouvin, Hinkkanen, Kukkola, “Multifunctional grid-forming
 converter control based on a disturbance observer,” IEEE Trans. Power Electron.,
 2024, <a class="reference external" href="https://doi.org/10.1109/TPEL.2024.3433503">https://doi.org/10.1109/TPEL.2024.3433503</a></p>
-</aside>
-<aside class="footnote brackets" id="maa2026" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id7">1</a>,<a role="doc-backlink" href="#id16">2</a>)</span>
-<p>Määttä, Hinkkanen, Nurminen, Karaca, Mourouvin, Kukkola, Harnefors,
-“Disturbance-observer-based grid-forming control for unbalanced grids,” 2026,
-<a class="reference external" href="https://arxiv.org/abs/2608.11857">https://arxiv.org/abs/2608.11857</a></p>
 </aside>
 </aside>
 <dl class="py method">
@@ -2038,6 +1927,17 @@ is the converter voltage magnitude or the reactive power, depending on the mode.
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="#motulator.grid.control.References" title="motulator.grid.control.References">motulator.grid.control.References</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="motulator.grid.control.ObserverBasedGridController.control_law">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">control_law</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#motulator.grid.control.GridControlLaw" title="motulator.grid.control.GridControlLaw"><span class="pre">motulator.grid.control.GridControlLaw</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Fbk</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#motulator.grid.control.ObserverBasedGridController.control_law" title="Link to this definition">#</a></dt>
+<dd><p>Control law, which can be replaced during the operation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#motulator.grid.control.GridControlLaw" title="motulator.grid.control.GridControlLaw">motulator.grid.control.GridControlLaw</a>[Fbk]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -2095,17 +1995,6 @@ is the converter voltage magnitude or the reactive power, depending on the mode.
 </dl>
 </dd></dl>
 
-<dl class="py property">
-<dt class="sig sig-object py" id="motulator.grid.control.ObserverBasedGridController.reference_gen">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reference_gen</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#motulator.grid.control.GridReferenceGenerator" title="motulator.grid.control.GridReferenceGenerator"><span class="pre">motulator.grid.control.GridReferenceGenerator</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Fbk</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#motulator.grid.control.ObserverBasedGridController.reference_gen" title="Link to this definition">#</a></dt>
-<dd><p>Reference generator, which can be replaced during the operation.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.grid.control.GridReferenceGenerator" title="motulator.grid.control.GridReferenceGenerator">motulator.grid.control.GridReferenceGenerator</a>[Fbk]</p>
-</dd>
-</dl>
-</dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.grid.control.ObserverBasedGridController.update">
 <span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_observer.html#ObserverBasedGridController.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.ObserverBasedGridController.update" title="Link to this definition">#</a></dt>
@@ -2150,19 +2039,16 @@ the PLL is locked, with the bandwidth <cite>2*alpha_pll</cite>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.grid.control.PLL.compute_output">
 <span class="sig-name descname"><span class="pre">compute_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u_c_ab</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meas</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfl_current_vector.html#PLL.compute_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.PLL.compute_output" title="Link to this definition">#</a></dt>
-<dd><p>Compute the feedback signals for the control system.</p>
+<dd><p>Compute the feedback signals without using the converter voltage.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>u_c_ab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>None</em>) – Converter voltage (V) in stationary coordinates, not used.</p></li>
-<li><p><strong>meas</strong> (<a class="reference internal" href="#motulator.grid.control.Measurements" title="motulator.grid.control.Measurements"><em>Measurements</em></a>) – Measured signals.</p></li>
+<li><p><strong>u_c_ab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>meas</strong> (<a class="reference internal" href="#motulator.grid.control.Measurements" title="motulator.grid.control.Measurements"><em>motulator.grid.control.Measurements</em></a>)</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>out</strong> – Feedback signals for the control system.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.grid.control.ObserverOutputs" title="motulator.grid.control.ObserverOutputs">ObserverOutputs</a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.grid.control.ObserverOutputs" title="motulator.grid.control.ObserverOutputs">ObserverOutputs</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2191,10 +2077,10 @@ the PLL is locked, with the bandwidth <cite>2*alpha_pll</cite>.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">PWM</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'SVPWM'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overmodulation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'MPE'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d_err</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feedforward</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_pred</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">single_update</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/control/_pwm.html#PWM"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.PWM" title="Link to this definition">#</a></dt>
 <dd><p>Duty ratios and realized voltage for three-phase carrier-based PWM.</p>
 <p>This computes the duty ratios for space-vector PWM or discontinuous PWM (DPWM)
-<a class="footnote-reference brackets" href="#hav1999" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>, including the overmodulation <a class="footnote-reference brackets" href="#hav1999b" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>. The realized voltage is
+<a class="footnote-reference brackets" href="#hav1999" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>, including the overmodulation <a class="footnote-reference brackets" href="#hav1999b" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. The realized voltage is
 reconstructed from the duty ratios and the measured DC-bus voltage, taking into
 account the computational delay of one sampling period.</p>
-<p>In DPWM <a class="footnote-reference brackets" href="#hav1998" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>, each leg is clamped to a DC rail for 120° of the fundamental
+<p>In DPWM <a class="footnote-reference brackets" href="#hav1998" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>, each leg is clamped to a DC rail for 120° of the fundamental
 period in the linear modulation range, which reduces the average switching frequency
 to about 2/3 of the carrier frequency. The voltage is the same as in space-vector
 PWM.</p>
@@ -2230,7 +2116,7 @@ voltage (V), and half carrier period (s), i.e., the realized duty ratios are
 <li><p><strong>k_pred</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Prediction factor of the currents for the feedforward compensation, defaults to
 1.5 (the middle of the sampling period in which the duty ratios are applied).</p></li>
 <li><p><strong>d_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Minimum duty ratio of a switching leg, e.g., due to the gate drivers
-<a class="footnote-reference brackets" href="#wel2006" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>, in the range [0, 0.5), defaults to 0 (no limit). A duty ratio in
+<a class="footnote-reference brackets" href="#wel2006" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>, in the range [0, 0.5), defaults to 0 (no limit). A duty ratio in
 the range <cite>(0, d_min)</cite> is rounded to 0 or <cite>d_min</cite>, and in the range
 <cite>(1 - d_min, 1)</cite> to <cite>1 - d_min</cite> or 1, whichever gives the realized duty ratio
 nearer to that of the voltage reference.</p></li>
@@ -2243,24 +2129,24 @@ is <cite>T_s</cite>). Must match the system model.</p></li>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="hav1999" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">6</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">5</a><span class="fn-bracket">]</span></span>
 <p>Hava, Kerkman, Lipo, “Simple analytical and graphical methods for
 carrier-based PWM-VSI drives,” IEEE Trans. Power Electron., 1999,
 <a class="reference external" href="https://doi.org/10.1109/63.737592">https://doi.org/10.1109/63.737592</a></p>
 </aside>
 <aside class="footnote brackets" id="hav1999b" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">7</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">6</a><span class="fn-bracket">]</span></span>
 <p>Hava, Sul, Kerkman, Lipo, “Dynamic overmodulation characteristics of
 triangle intersection PWM methods,” IEEE Trans. Ind. Appl., 1999,
 <a class="reference external" href="https://doi.org/10.1109/28.777199">https://doi.org/10.1109/28.777199</a></p>
 </aside>
 <aside class="footnote brackets" id="hav1998" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">8</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">7</a><span class="fn-bracket">]</span></span>
 <p>Hava, Kerkman, Lipo, “A high-performance generalized discontinuous PWM
 algorithm,” IEEE Trans. Ind. Appl., 1998, <a class="reference external" href="https://doi.org/10.1109/28.720446">https://doi.org/10.1109/28.720446</a></p>
 </aside>
 <aside class="footnote brackets" id="wel2006" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id13">9</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">8</a><span class="fn-bracket">]</span></span>
 <p>Welchko, Schulz, Hiti, “Effects and compensation of dead-time and
 minimum pulse-width limitations in two-level PWM voltage source inverters,” Proc.
 IEEE IAS Annu. Meeting, 2006, <a class="reference external" href="https://doi.org/10.1109/IAS.2006.256630">https://doi.org/10.1109/IAS.2006.256630</a></p>
@@ -2332,7 +2218,7 @@ sampling periods in stationary coordinates.</p></li>
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">six_step_overmodulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u_c_ref_ab</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_dc</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/common/control/_pwm.html#PWM.six_step_overmodulation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.PWM.six_step_overmodulation" title="Link to this definition">#</a></dt>
 <dd><p>Overmodulation up to six-step operation.</p>
 <p>This method modifies the angle of the voltage reference vector in the
-overmodulation region such that the six-step operation is reached <a class="footnote-reference brackets" href="#bol1997" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>.</p>
+overmodulation region such that the six-step operation is reached <a class="footnote-reference brackets" href="#bol1997" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2350,7 +2236,7 @@ overmodulation region such that the six-step operation is reached <a class="foot
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="bol1997" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">10</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id13">9</a><span class="fn-bracket">]</span></span>
 <p>Bolognani, Zigliotto, “Novel digital continuous control of SVM
 inverters in the overmodulation range,” IEEE Trans. Ind. Appl., 1997,
 <a class="reference external" href="https://doi.org/10.1109/28.568019">https://doi.org/10.1109/28.568019</a></p>
@@ -2381,7 +2267,7 @@ inverters in the overmodulation range,” IEEE Trans. Ind. Appl., 1997,
 <dt class="sig sig-object py" id="motulator.grid.control.PowerSynchronizationController">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">PowerSynchronizationController</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_nom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">sqrt(2</span> <span class="pre">/</span> <span class="pre">3)</span> <span class="pre">*</span> <span class="pre">400</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_nom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_a</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_b</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.000125</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_psc.html#PowerSynchronizationController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.PowerSynchronizationController" title="Link to this definition">#</a></dt>
 <dd><p>Reference-feedforward power-synchronization controller.</p>
-<p>This implements the reference-feedforward power-synchronization control <a class="footnote-reference brackets" href="#har2020" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>.
+<p>This implements the reference-feedforward power-synchronization control <a class="footnote-reference brackets" href="#har2020" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>.
 Gate blocking is not supported, since the controller synchronizes with the grid
 through the active power.</p>
 <dl class="field-list simple">
@@ -2401,7 +2287,7 @@ through the active power.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="har2020" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">11</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">10</a><span class="fn-bracket">]</span></span>
 <p>Harnefors, Rahman, Hinkkanen, Routimo, “Reference-feedforward
 power-synchronization control,” IEEE Trans. Power Electron., 2020,
 <a class="reference external" href="https://doi.org/10.1109/TPEL.2020.2970991">https://doi.org/10.1109/TPEL.2020.2970991</a></p>
@@ -2503,10 +2389,10 @@ power-synchronization control,” IEEE Trans. Power Electron., 2020,
 
 <dl class="py class">
 <dt class="sig sig-object py" id="motulator.grid.control.SequenceObserverBasedGridController">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">SequenceObserverBasedGridController</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_d_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u_nom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">sqrt(2</span> <span class="pre">/</span> <span class="pre">3)</span> <span class="pre">*</span> <span class="pre">400</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_nom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_a</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_v</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_n</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_o</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zeta_o</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_l</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.000125</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_sequence_observer.html#SequenceObserverBasedGridController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.SequenceObserverBasedGridController" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">SequenceObserverBasedGridController</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_d_max</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_v</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_n</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_o</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zeta_o</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha_l</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.000125</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_sequence_observer.html#SequenceObserverBasedGridController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.SequenceObserverBasedGridController" title="Link to this definition">#</a></dt>
 <dd><p>Sequence-separated disturbance-observer-based grid-forming controller.</p>
 <p>This implements the grid-forming mode of the control method described in
-<a class="footnote-reference brackets" href="#maa2026" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>, with transparent current control. The positive-sequence active power
+<a class="footnote-reference brackets" href="#maa2026" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>, with transparent current control. The positive-sequence active power
 and converter-voltage magnitude are controlled, while the negative-sequence
 converter voltage is suppressed. The disturbance observer estimates the positive-
 and negative-sequence grid voltages. The active-power reference is limited to a
@@ -2516,16 +2402,13 @@ exceed <cite>i_max</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
+<li><p><strong>par</strong> (<a class="reference internal" href="#motulator.grid.control.GridConverterPars" title="motulator.grid.control.GridConverterPars"><em>GridConverterPars</em></a>) – Grid converter parameters.</p></li>
 <li><p><strong>i_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Maximum current (A), peak value.</p></li>
 <li><p><strong>i_d_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Maximum active current (A), peak value, for the active-power reference
 limitation. It should be somewhat below <cite>i_max</cite>, e.g., 1.1 p.u. when <cite>i_max</cite> is
 1.3 p.u., so that the current limit is not reached in steady state.</p></li>
-<li><p><strong>L</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Total inductance estimate (H).</p></li>
-<li><p><strong>R</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Total series resistance estimate (Ω), defaults to 0.</p></li>
-<li><p><strong>u_nom</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.</p></li>
-<li><p><strong>w_nom</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Nominal grid angular frequency (rad/s), defaults to 2*pi*50.</p></li>
-<li><p><strong>R_a</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Active resistance (Ω), defaults to <cite>0.2*u_nom/i_max</cite>.</p></li>
-<li><p><strong>k_v</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Voltage control gain, defaults to 1.</p></li>
+<li><p><strong>alpha_p</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Power-control bandwidth (rad/s), defaults to 2*pi*50.</p></li>
+<li><p><strong>alpha_v</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Voltage-control bandwidth (rad/s), defaults to 2*pi*25.</p></li>
 <li><p><strong>k_n</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Negative-sequence voltage gain, defaults to 2.</p></li>
 <li><p><strong>w_o</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Observer natural frequency (rad/s), defaults to 2*pi*50.</p></li>
 <li><p><strong>zeta_o</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Observer damping ratio, defaults to 1.</p></li>
@@ -2539,6 +2422,16 @@ limitation. It should be somewhat below <cite>i_max</cite>, e.g., 1.1 p.u. when 
 <p>The controller compensates for the computational and zero-order-hold delays itself
 (<cite>k_comp = 0</cite>) by advancing the angle of the positive-sequence voltage reference by
 <cite>1.5*w_nom*T_s</cite> and retarding that of the negative sequence by the same angle.</p>
+<p class="rubric">References</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="maa2026" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id6">1</a>,<a role="doc-backlink" href="#id15">2</a>)</span>
+<p>Määttä, Hinkkanen, Nurminen, Karaca, Mourouvin, Kukkola, Harnefors,
+“Disturbance-observer-based grid-forming control for unbalanced grids,” 2026,
+<a class="reference external" href="https://arxiv.org/abs/2608.11857">https://arxiv.org/abs/2608.11857</a></p>
+</aside>
+</aside>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.grid.control.SequenceObserverBasedGridController.compute_output">
 <span class="sig-name descname"><span class="pre">compute_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p_g_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">v_c_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_gfm_sequence_observer.html#SequenceObserverBasedGridController.compute_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.SequenceObserverBasedGridController.compute_output" title="Link to this definition">#</a></dt>
@@ -2634,6 +2527,23 @@ limitation. It should be somewhat below <cite>i_max</cite>, e.g., 1.1 p.u. when 
 <p>Reference signals, including the sequence components.</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="motulator.grid.control.limit_current">
+<span class="sig-prename descclassname"><span class="pre">motulator.grid.control.</span></span><span class="sig-name descname"><span class="pre">limit_current</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_max</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/motulator/grid/control/_common.html#limit_current"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.grid.control.limit_current" title="Link to this definition">#</a></dt>
+<dd><p>Limit the magnitude of the current (A), keeping its direction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a>)</p></li>
+<li><p><strong>i_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 </section>
 
@@ -2685,6 +2595,7 @@ limitation. It should be somewhat below <cite>i_max</cite>, e.g., 1.1 p.u. when 
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classes">Classes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#package-contents">Package Contents</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.BaseCurrentReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">BaseCurrentReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.BaseCurrentReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">BaseCurrentReferenceGenerator.compute_current_ref()</span></code></a></li>
@@ -2702,7 +2613,6 @@ limitation. It should be somewhat below <cite>i_max</cite>, e.g., 1.1 p.u. when 
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.CurrentController.update"><code class="docutils literal notranslate"><span class="pre">CurrentController.update()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.CurrentLimiter"><code class="docutils literal notranslate"><span class="pre">CurrentLimiter</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.CurrentReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">CurrentReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.CurrentReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">CurrentReferenceGenerator.compute_current_ref()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.CurrentReferenceGenerator.update"><code class="docutils literal notranslate"><span class="pre">CurrentReferenceGenerator.update()</span></code></a></li>
@@ -2727,17 +2637,18 @@ limitation. It should be somewhat below <cite>i_max</cite>, e.g., 1.1 p.u. when 
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DisturbanceObserverOutputs"><code class="docutils literal notranslate"><span class="pre">DisturbanceObserverOutputs</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualDisturbanceObserver"><code class="docutils literal notranslate"><span class="pre">DualDisturbanceObserver</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualDisturbanceObserver.compute_output"><code class="docutils literal notranslate"><span class="pre">DualDisturbanceObserver.compute_output()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualDisturbanceObserver.update"><code class="docutils literal notranslate"><span class="pre">DualDisturbanceObserver.update()</span></code></a></li>
-</ul>
-</li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualDisturbanceObserverOutputs"><code class="docutils literal notranslate"><span class="pre">DualDisturbanceObserverOutputs</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualVoltageFormingReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">DualVoltageFormingReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualVoltageFormingReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">DualVoltageFormingReferenceGenerator.compute_current_ref()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualVoltageFormingControlLaw"><code class="docutils literal notranslate"><span class="pre">DualVoltageFormingControlLaw</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.DualVoltageFormingControlLaw.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">DualVoltageFormingControlLaw.compute_current_ref()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.Feedbacks"><code class="docutils literal notranslate"><span class="pre">Feedbacks</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridControlLaw"><code class="docutils literal notranslate"><span class="pre">GridControlLaw</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridControlLaw.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridControlLaw.compute_current_ref()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridControlLaw.dc_bus_forming"><code class="docutils literal notranslate"><span class="pre">GridControlLaw.dc_bus_forming</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridControlLaw.grid_forming"><code class="docutils literal notranslate"><span class="pre">GridControlLaw.grid_forming</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridControlLaw.update"><code class="docutils literal notranslate"><span class="pre">GridControlLaw.update()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridController"><code class="docutils literal notranslate"><span class="pre">GridController</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridController.compute_output"><code class="docutils literal notranslate"><span class="pre">GridController.compute_output()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridController.compute_standby_output"><code class="docutils literal notranslate"><span class="pre">GridController.compute_standby_output()</span></code></a></li>
@@ -2759,24 +2670,17 @@ limitation. It should be somewhat below <cite>i_max</cite>, e.g., 1.1 p.u. when 
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridConverterPars"><code class="docutils literal notranslate"><span class="pre">GridConverterPars</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">GridFollowingReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridFollowingReferenceGenerator.compute_current_ref()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingReferenceGenerator.update"><code class="docutils literal notranslate"><span class="pre">GridFollowingReferenceGenerator.update()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingControlLaw"><code class="docutils literal notranslate"><span class="pre">GridFollowingControlLaw</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingControlLaw.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridFollowingControlLaw.compute_current_ref()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFollowingControlLaw.update"><code class="docutils literal notranslate"><span class="pre">GridFollowingControlLaw.update()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">GridFormingReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridFormingReferenceGenerator.compute_current_ref()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingControlLaw"><code class="docutils literal notranslate"><span class="pre">GridFormingControlLaw</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingControlLaw.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridFormingControlLaw.compute_current_ref()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingReferenceGeneratorBase"><code class="docutils literal notranslate"><span class="pre">GridFormingReferenceGeneratorBase</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingReferenceGeneratorBase.update"><code class="docutils literal notranslate"><span class="pre">GridFormingReferenceGeneratorBase.update()</span></code></a></li>
-</ul>
-</li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridReferenceGenerator"><code class="docutils literal notranslate"><span class="pre">GridReferenceGenerator</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridReferenceGenerator.compute_current_ref"><code class="docutils literal notranslate"><span class="pre">GridReferenceGenerator.compute_current_ref()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridReferenceGenerator.dc_bus_forming"><code class="docutils literal notranslate"><span class="pre">GridReferenceGenerator.dc_bus_forming</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridReferenceGenerator.grid_forming"><code class="docutils literal notranslate"><span class="pre">GridReferenceGenerator.grid_forming</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridReferenceGenerator.update"><code class="docutils literal notranslate"><span class="pre">GridReferenceGenerator.update()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingControlLawBase"><code class="docutils literal notranslate"><span class="pre">GridFormingControlLawBase</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.GridFormingControlLawBase.update"><code class="docutils literal notranslate"><span class="pre">GridFormingControlLawBase.update()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.InverterNonlinearity"><code class="docutils literal notranslate"><span class="pre">InverterNonlinearity</span></code></a></li>
@@ -2789,11 +2693,11 @@ limitation. It should be somewhat below <cite>i_max</cite>, e.g., 1.1 p.u. when 
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.compute_output"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.compute_output()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.compute_standby_output"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.compute_standby_output()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.control_law"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.control_law</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.dc_bus_forming"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.dc_bus_forming</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.get_feedback"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.get_feedback()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.grid_forming"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.grid_forming</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.post_process"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.post_process()</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.reference_gen"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.reference_gen</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.ObserverBasedGridController.update"><code class="docutils literal notranslate"><span class="pre">ObserverBasedGridController.update()</span></code></a></li>
 </ul>
 </li>
@@ -2830,6 +2734,7 @@ limitation. It should be somewhat below <cite>i_max</cite>, e.g., 1.1 p.u. when 
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.SequenceObserverOutputs"><code class="docutils literal notranslate"><span class="pre">SequenceObserverOutputs</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.SequenceReferences"><code class="docutils literal notranslate"><span class="pre">SequenceReferences</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motulator.grid.control.limit_current"><code class="docutils literal notranslate"><span class="pre">limit_current()</span></code></a></li>
 </ul>
 </li>
 </ul>

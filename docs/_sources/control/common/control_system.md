@@ -19,7 +19,7 @@ The vector controllers of drives and grid converters take their parts as argumen
 - The reference generator computes the flux and torque references ({class}`~motulator.drive.control.sm.BaseFluxReferenceGenerator`) or the current reference ({class}`~motulator.drive.control.sm.BaseCurrentReferenceGenerator`).
 - The control law, i.e., the flux and torque controller or the current controller, computes the voltage reference ({class}`~motulator.common.control.ControlLaw`).
 
-For grid converters, the interfaces are {class}`motulator.grid.control.Observer` and {class}`motulator.grid.control.BaseCurrentReferenceGenerator`. In {class}`motulator.grid.control.ObserverBasedGridController`, the parts are the observer and the reference generator ({class}`motulator.grid.control.GridReferenceGenerator`), and the control law is included in the controller. Each part has its own settings. You can also use your own part, which needs only the methods and attributes of the interface, see the examples in {doc}`/drive_examples/extending/index`.
+For grid converters, the interfaces are {class}`motulator.grid.control.Observer` and {class}`motulator.grid.control.BaseCurrentReferenceGenerator`. In {class}`motulator.grid.control.ObserverBasedGridController`, the parts are the observer and the control law ({class}`motulator.grid.control.GridControlLaw`), which determines the mode. Each part has its own settings. You can also use your own part, which needs only the methods and attributes of the interface, see the examples in {doc}`/drive_examples/extending/index`.
 
 ## Gate Enable
 

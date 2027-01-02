@@ -282,8 +282,8 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 </ul>
 </details></li>
 </ul>
@@ -705,10 +705,10 @@
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.model.BaseInductionMachinePars" title="motulator.drive.model.BaseInductionMachinePars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BaseInductionMachinePars</span></code></a></p></td>
-<td><p>Base class for induction machine parameters, as used by the machine model.</p></td>
+<td><p>Interface of the induction machine parameters, as used by the machine model.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.model.BaseSynchronousMachinePars" title="motulator.drive.model.BaseSynchronousMachinePars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BaseSynchronousMachinePars</span></code></a></p></td>
-<td><p>Base class for synchronous machine parameters, as used by the machine model.</p></td>
+<td><p>Interface of the synchronous machine parameters, as used by the machine model.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.model.CageImpedance" title="motulator.drive.model.CageImpedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CageImpedance</span></code></a></p></td>
 <td><p>Impedance of the rotor cage as a ladder circuit.</p></td>
@@ -798,7 +798,7 @@
 <dt class="sig sig-object py" id="motulator.drive.model.BaseInductionMachinePars">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.model.</span></span><span class="sig-name descname"><span class="pre">BaseInductionMachinePars</span></span><a class="reference internal" href="../../../../_modules/motulator/drive/utils/_parameters.html#BaseInductionMachinePars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.model.BaseInductionMachinePars" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
-<p>Base class for induction machine parameters, as used by the machine model.</p>
+<p>Interface of the induction machine parameters, as used by the machine model.</p>
 <p>The machine model consists of the stator resistance, the magnetic model, and the
 rotor cage. The magnetic model maps the stator and rotor flux linkages to the stator
 and rotor currents. The rotor quantities can be scaled freely, e.g., as in the Γ
@@ -843,7 +843,7 @@ into the windings, and electromagnetic torque (Nm) per pole pair.</p>
 <dt class="sig sig-object py" id="motulator.drive.model.BaseSynchronousMachinePars">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.model.</span></span><span class="sig-name descname"><span class="pre">BaseSynchronousMachinePars</span></span><a class="reference internal" href="../../../../_modules/motulator/drive/utils/_parameters.html#BaseSynchronousMachinePars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.model.BaseSynchronousMachinePars" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
-<p>Base class for synchronous machine parameters, as used by the machine model.</p>
+<p>Interface of the synchronous machine parameters, as used by the machine model.</p>
 <p>The machine model consists of the stator resistance and the magnetic model, which
 maps the stator flux linkage to the stator current. The permanent-magnet flux
 linkage <cite>psi_f</cite> is the stator flux linkage at zero current.</p>

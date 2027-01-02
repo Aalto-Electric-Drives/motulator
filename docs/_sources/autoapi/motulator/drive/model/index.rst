@@ -71,7 +71,7 @@ Package Contents
 
 
    
-   Base class for induction machine parameters, as used by the machine model.
+   Interface of the induction machine parameters, as used by the machine model.
 
    The machine model consists of the stator resistance, the magnetic model, and the
    rotor cage. The magnetic model maps the stator and rotor flux linkages to the stator
@@ -162,7 +162,7 @@ Package Contents
 
 
    
-   Base class for synchronous machine parameters, as used by the machine model.
+   Interface of the synchronous machine parameters, as used by the machine model.
 
    The machine model consists of the stator resistance and the magnetic model, which
    maps the stator flux linkage to the stator current. The permanent-magnet flux

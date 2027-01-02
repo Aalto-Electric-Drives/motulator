@@ -277,8 +277,8 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 </ul>
 </details></li>
 </ul>
@@ -583,23 +583,7 @@
 <div class="viewcode-block" id="CurrentReferenceGenerator.compute_current_ref">
 <a class="viewcode-back" href="../../../../autoapi/motulator/drive/control/im/index.html#motulator.drive.control.im.CurrentReferenceGenerator.compute_current_ref">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_current_ref</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tau_M_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">ObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Compute the current reference.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        tau_M_ref : float</span>
-<span class="sd">            Torque reference (Nm).</span>
-<span class="sd">        fbk : ObserverOutputs</span>
-<span class="sd">            Feedback signals.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        References</span>
-<span class="sd">            Reference signals with the stator current reference `i_s` in the controller</span>
-<span class="sd">            coordinates and the limited torque reference `tau_M`.</span>
-
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Compute the current reference from the torque reference (Nm)."""</span>
         <span class="n">op_par</span> <span class="o">=</span> <span class="n">inv_gamma_pars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cage</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span><span class="p">))</span>
         <span class="c1"># Rotor flux of the inverse-Γ model and its direction</span>
         <span class="n">psi_R_vec</span> <span class="o">=</span> <span class="n">fbk</span><span class="o">.</span><span class="n">psi_s</span> <span class="o">-</span> <span class="n">op_par</span><span class="o">.</span><span class="n">L_sgm</span> <span class="o">*</span> <span class="n">fbk</span><span class="o">.</span><span class="n">i_s</span>

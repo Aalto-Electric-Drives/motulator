@@ -277,8 +277,8 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 </ul>
 </details></li>
 </ul>
@@ -487,7 +487,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">cmath</span><span class="w"> </span><span class="kn">import</span> <span class="n">exp</span><span class="p">,</span> <span class="n">phase</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">copysign</span><span class="p">,</span> <span class="n">inf</span><span class="p">,</span> <span class="n">nan</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span><span class="p">,</span> <span class="n">nan</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.common.control._controllers</span><span class="w"> </span><span class="kn">import</span> <span class="n">PIController</span>
 
@@ -519,8 +519,9 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Grid converter parameters for the control system.</span>
 
-<span class="sd">    `ObserverBasedGridController` and its parts share these parameters. The object is</span>
-<span class="sd">    immutable, since the parts compute their gains from the parameters when created.</span>
+<span class="sd">    The disturbance-observer-based controllers and their parts share these parameters.</span>
+<span class="sd">    The object is immutable, since the parts compute their gains from the parameters</span>
+<span class="sd">    when created.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -529,8 +530,7 @@
 <span class="sd">    R : float, optional</span>
 <span class="sd">        Total series resistance estimate (Ω), defaults to 0.</span>
 <span class="sd">    C_dc : float | None, optional</span>
-<span class="sd">        DC-bus capacitance estimate (F), required by `DualDisturbanceObserver` and</span>
-<span class="sd">        `DualVoltageFormingReferenceGenerator`.</span>
+<span class="sd">        DC-bus capacitance estimate (F), required in the dual-voltage-forming mode.</span>
 <span class="sd">    u_nom : float, optional</span>
 <span class="sd">        Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.</span>
 <span class="sd">    w_nom : float, optional</span>
@@ -607,84 +607,30 @@
 
 
 <span class="c1"># %%</span>
-<div class="viewcode-block" id="CurrentLimiter">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.CurrentLimiter">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">CurrentLimiter</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Limit the magnitude of the current, keeping its direction.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    i_max : float</span>
-<span class="sd">        Maximum current (A), peak value.</span>
-
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_max</span> <span class="o">=</span> <span class="n">i_max</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Limit the current (A) to `i_max`, keeping its direction."""</span>
-        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_max</span><span class="p">:</span>
-            <span class="n">i</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_max</span> <span class="o">*</span> <span class="n">i</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">i</span></div>
+<div class="viewcode-block" id="limit_current">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.limit_current">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">limit_current</span><span class="p">(</span><span class="n">i</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">i_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">complex</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Limit the magnitude of the current (A), keeping its direction."""</span>
+    <span class="k">return</span> <span class="n">i_max</span> <span class="o">*</span> <span class="n">i</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">i_max</span> <span class="k">else</span> <span class="n">i</span></div>
 
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">get_current_ref</span><span class="p">(</span>
-    <span class="n">p_g_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">q_g_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">u_g</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">current_limiter</span><span class="p">:</span> <span class="n">CurrentLimiter</span>
+    <span class="n">p_g_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">q_g_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">u_g</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">i_max</span><span class="p">:</span> <span class="nb">float</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Get the limited current reference corresponding to the power references.</span>
 
-<span class="sd">    The current is in the same coordinates as the voltage `u_g`. The power references</span>
-<span class="sd">    corresponding to the limited current are also given. The DC-bus voltage controller</span>
-<span class="sd">    uses the active power for its anti-windup.</span>
+<span class="sd">    The current is in the same coordinates as the voltage `u_g`, and its maximum</span>
+<span class="sd">    magnitude is `i_max`. The power references corresponding to the limited current are</span>
+<span class="sd">    also given. The DC-bus voltage controller uses the active power for its anti-windup.</span>
 
 <span class="sd">    """</span>
     <span class="c1"># The voltage magnitude is bounded away from zero, and the direction is kept</span>
     <span class="n">i_pq</span> <span class="o">=</span> <span class="p">(</span><span class="n">p_g_ref</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">q_g_ref</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">u_g</span><span class="p">),</span> <span class="mf">1e-6</span><span class="p">))</span>
-    <span class="n">i_c</span> <span class="o">=</span> <span class="n">current_limiter</span><span class="p">(</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">phase</span><span class="p">(</span><span class="n">u_g</span><span class="p">))</span> <span class="o">*</span> <span class="n">i_pq</span><span class="p">)</span>
+    <span class="n">i_c</span> <span class="o">=</span> <span class="n">limit_current</span><span class="p">(</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">phase</span><span class="p">(</span><span class="n">u_g</span><span class="p">))</span> <span class="o">*</span> <span class="n">i_pq</span><span class="p">,</span> <span class="n">i_max</span><span class="p">)</span>
     <span class="n">s_g</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">u_g</span> <span class="o">*</span> <span class="n">i_c</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">References</span><span class="p">(</span><span class="n">p_g</span><span class="o">=</span><span class="n">s_g</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">q_g</span><span class="o">=</span><span class="n">s_g</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span> <span class="n">i_c</span><span class="o">=</span><span class="n">i_c</span><span class="p">)</span>
-
-
-<span class="c1"># %%</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">PowerReferenceLimiter</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Limit the active-power reference to a realizable level.</span>
-
-<span class="sd">    The maximum active power is computed from the voltage reference and the currents,</span>
-<span class="sd">    prioritizing the reactive current and the negative-sequence current, and it is</span>
-<span class="sd">    low-pass filtered with the bandwidth `alpha_l`. The nominal voltage `u_nom` gives</span>
-<span class="sd">    the initial limit.</span>
-
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i_d_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">alpha_l</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">u_nom</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">i_d_max</span> <span class="o">=</span> <span class="n">i_d_max</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">alpha_l</span> <span class="o">=</span> <span class="n">alpha_l</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">p_max</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">u_nom</span> <span class="o">*</span> <span class="n">i_d_max</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">p_g_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">copysign</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">p_g_ref</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">p_max</span><span class="p">),</span> <span class="n">p_g_ref</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">u_c</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">i_c</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">i_cn</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mi">0</span><span class="n">j</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Update the maximum active power.</span>
-
-<span class="sd">        In unbalanced conditions, the voltage reference `u_c` and the current `i_c` are</span>
-<span class="sd">        the positive-sequence components, and `i_cn` is the negative-sequence current.</span>
-
-<span class="sd">        """</span>
-        <span class="c1"># Of the current left by the negative sequence, the reactive current q/abs(u_c)</span>
-        <span class="c1"># is prioritized, and the rest gives the active-power limit</span>
-        <span class="n">i_max</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">i_d_max</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">i_cn</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
-        <span class="n">q</span> <span class="o">=</span> <span class="p">(</span><span class="n">u_c</span> <span class="o">*</span> <span class="n">i_c</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">imag</span>
-        <span class="n">p_max</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">sqrt</span><span class="p">(</span><span class="nb">max</span><span class="p">((</span><span class="nb">abs</span><span class="p">(</span><span class="n">u_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">i_max</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">q</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">p_max</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_l</span> <span class="o">*</span> <span class="p">(</span><span class="n">p_max</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">p_max</span><span class="p">)</span>
 </pre></div>
 
                 </article>

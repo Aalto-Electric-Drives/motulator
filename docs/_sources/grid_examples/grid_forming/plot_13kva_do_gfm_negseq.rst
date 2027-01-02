@@ -84,13 +84,14 @@ not affect the three-wire system. Therefore, the phase-a voltage of the model dr
 
 Configure the control system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-51
+.. GENERATED FROM PYTHON SOURCE LINES 45-52
 
 .. code-block:: Python
 
 
+    est_par = control.GridConverterPars(L=0.2 * base.L, u_nom=base.u, w_nom=base.w)
     inner_ctrl = control.SequenceObserverBasedGridController(
-        i_max=1.3 * base.i, i_d_max=1.1 * base.i, L=0.2 * base.L, T_s=1 / 16e3
+        est_par, i_max=1.3 * base.i, i_d_max=1.1 * base.i, T_s=1 / 16e3
     )
     ctrl = control.GridConverterControlSystem(inner_ctrl)
 
@@ -101,11 +102,11 @@ Configure the control system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-53
+.. GENERATED FROM PYTHON SOURCE LINES 53-54
 
 Set the references for converter output voltage magnitude and active power.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-68
+.. GENERATED FROM PYTHON SOURCE LINES 54-69
 
 .. code-block:: Python
 
@@ -131,11 +132,11 @@ Set the references for converter output voltage magnitude and active power.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-70
+.. GENERATED FROM PYTHON SOURCE LINES 70-71
 
 Simulate and plot the results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-76
+.. GENERATED FROM PYTHON SOURCE LINES 71-77
 
 .. code-block:: Python
 
@@ -172,7 +173,7 @@ Simulate and plot the results in per-unit values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.992 seconds)
+   **Total running time of the script:** (0 minutes 6.653 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm_negseq.py:

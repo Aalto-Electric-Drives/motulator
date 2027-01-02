@@ -235,7 +235,7 @@ Module Contents
 
 
    
-   Base class for induction machine parameters, as used by the control systems.
+   Interface of the induction machine parameters, as used by the control systems.
 
    The control systems use the Γ model with a constant leakage inductance, see
    `InductionMachinePars`.
@@ -538,16 +538,8 @@ Module Contents
    .. py:method:: compute_current_ref(tau_M_ref, fbk)
 
       
-      Compute the current reference.
+      Compute the current reference from the torque reference (Nm).
 
-      :param tau_M_ref: Torque reference (Nm).
-      :type tau_M_ref: float
-      :param fbk: Feedback signals.
-      :type fbk: ObserverOutputs
-
-      :returns: Reference signals with the stator current reference `i_s` in the controller
-                coordinates and the limited torque reference `tau_M`.
-      :rtype: References
 
 
 
@@ -1201,16 +1193,8 @@ Module Contents
    .. py:method:: compute_flux_and_torque_refs(tau_M_ref, fbk)
 
       
-      Compute the flux and torque references.
+      Compute the flux and torque references from the torque reference (Nm).
 
-      :param tau_M_ref: Torque reference (Nm).
-      :type tau_M_ref: float
-      :param fbk: Feedback signals.
-      :type fbk: ObserverOutputs
-
-      :returns: Reference signals with the stator flux magnitude reference `psi_s` and the
-                limited torque reference `tau_M`.
-      :rtype: References
 
 
 
@@ -2853,14 +2837,6 @@ Module Contents
       
       Compute the feedback signals for the control system.
 
-      :param u_s_ab: Stator voltage (V) in stator coordinates, or None if unknown, see
-                     :class:`FluxObserver`.
-      :type u_s_ab: complex | None
-      :param meas: Measured signals, including the rotor speed if `sensorless` is False.
-      :type meas: Measurements
-
-      :returns: **out** -- Feedback signals for the control system.
-      :rtype: ObserverOutputs
 
 
 

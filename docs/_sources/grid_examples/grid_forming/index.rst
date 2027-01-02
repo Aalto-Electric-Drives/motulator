@@ -46,7 +46,7 @@ These examples demonstrate grid-forming control. The example :doc:`/grid_example
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM) converter [#Nur2024]_, connected to a strong grid. The converter operates first in the grid-forming mode, then in the grid-following mode, and finally in the grid-forming mode again. The mode is changed during the operation by replacing the reference generator.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM) converter [#Nur2024]_, connected to a strong grid. The converter operates first in the grid-forming mode, then in the grid-following mode, and finally in the grid-forming mode again. The mode is changed during the operation by replacing the control law.">
 
 .. only:: html
 
@@ -58,23 +58,6 @@ These examples demonstrate grid-forming control. The example :doc:`/grid_example
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">12.5-kVA, DO-GFM with mode switching</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM) converter, connected to a weak grid, during an unbalanced fault. The positive-sequence converter output voltage and active power are controlled, while the negative-sequence converter voltage is suppressed.">
-
-.. only:: html
-
-  .. image:: /grid_examples/grid_forming/images/thumb/sphx_glr_plot_13kva_do_gfm_negseq_thumb.png
-    :alt:
-
-  :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_negseq`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">12.5-kVA, DO-GFM with sequence separation</div>
     </div>
 
 
@@ -95,6 +78,23 @@ These examples demonstrate grid-forming control. The example :doc:`/grid_example
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM) converter, connected to a weak grid, during an unbalanced fault. The positive-sequence converter output voltage and active power are controlled, while the negative-sequence converter voltage is suppressed.">
+
+.. only:: html
+
+  .. image:: /grid_examples/grid_forming/images/thumb/sphx_glr_plot_13kva_do_gfm_negseq_thumb.png
+    :alt:
+
+  :doc:`/grid_examples/grid_forming/plot_13kva_do_gfm_negseq`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">12.5-kVA, DO-GFM with sequence separation</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -107,6 +107,6 @@ These examples demonstrate grid-forming control. The example :doc:`/grid_example
 
    /grid_examples/grid_forming/plot_13kva_rfpsc_gfm
    /grid_examples/grid_forming/plot_13kva_do_gfm_modes
-   /grid_examples/grid_forming/plot_13kva_do_gfm_negseq
    /grid_examples/grid_forming/plot_13kva_do_gfm
+   /grid_examples/grid_forming/plot_13kva_do_gfm_negseq
 

@@ -35,23 +35,20 @@ Classes
    motulator.grid.control.BaseCurrentReferenceGenerator
    motulator.grid.control.ControlLaw
    motulator.grid.control.CurrentController
-   motulator.grid.control.CurrentLimiter
    motulator.grid.control.CurrentReferenceGenerator
    motulator.grid.control.CurrentVectorController
    motulator.grid.control.DCBusVoltageController
    motulator.grid.control.DisturbanceObserver
    motulator.grid.control.DisturbanceObserverOutputs
-   motulator.grid.control.DualDisturbanceObserver
-   motulator.grid.control.DualDisturbanceObserverOutputs
-   motulator.grid.control.DualVoltageFormingReferenceGenerator
+   motulator.grid.control.DualVoltageFormingControlLaw
    motulator.grid.control.Feedbacks
+   motulator.grid.control.GridControlLaw
    motulator.grid.control.GridController
    motulator.grid.control.GridConverterControlSystem
    motulator.grid.control.GridConverterPars
-   motulator.grid.control.GridFollowingReferenceGenerator
-   motulator.grid.control.GridFormingReferenceGenerator
-   motulator.grid.control.GridFormingReferenceGeneratorBase
-   motulator.grid.control.GridReferenceGenerator
+   motulator.grid.control.GridFollowingControlLaw
+   motulator.grid.control.GridFormingControlLaw
+   motulator.grid.control.GridFormingControlLawBase
    motulator.grid.control.InverterNonlinearity
    motulator.grid.control.Measurements
    motulator.grid.control.Observer
@@ -65,6 +62,14 @@ Classes
    motulator.grid.control.SequenceObserverBasedGridController
    motulator.grid.control.SequenceObserverOutputs
    motulator.grid.control.SequenceReferences
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   motulator.grid.control.limit_current
 
 
 Package Contents
@@ -347,31 +352,6 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: CurrentLimiter(i_max)
-
-   
-   Limit the magnitude of the current, keeping its direction.
-
-   :param i_max: Maximum current (A), peak value.
-   :type i_max: float
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
 .. py:class:: CurrentReferenceGenerator(i_max)
 
    
@@ -403,18 +383,8 @@ Package Contents
    .. py:method:: compute_current_ref(p_g_ref, q_g_ref, fbk)
 
       
-      Compute the current reference.
+      Compute the current reference from the power references (W, VAr).
 
-      :param p_g_ref: Active-power reference (W).
-      :type p_g_ref: float
-      :param q_g_ref: Reactive-power reference (VAr).
-      :type q_g_ref: float
-      :param fbk: Feedback signals.
-      :type fbk: ObserverOutputs
-
-      :returns: Reference signals with the converter current reference `i_c` in the
-                controller coordinates and the limited power references `p_g` and `q_g`.
-      :rtype: References
 
 
 
@@ -710,22 +680,29 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: DisturbanceObserver(par, alpha_o = 2 * pi * 50, T_s = 0.000125)
+.. py:class:: DisturbanceObserver(par, alpha_o = 2 * pi * 50, alpha_o_dc = None, T_s = 0.000125)
 
    
-   Disturbance observer of the grid voltage, designed in discrete time.
+   Disturbance observer of the grid voltage.
 
-   The observer operates in coordinates rotating at the nominal grid angular frequency
-   [#Nur2024]_. The grid-voltage estimate is corrected by the prediction error of the
-   converter current, and the pole of the estimation-error dynamics is
-   `exp(-alpha_o*T_s)`, see :doc:`/control/grid/grid-forming`. If the converter voltage
-   is unknown, it is computed from the measured PCC voltage, assuming a constant
-   converter current.
+   This is the discrete-time counterpart of the observer in [#Nur2024]_, in coordinates
+   rotating at the nominal grid angular frequency. The grid-voltage estimate is
+   corrected by the prediction error of the converter current, and the pole of the
+   estimation-error dynamics is `exp(-alpha_o*T_s)`, see
+   :doc:`/control/grid/grid-forming`. If the converter voltage is unknown, it is
+   computed from the measured PCC voltage, assuming a constant converter current.
+
+   If the bandwidth `alpha_o_dc` is given, the disturbance power of the DC bus is also
+   estimated, which requires the capacitance `C_dc` in the parameters. The estimate is
+   needed in the dual-voltage-forming mode.
 
    :param par: Grid converter parameters.
    :type par: GridConverterPars
    :param alpha_o: Observer bandwidth (rad/s), defaults to 2*pi*50.
    :type alpha_o: float, optional
+   :param alpha_o_dc: Bandwidth of the disturbance-power estimation (rad/s). Defaults to None, i.e.,
+                      the disturbance power is not estimated.
+   :type alpha_o_dc: float | None, optional
    :param T_s: Sampling period (s), defaults to 125e-6.
    :type T_s: float, optional
 
@@ -751,14 +728,6 @@ Package Contents
       
       Compute the feedback signals for the control system.
 
-      :param u_c_ab: Converter voltage (V) in stationary coordinates, averaged over the ongoing
-                     sampling period, or None if unknown (e.g., with blocked gates).
-      :type u_c_ab: complex | None
-      :param meas: Measured signals.
-      :type meas: Measurements
-
-      :returns: **out** -- Feedback signals for the control system.
-      :rtype: DisturbanceObserverOutputs
 
 
 
@@ -825,154 +794,33 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: DualDisturbanceObserver(par, alpha_o = 2 * pi * 100, alpha_o_dc = 2 * pi * 60, T_s = 0.000125)
+.. py:class:: DualVoltageFormingControlLaw(par, i_max, alpha_p = 2 * pi * 150, alpha_v = 2 * pi * 100, alpha_dc = 2 * pi * 7.5)
 
-   Bases: :py:obj:`motulator.grid.control._gfm_observer.DisturbanceObserver`
-
-
-   
-   Disturbance observer of the grid voltage and the DC-bus power.
-
-   This observer extends `DisturbanceObserver` with an estimate of the disturbance
-   power, i.e., the external power fed to the DC bus minus the grid power and the
-   resistive losses. The estimate is based on the energy balance of the DC-bus
-   capacitor and the inductor [#Mou2025]_, and it is initially zero. If the converter
-   voltage is unknown, the grid power is modeled as constant. This observer can be used
-   in all the modes of `ObserverBasedGridController`.
-
-   :param par: Grid converter parameters, including the capacitance `C_dc`.
-   :type par: GridConverterPars
-   :param alpha_o: Observer bandwidth of the grid voltage (rad/s), defaults to 2*pi*100.
-   :type alpha_o: float, optional
-   :param alpha_o_dc: Observer bandwidth of the disturbance power (rad/s), defaults to 2*pi*60.
-   :type alpha_o_dc: float, optional
-   :param T_s: Sampling period (s), defaults to 125e-6.
-   :type T_s: float, optional
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
-   .. py:method:: compute_output(u_c_ab, meas)
-
-      
-      Compute the feedback signals for the control system.
-
-      :param u_c_ab: Converter voltage (V) in stationary coordinates, averaged over the ongoing
-                     sampling period, or None if unknown (e.g., with blocked gates).
-      :type u_c_ab: complex | None
-      :param meas: Measured signals.
-      :type meas: Measurements
-
-      :returns: **out** -- Feedback signals for the control system.
-      :rtype: DualDisturbanceObserverOutputs
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: update(T_s, out)
-
-      
-      Update the states.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-.. py:class:: DualDisturbanceObserverOutputs
-
-   Bases: :py:obj:`motulator.grid.control._gfm_observer.DisturbanceObserverOutputs`
+   Bases: :py:obj:`motulator.grid.control._gfm_observer.GridFormingControlLawBase`
 
 
    
-   Feedback signals, including the disturbance power.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
-.. py:class:: DualVoltageFormingReferenceGenerator(par, i_max, R_a = None, k_v = 2.0, alpha_dc = 2 * pi * 7.5)
-
-   Bases: :py:obj:`motulator.grid.control._gfm_observer.GridFormingReferenceGeneratorBase`
-
-
-   
-   Current reference generator for the dual-voltage-forming mode.
+   Control law for the dual-voltage-forming mode.
 
    The DC-bus voltage and the converter voltage magnitude are controlled [#Mou2025]_.
    The control law and the current limitation are those of the grid-forming mode, see
-   `GridFormingReferenceGenerator`. The active-power reference is the estimated
-   external power fed to the DC bus, excluding the losses, corrected in proportion to
-   the error of the DC-bus energy. The external power is obtained from the disturbance
-   power given by `DualDisturbanceObserver`, so no cascaded DC-bus voltage controller
-   is needed.
+   `GridFormingControlLaw`. The active-power reference is the estimated external power
+   fed to the DC bus, excluding the losses, corrected in proportion to the error of the
+   DC-bus energy. The external power is obtained from the disturbance power given by
+   the observer, so no cascaded DC-bus voltage controller is needed.
+
+   The bandwidth `alpha_o_dc` of `DisturbanceObserver` must be given. With the default
+   bandwidths of this control law, `alpha_o` = 2*pi*100 and `alpha_o_dc` = 2*pi*60 can
+   be used.
 
    :param par: Grid converter parameters, including the capacitance `C_dc`.
    :type par: GridConverterPars
    :param i_max: Maximum current (A), peak value.
    :type i_max: float
-   :param R_a: Active resistance (Ω), defaults to `u_nom/i_max`.
-   :type R_a: float | None, optional
-   :param k_v: Voltage control gain, defaults to 2. The value `alpha_o/w_nom` can be used,
-               where `alpha_o` is the observer bandwidth.
-   :type k_v: float, optional
+   :param alpha_p: Power-control bandwidth (rad/s), defaults to 2*pi*150.
+   :type alpha_p: float, optional
+   :param alpha_v: Voltage-control bandwidth (rad/s), defaults to 2*pi*100.
+   :type alpha_v: float, optional
    :param alpha_dc: Approximate closed-loop bandwidth of the DC-bus energy control (rad/s), defaults
                     to 2*pi*7.5.
    :type alpha_dc: float, optional
@@ -1003,21 +851,8 @@ Package Contents
    .. py:method:: compute_current_ref(u_dc_ref, v_c_ref, fbk, k_c)
 
       
-      Compute the current reference.
+      Compute the current reference from DC and AC voltage references (V).
 
-      :param u_dc_ref: DC-bus voltage reference (V).
-      :type u_dc_ref: float
-      :param v_c_ref: Converter voltage magnitude reference (V).
-      :type v_c_ref: float
-      :param fbk: Feedback signals.
-      :type fbk: DualDisturbanceObserverOutputs
-      :param k_c: Current-control gain (Ω), which converts the feedback correction to the
-                  current reference.
-      :type k_c: float
-
-      :returns: Reference signals with the limited converter current reference `i_c` in the
-                controller coordinates and the limited active-power reference `p_g`.
-      :rtype: References
 
 
 
@@ -1062,6 +897,158 @@ Package Contents
 
    ..
        !! processed by numpydoc !!
+
+.. py:class:: GridControlLaw
+
+   Bases: :py:obj:`Protocol`
+
+
+   
+   Interface of the control laws of `ObserverBasedGridController`.
+
+   The control law determines the mode. Unlike `ControlLaw`, it gives the current
+   reference for transparent current control instead of the voltage reference. At every
+   sampling instant, `compute_current_ref` is called before the modulation and `update`
+   after it. A control law may have states, so every controller needs its own. The type
+   parameter is the type of the feedback signals, i.e., the output signals of the
+   observer.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:method:: compute_current_ref(dc_ref, ac_ref, fbk, k_c, /)
+
+      
+      Compute the current reference.
+
+      :param dc_ref: Active-power reference (W) or DC-bus voltage reference (V), depending on the
+                     mode.
+      :type dc_ref: float
+      :param ac_ref: Converter voltage magnitude reference (V) or reactive-power reference (VAr),
+                     depending on the mode.
+      :type ac_ref: float
+      :param fbk: Feedback signals, given by the observer.
+      :type fbk: Fbk
+      :param k_c: Current-control gain (Ω), which converts the feedback correction to the
+                  current reference.
+      :type k_c: float
+
+      :returns: Reference signals with the limited converter current reference `i_c` in the
+                controller coordinates and the limited active-power reference `p_g`, which
+                the DC-bus voltage controller needs for its anti-windup.
+      :rtype: References
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: dc_bus_forming
+      :type: bool
+
+
+      
+      Mode of the DC side.
+
+      True if the control law takes the DC-bus voltage reference and False if it takes
+      the active-power reference.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: grid_forming
+      :type: bool
+
+
+      
+      Mode of the AC side.
+
+      True if the control law takes the AC voltage reference and False if it takes the
+      reactive-power reference.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update(ref, fbk)
+
+      
+      Update the states.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
 
 .. py:class:: GridController
 
@@ -1500,15 +1487,15 @@ Package Contents
    
    Grid converter parameters for the control system.
 
-   `ObserverBasedGridController` and its parts share these parameters. The object is
-   immutable, since the parts compute their gains from the parameters when created.
+   The disturbance-observer-based controllers and their parts share these parameters.
+   The object is immutable, since the parts compute their gains from the parameters
+   when created.
 
    :param L: Total inductance estimate (H).
    :type L: float
    :param R: Total series resistance estimate (Ω), defaults to 0.
    :type R: float, optional
-   :param C_dc: DC-bus capacitance estimate (F), required by `DualDisturbanceObserver` and
-                `DualVoltageFormingReferenceGenerator`.
+   :param C_dc: DC-bus capacitance estimate (F), required in the dual-voltage-forming mode.
    :type C_dc: float | None, optional
    :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
    :type u_nom: float, optional
@@ -1532,23 +1519,22 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: GridFollowingReferenceGenerator(par, i_max, R_a = None)
+.. py:class:: GridFollowingControlLaw(par, i_max, alpha_p = 2 * pi * 50)
 
    
-   Current reference generator for the grid-following mode.
+   Control law for the grid-following mode.
 
    The active and reactive powers are controlled [#Nur2024]_. The current corresponding
    to the power references is computed using the grid-voltage estimate, and its
-   magnitude is limited. The active resistance `R_a` is the gain of the current error
-   in the control law, whose feedback correction is converted to the current reference
-   of the transparent current control.
+   magnitude is limited. The feedback correction of the control law is converted to the
+   current reference of the transparent current control.
 
    :param par: Grid converter parameters.
    :type par: GridConverterPars
    :param i_max: Maximum current (A), peak value.
    :type i_max: float
-   :param R_a: Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
-   :type R_a: float | None, optional
+   :param alpha_p: Power-control bandwidth (rad/s), defaults to 2*pi*50.
+   :type alpha_p: float, optional
 
 
 
@@ -1570,21 +1556,8 @@ Package Contents
    .. py:method:: compute_current_ref(p_g_ref, q_g_ref, fbk, k_c)
 
       
-      Compute the current reference.
+      Compute the current reference from the power references (W, VAr).
 
-      :param p_g_ref: Active-power reference (W).
-      :type p_g_ref: float
-      :param q_g_ref: Reactive-power reference (VAr).
-      :type q_g_ref: float
-      :param fbk: Feedback signals.
-      :type fbk: DisturbanceObserverOutputs
-      :param k_c: Current-control gain (Ω), which converts the feedback correction to the
-                  current reference.
-      :type k_c: float
-
-      :returns: Reference signals with the limited converter current reference `i_c` in the
-                controller coordinates and the limited power references `p_g` and `q_g`.
-      :rtype: References
 
 
 
@@ -1628,13 +1601,13 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: GridFormingReferenceGenerator(par, i_max, R_a = None, k_v = 1.0)
+.. py:class:: GridFormingControlLaw(par, i_max, alpha_p = 2 * pi * 50, alpha_v = 2 * pi * 50)
 
-   Bases: :py:obj:`GridFormingReferenceGeneratorBase`
+   Bases: :py:obj:`GridFormingControlLawBase`
 
 
    
-   Current reference generator for the grid-forming mode.
+   Control law for the grid-forming mode.
 
    The active power and the converter voltage magnitude are controlled [#Nur2024]_.
    This mode is of the reference-feedforward power-synchronization type, see
@@ -1649,11 +1622,10 @@ Package Contents
    :type par: GridConverterPars
    :param i_max: Maximum current (A), peak value.
    :type i_max: float
-   :param R_a: Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
-   :type R_a: float | None, optional
-   :param k_v: Voltage control gain, defaults to 1. The value `alpha_o/w_nom` can be used,
-               where `alpha_o` is the observer bandwidth.
-   :type k_v: float, optional
+   :param alpha_p: Power-control bandwidth (rad/s), defaults to 2*pi*50.
+   :type alpha_p: float, optional
+   :param alpha_v: Voltage-control bandwidth (rad/s), defaults to 2*pi*50.
+   :type alpha_v: float, optional
 
 
 
@@ -1675,21 +1647,8 @@ Package Contents
    .. py:method:: compute_current_ref(p_g_ref, v_c_ref, fbk, k_c)
 
       
-      Compute the current reference.
+      Compute the current reference from power (W) and voltage (V) references.
 
-      :param p_g_ref: Active-power reference (W).
-      :type p_g_ref: float
-      :param v_c_ref: Converter voltage magnitude reference (V).
-      :type v_c_ref: float
-      :param fbk: Feedback signals.
-      :type fbk: DisturbanceObserverOutputs
-      :param k_c: Current-control gain (Ω), which converts the feedback correction to the
-                  current reference.
-      :type k_c: float
-
-      :returns: Reference signals with the limited converter current reference `i_c` in the
-                controller coordinates and the limited active-power reference `p_g`.
-      :rtype: References
 
 
 
@@ -1709,14 +1668,14 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: GridFormingReferenceGeneratorBase(par, i_max, R_a, k_v)
+.. py:class:: GridFormingControlLawBase(par, i_max, alpha_p, alpha_v)
 
    
-   Base class for the reference generators of the grid-forming modes.
+   Base class for the control laws of the grid-forming modes.
 
    The subclasses give the active-power reference in `compute_current_ref`. The control
    law, the current limitation, and the parameters are described in
-   `GridFormingReferenceGenerator`.
+   `GridFormingControlLaw`.
 
 
 
@@ -1739,157 +1698,6 @@ Package Contents
 
       
       No states to update.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-.. py:class:: GridReferenceGenerator
-
-   Bases: :py:obj:`Protocol`
-
-
-   
-   Interface of the current reference generators that select the mode.
-
-   These generators are used in `ObserverBasedGridController`. The methods are those
-   of `BaseCurrentReferenceGenerator`, except that the references given to
-   `compute_current_ref` depend on the mode and that the current-control gain is also
-   given. The type parameter is the type of the feedback signals, i.e., the output
-   signals of the observer.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
-   .. py:method:: compute_current_ref(dc_ref, ac_ref, fbk, k_c, /)
-
-      
-      Compute the current reference.
-
-      :param dc_ref: Active-power reference (W) or DC-bus voltage reference (V), depending on the
-                     mode.
-      :type dc_ref: float
-      :param ac_ref: Converter voltage magnitude reference (V) or reactive-power reference (VAr),
-                     depending on the mode.
-      :type ac_ref: float
-      :param fbk: Feedback signals, given by the observer.
-      :type fbk: Fbk
-      :param k_c: Current-control gain (Ω), which converts the feedback correction to the
-                  current reference.
-      :type k_c: float
-
-      :returns: Reference signals with the limited converter current reference `i_c` in the
-                controller coordinates and the limited active-power reference `p_g`, which
-                the DC-bus voltage controller needs for its anti-windup.
-      :rtype: References
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:property:: dc_bus_forming
-      :type: bool
-
-
-      
-      Mode of the DC side.
-
-      True if the generator takes the DC-bus voltage reference and False if it takes
-      the active-power reference.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:property:: grid_forming
-      :type: bool
-
-
-      
-      Mode of the AC side.
-
-      True if the generator takes the AC voltage reference and False if it takes the
-      reactive-power reference.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
-   .. py:method:: update(ref, fbk)
-
-      
-      Update the states.
 
 
 
@@ -2063,28 +1871,25 @@ Package Contents
           !! processed by numpydoc !!
 
 
-.. py:class:: ObserverBasedGridController(par, reference_gen, observer, alpha_c = 2 * pi * 400, T_s = 0.000125)
+.. py:class:: ObserverBasedGridController(par, control_law, observer, alpha_c = 2 * pi * 400, T_s = 0.000125)
 
    
    Disturbance-observer-based controller for grid converters.
 
-   This implements the control method described in [#Nur2024]_. The current reference
-   given by the reference generator is realized with transparent current control, and
-   the disturbance observer provides the integral action. The reference generator
-   selects the grid-forming, grid-following, or dual-voltage-forming mode. The observer
+   This implements the control method described in [#Nur2024]_. The control law
+   determines the mode: grid-forming, grid-following, or dual-voltage-forming. The
+   current reference given by the control law is realized with transparent current
+   control, and the disturbance observer provides the integral action. The observer
    holds the states that the modes share, so the mode can be changed during the
-   operation by replacing the attribute `reference_gen`. The dual-voltage-forming mode
-   needs the signals of `DualDisturbanceObserver`, which can be used in all the modes.
-   The type parameter is the type of the feedback signals.
+   operation by replacing the attribute `control_law`. The type parameter is the type
+   of the feedback signals.
 
    :param par: Grid converter parameters, the same as those of the parts.
    :type par: GridConverterPars
-   :param reference_gen: Current reference generator, e.g., :class:`GridFormingReferenceGenerator`,
-                         :class:`GridFollowingReferenceGenerator`, or
-                         :class:`DualVoltageFormingReferenceGenerator`.
-   :type reference_gen: GridReferenceGenerator[Fbk]
-   :param observer: Observer, e.g., :class:`DisturbanceObserver` or
-                    :class:`DualDisturbanceObserver`.
+   :param control_law: Control law, e.g., :class:`GridFormingControlLaw`,
+                       :class:`GridFollowingControlLaw`, or :class:`DualVoltageFormingControlLaw`.
+   :type control_law: GridControlLaw[Fbk]
+   :param observer: Observer, e.g., :class:`DisturbanceObserver`.
    :type observer: Observer[Fbk]
    :param alpha_c: Current-control bandwidth (rad/s), defaults to 2*pi*400.
    :type alpha_c: float, optional
@@ -2096,10 +1901,6 @@ Package Contents
    .. [#Nur2024] Nurminen, Mourouvin, Hinkkanen, Kukkola, "Multifunctional grid-forming
       converter control based on a disturbance observer," IEEE Trans. Power Electron.,
       2024, https://doi.org/10.1109/TPEL.2024.3433503
-
-   .. [#Maa2026] Määttä, Hinkkanen, Nurminen, Karaca, Mourouvin, Kukkola, Harnefors,
-      "Disturbance-observer-based grid-forming control for unbalanced grids," 2026,
-      https://arxiv.org/abs/2608.11857
 
 
 
@@ -2148,6 +1949,32 @@ Package Contents
 
       
       Compute references while the gates are blocked.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:property:: control_law
+      :type: motulator.grid.control._base.GridControlLaw[Fbk]
+
+
+      
+      Control law, which can be replaced during the operation.
 
 
 
@@ -2268,32 +2095,6 @@ Package Contents
           !! processed by numpydoc !!
 
 
-   .. py:property:: reference_gen
-      :type: motulator.grid.control._base.GridReferenceGenerator[Fbk]
-
-
-      
-      Reference generator, which can be replaced during the operation.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      ..
-          !! processed by numpydoc !!
-
-
    .. py:method:: update(ref, fbk)
 
       
@@ -2377,15 +2178,8 @@ Package Contents
    .. py:method:: compute_output(u_c_ab, meas)
 
       
-      Compute the feedback signals for the control system.
+      Compute the feedback signals without using the converter voltage.
 
-      :param u_c_ab: Converter voltage (V) in stationary coordinates, not used.
-      :type u_c_ab: complex | None
-      :param meas: Measured signals.
-      :type meas: Measurements
-
-      :returns: **out** -- Feedback signals for the control system.
-      :rtype: ObserverOutputs
 
 
 
@@ -2877,7 +2671,7 @@ Package Contents
    ..
        !! processed by numpydoc !!
 
-.. py:class:: SequenceObserverBasedGridController(i_max, i_d_max, L, R = 0.0, u_nom = sqrt(2 / 3) * 400, w_nom = 2 * pi * 50, R_a = None, k_v = 1.0, k_n = 2.0, w_o = 2 * pi * 50, zeta_o = 1.0, alpha_c = 2 * pi * 300, alpha_l = 2 * pi * 50, T_s = 0.000125)
+.. py:class:: SequenceObserverBasedGridController(par, i_max, i_d_max, alpha_p = 2 * pi * 50, alpha_v = 2 * pi * 25, k_n = 2.0, w_o = 2 * pi * 50, zeta_o = 1.0, alpha_c = 2 * pi * 300, alpha_l = 2 * pi * 50, T_s = 0.000125)
 
    
    Sequence-separated disturbance-observer-based grid-forming controller.
@@ -2891,24 +2685,18 @@ Package Contents
    sequence current references are limited such that the peak phase current does not
    exceed `i_max`.
 
+   :param par: Grid converter parameters.
+   :type par: GridConverterPars
    :param i_max: Maximum current (A), peak value.
    :type i_max: float
    :param i_d_max: Maximum active current (A), peak value, for the active-power reference
                    limitation. It should be somewhat below `i_max`, e.g., 1.1 p.u. when `i_max` is
                    1.3 p.u., so that the current limit is not reached in steady state.
    :type i_d_max: float
-   :param L: Total inductance estimate (H).
-   :type L: float
-   :param R: Total series resistance estimate (Ω), defaults to 0.
-   :type R: float, optional
-   :param u_nom: Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
-   :type u_nom: float, optional
-   :param w_nom: Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-   :type w_nom: float, optional
-   :param R_a: Active resistance (Ω), defaults to `0.2*u_nom/i_max`.
-   :type R_a: float | None, optional
-   :param k_v: Voltage control gain, defaults to 1.
-   :type k_v: float, optional
+   :param alpha_p: Power-control bandwidth (rad/s), defaults to 2*pi*50.
+   :type alpha_p: float, optional
+   :param alpha_v: Voltage-control bandwidth (rad/s), defaults to 2*pi*25.
+   :type alpha_v: float, optional
    :param k_n: Negative-sequence voltage gain, defaults to 2.
    :type k_n: float, optional
    :param w_o: Observer natural frequency (rad/s), defaults to 2*pi*50.
@@ -2927,6 +2715,12 @@ Package Contents
    The controller compensates for the computational and zero-order-hold delays itself
    (`k_comp = 0`) by advancing the angle of the positive-sequence voltage reference by
    `1.5*w_nom*T_s` and retarding that of the negative sequence by the same angle.
+
+   .. rubric:: References
+
+   .. [#Maa2026] Määttä, Hinkkanen, Nurminen, Karaca, Mourouvin, Kukkola, Harnefors,
+      "Disturbance-observer-based grid-forming control for unbalanced grids," 2026,
+      https://arxiv.org/abs/2608.11857
 
 
 
@@ -3095,6 +2889,29 @@ Package Contents
 
    
    Reference signals, including the sequence components.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: limit_current(i, i_max)
+
+   
+   Limit the magnitude of the current (A), keeping its direction.
 
 
 

@@ -59,20 +59,24 @@ mdl = CompositeModel({"grid": grid_sys, "drive": drive_sys})
 # %%
 # Configure the control systems. The grid-side control runs at 10 kHz (5-kHz switching
 # frequency) and the machine-side control at 8 kHz (4-kHz switching frequency). The
-# gains of the dual-voltage-forming mode are given in per-unit values of the grid
-# converter [#Mou2025]_.
+# bandwidths of the grid-side control are given in per-unit values of the grid converter
+# [#Mou2025]_.
 
 est_par_g = grid_control.GridConverterPars(
     L=0.3 * base_g.L, R=0.05 * base_g.Z, C_dc=470e-6, u_nom=base_g.u, w_nom=base_g.w
 )
-dvf_gen = grid_control.DualVoltageFormingReferenceGenerator(
-    est_par_g, i_max=1.5 * base_g.i, R_a=base_g.Z, k_v=6, alpha_dc=0.15 * base_g.w
+dvf_law = grid_control.DualVoltageFormingControlLaw(
+    est_par_g,
+    i_max=1.5 * base_g.i,
+    alpha_p=3.3 * base_g.w,
+    alpha_v=6 * base_g.w,
+    alpha_dc=0.15 * base_g.w,
 )
-dual_observer = grid_control.DualDisturbanceObserver(
+observer_g = grid_control.DisturbanceObserver(
     est_par_g, alpha_o=2 * base_g.w, alpha_o_dc=1.2 * base_g.w, T_s=100e-6
 )
 inner_ctrl = grid_control.ObserverBasedGridController(
-    est_par_g, dvf_gen, dual_observer, alpha_c=6 * base_g.w, T_s=100e-6
+    est_par_g, dvf_law, observer_g, alpha_c=6 * base_g.w, T_s=100e-6
 )
 ctrl_g = grid_control.GridConverterControlSystem(inner_ctrl)
 

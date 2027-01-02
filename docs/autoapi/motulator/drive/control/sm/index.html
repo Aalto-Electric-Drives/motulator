@@ -282,8 +282,8 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 </ul>
 </details></li>
 </ul>
@@ -729,7 +729,7 @@
 <td><p>Interface of the flux and torque reference generators.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#motulator.drive.control.sm.BaseSynchronousMachineControlPars" title="motulator.drive.control.sm.BaseSynchronousMachineControlPars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BaseSynchronousMachineControlPars</span></code></a></p></td>
-<td><p>Base class for synchronous machine parameters, as used by the control systems.</p></td>
+<td><p>Interface of the synchronous machine parameters, as used by the control systems.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#motulator.drive.control.sm.ControlLaw" title="motulator.drive.control.sm.ControlLaw"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ControlLaw</span></code></a></p></td>
 <td><p>Interface of the control laws of the vector controllers.</p></td>
@@ -935,7 +935,7 @@ anti-windup.</p>
 <dt class="sig sig-object py" id="motulator.drive.control.sm.BaseSynchronousMachineControlPars">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">motulator.drive.control.sm.</span></span><span class="sig-name descname"><span class="pre">BaseSynchronousMachineControlPars</span></span><a class="reference internal" href="../../../../../_modules/motulator/drive/utils/_parameters.html#BaseSynchronousMachineControlPars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.sm.BaseSynchronousMachineControlPars" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">Protocol</span></code></p>
-<p>Base class for synchronous machine parameters, as used by the control systems.</p>
+<p>Interface of the synchronous machine parameters, as used by the control systems.</p>
 <p>The control systems use the flux map of the machine in rotor coordinates.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.control.sm.BaseSynchronousMachineControlPars.incr_ind_mat">
@@ -2194,20 +2194,16 @@ tracking law <a class="footnote-reference brackets" href="#sar2026" id="id18" ro
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.control.sm.ReferenceGeneratorBase.compute_current_ref">
 <span class="sig-name descname"><span class="pre">compute_current_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tau_M_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_sm_reference_gen.html#ReferenceGeneratorBase.compute_current_ref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.sm.ReferenceGeneratorBase.compute_current_ref" title="Link to this definition">#</a></dt>
-<dd><p>Compute the current reference.</p>
+<dd><p>Compute the current, flux, and torque references (A, Vs, Nm).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>tau_M_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Torque reference (Nm).</p></li>
-<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.drive.control.sm.ObserverOutputs" title="motulator.drive.control.sm.ObserverOutputs"><em>ObserverOutputs</em></a>) – Feedback signals, of which <cite>w_m</cite>, <cite>u_dc</cite>, and <cite>caught</cite> are used.</p></li>
+<li><p><strong>tau_M_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.drive.control.sm.ObserverOutputs" title="motulator.drive.control.sm.ObserverOutputs"><em>motulator.drive.control.sm.ObserverOutputs</em></a>)</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Reference signals with the current reference <cite>i_s</cite> in rotor coordinates in
-addition to the flux and torque references.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.control.sm.References" title="motulator.drive.control.sm.References">References</a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.drive.control.sm.References" title="motulator.drive.control.sm.References">motulator.drive.control.sm.References</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2215,20 +2211,16 @@ addition to the flux and torque references.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="motulator.drive.control.sm.ReferenceGeneratorBase.compute_flux_and_torque_refs">
 <span class="sig-name descname"><span class="pre">compute_flux_and_torque_refs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tau_M_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fbk</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_sm_reference_gen.html#ReferenceGeneratorBase.compute_flux_and_torque_refs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.sm.ReferenceGeneratorBase.compute_flux_and_torque_refs" title="Link to this definition">#</a></dt>
-<dd><p>Compute the flux and torque references.</p>
+<dd><p>Compute the flux and torque references from the torque reference (Nm).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>tau_M_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Torque reference (Nm).</p></li>
-<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.drive.control.sm.ObserverOutputs" title="motulator.drive.control.sm.ObserverOutputs"><em>ObserverOutputs</em></a>) – Feedback signals, of which <cite>w_m</cite> and <cite>u_dc</cite> are used.</p></li>
+<li><p><strong>tau_M_ref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>fbk</strong> (<a class="reference internal" href="#motulator.drive.control.sm.ObserverOutputs" title="motulator.drive.control.sm.ObserverOutputs"><em>motulator.drive.control.sm.ObserverOutputs</em></a>)</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Reference signals with the stator flux magnitude reference <cite>psi_s</cite> and the
-limited torque reference <cite>tau_M</cite>.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.control.sm.References" title="motulator.drive.control.sm.References">References</a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.drive.control.sm.References" title="motulator.drive.control.sm.References">motulator.drive.control.sm.References</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2461,15 +2453,12 @@ machine drives with zero-phase lag position estimation,” IEEE Trans. Ind. Appl
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>u_s_ab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>None</em>) – Stator voltage (V) in stator coordinates, or None if unknown.</p></li>
-<li><p><strong>meas</strong> (<a class="reference internal" href="#motulator.drive.control.sm.Measurements" title="motulator.drive.control.sm.Measurements"><em>Measurements</em></a>) – Measured signals.</p></li>
+<li><p><strong>u_s_ab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>meas</strong> (<a class="reference internal" href="#motulator.drive.control.sm.Measurements" title="motulator.drive.control.sm.Measurements"><em>motulator.drive.control.sm.Measurements</em></a>)</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>out</strong> – Feedback signals for the control system.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.control.sm.ObserverOutputs" title="motulator.drive.control.sm.ObserverOutputs">ObserverOutputs</a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.drive.control.sm.ObserverOutputs" title="motulator.drive.control.sm.ObserverOutputs">motulator.drive.control.sm.ObserverOutputs</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2593,20 +2582,17 @@ Trans. Ind. Appl., 2009, <a class="reference external" href="https://doi.org/10.
 <dt class="sig sig-object py" id="motulator.drive.control.sm.SpeedFluxObserver.compute_output">
 <span class="sig-name descname"><span class="pre">compute_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u_s_ab</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meas</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/motulator/drive/control/_sm_observers.html#SpeedFluxObserver.compute_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#motulator.drive.control.sm.SpeedFluxObserver.compute_output" title="Link to this definition">#</a></dt>
 <dd><p>Compute the feedback signals for the control system.</p>
+<p>When an unknown stator voltage becomes known, the estimates of a sensorless
+observer are initialized with a flying start, see <cite>catch</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>u_s_ab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>None</em>) – Stator voltage (V) in stator coordinates, or None if unknown, see
-<a class="reference internal" href="#motulator.drive.control.sm.FluxObserver" title="motulator.drive.control.sm.FluxObserver"><code class="xref py py-class docutils literal notranslate"><span class="pre">FluxObserver</span></code></a>. When the voltage is known again, the estimates of a
-sensorless observer are initialized with a flying start, see <cite>catch</cite>.</p></li>
-<li><p><strong>meas</strong> (<a class="reference internal" href="#motulator.drive.control.sm.Measurements" title="motulator.drive.control.sm.Measurements"><em>Measurements</em></a>) – Measured signals, including the rotor angle if <cite>sensorless</cite> is False.</p></li>
+<li><p><strong>u_s_ab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><em>complex</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>meas</strong> (<a class="reference internal" href="#motulator.drive.control.sm.Measurements" title="motulator.drive.control.sm.Measurements"><em>motulator.drive.control.sm.Measurements</em></a>)</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>out</strong> – Feedback signals for the control system.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#motulator.drive.control.sm.ObserverOutputs" title="motulator.drive.control.sm.ObserverOutputs">ObserverOutputs</a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#motulator.drive.control.sm.ObserverOutputs" title="motulator.drive.control.sm.ObserverOutputs">ObserverOutputs</a></p>
 </dd>
 </dl>
 </dd></dl>

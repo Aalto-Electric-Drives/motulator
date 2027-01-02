@@ -277,8 +277,8 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 </ul>
 </details></li>
 </ul>
@@ -630,17 +630,18 @@
 
 
 
-<div class="viewcode-block" id="GridReferenceGenerator">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridReferenceGenerator">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">GridReferenceGenerator</span><span class="p">[</span><span class="n">Fbk</span><span class="p">](</span><span class="n">Protocol</span><span class="p">):</span>
+<div class="viewcode-block" id="GridControlLaw">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridControlLaw">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GridControlLaw</span><span class="p">[</span><span class="n">Fbk</span><span class="p">](</span><span class="n">Protocol</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Interface of the current reference generators that select the mode.</span>
+<span class="sd">    Interface of the control laws of `ObserverBasedGridController`.</span>
 
-<span class="sd">    These generators are used in `ObserverBasedGridController`. The methods are those</span>
-<span class="sd">    of `BaseCurrentReferenceGenerator`, except that the references given to</span>
-<span class="sd">    `compute_current_ref` depend on the mode and that the current-control gain is also</span>
-<span class="sd">    given. The type parameter is the type of the feedback signals, i.e., the output</span>
-<span class="sd">    signals of the observer.</span>
+<span class="sd">    The control law determines the mode. Unlike `ControlLaw`, it gives the current</span>
+<span class="sd">    reference for transparent current control instead of the voltage reference. At every</span>
+<span class="sd">    sampling instant, `compute_current_ref` is called before the modulation and `update`</span>
+<span class="sd">    after it. A control law may have states, so every controller needs its own. The type</span>
+<span class="sd">    parameter is the type of the feedback signals, i.e., the output signals of the</span>
+<span class="sd">    observer.</span>
 
 <span class="sd">    """</span>
 
@@ -649,7 +650,7 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Mode of the AC side.</span>
 
-<span class="sd">        True if the generator takes the AC voltage reference and False if it takes the</span>
+<span class="sd">        True if the control law takes the AC voltage reference and False if it takes the</span>
 <span class="sd">        reactive-power reference.</span>
 
 <span class="sd">        """</span>
@@ -660,14 +661,14 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Mode of the DC side.</span>
 
-<span class="sd">        True if the generator takes the DC-bus voltage reference and False if it takes</span>
+<span class="sd">        True if the control law takes the DC-bus voltage reference and False if it takes</span>
 <span class="sd">        the active-power reference.</span>
 
 <span class="sd">        """</span>
         <span class="o">...</span>
 
-<div class="viewcode-block" id="GridReferenceGenerator.compute_current_ref">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridReferenceGenerator.compute_current_ref">[docs]</a>
+<div class="viewcode-block" id="GridControlLaw.compute_current_ref">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridControlLaw.compute_current_ref">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_current_ref</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">dc_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">ac_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">Fbk</span><span class="p">,</span> <span class="n">k_c</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">/</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
@@ -699,8 +700,8 @@
         <span class="o">...</span></div>
 
 
-<div class="viewcode-block" id="GridReferenceGenerator.update">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridReferenceGenerator.update">[docs]</a>
+<div class="viewcode-block" id="GridControlLaw.update">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.GridControlLaw.update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">fbk</span><span class="p">:</span> <span class="n">Fbk</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update the states."""</span>
         <span class="o">...</span></div>

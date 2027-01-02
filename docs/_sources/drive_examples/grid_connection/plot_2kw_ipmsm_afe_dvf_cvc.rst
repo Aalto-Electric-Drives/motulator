@@ -100,10 +100,10 @@ is weak: its inductance is 0.74 p.u.
 
 Configure the control systems. The grid-side control runs at 10 kHz (5-kHz switching
 frequency) and the machine-side control at 8 kHz (4-kHz switching frequency). The
-gains of the dual-voltage-forming mode are given in per-unit values of the grid
-converter [#Mou2025]_.
+bandwidths of the grid-side control are given in per-unit values of the grid converter
+[#Mou2025]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-89
+.. GENERATED FROM PYTHON SOURCE LINES 64-93
 
 .. code-block:: Python
 
@@ -111,14 +111,18 @@ converter [#Mou2025]_.
     est_par_g = grid_control.GridConverterPars(
         L=0.3 * base_g.L, R=0.05 * base_g.Z, C_dc=470e-6, u_nom=base_g.u, w_nom=base_g.w
     )
-    dvf_gen = grid_control.DualVoltageFormingReferenceGenerator(
-        est_par_g, i_max=1.5 * base_g.i, R_a=base_g.Z, k_v=6, alpha_dc=0.15 * base_g.w
+    dvf_law = grid_control.DualVoltageFormingControlLaw(
+        est_par_g,
+        i_max=1.5 * base_g.i,
+        alpha_p=3.3 * base_g.w,
+        alpha_v=6 * base_g.w,
+        alpha_dc=0.15 * base_g.w,
     )
-    dual_observer = grid_control.DualDisturbanceObserver(
+    observer_g = grid_control.DisturbanceObserver(
         est_par_g, alpha_o=2 * base_g.w, alpha_o_dc=1.2 * base_g.w, T_s=100e-6
     )
     inner_ctrl = grid_control.ObserverBasedGridController(
-        est_par_g, dvf_gen, dual_observer, alpha_c=6 * base_g.w, T_s=100e-6
+        est_par_g, dvf_law, observer_g, alpha_c=6 * base_g.w, T_s=100e-6
     )
     ctrl_g = grid_control.GridConverterControlSystem(inner_ctrl)
 
@@ -139,12 +143,12 @@ converter [#Mou2025]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-92
+.. GENERATED FROM PYTHON SOURCE LINES 94-96
 
 Set the references and the external load torque. The speed is reversed under load,
 after which the drive regenerates power to the grid.
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-98
+.. GENERATED FROM PYTHON SOURCE LINES 96-102
 
 .. code-block:: Python
 
@@ -161,12 +165,12 @@ after which the drive regenerates power to the grid.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-101
+.. GENERATED FROM PYTHON SOURCE LINES 103-105
 
 Simulate the system. The machine-side control starts 40 µs after the grid-side
 control.
 
-.. GENERATED FROM PYTHON SOURCE LINES 101-107
+.. GENERATED FROM PYTHON SOURCE LINES 105-111
 
 .. code-block:: Python
 
@@ -183,11 +187,11 @@ control.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-109
+.. GENERATED FROM PYTHON SOURCE LINES 112-113
 
 Plot the drive and grid-side results in per-unit values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 109-115
+.. GENERATED FROM PYTHON SOURCE LINES 113-119
 
 .. code-block:: Python
 
@@ -221,13 +225,13 @@ Plot the drive and grid-side results in per-unit values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-119
+.. GENERATED FROM PYTHON SOURCE LINES 120-123
 
 Plot the DC-bus voltage and the power balance. The estimated external power fed to the
 DC bus follows the mechanical power plus the losses, and the power drawn from the grid
 follows it with the delay of the current dynamics in the weak grid.
 
-.. GENERATED FROM PYTHON SOURCE LINES 119-145
+.. GENERATED FROM PYTHON SOURCE LINES 123-149
 
 .. code-block:: Python
 
@@ -269,12 +273,12 @@ follows it with the delay of the current dynamics in the weak grid.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 146-148
+.. GENERATED FROM PYTHON SOURCE LINES 150-152
 
 Plot the grid-side waveforms around the load torque step. The converter current
 increases within a few milliseconds, as the estimated external power is fed forward.
 
-.. GENERATED FROM PYTHON SOURCE LINES 148-154
+.. GENERATED FROM PYTHON SOURCE LINES 152-158
 
 .. code-block:: Python
 
@@ -296,7 +300,7 @@ increases within a few milliseconds, as the estimated external power is fed forw
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 155-160
+.. GENERATED FROM PYTHON SOURCE LINES 159-164
 
 .. rubric:: References
 
@@ -307,7 +311,7 @@ increases within a few milliseconds, as the estimated external power is fed forw
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 29.232 seconds)
+   **Total running time of the script:** (0 minutes 39.365 seconds)
 
 
 .. _sphx_glr_download_drive_examples_grid_connection_plot_2kw_ipmsm_afe_dvf_cvc.py:

@@ -277,8 +277,8 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../grid_examples/grid_forming/index.html">Grid-Forming Control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_rfpsc_gfm.html">12.5-kVA, RFPSC-GFM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_modes.html">12.5-kVA, DO-GFM with mode switching</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm.html">12.5-kVA, DO-GFM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../grid_examples/grid_forming/plot_13kva_do_gfm_negseq.html">12.5-kVA, DO-GFM with sequence separation</a></li>
 </ul>
 </details></li>
 </ul>
@@ -484,150 +484,32 @@
   <h1>Source code for motulator.grid.control._gfm_dual_voltage</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Dual-voltage-forming mode of disturbance-observer-based control."""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">cmath</span><span class="w"> </span><span class="kn">import</span> <span class="n">exp</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">pi</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isnan</span><span class="p">,</span> <span class="n">pi</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.control._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Measurements</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.control._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridConverterPars</span><span class="p">,</span> <span class="n">References</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">motulator.grid.control._gfm_observer</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">DisturbanceObserver</span><span class="p">,</span>
     <span class="n">DisturbanceObserverOutputs</span><span class="p">,</span>
-    <span class="n">GridFormingReferenceGeneratorBase</span><span class="p">,</span>
+    <span class="n">GridFormingControlLawBase</span><span class="p">,</span>
 <span class="p">)</span>
 
 
 <span class="c1"># %%</span>
-<div class="viewcode-block" id="DualDisturbanceObserverOutputs">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DualDisturbanceObserverOutputs">[docs]</a>
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">DualDisturbanceObserverOutputs</span><span class="p">(</span><span class="n">DisturbanceObserverOutputs</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Feedback signals, including the disturbance power."""</span>
-
-    <span class="n">p_dis</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Disturbance power</span></div>
-
-
-
-<div class="viewcode-block" id="DualDisturbanceObserver">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DualDisturbanceObserver">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">DualDisturbanceObserver</span><span class="p">(</span><span class="n">DisturbanceObserver</span><span class="p">):</span>
+<div class="viewcode-block" id="DualVoltageFormingControlLaw">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingControlLaw">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DualVoltageFormingControlLaw</span><span class="p">(</span><span class="n">GridFormingControlLawBase</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Disturbance observer of the grid voltage and the DC-bus power.</span>
-
-<span class="sd">    This observer extends `DisturbanceObserver` with an estimate of the disturbance</span>
-<span class="sd">    power, i.e., the external power fed to the DC bus minus the grid power and the</span>
-<span class="sd">    resistive losses. The estimate is based on the energy balance of the DC-bus</span>
-<span class="sd">    capacitor and the inductor [#Mou2025]_, and it is initially zero. If the converter</span>
-<span class="sd">    voltage is unknown, the grid power is modeled as constant. This observer can be used</span>
-<span class="sd">    in all the modes of `ObserverBasedGridController`.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    par : GridConverterPars</span>
-<span class="sd">        Grid converter parameters, including the capacitance `C_dc`.</span>
-<span class="sd">    alpha_o : float, optional</span>
-<span class="sd">        Observer bandwidth of the grid voltage (rad/s), defaults to 2*pi*100.</span>
-<span class="sd">    alpha_o_dc : float, optional</span>
-<span class="sd">        Observer bandwidth of the disturbance power (rad/s), defaults to 2*pi*60.</span>
-<span class="sd">    T_s : float, optional</span>
-<span class="sd">        Sampling period (s), defaults to 125e-6.</span>
-
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">par</span><span class="p">:</span> <span class="n">GridConverterPars</span><span class="p">,</span>
-        <span class="n">alpha_o</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-        <span class="n">alpha_o_dc</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span>
-        <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">125e-6</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">alpha_o</span><span class="p">,</span> <span class="n">T_s</span><span class="o">=</span><span class="n">T_s</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">par</span><span class="o">.</span><span class="n">C_dc</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The parameter C_dc is required"</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">C_dc</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">C_dc</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">alpha_o_dc</span> <span class="o">=</span> <span class="n">alpha_o_dc</span>
-        <span class="c1"># Auxiliary state, None before the first sampling instant</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_d_x</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Derivative of the state, saved for `update`</span>
-
-<div class="viewcode-block" id="DualDisturbanceObserver.compute_output">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DualDisturbanceObserver.compute_output">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_output</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DualDisturbanceObserverOutputs</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Compute the feedback signals for the control system.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        u_c_ab : complex | None</span>
-<span class="sd">            Converter voltage (V) in stationary coordinates, averaged over the ongoing</span>
-<span class="sd">            sampling period, or None if unknown (e.g., with blocked gates).</span>
-<span class="sd">        meas : Measurements</span>
-<span class="sd">            Measured signals.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        out : DualDisturbanceObserverOutputs</span>
-<span class="sd">            Feedback signals for the control system.</span>
-
-<span class="sd">        """</span>
-        <span class="n">out</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">compute_output</span><span class="p">(</span><span class="n">u_c_ab</span><span class="p">,</span> <span class="n">meas</span><span class="p">)</span>
-        <span class="n">p_dis</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_disturbance_power</span><span class="p">(</span><span class="n">u_c_ab</span><span class="p">,</span> <span class="n">meas</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">DualDisturbanceObserverOutputs</span><span class="p">(</span><span class="o">**</span><span class="nb">vars</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="n">p_dis</span><span class="o">=</span><span class="n">p_dis</span><span class="p">)</span></div>
-
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_get_disturbance_power</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">u_c_ab</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">meas</span><span class="p">:</span> <span class="n">Measurements</span><span class="p">,</span>
-        <span class="n">out</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Get the estimate and compute the derivative of its auxiliary state."""</span>
-        <span class="c1"># Energy of the DC-bus capacitor and the inductor</span>
-        <span class="n">W</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">C_dc</span> <span class="o">*</span> <span class="n">meas</span><span class="o">.</span><span class="n">u_dc</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="mf">0.75</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">L</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">i_c</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha_o_dc</span> <span class="o">*</span> <span class="n">W</span>
-        <span class="n">p_dis</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_o_dc</span> <span class="o">*</span> <span class="n">W</span>
-
-        <span class="c1"># The derivative of the grid power is obtained from the realized feedback</span>
-        <span class="c1"># correction, including the current and voltage limitations. The realized</span>
-        <span class="c1"># voltage is averaged over the ongoing sampling period in the observer</span>
-        <span class="c1"># coordinates, i.e., rotated by half a sampling period.</span>
-        <span class="k">if</span> <span class="n">u_c_ab</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">d_p_g</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">u_c</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">u_c_zoh</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span><span class="n">j</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">w_c</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">T_s</span><span class="p">)</span>
-            <span class="n">e_c</span> <span class="o">=</span> <span class="n">u_c</span> <span class="o">-</span> <span class="n">out</span><span class="o">.</span><span class="n">v_c</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">R</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">i_c</span>
-            <span class="n">d_p_g</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">par</span><span class="o">.</span><span class="n">L</span> <span class="o">*</span> <span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">u_g</span> <span class="o">*</span> <span class="n">e_c</span><span class="o">.</span><span class="n">conjugate</span><span class="p">())</span><span class="o">.</span><span class="n">real</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_d_x</span> <span class="o">=</span> <span class="o">-</span><span class="n">d_p_g</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_o_dc</span> <span class="o">*</span> <span class="n">p_dis</span>
-        <span class="k">return</span> <span class="n">p_dis</span>
-
-<div class="viewcode-block" id="DualDisturbanceObserver.update">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DualDisturbanceObserver.update">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Update the states."""</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">T_s</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+=</span> <span class="n">T_s</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_d_x</span></div>
-</div>
-
-
-
-<span class="c1"># %%</span>
-<div class="viewcode-block" id="DualVoltageFormingReferenceGenerator">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingReferenceGenerator">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">DualVoltageFormingReferenceGenerator</span><span class="p">(</span><span class="n">GridFormingReferenceGeneratorBase</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Current reference generator for the dual-voltage-forming mode.</span>
+<span class="sd">    Control law for the dual-voltage-forming mode.</span>
 
 <span class="sd">    The DC-bus voltage and the converter voltage magnitude are controlled [#Mou2025]_.</span>
 <span class="sd">    The control law and the current limitation are those of the grid-forming mode, see</span>
-<span class="sd">    `GridFormingReferenceGenerator`. The active-power reference is the estimated</span>
-<span class="sd">    external power fed to the DC bus, excluding the losses, corrected in proportion to</span>
-<span class="sd">    the error of the DC-bus energy. The external power is obtained from the disturbance</span>
-<span class="sd">    power given by `DualDisturbanceObserver`, so no cascaded DC-bus voltage controller</span>
-<span class="sd">    is needed.</span>
+<span class="sd">    `GridFormingControlLaw`. The active-power reference is the estimated external power</span>
+<span class="sd">    fed to the DC bus, excluding the losses, corrected in proportion to the error of the</span>
+<span class="sd">    DC-bus energy. The external power is obtained from the disturbance power given by</span>
+<span class="sd">    the observer, so no cascaded DC-bus voltage controller is needed.</span>
+
+<span class="sd">    The bandwidth `alpha_o_dc` of `DisturbanceObserver` must be given. With the default</span>
+<span class="sd">    bandwidths of this control law, `alpha_o` = 2*pi*100 and `alpha_o_dc` = 2*pi*60 can</span>
+<span class="sd">    be used.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -635,11 +517,10 @@
 <span class="sd">        Grid converter parameters, including the capacitance `C_dc`.</span>
 <span class="sd">    i_max : float</span>
 <span class="sd">        Maximum current (A), peak value.</span>
-<span class="sd">    R_a : float | None, optional</span>
-<span class="sd">        Active resistance (Ω), defaults to `u_nom/i_max`.</span>
-<span class="sd">    k_v : float, optional</span>
-<span class="sd">        Voltage control gain, defaults to 2. The value `alpha_o/w_nom` can be used,</span>
-<span class="sd">        where `alpha_o` is the observer bandwidth.</span>
+<span class="sd">    alpha_p : float, optional</span>
+<span class="sd">        Power-control bandwidth (rad/s), defaults to 2*pi*150.</span>
+<span class="sd">    alpha_v : float, optional</span>
+<span class="sd">        Voltage-control bandwidth (rad/s), defaults to 2*pi*100.</span>
 <span class="sd">    alpha_dc : float, optional</span>
 <span class="sd">        Approximate closed-loop bandwidth of the DC-bus energy control (rad/s), defaults</span>
 <span class="sd">        to 2*pi*7.5.</span>
@@ -658,49 +539,28 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">par</span><span class="p">:</span> <span class="n">GridConverterPars</span><span class="p">,</span>
         <span class="n">i_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">R_a</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">k_v</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span><span class="p">,</span>
+        <span class="n">alpha_p</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">150</span><span class="p">,</span>
+        <span class="n">alpha_v</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
         <span class="n">alpha_dc</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="mf">7.5</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">R_a</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">R_a</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">u_nom</span> <span class="o">/</span> <span class="n">i_max</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">i_max</span><span class="p">,</span> <span class="n">R_a</span><span class="p">,</span> <span class="n">k_v</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">par</span><span class="p">,</span> <span class="n">i_max</span><span class="p">,</span> <span class="n">alpha_p</span><span class="p">,</span> <span class="n">alpha_v</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">par</span><span class="o">.</span><span class="n">C_dc</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The parameter C_dc is required"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">C_dc</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">C_dc</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">alpha_dc</span> <span class="o">=</span> <span class="n">alpha_dc</span>
 
-<div class="viewcode-block" id="DualVoltageFormingReferenceGenerator.compute_current_ref">
-<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingReferenceGenerator.compute_current_ref">[docs]</a>
+<div class="viewcode-block" id="DualVoltageFormingControlLaw.compute_current_ref">
+<a class="viewcode-back" href="../../../../autoapi/motulator/grid/control/index.html#motulator.grid.control.DualVoltageFormingControlLaw.compute_current_ref">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_current_ref</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">u_dc_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
         <span class="n">v_c_ref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">fbk</span><span class="p">:</span> <span class="n">DualDisturbanceObserverOutputs</span><span class="p">,</span>
+        <span class="n">fbk</span><span class="p">:</span> <span class="n">DisturbanceObserverOutputs</span><span class="p">,</span>
         <span class="n">k_c</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Compute the current reference.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        u_dc_ref : float</span>
-<span class="sd">            DC-bus voltage reference (V).</span>
-<span class="sd">        v_c_ref : float</span>
-<span class="sd">            Converter voltage magnitude reference (V).</span>
-<span class="sd">        fbk : DualDisturbanceObserverOutputs</span>
-<span class="sd">            Feedback signals.</span>
-<span class="sd">        k_c : float</span>
-<span class="sd">            Current-control gain (Ω), which converts the feedback correction to the</span>
-<span class="sd">            current reference.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        References</span>
-<span class="sd">            Reference signals with the limited converter current reference `i_c` in the</span>
-<span class="sd">            controller coordinates and the limited active-power reference `p_g`.</span>
-
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Compute the current reference from DC and AC voltage references (V)."""</span>
+        <span class="k">if</span> <span class="n">isnan</span><span class="p">(</span><span class="n">fbk</span><span class="o">.</span><span class="n">p_dis</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The observer needs alpha_o_dc in this mode"</span><span class="p">)</span>
         <span class="c1"># Error of the DC-bus energy</span>
         <span class="n">e_W</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">C_dc</span> <span class="o">*</span> <span class="p">(</span><span class="n">u_dc_ref</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="n">fbk</span><span class="o">.</span><span class="n">u_dc</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
         <span class="n">p_g_ref</span> <span class="o">=</span> <span class="n">fbk</span><span class="o">.</span><span class="n">p_dis</span> <span class="o">+</span> <span class="n">fbk</span><span class="o">.</span><span class="n">p_g</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha_dc</span> <span class="o">*</span> <span class="n">e_W</span>

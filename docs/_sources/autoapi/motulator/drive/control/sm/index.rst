@@ -234,7 +234,7 @@ Module Contents
 
 
    
-   Base class for synchronous machine parameters, as used by the control systems.
+   Interface of the synchronous machine parameters, as used by the control systems.
 
    The control systems use the flux map of the machine in rotor coordinates.
 
@@ -2240,16 +2240,8 @@ Module Contents
    .. py:method:: compute_current_ref(tau_M_ref, fbk)
 
       
-      Compute the current reference.
+      Compute the current, flux, and torque references (A, Vs, Nm).
 
-      :param tau_M_ref: Torque reference (Nm).
-      :type tau_M_ref: float
-      :param fbk: Feedback signals, of which `w_m`, `u_dc`, and `caught` are used.
-      :type fbk: ObserverOutputs
-
-      :returns: Reference signals with the current reference `i_s` in rotor coordinates in
-                addition to the flux and torque references.
-      :rtype: References
 
 
 
@@ -2272,16 +2264,8 @@ Module Contents
    .. py:method:: compute_flux_and_torque_refs(tau_M_ref, fbk)
 
       
-      Compute the flux and torque references.
+      Compute the flux and torque references from the torque reference (Nm).
 
-      :param tau_M_ref: Torque reference (Nm).
-      :type tau_M_ref: float
-      :param fbk: Feedback signals, of which `w_m` and `u_dc` are used.
-      :type fbk: ObserverOutputs
-
-      :returns: Reference signals with the stator flux magnitude reference `psi_s` and the
-                limited torque reference `tau_M`.
-      :rtype: References
 
 
 
@@ -2645,13 +2629,6 @@ Module Contents
       
       Compute the feedback signals for the control system.
 
-      :param u_s_ab: Stator voltage (V) in stator coordinates, or None if unknown.
-      :type u_s_ab: complex | None
-      :param meas: Measured signals.
-      :type meas: Measurements
-
-      :returns: **out** -- Feedback signals for the control system.
-      :rtype: ObserverOutputs
 
 
 
@@ -2862,15 +2839,8 @@ Module Contents
       
       Compute the feedback signals for the control system.
 
-      :param u_s_ab: Stator voltage (V) in stator coordinates, or None if unknown, see
-                     :class:`FluxObserver`. When the voltage is known again, the estimates of a
-                     sensorless observer are initialized with a flying start, see `catch`.
-      :type u_s_ab: complex | None
-      :param meas: Measured signals, including the rotor angle if `sensorless` is False.
-      :type meas: Measurements
-
-      :returns: **out** -- Feedback signals for the control system.
-      :rtype: ObserverOutputs
+      When an unknown stator voltage becomes known, the estimates of a sensorless
+      observer are initialized with a flying start, see `catch`.
 
 
 

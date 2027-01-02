@@ -68,7 +68,7 @@ Configure the system model.
 
 .. GENERATED FROM PYTHON SOURCE LINES 30-32
 
-Configure the control system. The controller consists of a reference generator and a
+Configure the control system. The controller consists of a control law and a
 disturbance observer, which share the parameter estimates.
 
 .. GENERATED FROM PYTHON SOURCE LINES 32-43
@@ -79,11 +79,11 @@ disturbance observer, which share the parameter estimates.
     est_par = control.GridConverterPars(
         L=0.35 * base.L, R=0.05 * base.Z, u_nom=base.u, w_nom=base.w
     )
-    reference_gen = control.GridFormingReferenceGenerator(
-        est_par, i_max=1.3 * base.i, R_a=0.2 * base.Z
+    control_law = control.GridFormingControlLaw(
+        est_par, i_max=1.3 * base.i, alpha_p=0.6 * base.w
     )
     observer = control.DisturbanceObserver(est_par)
-    inner_ctrl = control.ObserverBasedGridController(est_par, reference_gen, observer)
+    inner_ctrl = control.ObserverBasedGridController(est_par, control_law, observer)
     ctrl = control.GridConverterControlSystem(inner_ctrl)
 
 
@@ -210,7 +210,7 @@ reactive current, similarly to [#Maa2026]_.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.008 seconds)
+   **Total running time of the script:** (0 minutes 10.448 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm.py:

@@ -43,8 +43,9 @@ mdl = model.GridConverterSystem(converter, ac_filter, ac_source)
 # %%
 # Configure the control system.
 
+est_par = control.GridConverterPars(L=0.2 * base.L, u_nom=base.u, w_nom=base.w)
 inner_ctrl = control.SequenceObserverBasedGridController(
-    i_max=1.3 * base.i, i_d_max=1.1 * base.i, L=0.2 * base.L, T_s=1 / 16e3
+    est_par, i_max=1.3 * base.i, i_d_max=1.1 * base.i, T_s=1 / 16e3
 )
 ctrl = control.GridConverterControlSystem(inner_ctrl)
 

@@ -24,7 +24,7 @@
 This example simulates a 12.5-kVA disturbance-observer-based grid-forming (DO-GFM)
 converter [#Nur2024]_, connected to a strong grid. The converter operates first in the
 grid-forming mode, then in the grid-following mode, and finally in the grid-forming mode
-again. The mode is changed during the operation by replacing the reference generator.
+again. The mode is changed during the operation by replacing the control law.
 
 .. GENERATED FROM PYTHON SOURCE LINES 13-20
 
@@ -67,7 +67,7 @@ Configure the system model.
 
 .. GENERATED FROM PYTHON SOURCE LINES 29-32
 
-Configure the control system. The reference generator selects the mode, and the modes
+Configure the control system. The control law determines the mode, and the modes
 share the disturbance observer. The inductance and resistance estimates equal the
 filter parameters.
 
@@ -79,11 +79,11 @@ filter parameters.
     est_par = control.GridConverterPars(
         L=0.15 * base.L, R=0.05 * base.Z, u_nom=base.u, w_nom=base.w
     )
-    i_max, R_a = 1.3 * base.i, 0.2 * base.Z
-    forming_gen = control.GridFormingReferenceGenerator(est_par, i_max, R_a)
-    following_gen = control.GridFollowingReferenceGenerator(est_par, i_max, R_a)
+    i_max = 1.3 * base.i
+    forming_law = control.GridFormingControlLaw(est_par, i_max)
+    following_law = control.GridFollowingControlLaw(est_par, i_max)
     observer = control.DisturbanceObserver(est_par)
-    inner_ctrl = control.ObserverBasedGridController(est_par, forming_gen, observer)
+    inner_ctrl = control.ObserverBasedGridController(est_par, forming_law, observer)
     ctrl = control.GridConverterControlSystem(inner_ctrl)
 
 
@@ -117,38 +117,38 @@ active power are controlled.
  .. code-block:: none
 
 
-    SimulationResults(mdl=<motulator.common.model._base.ModelTimeSeries object at 0x7f005d2e6f30>, ctrl=TimeSeries(t=array([0.00000e+00, 1.25000e-04, 2.50000e-04, ..., 1.99750e-01,
+    SimulationResults(mdl=<motulator.common.model._base.ModelTimeSeries object at 0x7fc73e001700>, ctrl=TimeSeries(t=array([0.00000e+00, 1.25000e-04, 2.50000e-04, ..., 1.99750e-01,
            1.99875e-01, 2.00000e-01], shape=(1601,)), fbk=namespace(i_c=array([ 0.        +0.j        , -6.61922112-0.12862814j,
-           -5.20414477+0.19859483j, ..., 25.52406911-1.93159021j,
-           25.52406911-1.93159021j, 25.52406911-1.93159021j], shape=(1601,)), u_c_zoh=array([  0.         +0.j        , 391.39718342+22.98460754j,
-           404.78199385 +4.39903887j, ..., 342.90859251 +5.4945849j ,
-           342.90859251 +5.4945849j , 342.90859251 +5.4945849j ],
+           -5.53631672+0.1840896j , ..., 25.52692155-1.93202433j,
+           25.52692155-1.93202433j, 25.52692155-1.93202433j], shape=(1601,)), u_c_zoh=array([  0.         +0.j        , 375.05712155+22.02504542j,
+           384.16103858 +4.91922419j, ..., 342.91042737 +5.49434241j,
+           342.91042737 +5.49434241j, 342.91042737 +5.49434241j],
           shape=(1601,)), u_g=array([326.59863237 +0.j        , 326.26808661+12.73869699j,
-           326.38378655+10.01538128j, ..., 322.88136489-49.12109391j,
-           322.88136489-49.12109391j, 322.88136489-49.12109391j],
+           326.3594335 +10.65464649j, ..., 322.88052945-49.12658343j,
+           322.88052945-49.12658343j, 322.88052945-49.12658343j],
           shape=(1601,)), v_c=array([326.59863237+0.00000000e+00j, 326.51563158-2.99375681e-16j,
-           326.00159063+8.11936132e-16j, ..., 326.59871199-2.75039999e-16j,
-           326.59871199-1.02645353e-15j, 326.59871199-8.88329442e-15j],
-          shape=(1601,)), p_g=array([    0.        , -3241.91874778, -2544.83920877, ...,
-           12504.19214425, 12504.19214425, 12504.19214425], shape=(1601,)), q_g=array([   0.        ,  -63.52949373, -175.40943863, ..., -945.14356726,
-           -945.14356726, -945.14356726], shape=(1601,)), w_c=array([314.15926536, 314.15926536, 314.15926536, ..., 314.15926536,
-           314.15926536, 314.15926536], shape=(1601,)), theta_c=array([0.        , 0.00024772, 0.04787646, ..., 0.07248059, 0.1117505 ,
-           0.15102041], shape=(1601,)), u_dc=array([650, 650, 650, ..., 650, 650, 650], shape=(1601,)), u_c=array([  0.         +0.j        , 195.69859171+11.49230377j,
-           398.4148168  +4.36143708j, ..., 342.88426566 -1.23879724j,
-           342.88426566 -1.23879724j, 342.88426566 -1.23879724j],
+           326.00515289+1.49923613e-15j, ..., 326.59871201-5.11128686e-15j,
+           326.59871201+1.25003714e-15j, 326.59871201+7.61136115e-15j],
+          shape=(1601,)), p_g=array([    0.        , -3241.91874778, -2707.301666  , ...,
+           12505.58955105, 12505.58955105, 12505.58955105], shape=(1601,)), q_g=array([   0.        ,  -63.52949373, -178.600314  , ..., -945.35610512,
+           -945.35610512, -945.35610512], shape=(1601,)), w_c=array([314.15926536, 314.15926536, 314.15926536, ..., 314.15926536,
+           314.15926536, 314.15926536], shape=(1601,)), theta_c=array([0.        , 0.00024772, 0.04591736, ..., 0.07249759, 0.1117675 ,
+           0.15103741], shape=(1601,)), u_dc=array([650, 650, 650, ..., 650, 650, 650], shape=(1601,)), p_dis=array([nan, nan, nan, ..., nan, nan, nan], shape=(1601,)), u_c=array([  0.         +0.j        , 187.52856078+11.01252271j,
+           379.91631152 +4.89926768j, ..., 342.88609505 -1.23907566j,
+           342.88609505 -1.23907566j, 342.88609505 -1.23907566j],
           shape=(1601,))), ref=namespace(T_s=array([0.000125, 0.000125, 0.000125, ..., 0.000125, 0.000125, 0.000125],
           shape=(1601,)), p_g=array([12500., 12500., 12500., ..., 12500., 12500., 12500.], shape=(1601,)), q_g=array([nan, nan, nan, ..., nan, nan, nan], shape=(1601,)), v_c=array([326.59863237, 326.59863237, 326.59863237, ..., 326.59863237,
-           326.59863237, 326.59863237], shape=(1601,)), u_c=array([392.07148248+0.j        , 404.80586297-0.16551578j,
-           402.06245214-0.4696431j , ..., 342.95037261-1.23903608j,
-           342.95037261-1.23903608j, 342.95037261-1.23903608j], shape=(1601,)), i_c=array([ 4.25258636+0.j        , -1.25832055-0.1340192j ,
-           -0.04700753+0.15981583j, ..., 25.52263774-1.93158504j,
-           25.52263774-1.93158504j, 25.52263774-1.93158504j], shape=(1601,)), u_dc=array([nan, nan, nan, ..., nan, nan, nan], shape=(1601,)), d_abc=array([[0.96698187, 0.09452342, 0.03301813],
-           [0.98211041, 0.08121903, 0.01788959],
-           [0.98956888, 0.12337215, 0.01043112],
+           326.59863237, 326.59863237], shape=(1601,)), u_c=array([375.70326995+0.j        , 384.19249724-0.16551578j,
+           382.7870065 -0.47538594j, ..., 342.95220235-1.23931455j,
+           342.95220235-1.23931455j, 342.95220235-1.23931455j], shape=(1601,)), i_c=array([ 3.18943977+0.j        , -2.59719793-0.1340192j ,
+           -1.61754728+0.14554198j, ..., 25.52549018-1.93201916j,
+           25.52549018-1.93201916j, 25.52549018-1.93201916j], shape=(1601,)), u_dc=array([nan, nan, nan, ..., nan, nan, nan], shape=(1601,)), d_abc=array([[0.9474863 , 0.11145127, 0.0525137 ],
+           [0.95755554, 0.10252664, 0.04244446],
+           [0.96567648, 0.13978775, 0.03432352],
            ...,
-           [0.92160107, 0.19484819, 0.07839893],
-           [0.92819281, 0.22375233, 0.07180719],
-           [0.9341243 , 0.25308241, 0.0658757 ]], shape=(1601, 3)), enabled=array([ True,  True,  True, ...,  True,  True,  True], shape=(1601,)))), success=True)
+           [0.92160618, 0.1948584 , 0.07839382],
+           [0.92819768, 0.22376287, 0.07180232],
+           [0.93412893, 0.25309328, 0.06587107]], shape=(1601, 3)), enabled=array([ True,  True,  True, ...,  True,  True,  True], shape=(1601,)))), success=True)
 
 
 
@@ -162,7 +162,7 @@ instead of the voltage magnitude, and its reference is stepped at t = 0.4 s.
 .. code-block:: Python
 
 
-    inner_ctrl.reference_gen = following_gen
+    inner_ctrl.control_law = following_law
     ctrl.set_reactive_power_ref(lambda t: -(t > 0.4) * 0.8 * nom.P)
     sim.simulate(t_stop=0.8)
 
@@ -175,40 +175,40 @@ instead of the voltage magnitude, and its reference is stepped at t = 0.4 s.
  .. code-block:: none
 
 
-    SimulationResults(mdl=<motulator.common.model._base.ModelTimeSeries object at 0x7f005d2e5970>, ctrl=TimeSeries(t=array([0.00000e+00, 1.25000e-04, 2.50000e-04, ..., 7.99625e-01,
+    SimulationResults(mdl=<motulator.common.model._base.ModelTimeSeries object at 0x7fc73dfbf200>, ctrl=TimeSeries(t=array([0.00000e+00, 1.25000e-04, 2.50000e-04, ..., 7.99625e-01,
            7.99750e-01, 7.99875e-01], shape=(6400,)), fbk=namespace(i_c=array([ 0.         +0.j        , -6.61922112 -0.12862814j,
-           -5.20414477 +0.19859483j, ..., 28.59848581+15.82100158j,
-           28.59848581+15.82100158j, 28.59848581+15.82100158j], shape=(6400,)), u_c_zoh=array([  0.         +0.j        , 391.39718342+22.98460754j,
-           404.78199385 +4.39903887j, ..., 309.54461999+16.22915732j,
-           309.54461999+16.22915732j, 309.54461999+16.22915732j],
+           -5.53631672 +0.1840896j , ..., 28.60134207+15.8205981j ,
+           28.60134207+15.8205981j , 28.60134207+15.8205981j ], shape=(6400,)), u_c_zoh=array([  0.         +0.j        , 375.05712155+22.02504542j,
+           384.16103858 +4.91922419j, ..., 309.54629339+16.22893131j,
+           309.54629339+16.22893131j, 309.54629339+16.22893131j],
           shape=(6400,)), u_g=array([326.59863237 +0.j        , 326.26808661+12.73869699j,
-           326.38378655+10.01538128j, ..., 321.92509254-55.0378116j ,
-           321.92509254-55.0378116j , 321.92509254-55.0378116j ],
+           326.3594335 +10.65464649j, ..., 321.9241525 -55.04330847j,
+           321.9241525 -55.04330847j, 321.9241525 -55.04330847j],
           shape=(6400,)), v_c=array([326.59863237+0.00000000e+00j, 326.51563158-2.99375681e-16j,
-           326.00159063+8.11936132e-16j, ..., 291.4775608 -1.39675830e-15j,
-           291.4775608 -1.35271317e-16j, 291.4775608 -4.22894623e-16j],
-          shape=(6400,)), p_g=array([    0.        , -3241.91874778, -2544.83920877, ...,
-           12503.72532927, 12503.72532927, 12503.72532927], shape=(6400,)), q_g=array([     0.        ,    -63.52949373,   -175.40943863, ...,
-           -10000.76320799, -10000.76320799, -10000.76320799], shape=(6400,)), w_c=array([314.15926536, 314.15926536, 314.15926536, ..., 314.15926536,
-           314.15926536, 314.15926536], shape=(6400,)), theta_c=array([0.        , 0.00024772, 0.04787646, ..., 0.05155767, 0.09082758,
-           0.13009749], shape=(6400,)), u_dc=array([650, 650, 650, ..., 650, 650, 650], shape=(6400,)), u_c=array([  0.         +0.j        , 195.69859171+11.49230377j,
-           398.4148168  +4.36143708j, ..., 309.74387302+10.1465689j ,
-           309.74387302+10.1465689j , 309.74387302+10.1465689j ],
+           326.00515289+1.49923613e-15j, ..., 291.47739725-4.81617028e-15j,
+           291.47739725+8.98442769e-15j, 291.47739725-4.18982332e-15j],
+          shape=(6400,)), p_g=array([    0.        , -3241.91874778, -2707.301666  , ...,
+           12504.96711593, 12504.96711593, 12504.96711593], shape=(6400,)), q_g=array([     0.        ,    -63.52949373,   -178.600314  , ...,
+           -10001.0176959 , -10001.0176959 , -10001.0176959 ], shape=(6400,)), w_c=array([314.15926536, 314.15926536, 314.15926536, ..., 314.15926536,
+           314.15926536, 314.15926536], shape=(6400,)), theta_c=array([0.        , 0.00024772, 0.04591736, ..., 0.05157475, 0.09084466,
+           0.13011456], shape=(6400,)), u_dc=array([650, 650, 650, ..., 650, 650, 650], shape=(6400,)), p_dis=array([nan, nan, nan, ..., nan, nan, nan], shape=(6400,)), u_c=array([  0.         +0.j        , 187.52856078+11.01252271j,
+           379.91631152 +4.89926768j, ..., 309.74554133+10.14631013j,
+           309.74554133+10.14631013j, 309.74554133+10.14631013j],
           shape=(6400,))), ref=namespace(T_s=array([0.000125, 0.000125, 0.000125, ..., 0.000125, 0.000125, 0.000125],
           shape=(6400,)), p_g=array([12500., 12500., 12500., ..., 12500., 12500., 12500.], shape=(6400,)), q_g=array([    nan,     nan,     nan, ..., -10000., -10000., -10000.],
           shape=(6400,)), v_c=array([326.59863237, 326.59863237, 326.59863237, ...,          nan,
-                    nan,          nan], shape=(6400,)), u_c=array([392.07148248 +0.j        , 404.80586297 -0.16551578j,
-           402.06245214 -0.4696431j , ..., 309.80359061+10.14852512j,
-           309.80359061+10.14852512j, 309.80359061+10.14852512j],
-          shape=(6400,)), i_c=array([ 4.25258636 +0.j        , -1.25832055 -0.1340192j ,
-           -0.04700753 +0.15981583j, ..., 28.59719279+15.82095922j,
-           28.59719279+15.82095922j, 28.59719279+15.82095922j], shape=(6400,)), u_dc=array([nan, nan, nan, ..., nan, nan, nan], shape=(6400,)), d_abc=array([[0.96698187, 0.09452342, 0.03301813],
-           [0.98211041, 0.08121903, 0.01788959],
-           [0.98956888, 0.12337215, 0.01043112],
+                    nan,          nan], shape=(6400,)), u_c=array([375.70326995 +0.j        , 384.19249724 -0.16551578j,
+           382.7870065  -0.47538594j, ..., 309.80525924+10.14826631j,
+           309.80525924+10.14826631j, 309.80525924+10.14826631j],
+          shape=(6400,)), i_c=array([ 3.18943977 +0.j        , -2.59719793 -0.1340192j ,
+           -1.61754728 +0.14554198j, ..., 28.60004904+15.82055575j,
+           28.60004904+15.82055575j, 28.60004904+15.82055575j], shape=(6400,)), u_dc=array([nan, nan, nan, ..., nan, nan, nan], shape=(6400,)), d_abc=array([[0.9474863 , 0.11145127, 0.0525137 ],
+           [0.95755554, 0.10252664, 0.04244446],
+           [0.96567648, 0.13978775, 0.03432352],
            ...,
-           [0.88346685, 0.23441602, 0.11653315],
-           [0.88919112, 0.26069652, 0.11080888],
-           [0.89431528, 0.287346  , 0.10568472]], shape=(6400, 3)), enabled=array([ True,  True,  True, ...,  True,  True,  True], shape=(6400,)))), success=True)
+           [0.88347137, 0.23442526, 0.11652863],
+           [0.88919542, 0.26070606, 0.11080458],
+           [0.89431936, 0.28735584, 0.10568064]], shape=(6400, 3)), enabled=array([ True,  True,  True, ...,  True,  True,  True], shape=(6400,)))), success=True)
 
 
 
@@ -221,7 +221,7 @@ Return to the grid-forming mode at t = 0.8 s, and plot the results in per-unit v
 .. code-block:: Python
 
 
-    inner_ctrl.reference_gen = forming_gen
+    inner_ctrl.control_law = forming_law
     res = sim.simulate(t_stop=1.0)
     utils.plot_control_signals(res, base)
     plt.show()
@@ -249,7 +249,7 @@ Return to the grid-forming mode at t = 0.8 s, and plot the results in per-unit v
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.403 seconds)
+   **Total running time of the script:** (0 minutes 3.163 seconds)
 
 
 .. _sphx_glr_download_grid_examples_grid_forming_plot_13kva_do_gfm_modes.py:
