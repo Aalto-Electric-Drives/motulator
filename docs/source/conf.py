@@ -282,6 +282,8 @@ mathjax3_config = {
             "alphas": "\\alpha_\\mathrm{s}",
             "alphao": "\\alpha_\\mathrm{o}",
             "alphadc": "\\alpha_\\mathrm{dc}",
+            "alphap": "\\alpha_\\mathrm{p}",
+            "alphav": "\\alpha_\\mathrm{v}",
             "alphapll": "\\alpha_\\mathrm{pll}",
             # Estimates
             "hatomegam": "\\hat{\\omega}_\\mathrm{m}",

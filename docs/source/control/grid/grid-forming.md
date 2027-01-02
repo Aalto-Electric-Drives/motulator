@@ -81,11 +81,13 @@ where $\pgref$ is the active-power reference, $\vcref$ is the converter voltage 
 ---
 label: gain_selection_gfm
 ---
-\kP = \frac{2R_\mathrm{a}}{3\vcref} \frac{\hatvc}{\hatabsvc} \qquad
-\kV = (1 - \jj k_\mathrm{v}) \frac{\hatvc}{\hatabsvc}
+\kP = \kp \frac{\hatvc}{\hatabsvc} \qquad
+\kV = (1 - \jj k_\mathrm{v}) \frac{\hatvc}{\hatabsvc} \qquad
+\kp = \frac{2\alphap\hat L}{3\vcref} \qquad
+k_\mathrm{v} = \frac{\alphav}{\omega_\mathrm{nom}}
 ```
 
-where the gains $R_\mathrm{a} = 0.25u_\mathrm{nom}/i_\mathrm{max}$ and $k_\mathrm{v} = \alphao/\omega_\mathrm{nom}$ can be used. Here, $u_\mathrm{nom}$ is the nominal grid voltage (line-to-neutral peak value) and $i_\mathrm{max}$ is the maximum converter current (peak value).
+where $\alphap$ and $\alphav$ are the bandwidths of the active-power and voltage control, respectively. If the inductance exceeds its estimate, the bandwidth of the active-power control decreases to approximately $\alphap\hat L/L$ {cite}`Nur2024`. The product $\alphap\hat L$ corresponds to the active resistance of reference-feedforward PSC.
 
 ### Implementation Aspects
 
@@ -121,7 +123,7 @@ label: disturbance_observer_discrete_gfm
 
 where the gain $k_\mathrm{o} = (1 - \e^{-\alphao\Ts})/\gamma_\mathrm{g}$ places the pole of the estimation-error dynamics at $\e^{-\alphao\Ts}$, corresponding to the pole $-\alphao$ of {eq}`disturbance_observer_gfm`. The estimates $\hatvc$ and $\hatpg$ are obtained from {eq}`disturbance_observer_gfm`, and the control law {eq}`control_law_gfm` is used as such. If the converter voltage is unknown, as with blocked gates, $\uc(k) = -(\gamma_\mathrm{g}/\gamma_\mathrm{c})\ugmeas(k)$ is used, where $\ugmeas$ is the measured PCC voltage. With this voltage, the current of the model {eq}`hold_equivalent_gfm` is constant in stationary coordinates. The observer is thus synchronized with the grid before the gates are released.
 
-The control system is implemented in the {class}`motulator.grid.control.ObserverBasedGridController` class. Its parts are a disturbance observer ({class}`motulator.grid.control.DisturbanceObserver`) and a current reference generator, which share the parameters given in {class}`motulator.grid.control.GridConverterPars`. The control law is realized as described below. An optional series-resistance estimate $\hat R$ adds the voltage drop $\hat R\ic$ to the grid-voltage estimate in the current prediction and to the control law. The observer bandwidth $\alphao = 1$ p.u. can be used. The inductance estimate can be set close to the lowest expected inductance, e.g., $\hat L = 0.15$ p.u. It should not exceed the total inductance, in order to maintain synchronism during deep grid-voltage sags. This method can also be used with LCL filters, similarly to reference-feedforward PSC, if the sampling frequency is sufficiently high compared with the resonance frequency of the filter. The design of the control law does not take the resonance and the computational and modulation delays into account.
+The control system is implemented in the {class}`motulator.grid.control.ObserverBasedGridController` class. Its parts are a disturbance observer ({class}`motulator.grid.control.DisturbanceObserver`) and a current reference generator, which share the parameters given in {class}`motulator.grid.control.GridConverterPars`. The control law is realized as described below. An optional series-resistance estimate $\hat R$ adds the voltage drop $\hat R\ic$ to the grid-voltage estimate in the current prediction and to the control law. The bandwidths $\alphao = \alphap = \alphav = 1$ p.u. can be used. The inductance estimate can be set close to the lowest expected inductance, e.g., $\hat L = 0.15$ p.u. It should not exceed the total inductance, in order to maintain synchronism during deep grid-voltage sags. This method can also be used with LCL filters, similarly to reference-feedforward PSC, if the sampling frequency is sufficiently high compared with the resonance frequency of the filter. The design of the control law does not take the resonance and the computational and modulation delays into account.
 
 ## Current and Active-Power Limitation
 
@@ -145,7 +147,7 @@ label: reactive_current_limitation_gfm
 \mathbf{i}_\mathrm{c}' = i_\mathrm{d}' + \jj i_\mathrm{q}' = \mathrm{sat}\left[\ic - \frac{\jj k_\mathrm{v}}{k_\mathrm{c}}(\vcref - \hatabsvc), \, i_\mathrm{max}\right]
 ```
 
-where $\mathrm{sat}(\cdot, x_\mathrm{max})$ limits the magnitude of its argument to $x_\mathrm{max}$, keeping the direction or the sign. The rest of the current limit is available for the active current and the active power,
+where $i_\mathrm{max}$ is the maximum converter current (peak value) and $\mathrm{sat}(\cdot, x_\mathrm{max})$ limits the magnitude of its argument to $x_\mathrm{max}$, keeping the direction or the sign. The rest of the current limit is available for the active current and the active power,
 
 ```{math}
 ---
@@ -153,7 +155,7 @@ label: active_power_limitation_gfm
 ---
 i_\mathrm{d,lim} &= \sqrt{i_\mathrm{max}^2 - (i_\mathrm{q}')^2} \\
 \bar p_\mathrm{g}^\mathrm{ref} &= \mathrm{sat}\left(\pgref, \, \frac{3}{2}\hatabsvc i_\mathrm{d,lim}\right) \\
-i_\mathrm{d}^\mathrm{ref} &= \mathrm{sat}\left\{i_\mathrm{d}' + \frac{1}{k_\mathrm{c}}\left[\frac{2R_\mathrm{a}}{3\vcref}(\bar p_\mathrm{g}^\mathrm{ref} - \hatpg) + \vcref - \hatabsvc\right], \, i_\mathrm{d,lim}\right\}
+i_\mathrm{d}^\mathrm{ref} &= \mathrm{sat}\left\{i_\mathrm{d}' + \frac{1}{k_\mathrm{c}}\left[\kp(\bar p_\mathrm{g}^\mathrm{ref} - \hatpg) + \vcref - \hatabsvc\right], \, i_\mathrm{d,lim}\right\}
 ```
 
 The current reference is $\icref = i_\mathrm{d}^\mathrm{ref} + \jj i_\mathrm{q}'$. Since $\hatpg = (3/2)\hatabsvc i_\mathrm{d}$, the power limit corresponds to the active current $i_\mathrm{d,lim}$. If no limit is active, the control law {eq}`control_law_gfm` is obtained. This current reference is generated in the {class}`motulator.grid.control.GridFormingReferenceGenerator` class.
@@ -186,26 +188,26 @@ where $q_\mathrm{g}^\mathrm{ref}$ is the reactive-power reference. The complex g
 ---
 label: gain_selection_gfl
 ---
-\mathbf{k}_\mathrm{pq} = \frac{2R_\mathrm{a}}{3\hatabsug} \frac{\hatug}{\hatabsug}
+\mathbf{k}_\mathrm{pq} = \frac{2\alphap\hat L}{3\hatabsug} \frac{\hatug}{\hatabsug}
 ```
 
-where $\hatabsug = |\hatug|$. Since $\hatpg + \jj\hat q_\mathrm{g} = (3/2)\hatug\ic^*$, the control law {eq}`control_law_gfl` equals the proportional current control law
+where $\hatabsug = |\hatug|$ and $\alphap$ is the bandwidth of the active- and reactive-power control. Since $\hatpg + \jj\hat q_\mathrm{g} = (3/2)\hatug\ic^*$, the control law {eq}`control_law_gfl` equals the proportional current control law
 
 ```{math}
 ---
 label: current_control_gfl
 ---
-\ucref = \hatvc + R_\mathrm{a}(\mathbf{i}_\mathrm{pq}^\mathrm{ref} - \ic) \qquad
+\ucref = \hatvc + \alphap\hat L(\mathbf{i}_\mathrm{pq}^\mathrm{ref} - \ic) \qquad
 \mathbf{i}_\mathrm{pq}^\mathrm{ref} = \frac{2}{3}\frac{\pgref - \jj q_\mathrm{g}^\mathrm{ref}}{\hatug^*}
 ```
 
-where the active resistance $R_\mathrm{a}$ is the gain of the current error and $\mathbf{i}_\mathrm{pq}^\mathrm{ref}$ is the current corresponding to the power references. The control law is realized by means of the transparent current control {eq}`transparent_current_control_gfm`, using the current reference
+where $\mathbf{i}_\mathrm{pq}^\mathrm{ref}$ is the current corresponding to the power references. The control law is realized by means of the transparent current control {eq}`transparent_current_control_gfm`, using the current reference
 
 ```{math}
 ---
 label: current_limitation_gfl
 ---
-\icref = \mathrm{sat}\left[\ic + \frac{R_\mathrm{a}}{k_\mathrm{c}}\left(\bar{\mathbf{i}}_\mathrm{pq}^\mathrm{ref} - \ic\right), \, i_\mathrm{max}\right] \qquad
+\icref = \mathrm{sat}\left[\ic + \frac{\alphap}{\alphac}\left(\bar{\mathbf{i}}_\mathrm{pq}^\mathrm{ref} - \ic\right), \, i_\mathrm{max}\right] \qquad
 \bar{\mathbf{i}}_\mathrm{pq}^\mathrm{ref} = \mathrm{sat}\left(\mathbf{i}_\mathrm{pq}^\mathrm{ref}, \, i_\mathrm{max}\right)
 ```
 
@@ -283,7 +285,7 @@ label: control_law_dvf
 \mathbf{e}_\mathrm{c} = \mathbf{k}_\mathrm{d}\hat p_\mathrm{dis} - \mathbf{k}_\mathrm{w}\left(\Wdcref - \hatWdc\right) + \kV\left(\vcref - \hatabsvc\right)
 ```
 
-where the complex gains $\mathbf{k}_\mathrm{d} = k_\mathrm{d}\hatvc/\hatabsvc$ and $\mathbf{k}_\mathrm{w} = k_\mathrm{w}\hatvc/\hatabsvc$, as well as $\kV$ in {eq}`gain_selection_gfm`, are aligned with the quasi-static converter voltage. The approximate closed-loop bandwidth of the DC-bus energy is $\alpha_\mathrm{dc} = k_\mathrm{w}/k_\mathrm{d}$. This control law equals the control law {eq}`control_law_gfm` of the grid-forming mode with the gain $2R_\mathrm{a}/(3\vcref) = k_\mathrm{d}$ and the active-power reference
+where the complex gains $\mathbf{k}_\mathrm{d} = k_\mathrm{d}\hatvc/\hatabsvc$ and $\mathbf{k}_\mathrm{w} = k_\mathrm{w}\hatvc/\hatabsvc$, as well as $\kV$ in {eq}`gain_selection_gfm`, are aligned with the quasi-static converter voltage. The approximate closed-loop bandwidth of the DC-bus energy is $\alpha_\mathrm{dc} = k_\mathrm{w}/k_\mathrm{d}$. This control law equals the control law {eq}`control_law_gfm` of the grid-forming mode with the gain $\kp = k_\mathrm{d}$ and the active-power reference
 
 ```{math}
 ---
@@ -294,6 +296,6 @@ label: power_reference_dvf
 
 where $\hat p_\mathrm{dis} + \hatpg$ is the estimated external power excluding the resistive losses: the disturbance observer provides the feedforward of the external power and the integral action. Since the active power is not controlled in a cascade, the DC-bus voltage control does not depend on the power-control dynamics, which vary with the grid strength.
 
-The {class}`motulator.grid.control.DualVoltageFormingReferenceGenerator` class generates the current reference using {eq}`power_reference_dvf`, so the current and the active power are limited as in the grid-forming mode. The default gain $R_\mathrm{a} = u_\mathrm{nom}/i_\mathrm{max}$ corresponds to $k_\mathrm{d} = 1/(3i_\mathrm{max}/2)$ at the nominal voltage reference. The {class}`motulator.grid.control.DualDisturbanceObserver` class extends the disturbance observer with {eq}`disturbance_power_observer`, and it can be used in all the modes. Therefore, the mode can be changed during the operation also between the control of the active power and that of the DC-bus voltage. If the other modes use the PI controller {eq}`dc_voltage_ctrl`, its integral state follows the limited value of the power reference {eq}`power_reference_dvf` in the dual-voltage-forming mode.
+The {class}`motulator.grid.control.DualVoltageFormingReferenceGenerator` class generates the current reference using {eq}`power_reference_dvf`, so the current and the active power are limited as in the grid-forming mode. The {class}`motulator.grid.control.DualDisturbanceObserver` class extends the disturbance observer with {eq}`disturbance_power_observer`, and it can be used in all the modes. Therefore, the mode can be changed during the operation also between the control of the active power and that of the DC-bus voltage. If the other modes use the PI controller {eq}`dc_voltage_ctrl`, its integral state follows the limited value of the power reference {eq}`power_reference_dvf` in the dual-voltage-forming mode.
 
 Due to the integral action of the disturbance observer, the DC-bus voltage has no steady-state error if the grid frequency equals the nominal one. A deviation of the grid frequency causes a small steady-state error. The operation is demonstrated in the example {doc}`/drive_examples/grid_connection/plot_2kw_ipmsm_afe_dvf_cvc`, where the external power is fed by a motor drive.

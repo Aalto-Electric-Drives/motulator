@@ -161,12 +161,12 @@ class GridFormingReferenceGeneratorBase:
     grid_forming = True
 
     def __init__(
-        self, par: GridConverterPars, i_max: float, R_a: float, k_v: float
+        self, par: GridConverterPars, i_max: float, alpha_p: float, alpha_v: float
     ) -> None:
         self.par = par
         self.i_max = i_max
-        self.R_a = R_a
-        self.k_v = k_v
+        self.alpha_p = alpha_p
+        self.alpha_v = alpha_v
         self.current_limiter = CurrentLimiter(i_max)
 
     def _get_power_error(
@@ -185,13 +185,17 @@ class GridFormingReferenceGeneratorBase:
         """Compute the limited references from the active-power reference."""
         ref = References(v_c=v_c_ref)
 
+        # Gains of the active power and the voltage magnitude
+        k_p = self.alpha_p * self.par.L / (1.5 * ref.v_c)
+        k_v = self.alpha_v / self.par.w_nom
+
         # Transform the current to the coordinates aligned with v_c
         exp_j_theta = exp(1j * phase(fbk.v_c))
         i_c = exp_j_theta.conjugate() * fbk.i_c
 
         # Transparent current limitation, the reactive-current correction first
         e_v = ref.v_c - abs(fbk.v_c)
-        i_c = self.current_limiter(i_c - 1j * self.k_v * e_v / k_c)
+        i_c = self.current_limiter(i_c - 1j * k_v * e_v / k_c)
 
         # Limit the active-power reference to the rest of the current limit
         i_d_lim = sqrt(max(self.i_max**2 - i_c.imag**2, 0.0))
@@ -199,7 +203,7 @@ class GridFormingReferenceGeneratorBase:
         ref.p_g = clip(p_g_ref, -p_max, p_max)
 
         # Active-current correction
-        e_d = self.R_a / (1.5 * ref.v_c) * self._get_power_error(ref, fbk) + e_v
+        e_d = k_p * self._get_power_error(ref, fbk) + e_v
         i_d = clip(i_c.real + e_d / k_c, -i_d_lim, i_d_lim)
         ref.i_c = exp_j_theta * complex(i_d, i_c.imag)
         return ref
@@ -227,11 +231,10 @@ class GridFormingReferenceGenerator(GridFormingReferenceGeneratorBase):
         Grid converter parameters.
     i_max : float
         Maximum current (A), peak value.
-    R_a : float | None, optional
-        Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
-    k_v : float, optional
-        Voltage control gain, defaults to 1. The value `alpha_o/w_nom` can be used,
-        where `alpha_o` is the observer bandwidth.
+    alpha_p : float, optional
+        Power-control bandwidth (rad/s), defaults to 2*pi*50.
+    alpha_v : float, optional
+        Voltage-control bandwidth (rad/s), defaults to 2*pi*50.
 
     """
 
@@ -241,12 +244,10 @@ class GridFormingReferenceGenerator(GridFormingReferenceGeneratorBase):
         self,
         par: GridConverterPars,
         i_max: float,
-        R_a: float | None = None,
-        k_v: float = 1.0,
+        alpha_p: float = 2 * pi * 50,
+        alpha_v: float = 2 * pi * 50,
     ) -> None:
-        if R_a is None:
-            R_a = 0.25 * par.u_nom / i_max
-        super().__init__(par, i_max, R_a, k_v)
+        super().__init__(par, i_max, alpha_p, alpha_v)
 
     def compute_current_ref(
         self,
@@ -286,9 +287,8 @@ class GridFollowingReferenceGenerator:
 
     The active and reactive powers are controlled [#Nur2024]_. The current corresponding
     to the power references is computed using the grid-voltage estimate, and its
-    magnitude is limited. The active resistance `R_a` is the gain of the current error
-    in the control law, whose feedback correction is converted to the current reference
-    of the transparent current control.
+    magnitude is limited. The feedback correction of the control law is converted to the
+    current reference of the transparent current control.
 
     Parameters
     ----------
@@ -296,8 +296,8 @@ class GridFollowingReferenceGenerator:
         Grid converter parameters.
     i_max : float
         Maximum current (A), peak value.
-    R_a : float | None, optional
-        Active resistance (Ω), defaults to `0.25*u_nom/i_max`.
+    alpha_p : float, optional
+        Power-control bandwidth (rad/s), defaults to 2*pi*50.
 
     """
 
@@ -305,11 +305,11 @@ class GridFollowingReferenceGenerator:
     dc_bus_forming = False
 
     def __init__(
-        self, par: GridConverterPars, i_max: float, R_a: float | None = None
+        self, par: GridConverterPars, i_max: float, alpha_p: float = 2 * pi * 50
     ) -> None:
         self.par = par
         self.i_max = i_max
-        self.R_a = 0.25 * par.u_nom / i_max if R_a is None else R_a
+        self.alpha_p = alpha_p
         self.current_limiter = CurrentLimiter(i_max)
 
     def compute_current_ref(
@@ -345,7 +345,7 @@ class GridFollowingReferenceGenerator:
         ref = get_current_ref(p_g_ref, q_g_ref, fbk.u_g, self.current_limiter)
 
         # Transparent current limitation
-        e_c = self.R_a * (ref.i_c - fbk.i_c)
+        e_c = self.alpha_p * self.par.L * (ref.i_c - fbk.i_c)
         ref.i_c = self.current_limiter(fbk.i_c + e_c / k_c)
         return ref
 

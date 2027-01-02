@@ -256,10 +256,10 @@ def test_dual_voltage_forming_control_law() -> None:
     fbk.v_c, fbk.p_g, fbk.p_dis = v_c, 2e3, 400.0
     ref = inner_ctrl.compute_output(u_dc_ref, v_c_ref, fbk)
     assert abs(ref.i_c) < 0.9 * gen.i_max
-    k_d = 2 * gen.R_a / (3 * v_c_ref)
+    k_d = 2 * gen.alpha_p * DVF_PARS.L / (3 * v_c_ref)
     k_w = gen.alpha_dc * k_d
     e_c = k_d * fbk.p_dis - k_w * 0.5 * 1e-3 * (u_dc_ref**2 - u_dc**2)
-    e_c += (1 - 1j * gen.k_v) * (v_c_ref - abs(v_c))
+    e_c += (1 - 1j * gen.alpha_v / W_NOM) * (v_c_ref - abs(v_c))
     assert ref.u_c == pytest.approx(v_c + DVF_PARS.R * i_c + e_c * v_c / abs(v_c))
 
 
@@ -273,14 +273,14 @@ def test_transparent_current_control(forming: bool, alpha_c: float) -> None:
     error of the limited current reference.
 
     """
-    par, R_a = grid_pars(L=0.2 * L_BASE, R=0.05 * Z_BASE), 0.2 * Z_BASE
+    par, alpha_p = grid_pars(L=0.2 * L_BASE, R=0.05 * Z_BASE), 1.2 * W_NOM
     p_g_ref, v_c_ref, q_g_ref = 6e3, 1.01 * U_NOM, 2e3
 
     def compute_output(i_max: float, i_c: complex) -> tuple[Any, Any]:
         reference_gen = (
-            control.GridFormingReferenceGenerator(par, i_max, R_a, k_v=2)
+            control.GridFormingReferenceGenerator(par, i_max, alpha_p, 2 * W_NOM)
             if forming
-            else control.GridFollowingReferenceGenerator(par, i_max, R_a)
+            else control.GridFollowingReferenceGenerator(par, i_max, alpha_p)
         )
         observer = control.DisturbanceObserver(par)
         observer.i_c = i_c  # No prediction error
@@ -293,12 +293,12 @@ def test_transparent_current_control(forming: bool, alpha_c: float) -> None:
 
     ref, fbk = compute_output(i_max=30, i_c=9 - 2j)
     if forming:
-        v_c = abs(fbk.v_c)
-        e_c = 2 * R_a / (3 * v_c_ref) * (p_g_ref - fbk.p_g) + (1 - 2j) * (v_c_ref - v_c)
+        v_c, k_p = abs(fbk.v_c), 2 * alpha_p * par.L / (3 * v_c_ref)
+        e_c = k_p * (p_g_ref - fbk.p_g) + (1 - 2j) * (v_c_ref - v_c)
         e_c *= fbk.v_c / v_c
     else:
         i_pq_ref = 2 / 3 * (p_g_ref - 1j * q_g_ref) / fbk.u_g.conjugate()
-        e_c = R_a * (i_pq_ref - fbk.i_c)
+        e_c = alpha_p * par.L * (i_pq_ref - fbk.i_c)
     assert abs(ref.i_c) < 0.9 * 30
     assert ref.u_c == pytest.approx(fbk.v_c + par.R * fbk.i_c + e_c)
 
@@ -306,6 +306,54 @@ def test_transparent_current_control(forming: bool, alpha_c: float) -> None:
     e_c = alpha_c * par.L * (ref.i_c - fbk.i_c)
     assert abs(ref.i_c) < 10 + 1e-9
     assert ref.u_c == pytest.approx(fbk.v_c + par.R * fbk.i_c + e_c)
+
+
+@pytest.mark.parametrize("mode", ["forming", "following", "unbalanced"])
+def test_control_bandwidths(mode: str) -> None:
+    """
+    The step responses of the controlled variables have the given bandwidths.
+
+    With the sequence separation, this holds for the positive-sequence variables if the
+    negative sequence is not controlled.
+
+    """
+    i_max, alpha_p, alpha_v, T_s = 30, 0.5 * W_NOM, 1.5 * W_NOM, 25e-6
+    par = grid_pars(L=0.2 * L_BASE)
+    if mode == "unbalanced":
+        inner_ctrl: Any = control.SequenceObserverBasedGridController(
+            i_max, 25, par.L, 0, U_NOM, W_NOM, alpha_p, alpha_v, k_n=0, T_s=T_s
+        )
+    else:
+        reference_gen = (
+            control.GridFormingReferenceGenerator(par, i_max, alpha_p, alpha_v)
+            if mode == "forming"
+            else control.GridFollowingReferenceGenerator(par, i_max, alpha_p)
+        )
+        observer = control.DisturbanceObserver(par, T_s=T_s)
+        inner_ctrl = control.ObserverBasedGridController(
+            par, reference_gen, observer, T_s=T_s
+        )
+    ctrl = control.GridConverterControlSystem(inner_ctrl)
+    t_p, t_ac, p_step = 0.02, 0.06, 0.1 * S_BASE
+    ctrl.set_power_ref(lambda t: (t > t_p) * p_step)
+    if mode == "following":
+        ctrl.set_reactive_power_ref(lambda t: (t > t_ac) * p_step)
+    else:
+        ctrl.set_ac_voltage_ref(lambda t: (1 + (t > t_ac) * 0.02) * U_NOM)
+    res = model.Simulation(system(), ctrl, show_progress=False).simulate(t_stop=0.1)
+
+    def assert_step(y: np.ndarray, t_0: float, alpha: float) -> None:
+        after = (res.ctrl.t > t_0) & (res.ctrl.t < t_0 + 0.04)
+        expected = 1 - np.exp(-alpha * (res.ctrl.t[after] - t_0))
+        assert y[after] == pytest.approx(expected, abs=0.03)
+
+    fbk, unbalanced = res.ctrl.fbk, mode == "unbalanced"
+    assert_step((fbk.p_gp if unbalanced else fbk.p_g) / p_step, t_p, alpha_p)
+    if mode == "following":
+        assert_step(fbk.q_g / p_step, t_ac, alpha_p)
+    else:
+        v_c = np.abs(fbk.v_cp if unbalanced else fbk.v_c)
+        assert_step((v_c / U_NOM - 1) / 0.02, t_ac, alpha_v)
 
 
 def test_capacitance_required() -> None:
@@ -469,9 +517,7 @@ def test_grid_forming(method: str) -> None:
     """Grid-forming control tracks the active power reference."""
     if method == "observer":
         par = grid_pars(L=0.35 * L_BASE)
-        reference_gen = control.GridFormingReferenceGenerator(
-            par, i_max=30, R_a=0.2 * Z_BASE
-        )
+        reference_gen = control.GridFormingReferenceGenerator(par, i_max=30)
         inner_ctrl: Any = do_controller(par, reference_gen)
     else:
         inner_ctrl = control.PowerSynchronizationController(
@@ -507,9 +553,9 @@ def test_mode_switching() -> None:
     The mode is switched during the operation by replacing the reference generator.
 
     """
-    par, i_max, R_a = grid_pars(L=0.2 * L_BASE), 1.3 * U_NOM / Z_BASE, 0.2 * Z_BASE
-    forming_gen = control.GridFormingReferenceGenerator(par, i_max, R_a)
-    following_gen = control.GridFollowingReferenceGenerator(par, i_max, R_a)
+    par, i_max = grid_pars(L=0.2 * L_BASE), 1.3 * U_NOM / Z_BASE
+    forming_gen = control.GridFormingReferenceGenerator(par, i_max)
+    following_gen = control.GridFollowingReferenceGenerator(par, i_max)
     inner_ctrl = do_controller(par, forming_gen)
     assert inner_ctrl.grid_forming
     ctrl = control.GridConverterControlSystem(inner_ctrl)
@@ -738,7 +784,7 @@ def test_observers() -> None:
 def test_grid_forming_sag(L_g: float, e_g_sag: float) -> None:
     """Grid-forming control maintains synchronism at the current limit in a sag."""
     par, i_max = grid_pars(L=0.35 * L_BASE), 1.3 * U_NOM / Z_BASE
-    reference_gen = control.GridFormingReferenceGenerator(par, i_max, R_a=0.2 * Z_BASE)
+    reference_gen = control.GridFormingReferenceGenerator(par, i_max)
     ctrl = control.GridConverterControlSystem(do_controller(par, reference_gen))
     p_g_ref = 10e3
     ctrl.set_ac_voltage_ref(U_NOM)

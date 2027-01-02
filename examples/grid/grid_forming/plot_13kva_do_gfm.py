@@ -34,7 +34,7 @@ est_par = control.GridConverterPars(
     L=0.35 * base.L, R=0.05 * base.Z, u_nom=base.u, w_nom=base.w
 )
 reference_gen = control.GridFormingReferenceGenerator(
-    est_par, i_max=1.3 * base.i, R_a=0.2 * base.Z
+    est_par, i_max=1.3 * base.i, alpha_p=0.6 * base.w
 )
 observer = control.DisturbanceObserver(est_par)
 inner_ctrl = control.ObserverBasedGridController(est_par, reference_gen, observer)

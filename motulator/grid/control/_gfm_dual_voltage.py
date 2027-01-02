@@ -137,11 +137,10 @@ class DualVoltageFormingReferenceGenerator(GridFormingReferenceGeneratorBase):
         Grid converter parameters, including the capacitance `C_dc`.
     i_max : float
         Maximum current (A), peak value.
-    R_a : float | None, optional
-        Active resistance (Ω), defaults to `u_nom/i_max`.
-    k_v : float, optional
-        Voltage control gain, defaults to 2. The value `alpha_o/w_nom` can be used,
-        where `alpha_o` is the observer bandwidth.
+    alpha_p : float, optional
+        Power-control bandwidth (rad/s), defaults to 2*pi*150.
+    alpha_v : float, optional
+        Voltage-control bandwidth (rad/s), defaults to 2*pi*100.
     alpha_dc : float, optional
         Approximate closed-loop bandwidth of the DC-bus energy control (rad/s), defaults
         to 2*pi*7.5.
@@ -160,13 +159,11 @@ class DualVoltageFormingReferenceGenerator(GridFormingReferenceGeneratorBase):
         self,
         par: GridConverterPars,
         i_max: float,
-        R_a: float | None = None,
-        k_v: float = 2.0,
+        alpha_p: float = 2 * pi * 150,
+        alpha_v: float = 2 * pi * 100,
         alpha_dc: float = 2 * pi * 7.5,
     ) -> None:
-        if R_a is None:
-            R_a = par.u_nom / i_max
-        super().__init__(par, i_max, R_a, k_v)
+        super().__init__(par, i_max, alpha_p, alpha_v)
         if par.C_dc is None:
             raise ValueError("The parameter C_dc is required")
         self.C_dc = par.C_dc

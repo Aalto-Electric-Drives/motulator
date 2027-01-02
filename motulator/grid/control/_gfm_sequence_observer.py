@@ -223,10 +223,10 @@ class SequenceObserverBasedGridController:
         Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
     w_nom : float, optional
         Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-    R_a : float | None, optional
-        Active resistance (Ω), defaults to `0.2*u_nom/i_max`.
-    k_v : float, optional
-        Voltage control gain, defaults to 1.
+    alpha_p : float, optional
+        Power-control bandwidth (rad/s), defaults to 2*pi*50.
+    alpha_v : float, optional
+        Voltage-control bandwidth (rad/s), defaults to 2*pi*25.
     k_n : float, optional
         Negative-sequence voltage gain, defaults to 2.
     w_o : float, optional
@@ -260,8 +260,8 @@ class SequenceObserverBasedGridController:
         R: float = 0.0,
         u_nom: float = sqrt(2 / 3) * 400,
         w_nom: float = 2 * pi * 50,
-        R_a: float | None = None,
-        k_v: float = 1.0,
+        alpha_p: float = 2 * pi * 50,
+        alpha_v: float = 2 * pi * 25,
         k_n: float = 2.0,
         w_o: float = 2 * pi * 50,
         zeta_o: float = 1.0,
@@ -275,8 +275,8 @@ class SequenceObserverBasedGridController:
         self.R = R
         self.u_nom = u_nom
         self.w_nom = w_nom
-        self.R_a = 0.2 * u_nom / i_max if R_a is None else R_a
-        self.k_v = k_v
+        self.alpha_p = alpha_p
+        self.alpha_v = alpha_v
         self.k_n = k_n
         self.w_o = w_o
         self.zeta_o = zeta_o
@@ -306,8 +306,8 @@ class SequenceObserverBasedGridController:
 
         # Complex gains for grid-forming mode
         exp_j_theta = exp(1j * phase(fbk.v_cp))
-        k_p = exp_j_theta * (1 + 1j) * self.R_a / (1.5 * ref.v_c)
-        k_v = exp_j_theta * self.k_v
+        k_p = exp_j_theta * (1 + 1j) * self.alpha_p * self.L / (1.5 * ref.v_c)
+        k_v = exp_j_theta * 2 * self.alpha_v / self.w_nom
 
         # Feedback correction for grid-forming mode
         p_loss = 1.5 * self.R * abs(fbk.i_cp) ** 2

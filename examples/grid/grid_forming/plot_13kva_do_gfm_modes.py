@@ -33,9 +33,9 @@ mdl = model.GridConverterSystem(converter, ac_filter, ac_source)
 est_par = control.GridConverterPars(
     L=0.15 * base.L, R=0.05 * base.Z, u_nom=base.u, w_nom=base.w
 )
-i_max, R_a = 1.3 * base.i, 0.2 * base.Z
-forming_gen = control.GridFormingReferenceGenerator(est_par, i_max, R_a)
-following_gen = control.GridFollowingReferenceGenerator(est_par, i_max, R_a)
+i_max = 1.3 * base.i
+forming_gen = control.GridFormingReferenceGenerator(est_par, i_max)
+following_gen = control.GridFollowingReferenceGenerator(est_par, i_max)
 observer = control.DisturbanceObserver(est_par)
 inner_ctrl = control.ObserverBasedGridController(est_par, forming_gen, observer)
 ctrl = control.GridConverterControlSystem(inner_ctrl)
