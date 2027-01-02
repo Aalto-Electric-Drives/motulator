@@ -24,11 +24,7 @@ from motulator.grid.control._gfl_current_vector import (
     CurrentVectorController,
     ObserverOutputs,
 )
-from motulator.grid.control._gfm_dual_voltage import (
-    DualDisturbanceObserver,
-    DualDisturbanceObserverOutputs,
-    DualVoltageFormingControlLaw,
-)
+from motulator.grid.control._gfm_dual_voltage import DualVoltageFormingControlLaw
 from motulator.grid.control._gfm_observer import (
     DisturbanceObserver,
     DisturbanceObserverOutputs,
@@ -58,8 +54,6 @@ __all__ = [
     "DCBusVoltageController",
     "DisturbanceObserver",
     "DisturbanceObserverOutputs",
-    "DualDisturbanceObserver",
-    "DualDisturbanceObserverOutputs",
     "DualVoltageFormingControlLaw",
     "Feedbacks",
     "GridControlLaw",

@@ -211,15 +211,16 @@ DVF_PARS = grid_pars(L=0.3 * L_BASE, R=0.05 * Z_BASE, C_dc=1e-3)
 
 
 def dual_voltage_controller(
-    control_law: control.GridControlLaw[control.DualDisturbanceObserverOutputs]
+    control_law: control.GridControlLaw[control.DisturbanceObserverOutputs]
     | None = None,
-) -> control.ObserverBasedGridController[control.DualDisturbanceObserverOutputs]:
+) -> control.ObserverBasedGridController[control.DisturbanceObserverOutputs]:
     """Observer-based controller, by default in the dual-voltage-forming mode."""
     if control_law is None:
         control_law = control.DualVoltageFormingControlLaw(DVF_PARS, i_max=30)
-    return control.ObserverBasedGridController(
-        DVF_PARS, control_law, control.DualDisturbanceObserver(DVF_PARS)
+    observer = control.DisturbanceObserver(
+        DVF_PARS, alpha_o=2 * np.pi * 100, alpha_o_dc=2 * np.pi * 60
     )
+    return control.ObserverBasedGridController(DVF_PARS, control_law, observer)
 
 
 def test_dual_voltage_forming() -> None:
@@ -376,7 +377,17 @@ def test_capacitance_required() -> None:
     with pytest.raises(ValueError, match="C_dc"):
         control.DualVoltageFormingControlLaw(par, i_max=30)
     with pytest.raises(ValueError, match="C_dc"):
-        control.DualDisturbanceObserver(par)
+        control.DisturbanceObserver(par, alpha_o_dc=2 * np.pi * 60)
+
+
+def test_disturbance_power_required() -> None:
+    """The dual-voltage-forming mode requires the estimate of the disturbance power."""
+    inner_ctrl = do_controller(
+        DVF_PARS, control.DualVoltageFormingControlLaw(DVF_PARS, i_max=30)
+    )
+    fbk = inner_ctrl.get_feedback(U_NOM, control.Measurements(0j, U_NOM, u_dc=650))
+    with pytest.raises(ValueError, match="alpha_o_dc"):
+        inner_ctrl.compute_output(650, U_NOM, fbk)
 
 
 def test_disturbance_power_observer() -> None:
@@ -400,8 +411,8 @@ def test_disturbance_power_observer() -> None:
     W_dc = 0.5 * C_dc * 650**2 + np.append(0, W[:-1]) - 0.75 * L * np.abs(i_c_ab) ** 2
     u_dc = np.sqrt(2 * W_dc / C_dc)
 
-    observer = control.DualDisturbanceObserver(
-        grid_pars(L, C_dc=C_dc), alpha_o_dc=alpha_o_dc, T_s=T_s
+    observer = control.DisturbanceObserver(
+        grid_pars(L, C_dc=C_dc), 2 * np.pi * 100, alpha_o_dc, T_s
     )
     p_dis = []
     for k in range(len(t)):
@@ -753,7 +764,7 @@ def test_observers() -> None:
     u_c, i_c = exact_model(u_g, 0, L, t)
     u_g_ab = u_g * np.exp(1j * W_NOM * t)
     for known in (True, False):
-        observer = control.DisturbanceObserver(grid_pars(L), alpha_o, T_s)
+        observer = control.DisturbanceObserver(grid_pars(L), alpha_o, T_s=T_s)
         err = []
         for k in range(len(t)):
             meas = control.Measurements(i_c[k] if known else 0j, u_g_ab[k], 650)

@@ -72,11 +72,11 @@ dvf_law = grid_control.DualVoltageFormingControlLaw(
     alpha_v=6 * base_g.w,
     alpha_dc=0.15 * base_g.w,
 )
-dual_observer = grid_control.DualDisturbanceObserver(
+observer_g = grid_control.DisturbanceObserver(
     est_par_g, alpha_o=2 * base_g.w, alpha_o_dc=1.2 * base_g.w, T_s=100e-6
 )
 inner_ctrl = grid_control.ObserverBasedGridController(
-    est_par_g, dvf_law, dual_observer, alpha_c=6 * base_g.w, T_s=100e-6
+    est_par_g, dvf_law, observer_g, alpha_c=6 * base_g.w, T_s=100e-6
 )
 ctrl_g = grid_control.GridConverterControlSystem(inner_ctrl)
 
