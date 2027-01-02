@@ -62,7 +62,7 @@ label: disturbance_observer_gfm
 \hatpg &= \frac{3}{2}\RE\{\hatvc\ic^*\}
 ```
 
-where $\hatomegag$ is the angular frequency of the grid-voltage model, which equals the nominal grid angular frequency $\omega_\mathrm{nom}$, and estimates are marked with hat.
+where $\hatomegag$ is the angular frequency of the grid-voltage model, which equals the nominal grid angular frequency $\omega_\mathrm{nom}$, and estimates are marked with hat. In {cite}`Nur2024`, this observer is expressed with $\hatvc$ as the state variable, in which case the observer gain is $\alphao - \jj\hatomegag$.
 
 ### Control Law
 
@@ -111,7 +111,16 @@ label: hold_equivalent_coeff_gfm
 \gamma_\mathrm{g} = \frac{\Phi - 1}{\jj\hatomegag\hat L}
 ```
 
-Each vector $\mathbf{x}(k)$ is in the controller coordinates at the instant $k$. At each sampling instant, the grid-voltage estimate is corrected using the prediction error of the current, after which the current is predicted for the next sampling instant,
+Each vector $\mathbf{x}(k)$ is in the controller coordinates at the instant $k$. The grid voltage solved from this model corresponds to the term $\uc - \hat L\D\ic/\D t - \jj\omegac\hat L\ic$ in the observer {eq}`disturbance_observer_gfm`, whose discrete-time counterpart is
+
+```{math}
+---
+label: disturbance_observer_discrete_filter_gfm
+---
+\hatug(k) = \hatug(k-1) + \left(1 - \e^{-\alphao\Ts}\right)\left[\frac{\ic(k) - \Phi\ic(k-1) - \gamma_\mathrm{c}\uc(k-1)}{\gamma_\mathrm{g}} - \hatug(k-1)\right]
+```
+
+The pole $\e^{-\alphao\Ts}$ of the estimation-error dynamics corresponds to the pole $-\alphao$ of {eq}`disturbance_observer_gfm`. In the implementation, the same observer is expressed using the predicted current $\hatic$,
 
 ```{math}
 ---
@@ -121,7 +130,7 @@ label: disturbance_observer_discrete_gfm
 \hatic(k+1) &= \Phi\ic(k) + \gamma_\mathrm{c}\uc(k) + \gamma_\mathrm{g}\hatug(k)
 ```
 
-where the gain $k_\mathrm{o} = (1 - \e^{-\alphao\Ts})/\gamma_\mathrm{g}$ places the pole of the estimation-error dynamics at $\e^{-\alphao\Ts}$, corresponding to the pole $-\alphao$ of {eq}`disturbance_observer_gfm`. The estimates $\hatvc$ and $\hatpg$ are obtained from {eq}`disturbance_observer_gfm`, and the control law {eq}`control_law_gfm` is used as such. If the converter voltage is unknown, as with blocked gates, $\uc(k) = -(\gamma_\mathrm{g}/\gamma_\mathrm{c})\ugmeas(k)$ is used, where $\ugmeas$ is the measured PCC voltage. With this voltage, the current of the model {eq}`hold_equivalent_gfm` is constant in stationary coordinates. The observer is thus synchronized with the grid before the gates are released.
+where $k_\mathrm{o} = (1 - \e^{-\alphao\Ts})/\gamma_\mathrm{g}$. The estimates $\hatvc$ and $\hatpg$ are obtained from {eq}`disturbance_observer_gfm`, and the control law {eq}`control_law_gfm` is used as such. If the converter voltage is unknown, as with blocked gates, $\uc(k) = -(\gamma_\mathrm{g}/\gamma_\mathrm{c})\ugmeas(k)$ is used, where $\ugmeas$ is the measured PCC voltage. With this voltage, the current of the model {eq}`hold_equivalent_gfm` is constant in stationary coordinates. The observer is thus synchronized with the grid before the gates are released.
 
 The control system is implemented in the {class}`motulator.grid.control.ObserverBasedGridController` class. Its parts are a disturbance observer ({class}`motulator.grid.control.DisturbanceObserver`) and a current reference generator, which share the parameters given in {class}`motulator.grid.control.GridConverterPars`. The control law is realized as described below. An optional series-resistance estimate $\hat R$ adds the voltage drop $\hat R\ic$ to the grid-voltage estimate in the current prediction and to the control law. The bandwidths $\alphao = \alphap = \alphav = 1$ p.u. can be used. The inductance estimate can be set close to the lowest expected inductance, e.g., $\hat L = 0.15$ p.u. It should not exceed the total inductance, in order to maintain synchronism during deep grid-voltage sags. This method can also be used with LCL filters, similarly to reference-feedforward PSC, if the sampling frequency is sufficiently high compared with the resonance frequency of the filter. The design of the control law does not take the resonance and the computational and modulation delays into account.
 

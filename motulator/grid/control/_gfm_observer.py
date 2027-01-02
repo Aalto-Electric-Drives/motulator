@@ -42,14 +42,14 @@ class DisturbanceObserverOutputs:
 
 class DisturbanceObserver:
     """
-    Disturbance observer of the grid voltage, designed in discrete time.
+    Disturbance observer of the grid voltage.
 
-    The observer operates in coordinates rotating at the nominal grid angular frequency
-    [#Nur2024]_. The grid-voltage estimate is corrected by the prediction error of the
-    converter current, and the pole of the estimation-error dynamics is
-    `exp(-alpha_o*T_s)`, see :doc:`/control/grid/grid-forming`. If the converter voltage
-    is unknown, it is computed from the measured PCC voltage, assuming a constant
-    converter current.
+    This is the discrete-time counterpart of the observer in [#Nur2024]_, in coordinates
+    rotating at the nominal grid angular frequency. The grid-voltage estimate is
+    corrected by the prediction error of the converter current, and the pole of the
+    estimation-error dynamics is `exp(-alpha_o*T_s)`, see
+    :doc:`/control/grid/grid-forming`. If the converter voltage is unknown, it is
+    computed from the measured PCC voltage, assuming a constant converter current.
 
     Parameters
     ----------
@@ -77,6 +77,7 @@ class DisturbanceObserver:
     def _set_model(self, w_g: float) -> None:
         """Set the hold-equivalent model at the angular frequency of the coordinates."""
         self.w_g: float = w_g
+        # i_c(k+1) = Phi*i_c(k) + gamma_c*u_c(k) + gamma_g*u_g(k)
         self.Phi, Gamma = hold_equivalent(self.T_s, w_g)
         self.gamma_c = self.T_s * self.Phi / self.par.L
         self.gamma_g = -Gamma / self.par.L
