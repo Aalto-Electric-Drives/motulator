@@ -7,7 +7,7 @@ from math import nan, pi, sqrt
 from motulator.common.control._base import TimeSeries
 from motulator.common.utils._utils import wrap
 from motulator.grid.control._base import Measurements
-from motulator.grid.control._common import CurrentLimiter, References
+from motulator.grid.control._common import References, limit_current
 
 
 # %%
@@ -80,7 +80,6 @@ class PowerSynchronizationController:
         self.R_a = 0.25 * u_nom / i_max if R_a is None else R_a
         self.w_b = w_b
         self.T_s = T_s
-        self.current_limiter = CurrentLimiter(i_max)
         self.k_p_psc = w_nom * self.R_a / (1.5 * u_nom**2)
         # States
         self.theta_c: float = 0.0
@@ -112,7 +111,7 @@ class PowerSynchronizationController:
         # Current reference: feedforward from the power reference in the d-axis and the
         # low-pass-filtered current in the q-axis
         ref.i_c = ref.p_g / (1.5 * ref.v_c) + 1j * self.i_c_flt.imag
-        ref.i_c = self.current_limiter(ref.i_c)
+        ref.i_c = limit_current(ref.i_c, self.i_max)
         ref.p_g = 1.5 * ref.v_c * ref.i_c.real  # Limited reference
 
         # Voltage reference

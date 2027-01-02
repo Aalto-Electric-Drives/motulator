@@ -12,7 +12,7 @@ from motulator.grid.control._base import (
     Measurements,
     Observer,
 )
-from motulator.grid.control._common import CurrentLimiter, References, get_current_ref
+from motulator.grid.control._common import References, get_current_ref
 
 
 # %%
@@ -72,22 +72,7 @@ class PLL:
     def compute_output(
         self, u_c_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
-        """
-        Compute the feedback signals for the control system.
-
-        Parameters
-        ----------
-        u_c_ab : complex | None
-            Converter voltage (V) in stationary coordinates, not used.
-        meas : Measurements
-            Measured signals.
-
-        Returns
-        -------
-        out : ObserverOutputs
-            Feedback signals for the control system.
-
-        """
+        """Compute the feedback signals without using the converter voltage."""
         # Coordinate transformations
         i_c = exp(-1j * self.theta_c) * meas.i_c_ab
         u_g_meas = exp(-1j * self.theta_c) * meas.u_g_ab
@@ -135,31 +120,12 @@ class CurrentReferenceGenerator:
 
     def __init__(self, i_max: float) -> None:
         self.i_max = i_max
-        self.current_limiter = CurrentLimiter(i_max)
 
     def compute_current_ref(
         self, p_g_ref: float, q_g_ref: float, fbk: ObserverOutputs
     ) -> References:
-        """
-        Compute the current reference.
-
-        Parameters
-        ----------
-        p_g_ref : float
-            Active-power reference (W).
-        q_g_ref : float
-            Reactive-power reference (VAr).
-        fbk : ObserverOutputs
-            Feedback signals.
-
-        Returns
-        -------
-        References
-            Reference signals with the converter current reference `i_c` in the
-            controller coordinates and the limited power references `p_g` and `q_g`.
-
-        """
-        return get_current_ref(p_g_ref, q_g_ref, fbk.u_g, self.current_limiter)
+        """Compute the current reference from the power references (W, VAr)."""
+        return get_current_ref(p_g_ref, q_g_ref, fbk.u_g, self.i_max)
 
     def update(self, ref: References, fbk: ObserverOutputs) -> None:
         """No states to update."""

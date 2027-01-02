@@ -3,7 +3,7 @@
 from cmath import exp, phase
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import copysign, inf, nan, pi, sqrt
+from math import inf, nan, pi, sqrt
 
 from motulator.common.control._controllers import PIController
 
@@ -30,8 +30,9 @@ class GridConverterPars:
     """
     Grid converter parameters for the control system.
 
-    `ObserverBasedGridController` and its parts share these parameters. The object is
-    immutable, since the parts compute their gains from the parameters when created.
+    The disturbance-observer-based controllers and their parts share these parameters.
+    The object is immutable, since the parts compute their gains from the parameters
+    when created.
 
     Parameters
     ----------
@@ -40,8 +41,7 @@ class GridConverterPars:
     R : float, optional
         Total series resistance estimate (Ω), defaults to 0.
     C_dc : float | None, optional
-        DC-bus capacitance estimate (F), required by `DualDisturbanceObserver` and
-        `DualVoltageFormingReferenceGenerator`.
+        DC-bus capacitance estimate (F), required in the dual-voltage-forming mode.
     u_nom : float, optional
         Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
     w_nom : float, optional
@@ -111,78 +111,24 @@ class DCBusVoltageController(PIController):
 
 
 # %%
-class CurrentLimiter:
-    """
-    Limit the magnitude of the current, keeping its direction.
-
-    Parameters
-    ----------
-    i_max : float
-        Maximum current (A), peak value.
-
-    """
-
-    def __init__(self, i_max: float) -> None:
-        self.i_max = i_max
-
-    def __call__(self, i: complex) -> complex:
-        """Limit the current (A) to `i_max`, keeping its direction."""
-        if abs(i) > self.i_max:
-            i = self.i_max * i / abs(i)
-        return i
+def limit_current(i: complex, i_max: float) -> complex:
+    """Limit the magnitude of the current (A), keeping its direction."""
+    return i_max * i / abs(i) if abs(i) > i_max else i
 
 
 def get_current_ref(
-    p_g_ref: float, q_g_ref: float, u_g: complex, current_limiter: CurrentLimiter
+    p_g_ref: float, q_g_ref: float, u_g: complex, i_max: float
 ) -> References:
     """
     Get the limited current reference corresponding to the power references.
 
-    The current is in the same coordinates as the voltage `u_g`. The power references
-    corresponding to the limited current are also given. The DC-bus voltage controller
-    uses the active power for its anti-windup.
+    The current is in the same coordinates as the voltage `u_g`, and its maximum
+    magnitude is `i_max`. The power references corresponding to the limited current are
+    also given. The DC-bus voltage controller uses the active power for its anti-windup.
 
     """
     # The voltage magnitude is bounded away from zero, and the direction is kept
     i_pq = (p_g_ref - 1j * q_g_ref) / (1.5 * max(abs(u_g), 1e-6))
-    i_c = current_limiter(exp(1j * phase(u_g)) * i_pq)
+    i_c = limit_current(exp(1j * phase(u_g)) * i_pq, i_max)
     s_g = 1.5 * u_g * i_c.conjugate()
     return References(p_g=s_g.real, q_g=s_g.imag, i_c=i_c)
-
-
-# %%
-class PowerReferenceLimiter:
-    """
-    Limit the active-power reference to a realizable level.
-
-    The maximum active power is computed from the voltage reference and the currents,
-    prioritizing the reactive current and the negative-sequence current, and it is
-    low-pass filtered with the bandwidth `alpha_l`. The nominal voltage `u_nom` gives
-    the initial limit.
-
-    """
-
-    def __init__(self, i_d_max: float, alpha_l: float, u_nom: float) -> None:
-        self.i_d_max = i_d_max
-        self.alpha_l = alpha_l
-        self.p_max = 1.5 * u_nom * i_d_max
-
-    def __call__(self, p_g_ref: float) -> float:
-        return copysign(min(abs(p_g_ref), self.p_max), p_g_ref)
-
-    def update(
-        self, T_s: float, u_c: complex, i_c: complex, i_cn: complex = 0j
-    ) -> None:
-        """
-        Update the maximum active power.
-
-        In unbalanced conditions, the voltage reference `u_c` and the current `i_c` are
-        the positive-sequence components, and `i_cn` is the negative-sequence current.
-
-        """
-        # Of the current left by the negative sequence, the reactive current q/abs(u_c)
-        # is prioritized, and the rest gives the active-power limit
-        i_max = max(self.i_d_max - abs(i_cn), 0.0)
-        q = (u_c * i_c.conjugate()).imag
-        p_max = 1.5 * sqrt(max((abs(u_c) * i_max) ** 2 - q**2, 0.0))
-        self.p_max += T_s * self.alpha_l * (p_max - self.p_max)

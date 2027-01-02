@@ -181,22 +181,7 @@ class SignalInjectionObserver:
     def compute_output(
         self, u_s_ab: complex | None, meas: Measurements
     ) -> ObserverOutputs:
-        """
-        Compute the feedback signals for the control system.
-
-        Parameters
-        ----------
-        u_s_ab : complex | None
-            Stator voltage (V) in stator coordinates, or None if unknown.
-        meas : Measurements
-            Measured signals.
-
-        Returns
-        -------
-        out : ObserverOutputs
-            Feedback signals for the control system.
-
-        """
+        """Compute the feedback signals for the control system."""
         par, i_s_ab = self.par, meas.i_s_ab
         w_M, tau_L = self.speed_observer.compute_output()
         w_m = par.n_p * w_M

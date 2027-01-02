@@ -68,7 +68,7 @@ def _torque(i_s: Any, psi_s: Any) -> Any:
 # %%
 class BaseSynchronousMachinePars(Protocol):
     """
-    Base class for synchronous machine parameters, as used by the machine model.
+    Interface of the synchronous machine parameters, as used by the machine model.
 
     The machine model consists of the stator resistance and the magnetic model, which
     maps the stator flux linkage to the stator current. The permanent-magnet flux
@@ -107,7 +107,7 @@ class BaseSynchronousMachinePars(Protocol):
 # %%
 class BaseSynchronousMachineControlPars(Protocol):
     """
-    Base class for synchronous machine parameters, as used by the control systems.
+    Interface of the synchronous machine parameters, as used by the control systems.
 
     The control systems use the flux map of the machine in rotor coordinates.
 
@@ -498,7 +498,7 @@ class CageImpedance:
 # %%
 class BaseInductionMachinePars(Protocol):
     """
-    Base class for induction machine parameters, as used by the machine model.
+    Interface of the induction machine parameters, as used by the machine model.
 
     The machine model consists of the stator resistance, the magnetic model, and the
     rotor cage. The magnetic model maps the stator and rotor flux linkages to the stator
@@ -553,7 +553,7 @@ def _cage_impedance(R_r: float | CageImpedance) -> CageImpedance:
 # %%
 class BaseInductionMachineControlPars(Protocol):
     """
-    Base class for induction machine parameters, as used by the control systems.
+    Interface of the induction machine parameters, as used by the control systems.
 
     The control systems use the Γ model with a constant leakage inductance, see
     `InductionMachinePars`.

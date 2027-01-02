@@ -187,8 +187,8 @@ class FluxObserver:
         if u_s_ab is not None:
             u_s_zoh = exp(-1j * self.theta_m) * u_s_ab
         else:
-            x = 0.5 * w_m * self._T_s  # Half the rotation over the period
-            emf = 1j * w_m * float(np.sinc(x / pi)) * exp(1j * x) * psi_s
+            phi = 0.5 * w_m * self._T_s  # Half the rotation over the period
+            emf = 1j * w_m * float(np.sinc(phi / pi)) * exp(1j * phi) * psi_s
             u_s_zoh = emf + par.R_s * i_s
 
         return ObserverOutputs(
@@ -326,19 +326,8 @@ class SpeedFluxObserver:
         """
         Compute the feedback signals for the control system.
 
-        Parameters
-        ----------
-        u_s_ab : complex | None
-            Stator voltage (V) in stator coordinates, or None if unknown, see
-            :class:`FluxObserver`. When the voltage is known again, the estimates of a
-            sensorless observer are initialized with a flying start, see `catch`.
-        meas : Measurements
-            Measured signals, including the rotor angle if `sensorless` is False.
-
-        Returns
-        -------
-        out : ObserverOutputs
-            Feedback signals for the control system.
+        When an unknown stator voltage becomes known, the estimates of a sensorless
+        observer are initialized with a flying start, see `catch`.
 
         """
         fo, i_s_ab = self.flux_observer, meas.i_s_ab

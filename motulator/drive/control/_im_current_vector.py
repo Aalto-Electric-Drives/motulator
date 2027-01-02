@@ -95,23 +95,7 @@ class CurrentReferenceGenerator:
         self._k_fw = 0.0  # Field-weakening gain at the operating point
 
     def compute_current_ref(self, tau_M_ref: float, fbk: ObserverOutputs) -> References:
-        """
-        Compute the current reference.
-
-        Parameters
-        ----------
-        tau_M_ref : float
-            Torque reference (Nm).
-        fbk : ObserverOutputs
-            Feedback signals.
-
-        Returns
-        -------
-        References
-            Reference signals with the stator current reference `i_s` in the controller
-            coordinates and the limited torque reference `tau_M`.
-
-        """
+        """Compute the current reference from the torque reference (Nm)."""
         op_par = inv_gamma_pars(self.par, self._cage, abs(fbk.psi_s))
         # Rotor flux of the inverse-Γ model and its direction
         psi_R_vec = fbk.psi_s - op_par.L_sgm * fbk.i_s

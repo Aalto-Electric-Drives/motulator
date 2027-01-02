@@ -5,17 +5,17 @@ from motulator.common.control._pwm import PWM, InverterNonlinearity
 from motulator.grid.control._base import (
     BaseCurrentReferenceGenerator,
     Feedbacks,
+    GridControlLaw,
     GridController,
     GridConverterControlSystem,
-    GridReferenceGenerator,
     Measurements,
     Observer,
     References,
 )
 from motulator.grid.control._common import (
-    CurrentLimiter,
     DCBusVoltageController,
     GridConverterPars,
+    limit_current,
 )
 from motulator.grid.control._gfl_current_vector import (
     PLL,
@@ -24,17 +24,13 @@ from motulator.grid.control._gfl_current_vector import (
     CurrentVectorController,
     ObserverOutputs,
 )
-from motulator.grid.control._gfm_dual_voltage import (
-    DualDisturbanceObserver,
-    DualDisturbanceObserverOutputs,
-    DualVoltageFormingReferenceGenerator,
-)
+from motulator.grid.control._gfm_dual_voltage import DualVoltageFormingControlLaw
 from motulator.grid.control._gfm_observer import (
     DisturbanceObserver,
     DisturbanceObserverOutputs,
-    GridFollowingReferenceGenerator,
-    GridFormingReferenceGenerator,
-    GridFormingReferenceGeneratorBase,
+    GridFollowingControlLaw,
+    GridFormingControlLaw,
+    GridFormingControlLawBase,
     ObserverBasedGridController,
 )
 from motulator.grid.control._gfm_psc import (
@@ -53,23 +49,20 @@ __all__ = [
     "BaseCurrentReferenceGenerator",
     "ControlLaw",
     "CurrentController",
-    "CurrentLimiter",
     "CurrentReferenceGenerator",
     "CurrentVectorController",
     "DCBusVoltageController",
     "DisturbanceObserver",
     "DisturbanceObserverOutputs",
-    "DualDisturbanceObserver",
-    "DualDisturbanceObserverOutputs",
-    "DualVoltageFormingReferenceGenerator",
+    "DualVoltageFormingControlLaw",
     "Feedbacks",
+    "GridControlLaw",
     "GridController",
     "GridConverterControlSystem",
     "GridConverterPars",
-    "GridFollowingReferenceGenerator",
-    "GridFormingReferenceGenerator",
-    "GridFormingReferenceGeneratorBase",
-    "GridReferenceGenerator",
+    "GridFollowingControlLaw",
+    "GridFormingControlLaw",
+    "GridFormingControlLawBase",
     "Measurements",
     "Observer",
     "ObserverBasedGridController",
@@ -81,4 +74,5 @@ __all__ = [
     "SequenceObserverBasedGridController",
     "SequenceObserverOutputs",
     "SequenceReferences",
+    "limit_current",
 ]

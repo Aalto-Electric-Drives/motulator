@@ -492,15 +492,15 @@ def test_observer_based_startup(grid_forming: bool) -> None:
     """
     par = grid_control.GridConverterPars(L=0.2 * L_BASE, u_nom=U_NOM)
     i_max = 1.3 * U_NOM / Z_BASE
-    generator = (
-        grid_control.GridFormingReferenceGenerator
+    control_law = (
+        grid_control.GridFormingControlLaw
         if grid_forming
-        else grid_control.GridFollowingReferenceGenerator
+        else grid_control.GridFollowingControlLaw
     )
     observer = grid_control.DisturbanceObserver(par)
     observer.u_g = -0.5j * U_NOM  # Initial estimate off the grid voltage
     inner_ctrl = grid_control.ObserverBasedGridController(
-        par, generator(par, i_max), observer
+        par, control_law(par, i_max), observer
     )
     ctrl = grid_control.GridConverterControlSystem(inner_ctrl)
     p_g_ref = 5e3

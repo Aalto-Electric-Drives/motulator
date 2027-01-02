@@ -3,7 +3,7 @@
 from cmath import exp, phase
 from cmath import sqrt as csqrt
 from dataclasses import dataclass
-from math import cos, nan, pi, sqrt
+from math import copysign, cos, nan, pi, sqrt
 
 import numpy as np
 
@@ -14,7 +14,7 @@ from motulator.common.control._base import (
 )
 from motulator.common.utils._utils import wrap
 from motulator.grid.control._base import Measurements
-from motulator.grid.control._common import PowerReferenceLimiter, References
+from motulator.grid.control._common import GridConverterPars, References
 
 
 # %%
@@ -28,33 +28,52 @@ class SequenceReferences(References):
     i_cn: complex = complex(nan, nan)  # Negative-sequence converter-current reference
 
 
-class SequenceCurrentLimiter:
+def limit_sequence_currents(
+    i_cp: complex, i_cn: complex, theta_c: float, i_max: float
+) -> tuple[complex, complex]:
     """
-    Limit the peak phase current of the sequence current references.
+    Limit the peak phase current of the sequence components to `i_max`.
 
-    Both sequence components are scaled by the same factor, which preserves the
-    elliptical trajectory of the current vector.
-
-    Parameters
-    ----------
-    i_max : float
-        Maximum current (A), peak value.
+    Both sequence components, in coordinates at the angle `theta_c`, are scaled by the
+    same factor, which preserves the elliptical trajectory of the current vector.
 
     """
+    # Peak phase current, using the angles in stationary coordinates
+    phi = phase(i_cp) + phase(i_cn) + 2 * theta_c
+    cos_max = max(cos(phi + 2 * pi * n / 3) for n in (-1, 0, 1))
+    abs_i_cp, abs_i_cn = abs(i_cp), abs(i_cn)
+    i_ph_max = sqrt(abs_i_cp**2 + abs_i_cn**2 + 2 * cos_max * abs_i_cp * abs_i_cn)
+    gamma = i_max / max(i_max, i_ph_max)
+    return gamma * i_cp, gamma * i_cn
 
-    def __init__(self, i_max: float) -> None:
-        self.i_max = i_max
 
-    def __call__(
-        self, i_cp: complex, i_cn: complex, theta_c: float
-    ) -> tuple[complex, complex]:
-        # Peak phase current, using the angles in stationary coordinates
-        phi = phase(i_cp) + phase(i_cn) + 2 * theta_c
-        x = max(cos(phi + 2 * pi * n / 3) for n in (-1, 0, 1))
-        abs_i_cp, abs_i_cn = abs(i_cp), abs(i_cn)
-        i_ph_max = sqrt(abs_i_cp**2 + abs_i_cn**2 + 2 * x * abs_i_cp * abs_i_cn)
-        gamma = self.i_max / max(self.i_max, i_ph_max)
-        return gamma * i_cp, gamma * i_cn
+class PowerReferenceLimiter:
+    """
+    Limit the active-power reference to a realizable level.
+
+    The maximum active power is computed from the voltage reference and the currents,
+    prioritizing the reactive current and the negative-sequence current, and it is
+    low-pass filtered with the bandwidth `alpha_l`. The nominal voltage `u_nom` gives
+    the initial limit.
+
+    """
+
+    def __init__(self, i_d_max: float, alpha_l: float, u_nom: float) -> None:
+        self.i_d_max = i_d_max
+        self.alpha_l = alpha_l
+        self.p_max = 1.5 * u_nom * i_d_max
+
+    def __call__(self, p_g_ref: float) -> float:
+        return copysign(min(abs(p_g_ref), self.p_max), p_g_ref)
+
+    def update(self, T_s: float, u_cp: complex, i_cp: complex, i_cn: complex) -> None:
+        """Update the maximum active power from the voltage reference and currents."""
+        # Of the current left by the negative sequence, the reactive current q/abs(u_cp)
+        # is prioritized, and the rest gives the active-power limit
+        i_max = max(self.i_d_max - abs(i_cn), 0.0)
+        q = (u_cp * i_cp.conjugate()).imag
+        p_max = 1.5 * sqrt(max((abs(u_cp) * i_max) ** 2 - q**2, 0.0))
+        self.p_max += T_s * self.alpha_l * (p_max - self.p_max)
 
 
 # %%
@@ -92,26 +111,20 @@ class SequenceObserver:
     """
 
     def __init__(
-        self,
-        u_nom: float,
-        w_nom: float,
-        L: float,
-        w_o: float,
-        zeta_o: float,
-        T_s: float,
+        self, par: GridConverterPars, w_o: float, zeta_o: float, T_s: float
     ) -> None:
-        self.L: float = L
-        self.w_g: float = w_nom
+        self.par = par
+        self.w_g: float = par.w_nom
         # Coefficients of the hold-equivalent model
-        self.Phi, Gamma = hold_equivalent(T_s, w_nom)
+        self.Phi, Gamma = hold_equivalent(T_s, par.w_nom)
         self.Phi_n = self.Phi**2  # State transition of the negative sequence
-        self.gamma_c = T_s * self.Phi / L
-        self.gamma_p = -Gamma / L
+        self.gamma_c = T_s * self.Phi / par.L
+        self.gamma_p = -Gamma / par.L
         self.gamma_n = self.Phi * self.gamma_p
         # Continuous-time observer poles in synchronous coordinates
         d = w_o * csqrt(zeta_o**2 - 1)
-        s_1 = -zeta_o * w_o + d - 1j * w_nom
-        s_2 = -zeta_o * w_o - d - 1j * w_nom
+        s_1 = -zeta_o * w_o + d - 1j * par.w_nom
+        s_2 = -zeta_o * w_o - d - 1j * par.w_nom
         # Corresponding discrete-time poles
         z_1, z_2 = exp(s_1 * T_s), exp(s_2 * T_s)
         # Observer gains
@@ -124,7 +137,7 @@ class SequenceObserver:
         self.b_f = (1 - self.a_f) / (1 + 1j)
         # States: predicted grid-voltage sequences and converter current, the filtered
         # current, and the angle
-        self.u_gp: complex = complex(u_nom)
+        self.u_gp: complex = complex(par.u_nom)
         self.u_gn: complex = 0j
         self.i_c: complex = 0j
         self.i_f: complex = 0j
@@ -152,8 +165,8 @@ class SequenceObserver:
         i_f = self.a_f * self.i_f + self.b_f * i_c
         i_cp = i_c / (1 + 1j) + 1j * i_f
         i_cn = i_c / (1 - 1j) - 1j * i_f
-        v_cp = u_gp + 1j * self.w_g * self.L * i_cp
-        v_cn = u_gn - 1j * self.w_g * self.L * i_cn
+        v_cp = u_gp + 1j * self.w_g * self.par.L * i_cp
+        v_cn = u_gn - 1j * self.w_g * self.par.L * i_cn
 
         # Complex power
         s_g = 1.5 * (u_gp + u_gn) * i_c.conjugate()
@@ -209,24 +222,18 @@ class SequenceObserverBasedGridController:
 
     Parameters
     ----------
+    par : GridConverterPars
+        Grid converter parameters.
     i_max : float
         Maximum current (A), peak value.
     i_d_max : float
         Maximum active current (A), peak value, for the active-power reference
         limitation. It should be somewhat below `i_max`, e.g., 1.1 p.u. when `i_max` is
         1.3 p.u., so that the current limit is not reached in steady state.
-    L : float
-        Total inductance estimate (H).
-    R : float, optional
-        Total series resistance estimate (Ω), defaults to 0.
-    u_nom : float, optional
-        Nominal grid voltage (V), line-to-neutral peak value, defaults to sqrt(2/3)*400.
-    w_nom : float, optional
-        Nominal grid angular frequency (rad/s), defaults to 2*pi*50.
-    R_a : float | None, optional
-        Active resistance (Ω), defaults to `0.2*u_nom/i_max`.
-    k_v : float, optional
-        Voltage control gain, defaults to 1.
+    alpha_p : float, optional
+        Power-control bandwidth (rad/s), defaults to 2*pi*50.
+    alpha_v : float, optional
+        Voltage-control bandwidth (rad/s), defaults to 2*pi*25.
     k_n : float, optional
         Negative-sequence voltage gain, defaults to 2.
     w_o : float, optional
@@ -246,6 +253,12 @@ class SequenceObserverBasedGridController:
     (`k_comp = 0`) by advancing the angle of the positive-sequence voltage reference by
     `1.5*w_nom*T_s` and retarding that of the negative sequence by the same angle.
 
+    References
+    ----------
+    .. [#Maa2026] Määttä, Hinkkanen, Nurminen, Karaca, Mourouvin, Kukkola, Harnefors,
+       "Disturbance-observer-based grid-forming control for unbalanced grids," 2026,
+       https://arxiv.org/abs/2608.11857
+
     """
 
     grid_forming = True
@@ -254,14 +267,11 @@ class SequenceObserverBasedGridController:
 
     def __init__(
         self,
+        par: GridConverterPars,
         i_max: float,
         i_d_max: float,
-        L: float,
-        R: float = 0.0,
-        u_nom: float = sqrt(2 / 3) * 400,
-        w_nom: float = 2 * pi * 50,
-        R_a: float | None = None,
-        k_v: float = 1.0,
+        alpha_p: float = 2 * pi * 50,
+        alpha_v: float = 2 * pi * 25,
         k_n: float = 2.0,
         w_o: float = 2 * pi * 50,
         zeta_o: float = 1.0,
@@ -269,26 +279,22 @@ class SequenceObserverBasedGridController:
         alpha_l: float = 2 * pi * 50,
         T_s: float = 125e-6,
     ) -> None:
+        self.par = par
         self.i_max = i_max
         self.i_d_max = i_d_max
-        self.L = L
-        self.R = R
-        self.u_nom = u_nom
-        self.w_nom = w_nom
-        self.R_a = 0.2 * u_nom / i_max if R_a is None else R_a
-        self.k_v = k_v
+        self.alpha_p = alpha_p
+        self.alpha_v = alpha_v
         self.k_n = k_n
         self.w_o = w_o
         self.zeta_o = zeta_o
         self.alpha_c = alpha_c
         self.alpha_l = alpha_l
         self.T_s = T_s
-        self.observer = SequenceObserver(u_nom, w_nom, L, w_o, zeta_o, T_s)
-        self.power_limiter = PowerReferenceLimiter(i_d_max, alpha_l, u_nom)
-        self.current_limiter = SequenceCurrentLimiter(i_max)
-        self.k_c = alpha_c * L  # Current control gain
+        self.observer = SequenceObserver(par, w_o, zeta_o, T_s)
+        self.power_limiter = PowerReferenceLimiter(i_d_max, alpha_l, par.u_nom)
+        self.k_c = alpha_c * par.L  # Current control gain
         # Angle advance of the positive sequence for the delay compensation
-        self.exp_j_delay = exp(1.5j * w_nom * T_s)
+        self.exp_j_delay = exp(1.5j * par.w_nom * T_s)
 
     def get_feedback(
         self, u_c_ab: complex | None, meas: Measurements
@@ -306,17 +312,20 @@ class SequenceObserverBasedGridController:
 
         # Complex gains for grid-forming mode
         exp_j_theta = exp(1j * phase(fbk.v_cp))
-        k_p = exp_j_theta * (1 + 1j) * self.R_a / (1.5 * ref.v_c)
-        k_v = exp_j_theta * self.k_v
+        k_p = exp_j_theta * (1 + 1j) * self.alpha_p * self.par.L / (1.5 * ref.v_c)
+        k_v = exp_j_theta * 2 * self.alpha_v / self.par.w_nom
 
         # Feedback correction for grid-forming mode
-        p_loss = 1.5 * self.R * abs(fbk.i_cp) ** 2
+        p_loss = 1.5 * self.par.R * abs(fbk.i_cp) ** 2
         e_cp = k_p * (ref.p_g + p_loss - fbk.p_gp) + k_v * (ref.v_c - abs(fbk.v_cp))
         e_cn = -1j * self.k_n * fbk.v_cn
 
         # Transparent current limitation
-        ref.i_cp, ref.i_cn = self.current_limiter(
-            fbk.i_cp + e_cp / self.k_c, fbk.i_cn + e_cn / self.k_c, fbk.theta_c
+        ref.i_cp, ref.i_cn = limit_sequence_currents(
+            fbk.i_cp + e_cp / self.k_c,
+            fbk.i_cn + e_cn / self.k_c,
+            fbk.theta_c,
+            self.i_max,
         )
         ref.i_c = ref.i_cp + ref.i_cn
 

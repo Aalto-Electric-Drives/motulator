@@ -109,23 +109,7 @@ class FluxReferenceGenerator:
     def compute_flux_and_torque_refs(
         self, tau_M_ref: float, fbk: ObserverOutputs
     ) -> References:
-        """
-        Compute the flux and torque references.
-
-        Parameters
-        ----------
-        tau_M_ref : float
-            Torque reference (Nm).
-        fbk : ObserverOutputs
-            Feedback signals.
-
-        Returns
-        -------
-        References
-            Reference signals with the stator flux magnitude reference `psi_s` and the
-            limited torque reference `tau_M`.
-
-        """
+        """Compute the flux and torque references from the torque reference (Nm)."""
         op_par = inv_gamma_pars(self.par, self._cage, abs(fbk.psi_s))
         # Rotor flux magnitude of the inverse-Γ model
         psi_R = abs(fbk.psi_s - op_par.L_sgm * fbk.i_s)
