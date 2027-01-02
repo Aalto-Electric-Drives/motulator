@@ -24,8 +24,11 @@ from helpers import (
 
 from motulator.common.model import SimulationResults
 from motulator.grid import control, model
-from motulator.grid.control._common import PowerReferenceLimiter, get_current_ref
-from motulator.grid.control._gfm_sequence_observer import SequenceObserver
+from motulator.grid.control._common import get_current_ref
+from motulator.grid.control._gfm_sequence_observer import (
+    PowerReferenceLimiter,
+    SequenceObserver,
+)
 
 S_BASE = 1.5 * U_NOM**2 / Z_BASE  # Base power
 
@@ -332,7 +335,7 @@ def test_control_bandwidths(mode: str) -> None:
     par = grid_pars(L=0.2 * L_BASE)
     if mode == "unbalanced":
         inner_ctrl: Any = control.SequenceObserverBasedGridController(
-            i_max, 25, par.L, 0, U_NOM, W_NOM, alpha_p, alpha_v, k_n=0, T_s=T_s
+            par, i_max, 25, alpha_p, alpha_v, k_n=0, T_s=T_s
         )
     else:
         control_law = (
@@ -681,7 +684,7 @@ def test_grid_forming_unbalanced(u_dc: float) -> None:
 
     """
     inner_ctrl = control.SequenceObserverBasedGridController(
-        i_max=30, i_d_max=25, L=0.35 * L_BASE, u_nom=U_NOM, w_nom=W_NOM, T_s=250e-6
+        grid_pars(L=0.35 * L_BASE), i_max=30, i_d_max=25, T_s=250e-6
     )
     ctrl = control.GridConverterControlSystem(inner_ctrl)
     p_g_ref = 5e3
@@ -768,7 +771,7 @@ def test_observers() -> None:
         (W_NOM, 1.0, W_NOM * np.array([-1, -1])),
         (0.5 * W_NOM, 0.7, 0.5 * W_NOM * (-0.7 + np.array([1, -1]) * 0.51**0.5 * 1j)),
     ]:
-        observer, err = SequenceObserver(U_NOM, W_NOM, L, w_o, zeta_o, T_s), []
+        observer, err = SequenceObserver(grid_pars(L), w_o, zeta_o, T_s), []
         for u_c_ab, i_c_ab, t_k in zip(u_c, i_c, t, strict=True):
             out = observer.compute_output(u_c_ab, control.Measurements(i_c_ab, 0j, 650))
             observer.update(T_s, out)
@@ -779,7 +782,7 @@ def test_observers() -> None:
         assert e[2:] == pytest.approx(e_pred, abs=1e-9 * U_NOM)
 
     # Exact sequence separation
-    observer = SequenceObserver(U_NOM, W_NOM, L, W_NOM, 1.0, T_s)
+    observer = SequenceObserver(grid_pars(L), W_NOM, 1.0, T_s)
     i_cp, i_cn, seq = 10.0, 4j, []
     for t_k in T_s * np.arange(1000):
         i_c_ab = i_cp * np.exp(1j * W_NOM * t_k) + i_cn * np.exp(-1j * W_NOM * t_k)
@@ -858,9 +861,9 @@ def test_power_reference_limiter() -> None:
 
     """
     limiter = PowerReferenceLimiter(i_d_max=10, alpha_l=1e3, u_nom=300)
-    limiter.update(1e-3, 300 + 0j, 6j)
+    limiter.update(1e-3, 300 + 0j, 6j, 0j)
     assert limiter.p_max == pytest.approx(1.5 * 300 * 8)
-    limiter.update(1e-3, 0j, 0j)
+    limiter.update(1e-3, 0j, 0j, 0j)
     assert limiter.p_max == 0
 
 

@@ -3,7 +3,7 @@
 from cmath import exp, phase
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import copysign, inf, nan, pi, sqrt
+from math import inf, nan, pi, sqrt
 
 from motulator.common.control._controllers import PIController
 
@@ -30,8 +30,9 @@ class GridConverterPars:
     """
     Grid converter parameters for the control system.
 
-    `ObserverBasedGridController` and its parts share these parameters. The object is
-    immutable, since the parts compute their gains from the parameters when created.
+    The disturbance-observer-based controllers and their parts share these parameters.
+    The object is immutable, since the parts compute their gains from the parameters
+    when created.
 
     Parameters
     ----------
@@ -132,41 +133,3 @@ def get_current_ref(
     i_c = limit_current(exp(1j * phase(u_g)) * i_pq, i_max)
     s_g = 1.5 * u_g * i_c.conjugate()
     return References(p_g=s_g.real, q_g=s_g.imag, i_c=i_c)
-
-
-# %%
-class PowerReferenceLimiter:
-    """
-    Limit the active-power reference to a realizable level.
-
-    The maximum active power is computed from the voltage reference and the currents,
-    prioritizing the reactive current and the negative-sequence current, and it is
-    low-pass filtered with the bandwidth `alpha_l`. The nominal voltage `u_nom` gives
-    the initial limit.
-
-    """
-
-    def __init__(self, i_d_max: float, alpha_l: float, u_nom: float) -> None:
-        self.i_d_max = i_d_max
-        self.alpha_l = alpha_l
-        self.p_max = 1.5 * u_nom * i_d_max
-
-    def __call__(self, p_g_ref: float) -> float:
-        return copysign(min(abs(p_g_ref), self.p_max), p_g_ref)
-
-    def update(
-        self, T_s: float, u_c: complex, i_c: complex, i_cn: complex = 0j
-    ) -> None:
-        """
-        Update the maximum active power.
-
-        In unbalanced conditions, the voltage reference `u_c` and the current `i_c` are
-        the positive-sequence components, and `i_cn` is the negative-sequence current.
-
-        """
-        # Of the current left by the negative sequence, the reactive current q/abs(u_c)
-        # is prioritized, and the rest gives the active-power limit
-        i_max = max(self.i_d_max - abs(i_cn), 0.0)
-        q = (u_c * i_c.conjugate()).imag
-        p_max = 1.5 * sqrt(max((abs(u_c) * i_max) ** 2 - q**2, 0.0))
-        self.p_max += T_s * self.alpha_l * (p_max - self.p_max)
